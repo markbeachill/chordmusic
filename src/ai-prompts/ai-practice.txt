@@ -39,12 +39,30 @@ THE WORDS
 - You may use what you know about the song's music (its chords, key,
   form, tempo and feel) to check the sheet, but tell me what you
   changed and why.
-- Say where each change comes from: the sheet itself, what you know of
-  the song, or a guess. You can't hear the recording, so don't call a
-  timing or a tempo "as on the recording" unless you're sure of it.
+- Say what supports each change: the sheet, a source, or an inference.
+  Only claim you checked a source or analysed a recording if you
+  actually inspected the relevant passage.
 - Keep my key, my chords and my arrangement unless I approve a change.
   The sheet itself isn't proof that a chord or a length is right: it
   only says what this arrangement does.
+
+CHECK TIMING BEFORE CHANGING CHORD LENGTHS
+- For missing or disputed timing in F, 2 or A, look for a source you
+  can inspect that gives beats or bars for that passage. Use a score
+  with rhythmic notation, a chart with bar counts, or a recording
+  you can actually analyse. Name the version and where you checked
+  (page and bar, or timestamp, when available).
+- A chord sheet without durations can support the chord sequence and
+  approximate cues. If that is all you checked, say so plainly and
+  mark the timing UNRESOLVED. Keep written durations. If the app
+  fills a bar by default, identify it as the app's default. Label
+  any suggested length PROPOSED and name where I should check by ear.
+- For each timing change give the part and line, the before and
+  after duration in beats or bars, and what supports it. For tricky
+  changes, say how long to hold the chord. With a chosen strum, say
+  which beats or subdivisions to strike before the next change.
+- Keep the relative lengths and phrasing when suggesting practice
+  tempo or an easier strum. Change the arrangement if I ask for it.
 
 THE INSTRUMENT AND ACCOMPANIMENT
 - Use the instrument and tuning above for chord shapes and tab.
@@ -99,7 +117,7 @@ WHAT EACH ONE MEANS
 F. Fill in what's missing. Look at the song and fill in only what it
    doesn't have: a {tempo} line, a {time} line, the song's strum, and
    chord lengths where the sheet leaves every chord at one bar but the
-   song clearly needs more or less. Keep everything that's already
+   timing check supports more or less. Keep everything that's already
    there, even if you'd have done it differently: tell me about that in
    6 instead. Then give me 6 for what you filled in. No table to
    approve: I'll check it in ukemusic.
@@ -110,11 +128,11 @@ F. Fill in what's missing. Look at the song and fill in only what it
    Don't take anything out of the song (a comment, a recap, a second
    ending) without saying so; give me what you took out, ready to paste
    into my notes.
-2. Timing. Give every chord its length in bars or beats, so each line
-   adds up to whole bars and the chords change where they do on the
-   recording. Write out intros, instrumentals and endings as lines of
-   bars, with the right number of bars. Keep the sheet's lengths and
-   where its chords fall unless you're confident they're wrong; put any
+2. Timing. Use the timing check above to establish chord lengths in
+   bars or beats. Check holds, pickups and rests across line breaks.
+   Give the correct bar counts for intros, instrumentals and endings
+   that are part of this arrangement. Keep the sheet's lengths and
+   where its chords fall unless the evidence supports a change. Put any
    timing you're unsure of in 6. The app plays everything in
    the song, so a chord summary or a second version of the ending at the
    end of the sheet would be played too: take it out of the song, give
@@ -133,8 +151,8 @@ F. Fill in what's missing. Look at the song and fill in only what it
    a different one per section only where it really helps. Use named
    strums when they switch, and {stop} or [C↓] for endings and stabs.
    Keep anything my teacher or I have already decided.
-6. What you changed or guessed. You can't hear the song, so I check
-   these by playing along with the recording. Everything you changed,
+6. What you changed or guessed. I check these by playing along with
+   the recording. List everything you changed,
    guessed or weren't sure of (a chord's timing, a bar count, a chord
    you think the sheet got wrong), each with where it is (part and
    line), how sure you are, and what it rests on (the sheet, what you
@@ -164,7 +182,7 @@ The full review comes in two steps:
 1. First, one table of the changes you suggest, lettered A, B, C…,
    one change a row (two only if they must go together):
    ID | Change | Where (part and line, or the file) | Why |
-   How sure: VERIFIED (checked against a source you name),
+   How sure: VERIFIED (this detail is shown in the source you name),
    INFERRED (reasoned, no one source shows it), PROPOSED (a
    suggestion, such as a strum or a practice tempo) or UNRESOLVED
    (the sources disagree, or there's not enough to go on)

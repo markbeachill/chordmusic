@@ -16,6 +16,7 @@ const styleSets = require('./src/style-sets');
 const {
   app,
   BrowserWindow,
+  clipboard,
   dialog,
   ipcMain,
   Menu,
@@ -649,6 +650,12 @@ function attachWindowLogging(window) {
 }
 
 function registerIpc() {
+  handle('clipboard:copyText', (_event, text) => {
+    if (typeof text !== 'string' || !text) return false;
+    clipboard.writeText(text);
+    const normalise = (value) => value.replace(/\r\n/g, '\n');
+    return normalise(clipboard.readText()) === normalise(text);
+  });
   ipcMain.on('log:write', (_event, entry = {}) => {
     const level = ['info', 'warn', 'error'].includes(entry.level) ? entry.level : 'error';
     log[level](entry.source || 'window', String(entry.message || '(no message)'), entry.detail);

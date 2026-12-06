@@ -21,12 +21,11 @@ test('the practice prompt (4.64: src/ai-prompts/ai-practice.txt, which the doc p
   assert.match(ai.AI_PRACTICE_PROMPT, /Don't add, change, fix or\s+complete any words/);
 });
 
-test('the desktop app: both prompts and a link in Paste from website', () => {
+test('desktop paste points to AI Helper and that panel opens the chat', () => {
   const html = read('index.html');
-  assert.match(html, /id="convertAiPractice"/);
-  assert.match(html, /<a href="https:\/\/claude\.ai\/new" target="_blank" rel="noopener" id="convertAiOpen"/);
-  assert.match(html, /window\.ukemusic\.aiPracticePrompt\(/);
-  assert.match(read('src/preload.js'), /aiPracticePrompt: \(details\) => require\('\.\/ai-prompt'\)\.practicePrompt\(details\)/);
+  assert.match(html, /id="convertAiNote"[^>]*>[^<]*<b>AI Helper<\/b>/);
+  assert.match(html, /id="aiHelperOpen" href="https:\/\/claude\.ai\/new"/);
+  assert.match(html, /aiBundle\.text\(song\)/);
   assert.match(read('main.js'), /setWindowOpenHandler\(\(\{ url \}\) => \{\s*if \(\/\^https\?:\\\/\\\/\/\.test\(url\)\) shell\.openExternal\(url\)/);
 });
 

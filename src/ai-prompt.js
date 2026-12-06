@@ -20,6 +20,11 @@ const AI_PRACTICE_PROMPT = copy('ai-practice.txt');
 
 const AI_CHAT_URL = 'https://claude.ai/new';
 
+function conversionPrompt(text = '') {
+  const sheet = String(text || '').trim();
+  return sheet ? AI_PROMPT.replace('[paste the chord sheet here]', () => sheet) : AI_PROMPT;
+}
+
 /**
  * 5.7: "What I've chosen", from the AI Helper: 'F' (fill in what's missing), 'A' (the full review)
  * or the numbers ([2, 5]: 1 and 6 always come with them; none: just those two); missing: what the song lacks, in words (['a strum', 'a tempo'])
@@ -49,4 +54,4 @@ function practicePrompt({ title = '', artist = '', instrument = '', text = '', c
   return out;
 }
 
-module.exports = { AI_PROMPT, AI_PRACTICE_PROMPT, AI_CHAT_URL, practicePrompt, choiceLine };
+module.exports = { AI_PROMPT, AI_PRACTICE_PROMPT, AI_CHAT_URL, conversionPrompt, practicePrompt, choiceLine };

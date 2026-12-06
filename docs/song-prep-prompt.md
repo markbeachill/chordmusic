@@ -2,11 +2,11 @@
 
 For a chord sheet from a website (or a song already in ukemusic) that you want to practise, play along to and learn from, not just read. Copy it into an AI chat (Claude, ChatGPT, Gemini…), fill in the first few lines, paste your sheet at the end, and choose from the menu what you want done.
 
-It's in the apps too: **Copy AI prompt: ready to practise** in the desktop app's File → Paste from website (it fills in the song that's open, or the sheet pasted there), and **Edit → Help from an AI chat** in the web player. The text is kept in `src/ai-prompts/ai-practice.txt` (below).
+After adding the song, open **Write → AI Helper** on desktop or **Edit → Help from an AI chat** in the web player. Copy the prompt with the song. The template is in `src/ai-prompts/ai-practice.txt`.
 
 **With the song's other files:** the desktop app's **AI Helper** tab (**Copy the prompt with the song**) and the web player's Edit → Help from an AI chat give the same prompt with the song and its settings (song.ini), notes and practice plan under their own headings, so the AI sees the tempo, key, credits and what you've noted. **Save the song as a zip** / **Download for an AI chat (zip)** makes a zip of the song's folder, for a chat that takes attachments, with **Copy the prompt for the zip** to paste with it. **Bring back the answer** (web player: **Bring back from an AI chat**) takes what the chat returns, as files, a zip, an edit list, or its answer pasted in, and shows what would change, with anything to look at (changed words, a change of key, a different number of bars, notes that would be lost, a plan ukemusic can't run), before you use it.
 
-It goes further than **Copy AI prompt** in File → Paste from website, which only changes the sheet into ukemusic's format. This one also sorts out the timing so playback is right, gives parts consistent names so Learn and the Stage copy work well, suggests strums, and lists what it changed or guessed, so you can check it by playing along.
+Use **Tidy a difficult sheet** in AI Helper if you only need the format fixed. When you ask for timing, AI Helper asks the chat to check a source that gives beats or bars for the relevant passage. A chord sheet without durations can support the chord sequence. Ask the chat to identify any timing it could not verify and give you the exact place to check by ear.
 
 ## How to use it
 

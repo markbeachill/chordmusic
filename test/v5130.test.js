@@ -32,10 +32,10 @@ test('AI Helper: Choose the jobs, no Check by ear box, and a line on what comes 
 
 test('the prompt: 6 is what it changed or guessed, always given with 1', () => {
   const P = ai.AI_PRACTICE_PROMPT;
-  assert.ok(!/check by ear/i.test(P));
+  assert.doesNotMatch(P.split('About me and the song')[0], /check by ear/i);
   assert.ok(P.includes('  6. What you changed or guessed, so I can play it and check'));
   assert.ok(P.includes('(1 and 6 always come with them)'));
-  assert.ok(P.includes("You can't hear the song"));
+  assert.match(P.replace(/\s+/g, ' '), /Only claim you checked a source or analysed a recording if you actually inspected the relevant passage/);
   assert.ok(P.split('\n').every((l) => l.length <= 74));
   assert.strictEqual(ai.choiceLine([2, 5]), '1 2 5 6');
   assert.strictEqual(ai.choiceLine([]), '1 6', 'nothing ticked: format and the list, not the menu again');

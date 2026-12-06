@@ -818,6 +818,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
     <p class="note">Copy the song on the website (from the title to the last chord), then paste it below. Chords on their own line above the words are moved into the words.</p>
     <div class="row"><label for="pasteText">The chord sheet</label><textarea id="pasteText" rows="10" spellcheck="false" placeholder="Paste here"></textarea></div>
     <div class="row"><label for="pasteTitle">Title</label><input id="pasteTitle" autocomplete="off"></div>
+    <p class="note">After adding the song, try <b>AI Helper</b> under <b>Edit</b> to fill in chord lengths, tempo and strum. If it is hidden, turn on <b>Show all features</b> in Settings.</p>
     <p id="pasteSongError" class="form-error"></p>
     <div class="dialog-actions"><button id="pasteSongCancel" class="btn" type="button">Cancel</button><button class="btn primary" type="submit">Add the song</button></div>
   </form>
@@ -1403,7 +1404,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const song = { ...(read.settings && read.settings.song) };
     $('pasteSongDialog').close();
     delete $('pasteTitle').dataset.typed;
-    await createSong(title, read.text, { ...(read.settings || {}), song: { tempo: 100, beats_per_bar: 4, ...song, instrument: myInstrument() } }, read.notes || '');
+    await createSong(title, read.text, { ...(read.settings || {}), song: { ...song, instrument: myInstrument() } }, read.notes || '');
   });
   $('newSongForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -2152,7 +2153,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     button.textContent = done ? 'Copied ✓' : 'Couldn’t copy';
     setTimeout(() => { button.textContent = label; }, 2200);
   }
-  $('aiPromptBtn').addEventListener('click', (e) => copyPrompt(e.currentTarget, U.aiPrompt, 'Copy prompt: tidy a sheet'));
+  $('aiPromptBtn').addEventListener('click', (e) => copyPrompt(e.currentTarget, U.aiConversionPrompt(editorText()), 'Copy prompt: tidy a sheet'));
   // 4.99.24: the song for an AI chat, with its settings, notes and plan (src/ai-bundle.js)
   function aiSong() {
     const song = view.song || {};

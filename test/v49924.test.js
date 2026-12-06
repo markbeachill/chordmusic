@@ -56,7 +56,7 @@ const SONG = {
 
   await t('the desktop app (5.13: the AI Helper tab) and the web player (Edit → Help from an AI chat) have it', () => {
     const html = read('index.html');
-    assert.ok(html.includes('window.ukemusic.aiBundle.text(await aiHelperSong())') && html.includes('window.ukemusic.saveAiZip({'));
+    assert.ok(html.includes('window.ukemusic.aiBundle.text(song)') && html.includes('window.ukemusic.saveAiZip({'));
     assert.match(read('main.js'), /handle\('song:aiZip'/);
     assert.match(read('src/preload.js'), /aiBundle: require\('\.\/ai-bundle'\)/);
     const web = read('web/app.html');

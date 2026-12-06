@@ -54,7 +54,7 @@ test('5.2.1: the apps offer ready to practise before tidying a sheet', () => {
   const app = read('web/app.html');
   assert.ok(app.indexOf('id="aiPracticeBtn"') < app.indexOf('id="aiPromptBtn"'));
   const html = read('index.html');
-  assert.ok(html.indexOf('id="convertAiPractice"') < html.indexOf('id="convertAiPrompt"'));
+  assert.ok(html.indexOf('id="aiHelperCopy"') < html.indexOf('id="aiHelperTidyPrompt"'));
   assert.match(read('web/features.js'), /AI prompts to fill in the bars, strum and tempo a chord sheet leaves out/);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'docs', 'explanation', 'the-chord-sheet-gap.md')));
 });

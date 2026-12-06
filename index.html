@@ -3644,6 +3644,12 @@
                 <li>Copy the chat's answer (or save the files it gives back).</li>
                 <li><button id="aiHelperBack" type="button">Bring back the answer…</button> It shows what would change before anything does.</li>
               </ol>
+              <details class="details-hint">
+                <summary>Tidy a difficult sheet</summary>
+                <p>If the chords lost their places in a PDF or scan, ask the chat to put the current sheet into ChordMusic format.</p>
+                <button id="aiHelperTidyPrompt" data-feature="aiHelper" type="button">Copy tidy prompt with the song</button>
+              </details>
+              <p id="aiHelperSaveFirst" class="details-hint" hidden>You can copy the prompt now. Save the song before bringing back the answer or making a zip.</p>
               <p id="aiHelperStatus" class="details-hint" role="status"></p>
             </div>
             <div id="linksPane" class="details-pane links-pane" hidden>
@@ -4323,12 +4329,9 @@
           </div>
         </div>
         <p id="convertReport" class="dialog-note"></p>
-        <p class="dialog-note" id="convertAiNote">Help from an AI chat (Claude, ChatGPT, Gemini…): copy a prompt, <a href="https://claude.ai/new" target="_blank" rel="noopener" id="convertAiOpen" title="Opens Claude in your browser; any AI chat will do">open an AI chat</a>, paste the prompt with the chord sheet, then paste its answer here. Most sheets leave out how long each chord lasts, the strum and the tempo: <b>Ready to practise</b> fills them in, names the parts, and lists what it changed or guessed (for you to check by playing along) and how to practise it; with a song open and nothing pasted here, it takes that song. <b>Copy AI prompt</b> only tidies a sheet that won't paste cleanly (a PDF, a scan, the timing written in words) into ChordMusic's format. Check the timing when you play it.</p>
+        <p class="dialog-note" id="convertAiNote">Once the song is formatted, try <b>AI Helper</b> on the <b>Write</b> tab to fill in chord lengths, tempo and strum. If it is hidden, turn on <b>Show all features</b> in Settings.</p>
         <div class="dialog-actions">
-          <div class="ai-buttons" style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="convertAiPractice" type="button" title="Copy a prompt that gets the song ready to practise, play along with and learn: the timing, the parts, strums, what it changed or guessed (with the sheet pasted here, or the song that's open)">Copy AI prompt: ready to practise</button>
-          <button id="convertAiPrompt" type="button" title="Copy a prompt that tells an AI chat ChordMusic's song format, to tidy a difficult chord sheet">Copy AI prompt</button>
-          </div>
+          <span></span>
           <div class="right">
             <button id="convertCancel" type="button">Cancel</button>
             <button id="convertInsert" type="button">Insert at cursor</button>
@@ -8958,32 +8961,6 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
 
         // No song open (from Your songs): the paste becomes a new song; otherwise into this one
         document.getElementById('pasteSheetButton').addEventListener('click', () => (state.song ? pasteChordSheet() : pasteNewSong()));
-        // 4.42: the AI prompt (src/ai-prompt.js, the same as the website's)
-        document.getElementById('convertAiPrompt').addEventListener('click', async (event) => {
-          const button = event.currentTarget;
-          let done = window.ukemusic.copyText(window.ukemusic.aiPrompt);
-          if (!done) { try { await navigator.clipboard.writeText(window.ukemusic.aiPrompt); done = true; } catch (_e) { /* no clipboard */ } }
-          button.textContent = done ? 'Copied ✓' : 'Couldn\'t copy';
-          setTimeout(() => { button.textContent = 'Copy AI prompt'; }, 2200);
-        });
-        // 4.56: the practice prompt, with the sheet pasted here (or the open song) already in it
-        document.getElementById('convertAiPractice').addEventListener('click', async (event) => {
-          const button = event.currentTarget;
-          const pasted = document.getElementById('convertInput').value;
-          const cfg = state.song ? effectiveConfig() : state.config;
-          const inst = cfg?.song?.instrument || 'soprano';
-          const prompt = window.ukemusic.aiPracticePrompt({
-            title: state.song?.title || '',
-            artist: state.song ? (cfg?.song?.artist || '') : '',
-            instrument: window.ukemusic.aiBundle.instrumentLabel(inst),
-            text: pasted.trim() ? pasted : (state.song ? getEditorValue() : '')
-          });
-          let done = window.ukemusic.copyText(prompt);
-          if (!done) { try { await navigator.clipboard.writeText(prompt); done = true; } catch (_e) { /* no clipboard */ } }
-          button.textContent = done ? 'Copied ✓' : 'Couldn\'t copy';
-          setTimeout(() => { button.textContent = 'Copy AI prompt: ready to practise'; }, 2200);
-        });
-
         warningLabel.addEventListener('click', () => {
           if (warningLabel.classList.contains('clickable')) convertCurrentSong();
         });
@@ -16768,8 +16745,8 @@ function showTab(tab) {
           useScratchDocument(wrapped.text, { suggestedTitle: (result.chordPro && result.meta?.title) || '', markSaved: false });
           if (result.chordPro) await applyImportedMeta(result.meta, result.kept, result.notes);
           setNotice(result.chordPro
-            ? 'ChordPro song converted. Click Save to keep it as a new song.'
-            : `Chord sheet converted.${reportEstimated(result.report.estimated, wrapped.offset)} Click Save to keep it as a new song.`);
+            ? 'ChordPro song converted. Try AI Helper on Write, or save the song.'
+            : `Chord sheet converted.${reportEstimated(result.report.estimated, wrapped.offset)} Try AI Helper on Write, or save the song.`);
         }
 
         // File → Close: put the song away and go back to the library
@@ -17664,17 +17641,19 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
         document.getElementById('exportNowButton').addEventListener('click', () => openExportDialog());
         // 4.99.24: the song for an AI chat (src/ai-bundle.js): the prompt with the song and its other files
         async function aiBundleSong() {
+          const song = state.song;
+          const imported = state.pendingImport;
           const cfg = effectiveConfig();
           const inst = cfg?.song?.instrument || 'soprano';
           return {
-            title: state.song.title,
-            folder: String(state.song.folder || '').split(/[\\/]/).pop(),
-            fileName: String(state.song.songFile || '').split(/[\\/]/).pop(),
+            title: song?.title || state.suggestedTitle || '',
+            folder: String(song?.folder || '').split(/[\\/]/).pop(),
+            fileName: String(song?.songFile || '').split(/[\\/]/).pop(),
             text: getEditorValue(),
-            settings: state.songSettings || {},
-            notes: state.notes || '',
+            settings: state.songSettings || (imported ? { song: imported.settings, ...imported.extra } : {}),
+            notes: state.notes || imported?.notes || '',
             plan: await loadPlanText(),
-            artist: cfg?.song?.artist || '',
+            artist: imported?.settings?.artist || cfg?.song?.artist || '',
             arrangement: { instrument: inst, capo: songCapo(cfg), soundingKey: keyAfter(state.transpose + (songInstrument(cfg).soundShift || 0))?.name }
           };
         }
@@ -17754,6 +17733,7 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
         function renderAiHelper() {
           const list = document.getElementById('aiHelperMissing');
           const gaps = window.ukemusic.aiHelper.missing(getEditorValue());
+          document.getElementById('aiHelperSaveFirst').hidden = Boolean(state.song);
           const rows = [
             ['strum', 'The strum', ''],
             ['tempo', 'The tempo', ''],
@@ -17777,10 +17757,13 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
         }
         document.getElementById('aiHelperCopy').addEventListener('click', async (event) => {
           const button = event.currentTarget;
-          if (!state.song) { setStatusMessage('Open a song first.'); return; }
-          const text = window.ukemusic.aiBundle.text(await aiHelperSong());
-          let done = window.ukemusic.copyText(text);
-          if (!done) { try { await navigator.clipboard.writeText(text); done = true; } catch (_e) { /* no clipboard */ } }
+          const song = await aiHelperSong();
+          if (!song.text.trim()) {
+            document.getElementById('aiHelperStatus').textContent = 'Add a chord sheet first.';
+            return;
+          }
+          const text = window.ukemusic.aiBundle.text(song);
+          const done = await copyAiText(text);
           button.textContent = done ? 'Copied ✓' : 'Couldn\'t copy';
           document.getElementById('aiHelperStatus').textContent = done ? 'Copied: now open an AI chat and paste it in.' : 'Couldn\'t copy to the clipboard.';
           setTimeout(() => { button.textContent = 'Copy the prompt with the song'; }, 2200);
@@ -17803,10 +17786,18 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
           setTimeout(() => { button.textContent = 'Copy the prompt for the zip'; }, 2200);
         });
         async function copyAiText(text) {
-          let done = window.ukemusic.copyText(text);
+          let done = false;
+          try { done = await window.ukemusic.copyText(text); } catch (_error) { /* try the browser clipboard */ }
           if (!done) { try { await navigator.clipboard.writeText(text); done = true; } catch (_e) { /* no clipboard */ } }
           return done;
         }
+        document.getElementById('aiHelperTidyPrompt').addEventListener('click', async (event) => {
+          const button = event.currentTarget;
+          const text = window.ukemusic.aiConversionPrompt(getEditorValue());
+          const done = await copyAiText(text);
+          button.textContent = done ? 'Copied' : 'Could not copy';
+          setTimeout(() => { button.textContent = 'Copy tidy prompt with the song'; }, 2200);
+        });
         document.getElementById('aiHelperBack').addEventListener('click', openAiReview);
 
         // ── View tab: how the song looks ──

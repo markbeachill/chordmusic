@@ -75,12 +75,12 @@ test('the AI prompt describes the format the app reads', () => {
   assert.deepStrictEqual(warnings, []);
 });
 
-test('Copy AI prompt in Paste from website uses the app’s shared prompt', () => {
+test('the tidy prompt is available in AI Helper and uses the shared prompt', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  assert.ok(html.includes('id="convertAiPrompt"') && html.includes('window.ukemusic.copyText(window.ukemusic.aiPrompt)'));
+  assert.ok(html.includes('id="aiHelperTidyPrompt"') && html.includes('window.ukemusic.aiConversionPrompt(getEditorValue())'));
   const preload = fs.readFileSync(path.join(ROOT, 'src', 'preload.js'), 'utf8');
-  assert.ok(preload.includes("aiPrompt: require('./ai-prompt').AI_PROMPT") && preload.includes('copyText: (text)'));
-  assert.ok(fs.readFileSync(path.join(ROOT, 'WRITING.md'), 'utf8').includes('**Copy AI prompt**'));
+  assert.ok(preload.includes("aiConversionPrompt: require('./ai-prompt').conversionPrompt") && preload.includes('copyText: (text)'));
+  assert.ok(fs.readFileSync(path.join(ROOT, 'WRITING.md'), 'utf8').includes('**Tidy a difficult sheet**'));
 });
 
 test('a setlist with long names stays in its column', () => {

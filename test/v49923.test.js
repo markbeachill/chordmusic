@@ -9,9 +9,9 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').repla
 const P = ai.AI_PRACTICE_PROMPT;
 const flat = P.replace(/\s+/g, ' ');
 
-assert.ok(flat.includes("You can't hear the recording, so don't call a timing or a tempo \"as on the recording\" unless you're sure of it."));
-assert.ok(flat.includes('Say where each change comes from: the sheet itself, what you know of the song, or a guess.'));
-assert.ok(flat.includes("Keep the sheet's lengths and where its chords fall unless you're confident they're wrong"));
+assert.ok(flat.includes('Only claim you checked a source or analysed a recording if you actually inspected the relevant passage.'));
+assert.ok(flat.includes('Say what supports each change: the sheet, a source, or an inference.'));
+assert.ok(flat.includes("Keep the sheet's lengths and where its chords fall unless the evidence supports a change"));
 assert.ok(flat.includes('a chord summary or a second version of the ending at the end of the sheet would be played too'));
 assert.ok(flat.includes("saying if it's your estimate; keep it apart from the slower tempo to practise at"));
 assert.ok(flat.includes('what it rests on (the sheet, what you know of the song, or a guess)'));

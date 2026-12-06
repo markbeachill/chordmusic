@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.16.2 · Minor updates: copy the AI request with the song
+*6 Dec 2026*
+
+- Paste from a website formats the song and points you to AI Helper for timing and strum. AI Helper copies the prompt and the song together, including a new song you have not saved yet.
+- A pasted sheet keeps its original timing choices, so AI Helper can spot missing tempo and time.
+- AI Helper asks for timing evidence before changing chord lengths and identifies proposals and unchecked passages.
+
 ## v5.16.1 · Minor updates: a tidier public-domain song list
 *6 Dec 2026*
 

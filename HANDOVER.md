@@ -1,6 +1,6 @@
 # ukemusic — AI Context Handover Document
 
-**Version:** 5.16.1
+**Version:** 5.16.2
 **Date:** 2026-12-06
 **Purpose:** Complete project context for continuing development in a new AI session
 
@@ -958,6 +958,7 @@ Full description: **INSTRUMENTS.md** (users and developers).
 | 5.13.4 | Keep Close in the header of long reference dialogs. The website header stays at the top on all informational pages and gallery sheets. The mobile menu uses details, and page introductions link to their sections. test/v5134.test.js. |
 | 5.13.5 | Written key and Suggest on the desktop Song tab, per-song common diagrams, song drills beside the plan in both apps, clearer Picking and Learn, Adding songs walkthrough and guide sidebars. test/v5135.test.js. |
 | 5.13.6 | Setup mic on My Practice home in both apps. Desktop Guide and website links, darker ribbon captions, compact Undo and Redo and AI Helper on Write. The writing guides explain bringing back replies, and changelog entries carry dates. test/v5136.test.js. |
+| 5.16.2 | 2026-12-06 | Paste formatting points to AI Helper. Native clipboard write verifies its payload, and the tidy prompt includes the chart. test/v5162.test.js. |
 | 5.16.1 | 2026-12-06 | Public-domain song copies in the More menu on desktop and web. Removed the whole-library copy controls. test/v5161.test.js. |
 | 5.16.0 | 2026-12-06 | Default instrument setup, returning web edition links, separate web setup preferences, public-domain library and copies, blue branding and icon. test/v5160.test.js. |
 | 5.15.0 | 2026-12-06 | ChordMusic branding and separate desktop profile, new site and release addresses, documented configuration for forks. |

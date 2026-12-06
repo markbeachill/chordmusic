@@ -269,8 +269,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
   pickSheet: require('./pick-sheet'),
   pickSong: require('./pick-song'),
   // 4.42: the prompt for tidying a chord sheet with an AI chat (also on the website), and a copy
-  aiPrompt: require('./ai-prompt').AI_PROMPT,
-  aiPracticePrompt: (details) => require('./ai-prompt').practicePrompt(details),
+  aiConversionPrompt: require('./ai-prompt').conversionPrompt,
   aiChatUrl: require('./ai-prompt').AI_CHAT_URL,
   // 4.99.24: the song for an AI chat: the prompt with the song and its song.ini, notes and practice plan
   editions: require('./editions'),
@@ -278,9 +277,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
   aiReview: require('./ai-review'),   // 4.99.25: bring back what the chat returned, checked
   aiHelper: require('./ai-helper'),   // 5.7: what a song lacks for the AI Helper (strum, tempo, time, chord lengths)
   saveAiZip: (payload) => ipcRenderer.invoke('song:aiZip', payload),
-  copyText: (text) => {
-    try { require('electron').clipboard.writeText(String(text)); return true; } catch (_e) { return false; }
-  },
+  copyText: (text) => ipcRenderer.invoke('clipboard:copyText', text),
   renderLyricsText: (irNodes, options) => lyrics.renderLyricsText(irNodes, options),
   renderLyricsHtml: (irNodes, options) => lyrics.renderLyricsHtml(irNodes, options),
   lyricsCss: () => lyrics.LYRICS_CSS,
