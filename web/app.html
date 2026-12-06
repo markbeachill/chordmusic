@@ -229,7 +229,12 @@ button { cursor: pointer; }
 .check-row input { margin-top: 3px; }
 .song-row .changed { color: var(--accent); font-weight: 600; }
 /* 4.69: your songs, then the built-in ones */
-.song-copy { flex: none; }
+.song-actions { display: flex; align-items: center; gap: 6px; margin-right: 12px; }
+.song-actions .song-practise { margin-right: 0; }
+.song-more { border: 0; background: transparent; color: var(--ink); min-width: 36px; min-height: 36px; border-radius: 8px; font-weight: 700; }
+.song-more:hover { background: var(--accent-soft); }
+#publicSongActions { position: fixed; inset: auto; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+#publicSongCopy { white-space: nowrap; }
 .group-head { display: flex; align-items: baseline; gap: 8px; padding: 14px 16px 6px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); }
 .group-head:first-child { border-top: 0; }
 .group-head span { font-weight: 600; letter-spacing: 0; }
@@ -612,6 +617,9 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
       </details>
       <input id="search" class="search" type="search" placeholder="Find a song, artist, tag or key…" autocomplete="off" aria-label="Find a song">
       <div id="songList" class="songs"><div class="empty">Loading your songs…</div></div>
+      <div id="publicSongActions" popover aria-label="Public-domain song actions">
+        <button id="publicSongCopy" class="btn" type="button">Copy to my library</button>
+      </div>
       <p class="note">The songs here stay on this device: <strong>Back up all songs</strong> now and then, and keep the file somewhere safe. To take songs you've changed here back to the desktop app, open the backup there with <strong>Phone and tablet → Bring in songs from the web player</strong>.</p>
       <p class="note"><button id="aboutBtn" class="link-button" type="button">About ChordMusic and thanks</button></p>
       <p class="note">On iPhone and iPad, Safari's Share button → <strong>Add to Home Screen</strong> gives ChordMusic its own icon, and then it works without a connection. Its songs are separate from Safari's, so bring your songs in from the icon. On Android, Chrome's menu → <strong>Install app</strong>. Key, capo, instrument and tempo changes are kept on each device.<span id="phoneHelp" hidden> <a href="../phone.html">More about using ChordMusic on a phone or tablet</a>.</span></p>
@@ -1244,7 +1252,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
           <span class="t">${esc(s.title)}${origin}</span>
           <span class="a">${esc([s.settings?.song?.artist, s.settings?.song?.year].filter(Boolean).join(', ') || ' ')}${s.edited && !s.from ? '<span class="changed" title="Changed on this device since it last came from the desktop app (Back up all songs takes it there)"> · changed here</span>' : ''}${ownName ? `<span class="inst" title="This song has an instrument of its own"> · ${esc(ownName)}</span>` : ''}</span>
           <span class="k">${k ? esc(U.keys.describe(k)) : ''}</span>
-        </button><button class="song-practise" type="button" data-id="${esc(s.id)}" title="Practise ${esc(s.title)} in My Practice: its shapes, its hardest changes, its strum, then the song" aria-label="Practise ${esc(s.title)}">Practise</button>${s.builtIn ? `<button class="song-copy btn" data-feature="publicSongs" type="button" data-id="${esc(s.id)}" aria-label="Copy ${esc(s.title)} to my library">Copy</button>` : ''}</div>`;
+        </button><div class="song-actions"><button class="song-practise" type="button" data-id="${esc(s.id)}" title="Practise ${esc(s.title)} in My Practice: its shapes, its hardest changes, its strum, then the song" aria-label="Practise ${esc(s.title)}">Practise</button>${s.builtIn ? `<button class="song-more" data-feature="publicSongs" type="button" data-id="${esc(s.id)}" aria-controls="publicSongActions" aria-label="More actions for ${esc(s.title)}" title="More actions">&#8230;</button>` : ''}</div></div>`;
   }
   // 5.0 (UI review D5): "New here? Open Amazing Grace and press Play.", until a song has been played
   // or the ✕ is tapped (on this device)
@@ -1271,37 +1279,58 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const parts = [];
     if (!mine.length && !q) parts.push('<div class="empty small">No songs of your own yet. Copy a chord sheet on a website and use <strong>Paste from a website</strong>, bring files in with <strong>Add songs from files…</strong>, or write one with <strong>New song</strong>.</div>');
     if (mineShown.length) parts.push(`<div class="group-head">Your songs <span>${mine.length}</span></div>${mineShown.map(songRow).join('')}`);
-    if (builtShown.length) parts.push(`<div class="group-head">Public-domain songs <span>${built.length}</span><button id="copyAllPublic" data-feature="publicSongs" class="link-button" type="button">Copy the whole library</button><button id="hideBuiltIn" class="link-button" type="button">Hide</button></div>${builtShown.map(songRow).join('')}`);
+    if (builtShown.length) parts.push(`<div class="group-head">Public-domain songs <span>${built.length}</span><button id="hideBuiltIn" class="link-button" type="button">Hide</button></div>${builtShown.map(songRow).join('')}`);
     if (q && !mineShown.length && !builtShown.length) parts.push('<div class="empty">No songs match.</div>');
     if (!showBuiltIn && builtins.size) parts.push(`<div class="group-foot"><button id="showBuiltIn" class="link-button" type="button">Show the ${builtins.size} public-domain songs</button></div>`);
     $('songList').innerHTML = parts.join('') || '<div class="empty">Loading the songs…</div>';
     for (const row of $('songList').querySelectorAll('.song-row')) row.addEventListener('click', () => openSong(row.dataset.id));
     // 5.6: Practise: the song into My Practice (its steps, on the Songs tab)
     for (const b of $('songList').querySelectorAll('.song-practise')) b.addEventListener('click', () => { openSong(b.dataset.id); if (view.song?.id === b.dataset.id) practiseSongPlan(); });
-    for (const button of $('songList').querySelectorAll('.song-copy')) button.addEventListener('click', () => copyPublicSongs(button.dataset.id));
-    $('copyAllPublic')?.addEventListener('click', () => copyPublicSongs());
     const hide = $('hideBuiltIn'); if (hide) hide.addEventListener('click', () => setShowBuiltIn(false));
     const show = $('showBuiltIn'); if (show) show.addEventListener('click', () => setShowBuiltIn(true));
     try { renderSetlists(); } catch (_e) { /* not set up yet: it draws itself when it is */ }
   }
-  let copyingPublicSongs = false;
-  async function copyPublicSongs(id) {
-    if (copyingPublicSongs) return;
-    copyingPublicSongs = true;
-    let copied = 0, skipped = 0, failed = 0;
+  const publicSongActions = $('publicSongActions');
+  const publicSongCopy = $('publicSongCopy');
+  let publicSongTrigger = null;
+  let copyingPublicSong = false;
+  $('songList').addEventListener('click', (event) => {
+    const trigger = event.target.closest('.song-more');
+    if (!trigger) return;
+    if (publicSongActions.matches(':popover-open')) publicSongActions.hidePopover();
+    publicSongTrigger = trigger;
+    publicSongActions.showPopover({ source: trigger });
+    const anchor = trigger.getBoundingClientRect();
+    const { width, height } = publicSongActions.getBoundingClientRect();
+    publicSongActions.style.left = `${Math.max(8, anchor.right - width)}px`;
+    publicSongActions.style.top = `${anchor.bottom + height + 12 <= window.innerHeight ? anchor.bottom + 4 : Math.max(8, anchor.top - height - 4)}px`;
+    publicSongCopy.focus();
+  });
+  publicSongActions.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    publicSongActions.hidePopover();
+    publicSongTrigger?.focus();
+  });
+  publicSongCopy.addEventListener('click', async () => {
+    publicSongActions.hidePopover();
+    publicSongTrigger?.focus();
+    const original = builtins.get(publicSongTrigger?.dataset.id);
+    if (!original || copyingPublicSong) return;
+    if ([...songs.values()].some((song) => sameTitle(song, original))) { toast('This song is already in your library.'); return; }
+    copyingPublicSong = true;
+    const copy = { ...clean(original), id: uniqueId(original.title), from: 'public-domain' };
     try {
-      const selected = id ? [builtins.get(id)].filter(Boolean) : [...builtins.values()];
-      for (const original of selected) {
-        if ([...songs.values()].some((song) => sameTitle(song, original))) { skipped += 1; continue; }
-        const copy = { ...clean(original), id: uniqueId(original.title), from: 'public-domain' };
-        if (await store.save(copy, { edited: true })) copied += 1;
-        else { songs.delete(copy.id); failed += 1; }
+      if (!await store.save(copy, { edited: true })) {
+        songs.delete(copy.id);
+        toast('The song could not be saved.');
+        return;
       }
       renderLibrary();
-      toast(`Copied ${copied} ${copied === 1 ? 'song' : 'songs'} to your library.` +
-        (skipped ? ` ${skipped} already there.` : '') + (failed ? ` ${failed} could not be saved.` : ''));
-    } finally { copyingPublicSongs = false; }
-  }
+      $('songList').querySelector(`.song-row[data-id="${CSS.escape(copy.id)}"]`)?.focus();
+      toast(`Copied ${copy.title} to your library.`);
+    } finally { copyingPublicSong = false; }
+  });
   function setShowBuiltIn(on) { showBuiltIn = on; local.set('showBuiltIn', on); renderLibrary(); }
   $('search').addEventListener('input', renderLibrary);
   // the songs as listed (sorted, and found by the search box): the Session screen goes through them

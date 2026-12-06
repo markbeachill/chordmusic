@@ -17,5 +17,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --omit=dev --ignore-scripts
+      - if: runner.os != 'Windows'
+        run: npm ci --omit=dev --ignore-scripts
+      - if: runner.os == 'Windows'
+        run: npm ci
       - run: npm test
+      - name: Launch ChordMusic and open a song
+        if: runner.os == 'Windows'
+        run: npm run test:desktop

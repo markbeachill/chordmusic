@@ -4,7 +4,7 @@ How to use ChordMusic's web player on an iPhone, iPad or Android phone or tablet
 
 **The guides:** [the user guide](user-guide.md) (the desktop app) · this guide, for phones and tablets · [How to write songs](../WRITING.md) (everything you can type in a song) · [ChordMusic and ChordPro](../CHORDPRO.md)
 
-Choose your default guitar, high-G ukulele, low-G ukulele or baritone when you first open the player. An edition link offers to switch the setup you already use. On **Songs**, choose **Copy** beside a public-domain song or **Copy the whole library** to add the collection to Your songs.
+Choose your default guitar, high-G ukulele, low-G ukulele or baritone when you first open the player. An edition link offers to switch the setup you already use. On **Songs**, open a public-domain song’s **More** menu and choose **Copy to my library** to add that song to Your songs.
 
 ## Putting it on your Home Screen
 

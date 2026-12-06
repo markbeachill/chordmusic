@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.16.1 · Minor updates: a tidier public-domain song list
+*6 Dec 2026*
+
+- Copy an individual public-domain song from its More menu. The title and practice controls stay in one row on the web. The whole-library copy button has been removed from both apps.
+- The desktop and website use a simpler guitar silhouette that is clearer at small sizes.
+
 ## v5.16.0 · Choose your instrument and start with public-domain songs
 *6 Dec 2026*
 

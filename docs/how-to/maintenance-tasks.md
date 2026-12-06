@@ -89,6 +89,12 @@ It runs every file in `test/` (the list is the `test` script in `package.json`).
 
 If one fails, the line starting `✗` names the test, and the lines after it say what was expected and what came out.
 
+### Desktop startup test
+
+Run `npm ci` and then `npm run test:desktop` from a normal Windows terminal. The Tests workflow runs this on its Windows runner too. It opens ChordMusic with a temporary settings profile, chooses baritone ukulele, opens a public-domain song, and checks that a chord diagram renders. The test can run without a debugging socket or Playwright. To use another Electron runtime, set `UKEMUSIC_ELECTRON` to the path to its `electron.exe`.
+
+For screenshots and a wider tour of the app, use the UI review below.
+
 ## Build the web player
 
 ```

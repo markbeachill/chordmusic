@@ -4235,7 +4235,7 @@
           <button id="libNew" class="library-new" type="button" aria-haspopup="dialog" title="Add a song: paste one from a website, write your own, or import a file"><span data-icon="plus" aria-hidden="true"></span>New song</button>
         </div>
         <p id="libFirstHint" class="lib-first-hint" hidden><span>New here? Open <button id="libFirstSong" class="lib-first-song" type="button">Amazing Grace</button> and press <b>Play</b>.</span><button id="libFirstClose" class="lib-first-close" type="button" title="Don't show this again" aria-label="Don't show this again">✕</button></p>
-        <p class="library-about"><button id="libOpenPublic" data-feature="publicSongs" class="link-button" type="button">Public-domain songs</button> <button id="libCopyPublic" data-feature="publicSongs" class="link-button" type="button">Copy the whole public-domain library…</button></p>
+        <p class="library-about"><button id="libOpenPublic" data-feature="publicSongs" class="link-button" type="button">Public-domain songs</button></p>
         <div class="library-tabs" role="tablist">
           <button id="libTabSongs" class="library-tab active" type="button" role="tab">Songs</button>
           <button id="libTabSetlists" data-feature="setlists" class="library-tab" type="button" role="tab">Setlists</button>
@@ -15784,7 +15784,6 @@ function showTab(tab) {
         }
         const publicError = (err) => showToast("Could not open or copy the public-domain songs", { detail: err.message, error: true });
         document.getElementById("libOpenPublic").addEventListener("click", () => openPublicLibrary().catch(publicError));
-        document.getElementById("libCopyPublic").addEventListener("click", () => copyPublicSongs().catch(publicError));
         async function forgetLibrary(folder) {
           state.config.library.libraries = window.ukemusic.libraryList.format(libraryPaths().filter((p) => p !== folder));
           await persistConfig();

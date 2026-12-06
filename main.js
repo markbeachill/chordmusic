@@ -811,11 +811,12 @@ function registerIpc() {
       fs.mkdirSync(folder, { recursive: true });
       publicSongs.copyPublicSongs(getBundledResourcePath(publicSongs.sourcePath), folder);
       libraries.writeInfo(folder, { name: publicSongs.name, licence: 'Public domain',
-        description: 'Songs to play straight away. Copy a song or the whole collection to your own library.' });
+        description: 'Songs to play straight away. Use the More menu to copy a song to your own library.' });
     }
     return folder;
   });
   handle('songs:copyPublic', (_event, { folder, title } = {}) => {
+    if (typeof title !== 'string' || !title.trim()) throw new Error('Choose a public-domain song to copy.');
     if (!folder || path.resolve(folder).toLowerCase() === path.resolve(publicLibrary()).toLowerCase()) {
       throw new Error('Choose your own songs folder for the copies.');
     }
