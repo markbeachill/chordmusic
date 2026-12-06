@@ -12,8 +12,9 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').repla
 test('the starter library ships only shareable charts and copies them without overwriting', () => {
   const list = listPublicSongs(root);
   assert.ok(list.length >= 16);
-  const packaged = require('../electron-builder.config').extraResources.filter((r) => r.to.startsWith(sourcePath + '/'));
-  assert.equal(packaged.length, list.length);
+  const packaged = require('../electron-builder.config').extraResources.find((r) => r.to === sourcePath);
+  assert.deepEqual([...new Set(packaged.filter.map((entry) => entry.split('/')[0]))],
+    list.map((entry) => path.basename(entry.folder)));
   const target = fs.mkdtempSync(path.join(os.tmpdir(), 'chordmusic-public-'));
   try {
     const chosen = list.find((s) => s.title === 'Danny Boy');
