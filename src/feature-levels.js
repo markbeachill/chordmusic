@@ -28,6 +28,7 @@
     { id: 'formatWords', app: 'desktop', where: 'Write', name: 'Bold, italic, underline', level: 'all' },
     { id: 'writeCheck', app: 'desktop', where: 'Write', name: 'Key and patterns: guess the key, chord patterns', level: 'all' },
     { id: 'writeEdit', app: 'desktop', where: 'Write', name: 'Undo, Redo', level: 'simple' },
+    { id: 'publicSongs', app: 'both', where: 'Songs', name: 'Open and copy the public-domain songs', level: 'simple' },
     { id: 'edition', app: 'both', where: 'Settings', name: 'Guitar or Ukulele Edition starting setup', level: 'simple' },
     { id: 'userGuide', app: 'desktop', where: 'Songs → Guide', name: 'Open the user guide', level: 'simple' },
     { id: 'micSetup', app: 'both', where: 'My Practice → Setup mic', name: 'Set up and test the microphone', level: 'simple' },

@@ -2,23 +2,23 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ChordMusic">
-<meta name="theme-color" content="#0e6b64">
+<meta name="theme-color" content="#1e50b4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Figtree:wght@400;600;700;800&display=swap">
 <style>
 /* Layout: one-screen app. Library → song (Song · Edit · Info · Notes) with a sticky toolbar and a play band;
-   Practice and the writing guide open over it. Teal is the desktop app's colour; chords are brick red. */
+   Practice and the writing guide open over it. Blue is the desktop app's colour; chords are brick red. */
 [hidden] { display: none !important; }
 :root {
-  --bg: #f4f7f6;
+  --bg: #f3f6fc;
   --surface: #ffffff;
-  --ink: #17221f;
-  --muted: #5f6f6a;
-  --line: #d6e0dd;
-  --accent: #0e6b64;
+  --ink: #172237;
+  --muted: #5a6980;
+  --line: #d5dfef;
+  --accent: #1e50b4;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(14, 107, 100, 0.10);
+  --accent-soft: rgba(30, 80, 180, 0.10);
   --chord: #b22222;
   --section: #1a5276;
   --playing: rgba(250, 204, 21, 0.30);
@@ -31,14 +31,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #101816; --surface: #17211e; --ink: #e5eeeb; --muted: #94a7a1; --line: #2a3834;
-    --accent: #3fb3a6; --accent-ink: #06201c; --accent-soft: rgba(63, 179, 166, 0.14);
+    --bg: #121a2a; --surface: #192338; --ink: #e7eefb; --muted: #a0aec5; --line: #2d3b56;
+    --accent: #8ab4ff; --accent-ink: #0c1d3c; --accent-soft: rgba(138, 180, 255, 0.14);
     --chord: #f08a80; --section: #7cc0ea; --playing: rgba(250, 204, 21, 0.18); --warn: #f0b45a; --danger: #ff8a80; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #101816; --surface: #17211e; --ink: #e5eeeb; --muted: #94a7a1; --line: #2a3834;
-  --accent: #3fb3a6; --accent-ink: #06201c; --accent-soft: rgba(63, 179, 166, 0.14);
+  --bg: #121a2a; --surface: #192338; --ink: #e7eefb; --muted: #a0aec5; --line: #2d3b56;
+  --accent: #8ab4ff; --accent-ink: #0c1d3c; --accent-soft: rgba(138, 180, 255, 0.14);
   --chord: #f08a80; --section: #7cc0ea; --playing: rgba(250, 204, 21, 0.18); --warn: #f0b45a; --danger: #ff8a80; color-scheme: dark;
 }
 html, body { height: 100%; }
@@ -229,6 +229,7 @@ button { cursor: pointer; }
 .check-row input { margin-top: 3px; }
 .song-row .changed { color: var(--accent); font-weight: 600; }
 /* 4.69: your songs, then the built-in ones */
+.song-copy { flex: none; }
 .group-head { display: flex; align-items: baseline; gap: 8px; padding: 14px 16px 6px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); }
 .group-head:first-child { border-top: 0; }
 .group-head span { font-weight: 600; letter-spacing: 0; }
@@ -415,7 +416,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 .learn-info .route .step { border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; display: inline-grid; line-height: 1.3; }
 .learn-info .route small { color: var(--muted); font-style: italic; }
 .learn-info .part { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
-.learn-info .part .letter { display: inline-block; min-width: 24px; text-align: center; background: #0e6b64; color: #fff; border-radius: 6px; margin-right: 6px; font-weight: 800; }
+.learn-info .part .letter { display: inline-block; min-width: 24px; text-align: center; background: #1e50b4; color: #fff; border-radius: 6px; margin-right: 6px; font-weight: 800; }
 .learn-info .part .lines { font: 700 16px Georgia, serif; margin: 4px 0; }
 .learn-info .part .muted, .learn-info .muted { color: var(--muted); font-size: 13.5px; }
 .learn-info .circle svg { width: min(420px, 100%); height: auto; display: block; margin: 0 auto 10px; }
@@ -558,7 +559,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <!-- Library -->
   <section id="libraryView">
     <header class="bar"><div class="bar-row gutter">
-      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="15.5" r="4.5"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><path d="M11.7 12.3 19 5"/><path d="m17.5 3.5 3 3"/></svg><span class="brand-name">ChordMusic</span></div>
+      <div class="brand"><img src="icons/icon-192.png" width="26" height="26" alt=""><span class="brand-name">ChordMusic</span></div>
       <!-- 4.94: the two places: your songs, and My Practice (no song needed) -->
       <nav class="home-tabs" role="tablist" aria-label="ChordMusic"><button id="homeTabSongs" class="home-tab active" type="button" role="tab" aria-selected="true">Songs</button><button id="libPractice" class="home-tab practice-tab" type="button" role="tab" aria-selected="false" title="Warm-ups, chords, strumming, picking, scales and routines: no song needed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="m12 15 5-9"/><path d="M7.5 15h9"/></svg>My Practice</button></nav>
       <span class="spacer"></span>
@@ -577,8 +578,9 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
         <label class="my-instrument" title="Songs without an instrument of their own, new songs and My Practice use it">Your instrument <select id="myInstrument"></select></label>
         </div>
       </div>
-      <div id="instrumentAsk" class="banner" hidden><strong>Welcome to ChordMusic. What do you play?</strong> Choose how to start. You can change your setup in Settings.
+      <div id="instrumentAsk" class="banner" hidden><strong>Welcome to ChordMusic. Choose your default instrument.</strong> New songs and My Practice start with this instrument. You can change it at any time.
         <div id="instrumentAskButtons" class="add-row" style="margin-top:8px"></div><label class="check-row" style="margin-top:6px"><input id="askAllFeatures" type="checkbox"> Show all features: for running a club, Stage copies, the Session screen and more. You can change it any time in Settings.</label></div>
+      <div id="editionOffer" class="banner" data-feature="edition" hidden><strong id="editionOfferLabel"></strong> <span id="editionOfferDetail"></span> <button id="editionUse" class="btn" type="button">Switch setup</button> <button id="editionKeep" class="btn ghost" type="button">Keep my setup</button></div>
       <div id="storeBanner" class="banner" hidden></div>
       <!-- 5.0 (UI review D5): what to do first, until a song has been played (as in the desktop app) -->
       <div id="firstHint" class="banner first-hint" hidden><span>New here? Open <button id="firstHintSong" class="link-button" type="button">Amazing Grace</button> and press <strong>Play</strong>.</span><button id="firstHintClose" class="btn ghost icon" type="button" title="Don't show this again" aria-label="Don't show this again">✕</button></div>
@@ -655,7 +657,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
     </header>
 
     <main id="songPanel" class="panel gutter">
-      <p id="songMeta" class="song-meta"></p><label class="section-jump" data-feature="sectionJump">Jump to section <select id="sectionJump"><option value="">Choose a section</option></select></label><label id="sectionRepeatRow" class="section-repeat" data-feature="sectionJump" hidden title="Play only this section, round and round, until you press Stop"><input id="sectionRepeat" type="checkbox"> Repeat it</label><button id="playHere" class="btn" type="button" hidden>Play from here</button>
+      <p id="songMeta" class="song-meta"></p><p id="tabNotice" class="note" role="status" hidden></p><label class="section-jump" data-feature="sectionJump">Jump to section <select id="sectionJump"><option value="">Choose a section</option></select></label><label id="sectionRepeatRow" class="section-repeat" data-feature="sectionJump" hidden title="Play only this section, round and round, until you press Stop"><input id="sectionRepeat" type="checkbox"> Repeat it</label><button id="playHere" class="btn" type="button" hidden>Play from here</button>
       <div id="sheet" class="sheet"></div>
     </main>
 
@@ -1058,9 +1060,11 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   const U = window.ukemusic;
   const appName = U.editions.BRAND;
   const $ = (id) => document.getElementById(id);
+  const setupKeys = new Set(["instrument", "edition", "lastUkulele", "firstHintDone"]);
+  const storageKey = (key) => (setupKeys.has(key) ? U.project.appId + "." : "ukeweb.") + key;
   const local = {
-    get(key, fallback) { try { const v = localStorage.getItem('ukeweb.' + key); return v === null ? fallback : JSON.parse(v); } catch (_e) { return fallback; } },
-    set(key, value) { try { localStorage.setItem('ukeweb.' + key, JSON.stringify(value)); } catch (_e) { /* not kept */ } }
+    get(key, fallback) { try { const v = localStorage.getItem(storageKey(key)); return v === null ? fallback : JSON.parse(v); } catch (_e) { return fallback; } },
+    set(key, value) { try { localStorage.setItem(storageKey(key), JSON.stringify(value)); } catch (_e) { /* not kept */ } }
   };
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // 4.86: a yes-or-no question in the app's own dialog, the button named for what it does
@@ -1240,7 +1244,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
           <span class="t">${esc(s.title)}${origin}</span>
           <span class="a">${esc([s.settings?.song?.artist, s.settings?.song?.year].filter(Boolean).join(', ') || ' ')}${s.edited && !s.from ? '<span class="changed" title="Changed on this device since it last came from the desktop app (Back up all songs takes it there)"> · changed here</span>' : ''}${ownName ? `<span class="inst" title="This song has an instrument of its own"> · ${esc(ownName)}</span>` : ''}</span>
           <span class="k">${k ? esc(U.keys.describe(k)) : ''}</span>
-        </button><button class="song-practise" type="button" data-id="${esc(s.id)}" title="Practise ${esc(s.title)} in My Practice: its shapes, its hardest changes, its strum, then the song" aria-label="Practise ${esc(s.title)}">Practise</button></div>`;
+        </button><button class="song-practise" type="button" data-id="${esc(s.id)}" title="Practise ${esc(s.title)} in My Practice: its shapes, its hardest changes, its strum, then the song" aria-label="Practise ${esc(s.title)}">Practise</button>${s.builtIn ? `<button class="song-copy btn" data-feature="publicSongs" type="button" data-id="${esc(s.id)}" aria-label="Copy ${esc(s.title)} to my library">Copy</button>` : ''}</div>`;
   }
   // 5.0 (UI review D5): "New here? Open Amazing Grace and press Play.", until a song has been played
   // or the ✕ is tapped (on this device)
@@ -1267,16 +1271,36 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const parts = [];
     if (!mine.length && !q) parts.push('<div class="empty small">No songs of your own yet. Copy a chord sheet on a website and use <strong>Paste from a website</strong>, bring files in with <strong>Add songs from files…</strong>, or write one with <strong>New song</strong>.</div>');
     if (mineShown.length) parts.push(`<div class="group-head">Your songs <span>${mine.length}</span></div>${mineShown.map(songRow).join('')}`);
-    if (builtShown.length) parts.push(`<div class="group-head">Built-in songs <span>${built.length}</span><button id="hideBuiltIn" class="link-button" type="button">Hide</button></div>${builtShown.map(songRow).join('')}`);
+    if (builtShown.length) parts.push(`<div class="group-head">Public-domain songs <span>${built.length}</span><button id="copyAllPublic" data-feature="publicSongs" class="link-button" type="button">Copy the whole library</button><button id="hideBuiltIn" class="link-button" type="button">Hide</button></div>${builtShown.map(songRow).join('')}`);
     if (q && !mineShown.length && !builtShown.length) parts.push('<div class="empty">No songs match.</div>');
-    if (!showBuiltIn && builtins.size) parts.push(`<div class="group-foot"><button id="showBuiltIn" class="link-button" type="button">Show the ${builtins.size} built-in songs</button></div>`);
+    if (!showBuiltIn && builtins.size) parts.push(`<div class="group-foot"><button id="showBuiltIn" class="link-button" type="button">Show the ${builtins.size} public-domain songs</button></div>`);
     $('songList').innerHTML = parts.join('') || '<div class="empty">Loading the songs…</div>';
     for (const row of $('songList').querySelectorAll('.song-row')) row.addEventListener('click', () => openSong(row.dataset.id));
     // 5.6: Practise: the song into My Practice (its steps, on the Songs tab)
     for (const b of $('songList').querySelectorAll('.song-practise')) b.addEventListener('click', () => { openSong(b.dataset.id); if (view.song?.id === b.dataset.id) practiseSongPlan(); });
+    for (const button of $('songList').querySelectorAll('.song-copy')) button.addEventListener('click', () => copyPublicSongs(button.dataset.id));
+    $('copyAllPublic')?.addEventListener('click', () => copyPublicSongs());
     const hide = $('hideBuiltIn'); if (hide) hide.addEventListener('click', () => setShowBuiltIn(false));
     const show = $('showBuiltIn'); if (show) show.addEventListener('click', () => setShowBuiltIn(true));
     try { renderSetlists(); } catch (_e) { /* not set up yet: it draws itself when it is */ }
+  }
+  let copyingPublicSongs = false;
+  async function copyPublicSongs(id) {
+    if (copyingPublicSongs) return;
+    copyingPublicSongs = true;
+    let copied = 0, skipped = 0, failed = 0;
+    try {
+      const selected = id ? [builtins.get(id)].filter(Boolean) : [...builtins.values()];
+      for (const original of selected) {
+        if ([...songs.values()].some((song) => sameTitle(song, original))) { skipped += 1; continue; }
+        const copy = { ...clean(original), id: uniqueId(original.title), from: 'public-domain' };
+        if (await store.save(copy, { edited: true })) copied += 1;
+        else { songs.delete(copy.id); failed += 1; }
+      }
+      renderLibrary();
+      toast(`Copied ${copied} ${copied === 1 ? 'song' : 'songs'} to your library.` +
+        (skipped ? ` ${skipped} already there.` : '') + (failed ? ` ${failed} could not be saved.` : ''));
+    } finally { copyingPublicSongs = false; }
   }
   function setShowBuiltIn(on) { showBuiltIn = on; local.set('showBuiltIn', on); renderLibrary(); }
   $('search').addEventListener('input', renderLibrary);
@@ -1850,6 +1874,17 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   const devicePrefs = local.get('prefs', {});
   // 4.62: your instrument (as the desktop's Settings → All songs → Your instrument): for songs without
   // one of their own, new songs, and My Practice from here. Asked on the first visit.
+  // 5.15 stored the new edition alongside ukemusic preferences. Only migrate a prior ChordMusic setup.
+  if (!local.get('instrument', null)) {
+    try {
+      const edition = JSON.parse(localStorage.getItem('ukeweb.edition'));
+      const instrument = JSON.parse(localStorage.getItem('ukeweb.instrument'));
+      if (U.editions.isEdition(edition) && UMW.INSTRUMENTS.some((item) => item.id === instrument)) {
+        local.set('edition', edition);
+        local.set('instrument', instrument);
+      }
+    } catch (_error) { /* a private or empty browser profile has no prior setup */ }
+  }
   const myInstrument = () => { const id = local.get('instrument', null); return UMW.INSTRUMENTS.some((i) => i.id === id) ? id : 'soprano'; };
   const editions = U.editions;
   const currentEdition = () => editions.setupFor(local.get('edition', ''), myInstrument());
@@ -1862,32 +1897,54 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const setup = editions.setupFor(id, instrument);
     local.set('edition', setup.edition);
     setMyInstrument(setup.defaultInstrument);
-    if (view.song) { state.config.song.instrument = prefs().instrument; renderSong(); }
   }
   $('webEditionSelect').addEventListener('change', () => setEdition($('webEditionSelect').value));
   state.config.song.instrument = myInstrument();
   function setMyInstrument(id) {
     local.set('instrument', id);
+    if (['soprano', 'lowg', 'baritone'].includes(id)) local.set('lastUkulele', id);
     $('myInstrument').value = id;
     $('instrumentAsk').hidden = true;
-    if (!view.song) state.config.song.instrument = id;
+    state.config.song.instrument = view.song ? prefs().instrument : id;
     showEdition();
+    if (view.song) renderSong();
     renderLibrary();
   }
   $('myInstrument').innerHTML = UMW.INSTRUMENTS.map(instrumentOption).join('');
   $('myInstrument').value = myInstrument();
   $('myInstrument').addEventListener('change', () => setMyInstrument($('myInstrument').value));
   const suggestedEdition = new URLSearchParams(location.search).get('edition');
-  const startChoices = [...UMW.INSTRUMENTS.filter((item) => !item.shapesFrom), { id: 'both', name: 'Both guitar and ukulele' }];
+  const startChoices = UMW.INSTRUMENTS.filter((item) => !item.shapesFrom);
+  const firstInstrumentLabels = { soprano: 'Ukulele (high G)', lowg: 'Ukulele (low G)', baritone: 'Baritone ukulele', guitar: 'Guitar' };
   if (suggestedEdition === 'guitar') startChoices.sort((a, b) => Number(b.id === 'guitar') - Number(a.id === 'guitar'));
   $('instrumentAskButtons').replaceChildren(...startChoices.map((item) => {
-    const edition = item.id === 'guitar' || item.id === 'both' ? item.id : 'ukulele';
+    const edition = item.id === 'guitar' ? 'guitar' : 'ukulele';
     const recommended = (suggestedEdition === 'ukulele' && item.id === 'soprano') || suggestedEdition === 'guitar' && item.id === 'guitar';
-    const button = Object.assign(document.createElement('button'), { type: 'button', className: recommended ? 'btn primary' : 'btn', textContent: item.name });
-    button.addEventListener('click', () => setEdition(edition, item.id === 'both' ? myInstrument() : item.id));
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: recommended ? 'btn primary' : 'btn', textContent: firstInstrumentLabels[item.id] });
+    button.addEventListener('click', () => { dismissEditionOffer(); setEdition(edition, item.id); });
     return button;
   }));
   $('instrumentAsk').hidden = local.get('instrument', null) !== null;
+  function dismissEditionOffer() {
+    $('editionOffer').hidden = true;
+    if (!['guitar', 'ukulele'].includes(suggestedEdition)) return;
+    const url = new URL(location.href);
+    url.searchParams.delete('edition');
+    history.replaceState(null, '', url);
+  }
+  if (['guitar', 'ukulele'].includes(suggestedEdition) && $('instrumentAsk').hidden) {
+    if (suggestedEdition !== currentEdition().edition || suggestedEdition !== editions.editionFor('', myInstrument())) {
+      $('editionOfferLabel').textContent = editions.EDITIONS[suggestedEdition].label + '.';
+      $('editionOfferDetail').textContent = `Your current default is ${U.instrument(myInstrument()).name}.`;
+      $('editionOffer').hidden = false;
+      $('editionUse').addEventListener('click', () => {
+        const preferred = myInstrument() === 'guitar' ? local.get('lastUkulele', 'soprano') : myInstrument();
+        setEdition(suggestedEdition, preferred);
+        dismissEditionOffer();
+      });
+      $('editionKeep').addEventListener('click', dismissEditionOffer);
+    } else dismissEditionOffer();
+  }
   showEdition();
   // 4.78: the simple view, or all features (src/feature-levels.js: which features a beginner sees).
   // Someone here before this keeps everything; someone new starts simple (and can say otherwise
@@ -2361,7 +2418,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   });
   $('editDelete').addEventListener('click', async () => {
     if (!view.song) return;
-    if (view.song.builtIn) { toast(`Built-in songs come with ${appName} and can’t be deleted. To hide them all, use Hide beside Built-in songs.`); return; }
+    if (view.song.builtIn) { toast(`Built-in songs come with ${appName} and can’t be deleted. To hide them all, use Hide beside Public-domain songs.`); return; }
     const back = view.song.from === 'built-in' && builtinFor(view.song);
     if (!(await askConfirm(back ? `Delete your changes to “${view.song.title}” and go back to the built-in song?` : UkeSongUI.deletionInfo(view.song, cloudOn()).confirm, { ok: back ? 'Delete my changes' : 'Delete this song', danger: true }))) return;
     if (!await flushEdit()) return;
@@ -2566,6 +2623,9 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
       bits.push(`Original ${original.name} · Sounds in ${k.name} · ${p.capo ? `Capo ${p.capo} · ` : ''}Play ${shapes.name} shapes`);
     }
     bits.push('Playing choices stay on this device');
+    const tabWarnings = [...new Set(currentIr().filter((node) => node.type === 'tab').flatMap((node) => node.warnings || []))];
+    $('tabNotice').textContent = tabWarnings.join(' ');
+    $('tabNotice').hidden = !tabWarnings.length;
     $('songMeta').textContent = bits.join(' · ');
     if (view.panel === 'songPanel') { renderSheet($('sheet')); prepareSongSheet(); }
     if (!(player && player.playing)) showFirstChords();
@@ -3807,7 +3867,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
     h += `<h3>The song, part by part</h3><div class="route">${r.route.map((st, n) => `${n ? '<span>→</span>' : ''}<span class="step"><strong>${esc(st.letter)} ${esc(st.name)}${st.times > 1 ? ` ×${st.times}` : ''}</strong>${st.words ? `<small>${esc(st.words)}</small>` : ''}</span>`).join('')}</div>`;
     for (const part of r.parts) {
       const m = mp(part.letter);
-      const like = m.like ? ` <span style="color:#0e6b64;font-weight:600">= ${esc(m.like.text)}</span>` : '';
+      const like = m.like ? ` <span style="color:#1e50b4;font-weight:600">= ${esc(m.like.text)}</span>` : '';
       const marks = (m.marks || []).map((x) => { const first = !told.has(x.name); told.add(x.name); return `<div><strong>${esc(x.name)}</strong>: ${esc(x.chords.join(' '))}${x.round ? ' (back to the start)' : ''}, ${esc(x.steps.join(' – '))}${x.words && first ? `, in the line “${esc(x.words)}”` : ''}${first ? `. ${esc(x.hint.charAt(0).toUpperCase() + x.hint.slice(1))}` : ' (as before).'}</div>`; }).join('');
       h += `<div class="part"><div><span class="letter">${esc(part.letter)}</span><strong>${esc(m.name || part.name)}</strong><span class="muted">${part.times > 1 ? ` · ${part.times} times${esc(U.learn.wordsText(m.wordsEach))}` : ''}</span>${like}</div><div class="lines">${esc(part.lines.join('  |  '))}</div>${(part.chordLines || []).length ? `<div class="muted">${esc(part.chordLines.join('  |  '))}</div>` : ''}${marks ? `<div class="muted" style="margin-top:4px">${marks}</div>` : ''}</div>`;
     }

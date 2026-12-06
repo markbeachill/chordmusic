@@ -13,17 +13,17 @@
         --border: #d1d5db;
         --muted: #6b7280;
         --text: #111827;
-        --accent: #0e6b64;
-        --accent-dark: #0a4f4a;
+        --accent: #1e50b4;
+        --accent-dark: #173b85;
         --tabs-blue: #1d4ed8;
         --preview-head: #6b2d5c;
         --edit-green: #14532d;
-        --accent-soft: #e6f2f0;
-        --accent-line: #c9dedb;
+        --accent-soft: #e9f0ff;
+        --accent-line: #c9d8f5;
         --ribbon-bg: #fafbfc;
         --status-bg: #f9fafb;
         --splitter: #e5e7eb;
-        --toolbar-bg: #eef4f3;
+        --toolbar-bg: #eff4ff;
       }
 
       * { box-sizing: border-box; }
@@ -309,7 +309,7 @@
       .ribbon-settings { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: rgba(255, 255, 255, 0.9); font: inherit; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
       .ribbon-settings:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
       .ribbon-settings svg { width: 16px; height: 16px; }
-      .rib-ins::before { content: attr(data-glyph); display: block; height: 22px; line-height: 22px; font-family: var(--monospace-font, monospace); font-size: 15px; font-weight: 700; color: var(--accent, #0e6b64); }
+      .rib-ins::before { content: attr(data-glyph); display: block; height: 22px; line-height: 22px; font-family: var(--monospace-font, monospace); font-size: 15px; font-weight: 700; color: var(--accent, #1e50b4); }
 
       /* ── Library: the home screen ───────────────────────── */
       .library {
@@ -335,7 +335,7 @@
         border-bottom: 1px solid var(--border);
       }
       .library-brand { display: flex; align-items: center; gap: 9px; font-size: 20px; color: var(--text); }
-      .library-brand svg { color: var(--accent); }
+      .library-brand img { flex: none; }
       .setlist-menu.lib-menu { max-width: 380px; }
       .lib-menu .lm-lib { display: grid; grid-template-columns: 18px 1fr auto; gap: 2px 8px; align-items: center; }
       .lib-menu .lm-lib small { grid-column: 2 / 4; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
@@ -452,13 +452,13 @@
       .library-songs.tiles .library-row .tags-cell .starter-chip, .library-songs.tiles .library-row .tags-cell .difficulty-chip { display: inline-block; margin: 0 4px 3px 0; }
       .library-songs.tiles .library-empty { grid-column: 1 / -1; }
       /* Session screen (4.35) */
-      .session-cta { border-color: #0e6b64; color: #0e6b64; }
-      .session-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 14px; background: #0e6b64; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 14px; max-width: 92vw; }
+      .session-cta { border-color: #1e50b4; color: #1e50b4; }
+      .session-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 14px; background: #1e50b4; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 14px; max-width: 92vw; }
       .session-bar[hidden] { display: none; }
       /* 4.78: the simple view (src/feature-levels.js) */
       html:not([data-simple]) [data-simple-only] { display: none !important; }
       .ribbon-more { font-style: italic; opacity: 0.85; }
-      .rib-button[aria-pressed="true"] { background: rgba(14, 107, 100, 0.14); box-shadow: inset 0 0 0 1px rgba(14, 107, 100, 0.55); border-radius: 8px; }
+      .rib-button[aria-pressed="true"] { background: rgba(30, 80, 180, 0.14); box-shadow: inset 0 0 0 1px rgba(30, 80, 180, 0.55); border-radius: 8px; }
       .club-logo-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .club-logo-field img { max-height: 48px; max-width: 160px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; padding: 2px; background: #fff; }
       /* 4.74: one row (left: 50% would otherwise squeeze it into half the window) */
@@ -468,14 +468,14 @@
       .session-bar .muted { color: #cfe7e3; }
       .session-bar button { border: 0; border-radius: 9px; padding: 6px 12px; font: inherit; font-weight: 700; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; }
       .session-bar button:hover { background: rgba(255,255,255,.28); }
-      .session-bar button[aria-pressed="true"] { background: #fff; color: #0e6b64; }
+      .session-bar button[aria-pressed="true"] { background: #fff; color: #1e50b4; }
       .session-bar select { border: 0; border-radius: 9px; padding: 6px 8px; font: inherit; font-weight: 700; background: rgba(255,255,255,.16); color: #fff; max-width: 14em; }
       .session-bar select option { color: #111; }
       /* My Practice: its own colour, first thing on the songs screen, so it isn't missed (4.33.1) */
       .practice-cta { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 12px; background: #c2410c; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
       .practice-cta:hover { background: #9a3412; }
       /* 4.86: one focus ring for everything reached by Tab (white on the blue tab row) */
-      :focus-visible { outline: 2px solid var(--accent, #0e6b64); outline-offset: 2px; }
+      :focus-visible { outline: 2px solid var(--accent, #1e50b4); outline-offset: 2px; }
       .ribbon-tabs :focus-visible { outline-color: #fff; outline-offset: -3px; }
       .practice-cta:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
       .practice-cta [data-icon] svg, .practice-cta svg { stroke: currentColor; }
@@ -1624,7 +1624,7 @@
       .info-dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 16px 16px; overscroll-behavior: contain; }
       .about-check-row { margin: 10px 0 4px; }
       .about-version-check { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft, #e6f4f1); font-weight: 600; }
-      .about-version-check a { color: var(--accent-dark, #0f766e); margin-left: 6px; }
+      .about-version-check a { color: var(--accent-dark, #2155b5); margin-left: 6px; }
       /* 4.39: Learn */
       .learn-changes-dialog { width: min(760px, 94vw); max-height: 88vh; }
       .learn-changes { display: grid; gap: 10px; max-height: 62vh; overflow-y: auto; margin: 10px 0; }
@@ -4215,7 +4215,7 @@
     </div>
     <section id="library" class="library" aria-label="Your songs">
       <header class="library-bar">
-        <div class="library-brand"><span data-icon="uke" aria-hidden="true"></span><strong data-project-label="%s">ChordMusic</strong></div>
+        <div class="library-brand"><img src="build/icon.png" width="28" height="28" alt=""><strong data-project-label="%s">ChordMusic</strong></div>
         <!-- 4.94: the two places: your songs, and My Practice (no song needed) -->
         <nav class="home-tabs" role="tablist" aria-label="ChordMusic">
           <button id="homeTabSongs" class="home-tab active" type="button" role="tab" aria-selected="true" title="Your songs and setlists">Songs</button>
@@ -4235,6 +4235,7 @@
           <button id="libNew" class="library-new" type="button" aria-haspopup="dialog" title="Add a song: paste one from a website, write your own, or import a file"><span data-icon="plus" aria-hidden="true"></span>New song</button>
         </div>
         <p id="libFirstHint" class="lib-first-hint" hidden><span>New here? Open <button id="libFirstSong" class="lib-first-song" type="button">Amazing Grace</button> and press <b>Play</b>.</span><button id="libFirstClose" class="lib-first-close" type="button" title="Don't show this again" aria-label="Don't show this again">✕</button></p>
+        <p class="library-about"><button id="libOpenPublic" data-feature="publicSongs" class="link-button" type="button">Public-domain songs</button> <button id="libCopyPublic" data-feature="publicSongs" class="link-button" type="button">Copy the whole public-domain library…</button></p>
         <div class="library-tabs" role="tablist">
           <button id="libTabSongs" class="library-tab active" type="button" role="tab">Songs</button>
           <button id="libTabSetlists" data-feature="setlists" class="library-tab" type="button" role="tab">Setlists</button>
@@ -4922,18 +4923,17 @@
     <dialog id="instrumentDialog">
       <form id="instrumentForm" method="dialog">
         <h2 data-project-label="Welcome to %s">Welcome to ChordMusic</h2>
-        <p class="dialog-note" style="margin:0 0 10px">What do you play? Chord shapes, tab and playback are set for it. You can change it any time in Settings → All songs, or for one song.</p>
+        <p class="dialog-note" style="margin:0 0 10px">Choose your default instrument. New songs and My Practice start with it. You can change it any time in Settings → All songs, or for one song.</p>
         <div id="instrumentChoices" role="radiogroup" aria-label="Instrument" style="display:grid;gap:6px;margin:0 0 6px">
-          <label><input type="radio" name="firstInstrument" value="soprano" checked /> Ukulele: soprano, concert or tenor (GCEA)</label>
+          <label><input type="radio" name="firstInstrument" value="soprano" checked /> Ukulele, high G (GCEA)</label>
           <label><input type="radio" name="firstInstrument" value="lowg" /> Ukulele with low G (concert, tenor)</label>
           <label><input type="radio" name="firstInstrument" value="baritone" /> Baritone ukulele (DGBE)</label>
           <label><input type="radio" name="firstInstrument" value="guitar" /> Guitar (EADGBE)</label>
-          <label><input type="radio" name="firstInstrument" value="both" /> Both guitar and ukulele</label>
         </div>
         <label style="display:block;margin:10px 0 6px"><input id="firstAllFeatures" type="checkbox" /> Show all features: for running a club, Stage copies and songbooks, picking and more. Off, ChordMusic starts simple; you can change it any time in Settings → Features.</label>
         <div class="dialog-actions">
           <span></span>
-          <div class="right"><button id="instrumentOk" class="primary" type="submit">Next: where to keep your songs</button></div>
+          <div class="right"><button id="instrumentOk" class="primary" type="submit">Start playing</button></div>
         </div>
       </form>
     </dialog>
@@ -5683,10 +5683,10 @@
         // Preview-only styling: the line being played
         const PREVIEW_CSS = `
   .line-group[data-line] { cursor: pointer; border-radius: 6px; }
-  .line-group[data-line]:hover { background: rgba(14, 107, 100, 0.05); }
-  .line-group.cursor-line { background: rgba(14, 107, 100, 0.09); box-shadow: -6px 0 0 #0e6b64; }
+  .line-group[data-line]:hover { background: rgba(30, 80, 180, 0.05); }
+  .line-group.cursor-line { background: rgba(30, 80, 180, 0.09); box-shadow: -6px 0 0 #1e50b4; }
   .line-group.playing { background: rgba(250, 204, 21, 0.28); border-radius: 6px; box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.28); }
-  .line-group.playing .w.sung { background: rgba(14, 107, 100, 0.32); border-radius: 3px; box-shadow: 0 0 0 1px rgba(14, 107, 100, 0.32); }`;
+  .line-group.playing .w.sung { background: rgba(30, 80, 180, 0.32); border-radius: 3px; box-shadow: 0 0 0 1px rgba(30, 80, 180, 0.32); }`;
 
         const state = {
           currentPath: null,
@@ -6192,7 +6192,7 @@
             document.getElementById('viewLayoutStage').hidden = !stageLook;
             updateKeySetting();
             refreshRibbon();
-            const warnings = collectWarnings(ir);
+            const warnings = collectWarnings(transposedIr);
             const chordLines = window.ukemusic.findChordLines(getEditorValue(), { useDelimiters: getParserOptions().useDelimiters });
             warningLabel.classList.toggle('clickable', chordLines.length > 0);
             warningLabel.title = chordLines.length ? 'Click to convert these chord lines' : '';
@@ -6436,7 +6436,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
 
         async function chooseSongsFolder() {
-          const folder = await window.ukemusic.chooseSongsFolder(state.config?.library?.songs_folder || '');
+          const current = state.config?.library?.songs_folder;
+          const folder = await window.ukemusic.chooseSongsFolder(current === publicLibraryFolder ? '' : current || '');
           if (folder) {
             await setSongsFolder(folder);
             setStatusMessage(`Songs folder: ${folder}`);
@@ -6475,7 +6476,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
 
         function askFirstInstrument() {
           const dialog = document.getElementById('instrumentDialog');
-          const current = state.config.general?.edition === 'both' ? 'both' : defaultInstrumentId();
+          const current = ['soprano', 'lowg', 'baritone', 'guitar'].includes(defaultInstrumentId()) ? defaultInstrumentId() : 'soprano';
           for (const input of dialog.querySelectorAll('input[name="firstInstrument"]')) input.checked = input.value === current;
           document.getElementById('firstAllFeatures').checked = allFeaturesOn();
           return new Promise((resolve) => {
@@ -6483,8 +6484,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const chosen = dialog.querySelector('input[name="firstInstrument"]:checked')?.value || current;
               // 4.78: the simple view, or everything
               if (document.getElementById('firstAllFeatures').checked) await saveFeatures(null, true);
-              const edition = chosen === 'both' || chosen === 'guitar' ? chosen : 'ukulele';
-              try { await setEdition(edition, chosen === 'both' ? defaultInstrumentId() : chosen); }
+              const edition = chosen === 'guitar' ? 'guitar' : 'ukulele';
+              try { await setEdition(edition, chosen); }
               catch (error) { window.ukemusicLogError('Could not save the starting setup', error); }
               resolve(chosen);
             }, { once: true });
@@ -6495,10 +6496,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
 
         async function ensureSongsFolder() {
           const current = state.config?.library?.songs_folder || '';
-          if (current && await window.ukemusic.songsFolderExists(current)) {
+          if (current && current !== publicLibraryFolder && await window.ukemusic.songsFolderExists(current)) {
             return current;
           }
-          setStatusMessage(current
+          setStatusMessage(current && current !== publicLibraryFolder
             ? `Songs folder not found (${current}) — please choose it again.`
             : 'Choose a folder to keep your songs in.');
           const chosen = await chooseSongsFolder();
@@ -15766,6 +15767,24 @@ function showTab(tab) {
           if (libraryEl.hidden) await showLibrary();
           await switchLibrary(folder);
         }
+        let publicLibraryFolder = "";
+        async function openPublicLibrary() {
+          publicLibraryFolder = await window.ukemusic.openPublicLibrary();
+          await switchLibrary(publicLibraryFolder);
+        }
+        async function copyPublicSongs(title) {
+          const current = state.config.library.songs_folder;
+          const folder = await window.ukemusic.chooseFolder({ title: "Choose your library for the copies",
+            defaultPath: current === publicLibraryFolder ? undefined : current || undefined });
+          if (!folder) return;
+          const result = await window.ukemusic.copyPublicSongs({ folder, title });
+          await switchLibrary(folder);
+          showToast(`Copied ${result.added.length} ${result.added.length === 1 ? "song" : "songs"}`,
+            { detail: result.skipped.length ? `${result.skipped.length} already in this library.` : "" });
+        }
+        const publicError = (err) => showToast("Could not open or copy the public-domain songs", { detail: err.message, error: true });
+        document.getElementById("libOpenPublic").addEventListener("click", () => openPublicLibrary().catch(publicError));
+        document.getElementById("libCopyPublic").addEventListener("click", () => copyPublicSongs().catch(publicError));
         async function forgetLibrary(folder) {
           state.config.library.libraries = window.ukemusic.libraryList.format(libraryPaths().filter((p) => p !== folder));
           await persistConfig();
@@ -16309,6 +16328,9 @@ function showTab(tab) {
             menuButton(menu, 'Practise in My Practice', () => { closeSetlistMenu(); practiseFromLibrary(song.folder, shift); }).classList.add('rm-practise');   // 5.6
             if (!featureGone('setlists')) menuButton(menu, `Add to a setlist…${last ? ` (last: ${last})` : ''}`, () => openSetlistMenu(button, song.title, shift)).classList.add('rm-setlist');
             if (!shift) {
+              if (publicLibraryFolder && state.config.library.songs_folder === publicLibraryFolder) {
+                menuButton(menu, "Copy to my library…", () => { closeSetlistMenu(); copyPublicSongs(song.title).catch(publicError); });
+              }
               const others = libraryPaths().length > 1;
               menuButton(menu, 'Copy or move to another library…', () => openCopyMenu(button, song), { disabled: !others, title: others ? '' : 'Make or add a second library first (the library button, top left)' }).classList.add('rm-copy');
               menuButton(menu, 'Archive (put away; it can come back)', () => { closeSetlistMenu(); deleteSong(song.folder, song.title); }).classList.add('rm-archive');
@@ -16673,18 +16695,6 @@ function showTab(tab) {
           await showLibraryInfo(folder);
           librarySongs = [];
           if (folder && await window.ukemusic.songsFolderExists(folder)) {
-            // First time with a songs folder: add the starter songs (once)
-            if (!state.config.library.starters_added) {
-              try {
-                const added = await window.ukemusic.addStarterSongs(folder);
-                if (added.length) setStatusMessage(`Added ${added.length} starter songs: ${added.join(', ')}`);
-              } catch (error) {
-                window.ukemusicLogError('Could not add the starter songs', error);
-              }
-              state.config.library.starters_added = true;
-              state.config.library.starters_info = true;
-              await persistConfig();
-            }
             // Starter songs from 4.0 had no artist, year or tags: fill them in once
             if (!state.config.library.starters_info) {
               try {
@@ -18007,6 +18017,7 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
         (async () => {
           state.starting = true;
           await loadConfigAndStyles();
+          publicLibraryFolder = await window.ukemusic.publicLibraryPath();
           initializeEditor();
           updateFileLabel();
 
@@ -18032,10 +18043,11 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
           updateMenuState();
           focusEditor();
 
-          // First run: ask what you play (4.59), then where songs should live
+          // First run: choose an instrument and open the sample library.
           if (!state.config?.library?.songs_folder) {
-            await askFirstInstrument();
-            await ensureSongsFolder();
+            if (!state.config.general.edition) await askFirstInstrument();
+            try { await openPublicLibrary(); }
+            catch (error) { publicError(error); }
           }
           // Start on the library (your songs), unless set to go straight back to the last song
           state.starting = false;

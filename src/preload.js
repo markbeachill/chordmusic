@@ -156,6 +156,9 @@ contextBridge.exposeInMainWorld('ukemusic', {
   planWebImport: (songsFolder) => ipcRenderer.invoke('web:planImport', songsFolder),
   applyWebImport: (choice) => ipcRenderer.invoke('web:applyImport', choice),
   readWebSongs: (text) => require('./web-songs').readWebSongs(text),
+  publicLibraryPath: () => ipcRenderer.invoke('songs:publicLibraryPath'),
+  openPublicLibrary: () => ipcRenderer.invoke('songs:openPublicLibrary'),
+  copyPublicSongs: (payload) => ipcRenderer.invoke('songs:copyPublic', payload),
   addStarterSongs: (songsFolder) => ipcRenderer.invoke('songs:addStarters', songsFolder),
   fillStarterInfo: (songsFolder) => ipcRenderer.invoke('songs:fillStarterInfo', songsFolder),
   setlists: {

@@ -46,7 +46,7 @@ test('W1, W2, W4: plain words in the status bar and the library', () => {
 });
 
 test('A2, A3: a focus ring on everything; no ribbon label under 12px', () => {
-  assert.match(DESKTOP, /\n {6}:focus-visible \{ outline: 2px solid var\(--accent, #0e6b64\); outline-offset: 2px; \}/);
+  assert.match(DESKTOP, /\n {6}:focus-visible \{ outline: 2px solid var\(--accent, #1e50b4\); outline-offset: 2px; \}/);
   assert.match(DESKTOP, /\.rib-label \{[^}]*font-size: 12px;/);
 });
 

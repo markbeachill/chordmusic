@@ -5,6 +5,7 @@ const ini = require('ini');
 const { loadChordLibrary } = require('./src/chord-library');
 const songs = require('./src/song-library');
 const starters = require('./src/starters');
+const publicSongs = require('./src/public-songs');
 const { attachContextMenu } = require('./src/context-menu');
 const setlists = require('./src/setlists');
 const libraries = require('./src/libraries');
@@ -799,6 +800,26 @@ function registerIpc() {
     log.info('library', `From the web player: ${done.added.length} added, ${done.updated.length} updated${done.errors.length ? `, ${done.errors.length} failed` : ''}`);
     webImport = null;
     return done;
+  });
+
+  const publicLibrary = () => path.join(app.getPath('userData'), publicSongs.name);
+  handle('songs:publicLibraryPath', publicLibrary);
+  handle('songs:openPublicLibrary', () => {
+    const folder = publicLibrary();
+    const info = path.join(folder, libraries.LIBRARY_FILE);
+    if (!fs.existsSync(info)) {
+      fs.mkdirSync(folder, { recursive: true });
+      publicSongs.copyPublicSongs(getBundledResourcePath(publicSongs.sourcePath), folder);
+      libraries.writeInfo(folder, { name: publicSongs.name, licence: 'Public domain',
+        description: 'Songs to play straight away. Copy a song or the whole collection to your own library.' });
+    }
+    return folder;
+  });
+  handle('songs:copyPublic', (_event, { folder, title } = {}) => {
+    if (!folder || path.resolve(folder).toLowerCase() === path.resolve(publicLibrary()).toLowerCase()) {
+      throw new Error('Choose your own songs folder for the copies.');
+    }
+    return publicSongs.copyPublicSongs(getBundledResourcePath(publicSongs.sourcePath), folder, title);
   });
 
   handle('songs:fillStarterInfo', async (_event, songsFolder) => starters.fillStarterInfo(songsFolder));

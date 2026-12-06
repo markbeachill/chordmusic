@@ -892,12 +892,12 @@ const PRACTICE_GUIDE_PAGE = {
 </div></div>
 <section><div class="wrap">
   <h2>How it works</h2>
-  <ol class="pg-grid">${g.tour.map((s) => card(s, '#0f766e')).join('')}</ol>
+  <ol class="pg-grid">${g.tour.map((s) => card(s, '#2155b5')).join('')}</ol>
 </div></section>
 <section><div class="wrap">
   <h2>Your hands</h2>
   <p class="intro">The exercises use numbers for the fingers that press the strings and letters for the fingers that pick them.</p>
-  <ul class="pg-grid">${g.hands.map((s) => card(s, '#0f766e')).join('')}</ul>
+  <ul class="pg-grid">${g.hands.map((s) => card(s, '#2155b5')).join('')}</ul>
 </div></section>
 <section><div class="wrap">
   <h2>Getting started: a suggested order</h2>
@@ -972,7 +972,7 @@ const EDITION_PAGES = [
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>ChordMusic · ${label} Edition</h1>
-  <p class="lede">One app for guitar and ukulele. Choose how you’d like to start. This setup is for ${instrument}.</p>
+  <p class="lede">One app for guitar and ukulele. Choose how you’d like to start. This setup is for ${instrument}. The desktop download includes guitar and ukulele. Choose your default instrument when you first open it.</p>
   <div class="cta"><a class="btn primary" href="app/?edition=${id}">Try ${label} Edition</a><a class="btn" href="./#download">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">
@@ -1035,7 +1035,7 @@ function galleryNavigation(html, siteCss) {
   const head = `<!-- site-navigation:style -->
 <style>
 ${nav}
-header.top { --bg: var(--bg-color, #fff); --ink: var(--text-color, #111); --teal-ink: #0f766e; --line: #becaca; font: 16px/1.6 system-ui, sans-serif; }
+header.top { --bg: var(--bg-color, #fff); --ink: var(--text-color, #111); --teal-ink: #2155b5; --line: #becaca; font: 16px/1.6 system-ui, sans-serif; }
 .top .wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
 @media print { .sheet-summary { display: none; } }
 </style>

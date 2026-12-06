@@ -63,7 +63,7 @@ test('in all features only; the sound, the status line and Free Practice', () =>
   assert.ok(DESKTOP.includes('if (sounds) bits.splice(1, 0, `sounds in ${sounds.name}`);'));
   assert.ok(DESKTOP.includes("window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.label, i.id))"));
   assert.ok(WEB.includes("i.shapesFrom ? ' data-feature=\"shapesAcross\"' : ''"));
-  assert.ok(WEB.includes('const startChoices = [...UMW.INSTRUMENTS.filter((item) => !item.shapesFrom),'));
+  assert.ok(WEB.includes('const startChoices = UMW.INSTRUMENTS.filter((item) => !item.shapesFrom);'));
   assert.ok(WEB.includes('.soundsLike || instrument; return like === \'guitar\' || like === \'baritone\' ? \'guitar\' : \'sampled\';'));
 });
 

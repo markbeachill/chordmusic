@@ -6,6 +6,8 @@
 
 How to use ChordMusic, step by step. It covers the desktop app (Windows, Mac and Linux) and the web player (any browser, on a phone, tablet or computer); where they differ, it says so. [Writing a song: the basics](#writing-a-song-the-basics) shows what to type; everything else is in [How to write songs](../WRITING.md).
 
+On a fresh install, choose your default guitar, high-G uke, low-G uke or baritone. You can play the public-domain songs straight away. Open **Public-domain songs** on the Songs page whenever you want, or choose **Copy the whole public-domain library** and pick your own songs folder. The menu beside a public-domain song also lets you copy just that song. Existing songs of the same name stay in place.
+
 ## Getting started
 
 - **In a browser:** open the [web player](https://markbeachill.github.io/chordmusic/app/). Nothing to install, no account. On a phone or tablet, add it to your Home Screen (see [On a phone or tablet](#on-a-phone-or-tablet)).

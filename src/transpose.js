@@ -98,13 +98,17 @@ function nearestShift(semitones) {
 // instrument (guitar tab on a ukulele, say) is converted to options.instrument (src/tab.js)
 function transposeTabNodes(irNodes, semitones, options) {
   const { transposeTab, convertTab } = require('./tab');
+  const { instrument } = require('./instruments');
   return irNodes.map((node) => {
     if (node.type !== 'tab') return node;
     const result = options.instrument
       ? convertTab(node.content, options.instrument, { semitones })
       : transposeTab(node.content, semitones, {});
     if (result.text === node.content && !result.warnings.length) return node;
-    return { ...node, content: result.text, warnings: [...(node.warnings || []), ...result.warnings] };
+    const converted = result.converted?.length
+      ? [`Tab written for ${result.converted.join(' and ')} is shown for ${instrument(options.instrument).name}.`]
+      : [];
+    return { ...node, content: result.text, warnings: [...(node.warnings || []), ...converted, ...result.warnings] };
   });
 }
 

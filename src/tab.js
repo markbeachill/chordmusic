@@ -74,6 +74,8 @@ function tuningFor(labels, instrument = 'soprano') {
 
 /** Which tuning string each written line is (by its name), or its position as a fallback. */
 function stringIndexes(lines, tuning) {
+  // A full guitar system has E at both ends. The line order identifies both strings.
+  if (!tuning.guessed && !tuning.partial) return lines.map((_line, index) => index);
   return lines.map((l, k) => {
     const i = tuning.strings.findIndex(([n]) => n.toUpperCase() === l.label.replace('♯', '#').toUpperCase());
     return tuning.guessed || i < 0 ? k : i;

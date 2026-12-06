@@ -10,10 +10,10 @@ function test(name, fn) {
 const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
-test('the first start asks what you play, before the songs folder', () => {
+test('the first start asks for a default instrument before opening the starter library', () => {
   assert.match(html, /<dialog id="instrumentDialog">/);
   for (const id of ['soprano', 'lowg', 'baritone', 'guitar']) assert.ok(html.includes(`name="firstInstrument" value="${id}"`), id);
-  assert.match(html, /if \(!state\.config\?\.library\?\.songs_folder\) \{\s*await askFirstInstrument\(\);\s*await ensureSongsFolder\(\);/);
+  assert.match(html, /if \(!state\.config\?\.library\?\.songs_folder\) \{\s*if \(!state\.config\.general\.edition\) await askFirstInstrument\(\);\s*try \{ await openPublicLibrary\(\);/);
 });
 
 test('Settings → All songs: Your instrument is the first setting', () => {

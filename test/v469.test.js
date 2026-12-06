@@ -60,8 +60,8 @@ test('web player: a built-in song you change becomes yours, marked, in its place
 
 test('web player: the library lists yours, then the built-in songs (which can be hidden)', () => {
   assert.match(app, /<div class="group-head">Your songs <span>\$\{mine\.length\}<\/span><\/div>/);
-  assert.match(app, /<div class="group-head">Built-in songs <span>\$\{built\.length\}<\/span><button id="hideBuiltIn"/);
-  assert.match(app, /Show the \$\{builtins\.size\} built-in songs/);
+  assert.match(app, /<div class="group-head">Public-domain songs <span>\$\{built\.length\}<\/span><button id="copyAllPublic"/);
+  assert.match(app, /Show the \$\{builtins\.size\} public-domain songs/);
   assert.match(app, /showBuiltIn = local\.get\('showBuiltIn', true\) !== false;/);
   // an older version's unchanged copies of them are put away
   assert.match(app, /if \(!s\.edited && !s\.cloud && s\.text === b\.text\) await store\.remove\(s\.id, \{ cloud: false \}\);/);

@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.16.0 · Choose your instrument and start with public-domain songs
+*6 Dec 2026*
+
+- Choose a default guitar, high-G ukulele, low-G ukulele or baritone on first launch. Following an edition link in the web player offers to switch an existing setup.
+- Open the public-domain library straight away, or copy one song or the whole collection to your own library. Existing desktop libraries stay as you organised them.
+- ChordMusic has a blue colour scheme and a new icon on desktop and web.
+- The song view explains when tab has been converted for another instrument. Guitar tab plays the low E on the correct string.
+
 ## v5.15.0 · ChordMusic for guitar and ukulele
 *6 Dec 2026*
 

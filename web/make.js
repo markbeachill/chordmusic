@@ -46,10 +46,11 @@ for (const [set, dir, rate] of [['ukulele', '', null], ['guitar', 'guitar', '220
 // 4. The public-domain starter songs as a "Songs for the web" file (load it with Update songs)
 const lib = require(path.join(APP, 'src', 'song-library.js'));
 const web = require(path.join(APP, 'src', 'web-songs.js'));
-const root = path.join(APP, 'public domain songs', 'Public Domain Songs');
+const { sourcePath, listPublicSongs } = require('../src/public-songs');
+const root = path.join(APP, sourcePath);
 if (fs.existsSync(root)) {
   // songs with words to play (not the ones still waiting for their words)
-  const songs = lib.listSongs(root).filter((s) => !/needs words/i.test(String(s.tags || ''))).map((s) => {
+  const songs = listPublicSongs(root).map((s) => {
     const r = lib.readSong(s.folder);
     return { title: s.title, content: r.content, settings: r.settings, notes: r.notes, practicePlan: r.practicePlan };   // 4.99.19: a starter song's own plan too
   });

@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/markbeachill/chordmusic/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/markbeachill/chordmusic?color=0e6b64&label=release"></a>
+  <a href="https://github.com/markbeachill/chordmusic/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/markbeachill/chordmusic?color=1e50b4&label=release"></a>
   <a href="https://github.com/markbeachill/chordmusic/actions/workflows/test.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/markbeachill/chordmusic/test.yml?label=tests"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-0e6b64"></a>
   <img alt="Windows, Mac, Linux, phones and tablets" src="https://img.shields.io/badge/runs%20on-Windows%20·%20Mac%20·%20Linux%20·%20web-555">
