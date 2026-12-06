@@ -36,6 +36,8 @@ On the desktop:
 
 ## Adding a song
 
+On first launch, choose **Ukulele**, **Guitar** or **Both** to set up Chords and Music. Change the starting setup in Settings. The song’s own Instrument choice stays with the song.
+
 Use **Guide** beside **Library** to open this guide in your browser.
 
 Press **New song**. It asks how:

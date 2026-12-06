@@ -962,6 +962,34 @@ ${THEME_SCRIPT}
   return p.dir ? html.replace(/((?:href|src)=")(?![a-z][a-z0-9+.-]*:|#|\/)/gi, '$1../') : html;
 }
 
+const EDITION_PAGES = [
+  { id: 'guitar', label: 'Guitar', instrument: 'standard-tuning acoustic guitar', example: 'Danny Boy' },
+  { id: 'ukulele', label: 'Ukulele', instrument: 'ukulele, including low-G and baritone', example: 'Amazing Grace' }
+].map(({ id, label, instrument, example }) => ({
+  file: `${id}.html`,
+  title: `Chords and Music · ${label} Edition`,
+  blurb: `A free songbook and practice app for ${instrument}. Bring in a chord sheet, play along, learn the changes and print your song.`,
+  body: () => `
+<div class="page-hero"><div class="wrap">
+  <h1>Chords and Music · ${label} Edition</h1>
+  <p class="lede">One app for guitar and ukulele. Choose how you’d like to start. This setup is for ${instrument}.</p>
+  <div class="cta"><a class="btn primary" href="app/?edition=${id}">Try ${label} Edition</a><a class="btn" href="./#download">Download the desktop app</a></div>
+</div></div>
+<section><div class="wrap">
+  <h2>Play your first song</h2>
+  <ol>
+    <li>Choose ${label} in the player and open ${example}. The sheet shows the chords for your instrument.</li>
+    <li>Press Play or Karaoke. Use the Song tab on desktop or the song’s settings in the web player to try a capo when a different shape would help.</li>
+    <li>Choose Practise this song to work on its chord shapes and hardest changes. Print the chart when you need a copy for rehearsal.</li>
+  </ol>
+  <h2>Bring in a chord sheet</h2>
+  <p>AI Helper can help fill in missing timing and suggest shapes for the instrument you’re playing. Read the reply in the app before you apply it. <a href="songs.html#ai">Adding songs and using AI Helper</a>.</p>
+  <h2>Play together</h2>
+  <p>Share a song or setlist with your group. Each player chooses their own instrument and can follow the same sounding key. <a href="perform.html">Playing with a group</a>.</p>
+  <p>Change your starting setup in Settings at any time. From the makers of ukemusic.</p>
+</div></section>`
+}));
+
 function build() {
   // 4.66: the features table into the home page and the README first (both are in git: commit them)
   const home = path.join(SITE, 'index.html');
@@ -970,6 +998,7 @@ function build() {
   writeIfChanged(path.join(APP, 'README.md'), withFeatures(fs.readFileSync(path.join(APP, 'README.md'), 'utf8'), 'readme'));
   const index = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   const siteCss = index.slice(index.indexOf('<style>') + 7, index.indexOf('</style>'));
+  for (const p of EDITION_PAGES) fs.writeFileSync(path.join(SITE, p.file), wrapPage(p, p.body(), siteCss));
   for (const p of PAGES) fs.writeFileSync(path.join(SITE, p.file), wrapPage(p, pageBody(p), siteCss));
   fs.writeFileSync(path.join(SITE, SONGS_PAGE.file), wrapPage(SONGS_PAGE, SONGS_PAGE.body(), siteCss));
   fs.writeFileSync(path.join(SITE, PHONE_PAGE.file), wrapPage(PHONE_PAGE, PHONE_PAGE.body(), siteCss));
@@ -1036,7 +1065,7 @@ function gallerySheets() {
 function sitemap() {
   const docs = ['guide.html', 'chordpro.html', 'changes.html', 'how-learn-works.html', 'user-guide.html', 'user-guide-phone.html'];
   const sheets = gallerySheets();
-  const paths = ['', PRACTICE_PAGE.path, 'app/', ...PAGES.map((p) => p.file), SONGS_PAGE.file, PHONE_PAGE.file, INSTRUMENTS_PAGE.file, FEATURES_PAGE.file, DROPBOX_PAGE.file, GALLERY_PAGE.file, PRACTICE_GUIDE_PAGE.file, ...docs, ...sheets];
+  const paths = ['', PRACTICE_PAGE.path, 'app/', ...EDITION_PAGES.map((p) => p.file), ...PAGES.map((p) => p.file), SONGS_PAGE.file, PHONE_PAGE.file, INSTRUMENTS_PAGE.file, FEATURES_PAGE.file, DROPBOX_PAGE.file, GALLERY_PAGE.file, PRACTICE_GUIDE_PAGE.file, ...docs, ...sheets];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((x) => `  <url><loc>${SITE_URL}${x}</loc></url>`).join('\n')}
@@ -1044,5 +1073,5 @@ ${paths.map((x) => `  <url><loc>${SITE_URL}${x}</loc></url>`).join('\n')}
 `;
 }
 
-module.exports = { BEGINNER_COURSE, build, wrapPage, withFeatures, galleryPageHead, PRACTICE_PAGE, PRACTICE_GUIDE_PAGE, sitemap, SITE_URL, PAGES, SONGS_PAGE, PHONE_PAGE, INSTRUMENTS_PAGE, FEATURES_PAGE, DROPBOX_PAGE, GALLERY_PAGE, NAV, siteHeader, siteFooter, onThisPage, PAGE_CSS };
+module.exports = { EDITION_PAGES, BEGINNER_COURSE, build, wrapPage, withFeatures, galleryPageHead, PRACTICE_PAGE, PRACTICE_GUIDE_PAGE, sitemap, SITE_URL, PAGES, SONGS_PAGE, PHONE_PAGE, INSTRUMENTS_PAGE, FEATURES_PAGE, DROPBOX_PAGE, GALLERY_PAGE, NAV, siteHeader, siteFooter, onThisPage, PAGE_CSS };
 if (require.main === module) console.log('pages:', build().join(', '));

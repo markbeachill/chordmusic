@@ -46,6 +46,16 @@ THE WORDS
   The sheet itself isn't proof that a chord or a length is right: it
   only says what this arrangement does.
 
+THE INSTRUMENT AND ACCOMPANIMENT
+- Use the instrument and tuning above for chord shapes and tab.
+  Treat my preferred accompaniment style separately from my instrument.
+- Keep the current capo and sounding key unless I ask to change them.
+  Say which key sounds and which shapes to play if you suggest a capo.
+- For ordinary strumming, ukemusic starts the pattern again on each
+  chord and plays only the strokes that fit its duration. A short
+  chord uses the start of the pattern, including any eighth notes.
+  Two full-bar patterns with the same start may sound identical there.
+
 THE FORMAT (ukemusic)
 - The whole song goes between two lines: --START MUSIC-- and
   --END MUSIC--  Text above --START MUSIC-- is kept, but not played.

@@ -16,6 +16,7 @@
 // unit tests. The zip is
 // stored (not compressed): the files are small, and any zip program or browser opens it.
 const prompts = require('./ai-prompt');
+const { instrument } = require('./instruments');
 const { stringifyIni } = require('./ini-utils');
 
 const PROMPT_FILE = 'ai-prompt.txt';
@@ -44,8 +45,20 @@ unless I ask for a change. If I ask for Notes or choose Practice
 notes (7), keep my existing notes and return the updated notes.txt
 as the answer instructions describe.`;
 
+function instrumentLabel(id) {
+  const profile = instrument(id);
+  const shapeProfile = instrument(profile.shapesFrom || profile.sameShapesAs || id);
+  return profile.shapesFrom ? `${profile.label}; read shapes for ${shapeProfile.label}` : profile.label;
+}
+
 function promptFor(song, sheet) {
-  return prompts.practicePrompt({ title: song.title || '', artist: song.artist || '', instrument: song.instrument || '', text: sheet, choice: song.choice || null, missing: song.missing || [] });
+  const arrangement = song.arrangement;
+  const help = arrangement ? [
+    `Current playing setup: capo ${Number(arrangement.capo) || 0}; sounding key ${arrangement.soundingKey || 'not set'}.`,
+    arrangement.deviceOnly ? 'This describes how I am playing on this device. The saved song settings may differ. Keep them unless I ask to change them.' : ''
+  ].filter(Boolean).join(' ') : '';
+  const prompt = prompts.practicePrompt({ title: song.title || '', artist: song.artist || '', instrument: arrangement ? instrumentLabel(arrangement.instrument) : song.instrument || '', text: sheet, choice: song.choice || null, missing: song.missing || [] });
+  return help ? prompt.replace(/(^- Instrument:[^\n]*$)/m, (line) => line + '\n' + help) : prompt;
 }
 
 /** One piece of text for a chat: the prompt with the sheet, then the other files */
@@ -130,4 +143,4 @@ function zip(song = {}, date) {
 /** The zip's file name: "Amazing Grace for an AI chat.zip" */
 const zipName = (song = {}) => `${safe(song.title) || 'Song'} for an AI chat.zip`;
 
-module.exports = { files, text, zip, zipName, zipPrompt, writeStoredZip, crc32, PROMPT_FILE };
+module.exports = { instrumentLabel, files, text, zip, zipName, zipPrompt, writeStoredZip, crc32, PROMPT_FILE };

@@ -572,11 +572,12 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
       <div class="lib-head">
         <div>
         <h2 id="libTitle">Your songs</h2>
+        <p id="webEdition" class="sub"></p>
         <p id="libSub" class="sub">Play along, practise, and write your own. Your songs are kept on this device: add them from files, and back them up.</p>
         <label class="my-instrument" title="Songs without an instrument of their own, new songs and My Practice use it">Your instrument <select id="myInstrument"></select></label>
         </div>
       </div>
-      <div id="instrumentAsk" class="banner" hidden><strong>What do you play?</strong> Chord shapes, tab, playback and My Practice are set for it. You can change it any time.
+      <div id="instrumentAsk" class="banner" hidden><strong>Welcome to Chords and Music. What do you play?</strong> Choose how to start. You can change your setup in Settings.
         <div id="instrumentAskButtons" class="add-row" style="margin-top:8px"></div><label class="check-row" style="margin-top:6px"><input id="askAllFeatures" type="checkbox"> Show all features: for running a club, Stage copies, the Session screen and more. You can change it any time in Settings.</label></div>
       <div id="storeBanner" class="banner" hidden></div>
       <!-- 5.0 (UI review D5): what to do first, until a song has been played (as in the desktop app) -->
@@ -835,6 +836,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <h2>Settings</h2>
   <p class="note">For all your songs, on this device. A song's own choices (key, capo, instrument) are on the song.</p>
   <p class="features-row"><label class="check-row"><input id="allFeatures" type="checkbox"> Show all features</label> <button id="featuresBtn" class="btn" type="button" title="Which features the simple view shows: change any of them">Features…</button></p>
+  <p data-feature="edition" data-feature-grey><label>Starting setup <select id="webEditionSelect"><option value="ukulele">Ukulele Edition</option><option value="guitar">Guitar Edition</option><option value="both">Both instruments</option></select></label></p>
   <div id="appDisplaySlot"></div>
   <p class="add-row"><button id="appTheme" class="btn" type="button">Light or dark</button><button id="appBackup" class="btn" type="button">Back up all songs</button><button id="appAbout" class="btn" type="button">About ukemusic</button></p>
   <div class="dialog-actions"><button id="appSettingsClose" class="btn" type="button">Close</button></div>
@@ -1243,7 +1245,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   // or the ✕ is tapped (on this device)
   function firstHintSong() {
     const { mine, built } = libraryList();
-    return built.find((x) => x.title === 'Amazing Grace') || mine[0] || built[0] || null;
+    return built.find((x) => x.title === currentEdition().starter) || mine[0] || built[0] || null;
   }
   function endFirstHint() { local.set('firstHintDone', true); $('firstHint').hidden = true; }
   function showFirstHint() {
@@ -1848,24 +1850,44 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   // 4.62: your instrument (as the desktop's Settings → All songs → Your instrument): for songs without
   // one of their own, new songs, and My Practice from here. Asked on the first visit.
   const myInstrument = () => { const id = local.get('instrument', null); return UMW.INSTRUMENTS.some((i) => i.id === id) ? id : 'soprano'; };
+  const editions = U.editions;
+  const currentEdition = () => editions.setupFor(local.get('edition', ''), myInstrument());
+  function showEdition() {
+    const setup = currentEdition();
+    $('webEdition').textContent = setup.label;
+    $('webEditionSelect').value = setup.edition;
+  }
+  function setEdition(id, instrument = myInstrument()) {
+    const setup = editions.setupFor(id, instrument);
+    local.set('edition', setup.edition);
+    setMyInstrument(setup.defaultInstrument);
+    if (view.song) { state.config.song.instrument = prefs().instrument; renderSong(); }
+  }
+  $('webEditionSelect').addEventListener('change', () => setEdition($('webEditionSelect').value));
   state.config.song.instrument = myInstrument();
   function setMyInstrument(id) {
     local.set('instrument', id);
     $('myInstrument').value = id;
     $('instrumentAsk').hidden = true;
     if (!view.song) state.config.song.instrument = id;
+    showEdition();
     renderLibrary();
   }
   $('myInstrument').innerHTML = UMW.INSTRUMENTS.map(instrumentOption).join('');
   $('myInstrument').value = myInstrument();
   $('myInstrument').addEventListener('change', () => setMyInstrument($('myInstrument').value));
-  $('instrumentAskButtons').replaceChildren(...UMW.INSTRUMENTS.filter((i) => !i.shapesFrom).map((i) => {   // 4.99: what you play, first
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn'; b.textContent = i.name;
-    b.addEventListener('click', () => setMyInstrument(i.id));
-    return b;
+  const suggestedEdition = new URLSearchParams(location.search).get('edition');
+  const startChoices = [...UMW.INSTRUMENTS.filter((item) => !item.shapesFrom), { id: 'both', name: 'Both guitar and ukulele' }];
+  if (suggestedEdition === 'guitar') startChoices.sort((a, b) => Number(b.id === 'guitar') - Number(a.id === 'guitar'));
+  $('instrumentAskButtons').replaceChildren(...startChoices.map((item) => {
+    const edition = item.id === 'guitar' || item.id === 'both' ? item.id : 'ukulele';
+    const recommended = (suggestedEdition === 'ukulele' && item.id === 'soprano') || suggestedEdition === 'guitar' && item.id === 'guitar';
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: recommended ? 'btn primary' : 'btn', textContent: item.name });
+    button.addEventListener('click', () => setEdition(edition, item.id === 'both' ? myInstrument() : item.id));
+    return button;
   }));
   $('instrumentAsk').hidden = local.get('instrument', null) !== null;
+  showEdition();
   // 4.78: the simple view, or all features (src/feature-levels.js: which features a beginner sees).
   // Someone here before this keeps everything; someone new starts simple (and can say otherwise
   // when asked what they play). Changes to the table are kept on this device (look.featureLevels).
@@ -2047,7 +2069,9 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   // 4.99.24: the song for an AI chat, with its settings, notes and plan (src/ai-bundle.js)
   function aiSong() {
     const song = view.song || {};
-    const inst = (song.settings && song.settings.song && song.settings.song.instrument) || '';
+    const active = prefs();
+    const instrument = U.instrument(active.instrument);
+    const key = songKey(song);
     return {
       title: $('fTitle').value || song.title || '',
       text: editorText(),
@@ -2055,7 +2079,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
       notes: song.notes || '',
       plan: song.practicePlan || '',
       artist: $('fArtist').value || '',
-      instrument: ((UMW.INSTRUMENTS.find((i) => i.id === inst) || {}).sameShapesAs || inst) === 'baritone' ? 'baritone ukulele (DGBE)' : inst === 'guitar' ? 'guitar (EADGBE)' : ''
+      arrangement: { instrument: instrument.id, capo: active.capo, soundingKey: key && U.keys.transpose(key, active.transpose + (instrument.soundShift || 0)).name, deviceOnly: true }
     };
   }
   // 5.13: let the chat ask (its list of jobs); this was Copy song for an AI chat and Copy prompt: ready to practise
@@ -2087,6 +2111,8 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
       const song = view.song || {};
       const current = { chart: editorText(), notes: song.notes || '', ini: R.iniText(song.settings), plan: song.practicePlan || '' };
       aiReviewView = R.show($('aiReviewBody'), { got, current, beatsPerBar: songHead(song).beats || Number(song.settings?.song?.beats_per_bar) || 4 });
+      const warning = R.instrumentWarning(got.ini, prefs().instrument);
+      if (warning) $('aiReviewBody').appendChild(Object.assign(document.createElement('p'), { className: 'note warn-text', textContent: warning }));
       if (aiReviewView.ignored.length) $('aiReviewBody').appendChild(Object.assign(document.createElement('p'), { className: 'note', textContent: `Left out: ${aiReviewView.ignored.join(', ')}` }));
       $('aiReviewUse').disabled = false;
       if (!$('aiReviewDialog').open) $('aiReviewDialog').showModal();

@@ -3814,6 +3814,7 @@
                     <!-- 4.59: the instrument you play comes first -->
                     <section class="settings-group" id="set-instrument">
                       <h3>Your instrument</h3>
+                      <div class="field" data-feature="edition" data-feature-grey><label for="editionSelect">Starting setup</label><select id="editionSelect"><option value="ukulele">Ukulele Edition</option><option value="guitar">Guitar Edition</option><option value="both">Both instruments</option></select></div>
                       <div class="field">
                         <label for="song-instrument">Instrument</label>
                         <select id="song-instrument" class="instrument-select" data-config-path="song.instrument">
@@ -4229,7 +4230,7 @@
       </header>
       <main class="library-main">
         <div class="library-heading">
-          <div class="library-title"><h1 id="libHeading">Your songs</h1><p id="libAbout" class="library-about" hidden></p></div>
+          <div class="library-title"><h1 id="libHeading">Your songs</h1><p id="libEdition" class="library-about"></p><p id="libAbout" class="library-about" hidden></p></div>
           <!-- 4.94: one button; pasting from a website, writing your own and importing a file are its choices -->
           <button id="libNew" class="library-new" type="button" aria-haspopup="dialog" title="Add a song: paste one from a website, write your own, or import a file"><span data-icon="plus" aria-hidden="true"></span>New song</button>
         </div>
@@ -4920,13 +4921,14 @@
     <!-- 4.59: first run: the instrument you play, before choosing the songs folder -->
     <dialog id="instrumentDialog">
       <form id="instrumentForm" method="dialog">
-        <h2>Welcome to ukemusic</h2>
+        <h2>Welcome to Chords and Music</h2>
         <p class="dialog-note" style="margin:0 0 10px">What do you play? Chord shapes, tab and playback are set for it. You can change it any time in Settings → All songs, or for one song.</p>
         <div id="instrumentChoices" role="radiogroup" aria-label="Instrument" style="display:grid;gap:6px;margin:0 0 6px">
           <label><input type="radio" name="firstInstrument" value="soprano" checked /> Ukulele: soprano, concert or tenor (GCEA)</label>
           <label><input type="radio" name="firstInstrument" value="lowg" /> Ukulele with low G (concert, tenor)</label>
           <label><input type="radio" name="firstInstrument" value="baritone" /> Baritone ukulele (DGBE)</label>
           <label><input type="radio" name="firstInstrument" value="guitar" /> Guitar (EADGBE)</label>
+          <label><input type="radio" name="firstInstrument" value="both" /> Both guitar and ukulele</label>
         </div>
         <label style="display:block;margin:10px 0 6px"><input id="firstAllFeatures" type="checkbox" /> Show all features: for running a club, Stage copies and songbooks, picking and more. Off, ukemusic starts simple; you can change it any time in Settings → Features.</label>
         <div class="dialog-actions">
@@ -5705,7 +5707,7 @@
         const SONG_SETTING_PATHS = window.ukemusic.songSettingPaths();
 
         const DEFAULT_CONFIG = {
-          general: { theme: 'auto', look: 'standard' },
+          general: { edition: '', theme: 'auto', look: 'standard' },
           library: { songs_folder: '', libraries: '', last_song: '', show_notes_on_open: true, start_screen: 'library', starters_added: false, starters_info: false },
           song: { instrument: 'soprano', key: 'auto' },
           parsing: { use_delimiters: true },
@@ -6122,6 +6124,7 @@
             }
           });
           updateKeySetting();
+          refreshEdition();
           syncStyleControlsFromStylesheet();
           applyEditorCssVars();
           renderSongSettings();
@@ -6443,9 +6446,31 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
 
         // 4.59: first run: which instrument do you play? It becomes the default (Settings → All songs)
+        function refreshEdition() {
+          const E = window.ukemusic.editions;
+          const id = E.editionFor(state.config?.general?.edition, defaultInstrumentId());
+          document.getElementById('editionSelect').value = id;
+          document.getElementById('libEdition').textContent = E.EDITIONS[id].label;
+        }
+
+        async function setEdition(id, preferred = defaultInstrumentId()) {
+          const setup = window.ukemusic.editions.setupFor(id, preferred);
+          state.config.general = { ...state.config.general, edition: setup.edition };
+          state.config.song = { ...state.config.song, instrument: setup.defaultInstrument };
+          await persistConfig();
+          populateSettingsForm();
+          renderPreviewNow();
+          showFirstHint();
+        }
+
+        document.getElementById('editionSelect').addEventListener('change', async (event) => {
+          try { await setEdition(event.target.value); }
+          catch (error) { setStatusMessage('Could not keep the starting setup: ' + error.message); }
+        });
+
         function askFirstInstrument() {
           const dialog = document.getElementById('instrumentDialog');
-          const current = defaultInstrumentId();
+          const current = state.config.general?.edition === 'both' ? 'both' : defaultInstrumentId();
           for (const input of dialog.querySelectorAll('input[name="firstInstrument"]')) input.checked = input.value === current;
           document.getElementById('firstAllFeatures').checked = allFeaturesOn();
           return new Promise((resolve) => {
@@ -6453,12 +6478,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const chosen = dialog.querySelector('input[name="firstInstrument"]:checked')?.value || current;
               // 4.78: the simple view, or everything
               if (document.getElementById('firstAllFeatures').checked) await saveFeatures(null, true);
-              if (chosen !== state.config.song?.instrument) {
-                state.config.song = { ...(state.config.song || {}), instrument: chosen };
-                try { await persistConfig(); } catch (error) { window.ukemusicLogError('Could not save the instrument', error); }
-                populateSettingsForm();
-                renderPreviewNow();
-              }
+              const edition = chosen === 'both' || chosen === 'guitar' ? chosen : 'ukulele';
+              try { await setEdition(edition, chosen === 'both' ? defaultInstrumentId() : chosen); }
+              catch (error) { window.ukemusicLogError('Could not save the starting setup', error); }
               resolve(chosen);
             }, { once: true });
             dialog.showModal();
@@ -8947,7 +8969,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const prompt = window.ukemusic.aiPracticePrompt({
             title: state.song?.title || '',
             artist: state.song ? (cfg?.song?.artist || '') : '',
-            instrument: shapesKey(inst) === 'baritone' ? 'baritone ukulele (DGBE)' : shapesKey(inst) === 'guitar' ? 'guitar (EADGBE)' : '',   // 4.99: by the shapes on the sheet
+            instrument: window.ukemusic.aiBundle.instrumentLabel(inst),
             text: pasted.trim() ? pasted : (state.song ? getEditorValue() : '')
           });
           let done = window.ukemusic.copyText(prompt);
@@ -16484,7 +16506,8 @@ function showTab(tab) {
           document.getElementById('libFirstHint').hidden = true;
         }
         function firstHintSong() {
-          return librarySongs.find((song) => song.title === 'Amazing Grace') || librarySongs[0] || null;
+          const setup = window.ukemusic.editions.setupFor(state.config?.general?.edition, defaultInstrumentId());
+          return librarySongs.find((song) => song.title === setup.starter && !song.instrument) || librarySongs[0] || null;
         }
         function showFirstHint() {
           const song = firstHintSong();
@@ -17638,7 +17661,7 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
             notes: state.notes || '',
             plan: await loadPlanText(),
             artist: cfg?.song?.artist || '',
-            instrument: shapesKey(inst) === 'baritone' ? 'baritone ukulele (DGBE)' : shapesKey(inst) === 'guitar' ? 'guitar (EADGBE)' : ''
+            arrangement: { instrument: inst, capo: songCapo(cfg), soundingKey: keyAfter(state.transpose + (songInstrument(cfg).soundShift || 0))?.name }
           };
         }
         // 4.99.25: bring back what the chat returned, checked first (src/ai-review.js)
@@ -17667,6 +17690,8 @@ ${entries.some((e) => e.missing) ? `<p class="missing">Not found (renamed or del
             }
             const current = { chart: getEditorValue(), notes: notesEditor.value, ini: R.iniText(state.songSettings), plan: await loadPlanText() };
             aiReviewView = R.show(body, { got, current, beatsPerBar: Number(effectiveConfig()?.song?.beats_per_bar) || 4 });
+            const warning = R.instrumentWarning(got.ini, songInstrument().id);
+            if (warning) body.appendChild(Object.assign(document.createElement('p'), { className: 'dialog-note', textContent: warning }));
             if (aiReviewView.ignored.length) body.appendChild(Object.assign(document.createElement('p'), { className: 'dialog-note', textContent: `Left out: ${aiReviewView.ignored.join(', ')}` }));
             document.getElementById('aiReviewUse').disabled = false;
           } catch (error) {

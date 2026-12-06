@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.14.0 · Chords and Music for guitar and ukulele
+
+*6 Dec 2026*
+
+- Choose Guitar, Ukulele or Both when you start. Change your starting setup in Settings.
+- The website has one page for each edition. Both open the same player and use the same installer.
+- AI Helper uses the instrument you’re playing on both apps, explains the effect of shorter chords and flags an instrument change in a returned song’s settings.
+
 ## v5.13.6 · Set up your microphone and find writing help
 
 *6 Dec 2026*

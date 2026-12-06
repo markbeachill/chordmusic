@@ -269,6 +269,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
   aiPracticePrompt: (details) => require('./ai-prompt').practicePrompt(details),
   aiChatUrl: require('./ai-prompt').AI_CHAT_URL,
   // 4.99.24: the song for an AI chat: the prompt with the song and its song.ini, notes and practice plan
+  editions: require('./editions'),
   aiBundle: require('./ai-bundle'),
   aiReview: require('./ai-review'),   // 4.99.25: bring back what the chat returned, checked
   aiHelper: require('./ai-helper'),   // 5.7: what a song lacks for the AI Helper (strum, tempo, time, chord lengths)

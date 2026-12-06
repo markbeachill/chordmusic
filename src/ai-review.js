@@ -16,6 +16,7 @@
 const parse = require('./parser');
 const { songSlots } = require('./playback-schedule');
 const { parseIni, stringifyIni } = require('./ini-utils');
+const { instrument, isInstrument } = require('./instruments');
 const SP = require('./song-practice');
 
 const FILES = [
@@ -430,6 +431,14 @@ function keepOutside(currentChart, backChart) {
   return `${before}${back.trim()}${after || '\n'}`;
 }
 
+function instrumentWarning(ini, currentInstrument) {
+  if (!ini || !currentInstrument) return '';
+  const proposed = parseIni(ini).song?.instrument;
+  if (!proposed || proposed === currentInstrument) return '';
+  if (!isInstrument(proposed)) return `The reply names an unknown instrument: ${proposed}. Check the settings before using them.`;
+  return `The reply sets ${instrument(proposed).label}; you are playing ${instrument(currentInstrument).label}. Check its chord shapes, tab and notes before using the settings.`;
+}
+
 function show(holder, { got, current, beatsPerBar = 4 }) {
   const doc = holder.ownerDocument;
   if (!doc.getElementById('airCss')) doc.head.appendChild(Object.assign(doc.createElement('style'), { id: 'airCss', textContent: CSS }));
@@ -487,4 +496,4 @@ function show(holder, { got, current, beatsPerBar = 4 }) {
 /** Settings (an object, as the apps keep them) as song.ini text, to compare */
 const iniText = (settings) => (settings && Object.keys(settings).length ? stringifyIni(settings) : '');
 
-module.exports = { fromPaste, keepOutside, gather, parseEdits, applyEdits, compare, result, reportHtml, readPicked, show, iniText, lineDiff, words, FILES };
+module.exports = { instrumentWarning, fromPaste, keepOutside, gather, parseEdits, applyEdits, compare, result, reportHtml, readPicked, show, iniText, lineDiff, words, FILES };

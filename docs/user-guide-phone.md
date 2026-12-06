@@ -27,6 +27,8 @@ The first time, ukemusic asks what you play: ukulele (high or low G), baritone u
 
 ## Adding a song
 
+Pick **Ukulele**, **Guitar** or **Both** on your first visit. You can change the starting setup in Settings. Use **Instrument** on a song to change the shapes you see for that song on this device.
+
 Tap **+ New song**. It asks how:
 
 ![New song: paste from a website, write your own, or add songs from files](../site/img/guide/iphone-L4.jpg)

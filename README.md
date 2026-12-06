@@ -2,7 +2,9 @@
   <img src="site/img/icon-192.png" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">ukemusic</h1>
+<h1 align="center">ukemusic · Chords and Music</h1>
+
+<p align="center"><a href="https://markbeachill.github.io/ukemusic/guitar.html">Guitar Edition</a> · <a href="https://markbeachill.github.io/ukemusic/ukulele.html">Ukulele Edition</a></p>
 
 <p align="center">
   <b>ukemusic: chord sheets, play-along and practice for the ukulele.</b><br>
