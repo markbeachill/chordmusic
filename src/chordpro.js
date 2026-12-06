@@ -18,6 +18,7 @@
 //   {tempo} {capo} {artist} … → notes (tempo is not applied)
 // Pure functions, unit tested.
 const { isChordName } = require('./chord-names');
+const { name, repoUrl } = require('./project');
 const { parseChordToken, FEEL_NAMES } = require('./song-syntax');
 
 const ALIASES = {
@@ -568,7 +569,7 @@ function ownDirectivesNote(nodes, { abc = false } = {}) {
   if (abc && (uses.melody || uses.abc)) lines.push('# ukemusic:   {start_of_abc} blocks show the same tune as notation, for apps that draw ABC; ukemusic reads the lines above instead');
   if (uses.tab) lines.push('# ukemusic:   {x_ukemusic_tab_time: 4/4}   the next tab is timed by its bars: each |…| is a whole bar');
   if (uses.voice) lines.push('# ukemusic:   {x_voice: harmony} … {x_voice: lead}   the words between are a harmony part');
-  lines.push('# ukemusic: More: WRITING.md in ukemusic, or https://github.com/markbeachill/ukemusic');
+  lines.push(`# ${name}: More in WRITING.md at ${repoUrl}`);
   return lines;
 }
 

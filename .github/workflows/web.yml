@@ -27,11 +27,7 @@ jobs:
       - run: npm install --no-save --prefix web esbuild@0.24.0
       - run: node web/make.js
       - name: Put the site together
-        run: |
-          mkdir -p _site/app
-          cp -r site/. _site/
-          cp -r web/out/. _site/app/
-          rm -f _site/app/ukemusic-web.html
+        run: node tools/prepare-site.js _site
       # Every page against the search engines' rules, links and the sitemap: a problem stops the update
       - run: node tools/site-check.js _site
       - uses: actions/upload-pages-artifact@v3

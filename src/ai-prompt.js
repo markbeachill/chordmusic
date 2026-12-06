@@ -12,8 +12,11 @@
 const fs = require('fs');
 const path = require('path');
 const read = (name) => String(fs.readFileSync(path.join(__dirname, 'ai-prompts', name), 'utf8')).replace(/\r\n?/g, '\n').replace(/\n+$/, '');
-const AI_PROMPT = read('ai-convert.txt');
-const AI_PRACTICE_PROMPT = read('ai-practice.txt');
+const { name } = require('./project');
+const songPlaceholder = '[paste the chord sheet, or the song from the app, here]';
+const copy = (file) => read(file).replaceAll('ukemusic', () => name);
+const AI_PROMPT = copy('ai-convert.txt');
+const AI_PRACTICE_PROMPT = copy('ai-practice.txt');
 
 const AI_CHAT_URL = 'https://claude.ai/new';
 
@@ -42,7 +45,7 @@ function practicePrompt({ title = '', artist = '', instrument = '', text = '', c
   const who = [title, artist].filter(Boolean).join(', ');
   if (who) out = out.replace('- Song and artist:', () => `- Song and artist: ${who}`);
   if (instrument) out = out.replace(/- Instrument: ukulele \(GCEA\)[^\n]*/, () => `- Instrument: ${instrument}`);
-  if (String(text).trim()) out = out.replace('[paste the chord sheet, or the song from ukemusic, here]', () => String(text).trim());
+  if (String(text).trim()) out = out.replace(songPlaceholder, () => String(text).trim());
   return out;
 }
 

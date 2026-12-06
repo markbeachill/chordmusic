@@ -1,25 +1,30 @@
-# Chords and Music rollout
+# ChordMusic rollout
 
-One app with Guitar Edition and Ukulele Edition as starting setups. Both can use the same songs and setlists. The operating system still sees the existing ukemusic installation, and this release uses the current repository, download and player addresses.
+ChordMusic is one app with Guitar Edition and Ukulele Edition as starting setups. Both use the same song and setlist formats. ChordMusic has its own desktop identity and starts with a fresh settings profile. Leave your ukemusic installation available while you try it. To use your songs, choose your existing songs folder in ChordMusic. Use a copy of that folder to try edits independently.
 
-## Pilot tasks
+The new site uses GitHub Pages from `markbeachill/chordmusic`. Keep the ukemusic site and Git repository available. If you kept songs in the old web player, back them up there and import the file in ChordMusic. You can export and restore My Practice separately from the practice home screen.
 
-1. On a fresh profile, try each edition page. Open the web player from that page and choose the suggested setup. Open the suggested song, press Play, try a capo, practise a change and print a chart.
-2. From Guitar, open a ukulele song and select a guitar to play it. Bring the song to AI Helper and check that the request says guitar. For this test, use a made-up chart or a public-domain song. Bring back a trial reply with a proposed change of instrument and review the warning before applying any changes.
-3. Open the same shared setlist on guitar and uke. Confirm the same sounding key and separate chord diagrams. Try a capo on one device and check that the other player still sees the shapes they expect.
-4. Upgrade a copy of an existing installation. Check the songs folder, notes, saved key and capo, custom shapes, setlists, My Practice history and backups. Check an existing web library and its installed player before testing any new address.
-5. Check that the edition can be changed in Settings and the instrument for an individual song can still be chosen independently.
+## Build and publish a fork
 
-Ask each tester which setup they expected, whether they could tell that both editions are the same app, and where they got stuck. Save reproducible issues with the platform and version.
+Fork the repo, clone it locally and run `npm ci`, `npm test` and `npm start`. To publish an independent copy, change these settings in `package.json`.
 
-## Release rehearsal
+| Setting | Purpose |
+| --- | --- |
+| `project.productName` | App and installer display name. Choose a name players can distinguish from the upstream app. |
+| `project.appId` | A unique installer ID and settings profile name, such as `io.github.yourname.yourapp`. |
+| `website` | Your GitHub Pages or custom site base URL, with its final slash. |
+| `repository` | The public GitHub repository where you will publish releases. |
 
-Use the existing Installers workflow in manual mode to build all three platforms without creating a release. On Windows, macOS and Linux, install over a copy of the previous installation and open the same songs folder. Check the default instrument, custom shapes, saved capo, notes, setlist and practice history. If a platform needs to be checked on real hardware, record it as pending. The pilot web build is the same static site layout as the Website workflow, with the contents of `web/out/` under `app/`.
+Set the npm `name` and update the lockfile with `npm install --package-lock-only` if you also want to rename the package. Keep `LICENSE` and `THIRD_PARTY_NOTICES.md` with your build.
 
-## Release and repo move
+- Run `npm run build` for an unpacked desktop app. The platform packaging scripts and Installers workflow produce installers. Confirm that Help opens your own site and that the update checker reads your releases.
+- Run `npm run site-check` to build and verify the website and web player. See [maintenance tasks](maintenance-tasks.md) for the web build tools. To export the same tree GitHub uses, run `node tools/prepare-site.js _site` after `npm run build:web`.
+- In the fork, enable Actions and choose GitHub Actions as the Pages source. The Website workflow publishes the static site from `main`. It includes the web player under `app/`. Dropbox sync is optional and works with your own Dropbox app key.
 
-- Build the Windows, Mac and Linux installers with the existing workflow. Confirm clean upgrades and reuse the existing app identity and data paths. Publish only after the pilot and checks pass.
-- Keep a verified Git bundle and the last known working release. Never add private songs, review files or backups to Git.
-- Audit `package.json`, the version-check code, `main.js`, `tools/release-notes.js`, `web/pages.js`, `site/index.html`, the manifest and both release workflows for old repository and site addresses. Keep the desktop app ID and current user-data location unless an upgrade test supports changing them.
-- Before renaming the project to `chordsandmusic`, decide which host will serve the existing Pages and player addresses. Retest the old updater, Help links, guide links, sitemap and downloads. Existing browser libraries need a working old-player backup and new-player restore path if the origin changes.
-- Use a single release stream. If a deployed preview fails, keep the current player available and hold the cutover. The owner publishes and tags the approved release.
+## Pilot and release
+
+1. Open Guitar Edition and Ukulele Edition on desktop and web. Try the suggested song, play along, practise a change and print a chart.
+2. Open the same song on guitar and ukulele, check the sounding key and diagrams, and try a capo on one device.
+3. Use AI Helper with a public-domain or invented chart. Check the prompt names the selected instrument and that the app flags a proposed instrument change before applying it.
+4. Install Windows, macOS and Linux builds alongside ukemusic. Confirm the new settings profile and open a copy of an existing songs folder. Try a web backup and restore across the old and new sites.
+5. Run the Installers workflow by hand before publishing a release. Verify Help, updates, downloads and the Pages site after publication.

@@ -14,7 +14,7 @@ const pages = require('../web/pages');
 test('the home page and README say what it\'s for, and link to the instruments page', () => {
   assert.match(read('site/index.html'), /<p class="for-who"><a href="instruments\.html">For ukulele, baritone ukulele and guitar, left- or right-handed<\/a><\/p>/);
   const readme = read('README.md');
-  assert.match(readme, /<b>For ukulele \(high or low G\), baritone ukulele and guitar, left- or right-handed<\/b>: <a href="https:\/\/markbeachill\.github\.io\/ukemusic\/instruments\.html">/);
+  assert.match(readme, /<b>For ukulele \(high or low G\), baritone ukulele and guitar, left- or right-handed<\/b>: <a href="https:\/\/markbeachill\.github\.io\/chordmusic\/instruments\.html">/);
 });
 
 test('the instruments page: the four instruments, your instrument, song sheets, My Practice, left-handed', () => {
@@ -36,8 +36,8 @@ test('the web player: Left-handed in Display, for the sheets and My Practice', (
 test('the AI prompts are plain text files, read by the apps', () => {
   const ai = require('../src/ai-prompt');
   const file = (f) => read(`src/ai-prompts/${f}`).replace(/\r\n/g, '\n').replace(/\n+$/, '');
-  assert.strictEqual(ai.AI_PROMPT, file('ai-convert.txt'));
-  assert.strictEqual(ai.AI_PRACTICE_PROMPT, file('ai-practice.txt'));
+  assert.strictEqual(ai.AI_PROMPT, file('ai-convert.txt').replaceAll('ukemusic', () => require('../src/project').name));
+  assert.strictEqual(ai.AI_PRACTICE_PROMPT, file('ai-practice.txt').replaceAll('ukemusic', () => require('../src/project').name));
   assert.match(read('web/entry.js'), /fs\.__files\.set\('ai-practice\.txt', require\('\.\.\/src\/ai-prompts\/ai-practice\.txt'\)\)/);
   assert.match(read('web/make.js'), /'\.txt': 'text'/);
   assert.ok(require('../package.json').build.files.includes('src/**/*'), 'packaged with the desktop app');

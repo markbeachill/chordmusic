@@ -24,13 +24,16 @@ const {
   shell
 } = require('electron');
 const log = require('./src/logger');
-const SITE_URL = 'https://markbeachill.github.io/ukemusic/';
+const { name: APP_NAME, appId, siteUrl: SITE_URL } = require('./src/project');
+app.setName(APP_NAME);
 
 // Tools such as the UI review (tools/ui-review) can run the app with a settings folder of its own,
 // so your own settings, songs folder and recent songs are left alone
 if (process.env.UKEMUSIC_USER_DATA) app.setPath('userData', process.env.UKEMUSIC_USER_DATA);
+else app.setPath('userData', path.join(app.getPath('appData'), appId));
+if (process.platform === 'win32') app.setAppUserModelId(appId);
 log.init(app);
-log.info('main', `ukemusic v${require('./package.json').version} starting — Electron ${process.versions.electron}, ${process.platform} ${process.arch}, ${app.isPackaged ? 'packaged' : 'dev'}`);
+log.info('main', `${APP_NAME} v${require('./package.json').version} starting — Electron ${process.versions.electron}, ${process.platform} ${process.arch}, ${app.isPackaged ? 'packaged' : 'dev'}`);
 
 process.on('uncaughtException', (error) => log.error('main', 'Uncaught exception', error));
 process.on('unhandledRejection', (reason) => log.error('main', 'Unhandled promise rejection', reason));
@@ -454,10 +457,10 @@ function buildMenu() {
         { type: 'separator' },
         { label: 'Check for New Versions…', click: () => sendMenuAction('check-version') },   // 5.2
         {
-          label: 'About ukemusic',
+          label: `About ${APP_NAME}`,
           click: () => sendMenuAction('about')
         },
-        { label: 'ukemusic website', click: () => shell.openExternal(SITE_URL) }
+        { label: 'About', click: () => shell.openExternal(SITE_URL) }
       ]
     }
   ];
@@ -719,7 +722,7 @@ function registerIpc() {
     const result = await dialog.showSaveDialog(mainWindow, {
       title: 'Save songs for the web',
       defaultPath: path.join(songsFolder, 'ukemusic-web-songs.json'),
-      filters: [{ name: 'ukemusic songs for the web', extensions: ['json'] }]
+      filters: [{ name: 'ChordMusic songs for the web', extensions: ['json'] }]
     });
     if (result.canceled || !result.filePath) return null;
     await fsp.writeFile(result.filePath, JSON.stringify(bundle), 'utf8');
@@ -736,7 +739,7 @@ function registerIpc() {
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'Bring in songs from the web player',
       properties: ['openFile'],
-      filters: [{ name: 'ukemusic songs (backup from the web player)', extensions: ['json'] }]
+      filters: [{ name: 'ChordMusic songs (backup from the web player)', extensions: ['json'] }]
     });
     if (result.canceled || !result.filePaths.length) return null;
     const file = result.filePaths[0];
@@ -1074,7 +1077,7 @@ function registerIpc() {
     const result = await dialog.showSaveDialog(mainWindow, {
       title: 'Save the library pack',
       defaultPath: path.join(path.dirname(library), `${info.name}${libraries.PACK_EXTENSION}`),
-      filters: [{ name: 'ukemusic library pack', extensions: ['ukelib'] }, { name: 'Zip file', extensions: ['zip'] }]
+      filters: [{ name: 'ChordMusic library pack', extensions: ['ukelib'] }, { name: 'Zip file', extensions: ['zip'] }]
     });
     if (result.canceled || !result.filePath) return null;
     return libraries.exportPack(library, result.filePath, { notes, names });
@@ -1082,7 +1085,7 @@ function registerIpc() {
   handle('libraries:choosePack', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'Open a library pack',
-      filters: [{ name: 'ukemusic library pack', extensions: ['ukelib', 'zip'] }],
+      filters: [{ name: 'ChordMusic library pack', extensions: ['ukelib', 'zip'] }],
       properties: ['openFile']
     });
     if (result.canceled || !result.filePaths.length) return null;
@@ -1183,7 +1186,7 @@ function registerIpc() {
         fullscreen: true,
         autoHideMenuBar: true,
         backgroundColor: '#ffffff',
-        title: stand ? 'ukemusic: Music stand' : 'ukemusic: Session screen',
+        title: `${APP_NAME}: ${stand ? 'Music stand' : 'Session screen'}`,
         icon: getBundledResourcePath('icon.png') || path.join(__dirname, 'build', 'icon.png'),
         webPreferences: sessionPrefs()
       });

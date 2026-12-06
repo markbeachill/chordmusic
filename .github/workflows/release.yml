@@ -35,10 +35,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - run: npx electron-builder --config electron-builder.config.js ${{ matrix.target }} --publish never
       - uses: actions/upload-artifact@v6
         with:
-          name: ukemusic-${{ matrix.os }}
+          name: ${{ github.event.repository.name }}-${{ matrix.os }}
           path: ${{ matrix.files }}
       - if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2

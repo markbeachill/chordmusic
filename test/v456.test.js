@@ -11,13 +11,13 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ai = require('../src/ai-prompt');
 
 test('the practice prompt (4.64: src/ai-prompts/ai-practice.txt, which the doc points to) fills in what is known', () => {
-  assert.strictEqual(ai.AI_PRACTICE_PROMPT, read('src/ai-prompts/ai-practice.txt').replace(/\r\n/g, '\n').replace(/\n+$/, ''));
+  assert.strictEqual(ai.AI_PRACTICE_PROMPT, read('src/ai-prompts/ai-practice.txt').replace(/\r\n/g, '\n').replace(/\n+$/, '').replaceAll('ukemusic', () => require('../src/project').name));
   assert.ok(read('docs/song-prep-prompt.md').includes('`src/ai-prompts/ai-practice.txt`'));
   const p = ai.practicePrompt({ title: 'Danny Boy', artist: 'Frederic Weatherly', instrument: 'guitar (EADGBE)', text: '[C]Words here' });
   assert.match(p, /- Song and artist: Danny Boy, Frederic Weatherly/);
   assert.match(p, /- Instrument: guitar \(EADGBE\)/);
   assert.match(p, /Here is the sheet:\n\[C\]Words here$/);
-  assert.match(ai.practicePrompt(), /\[paste the chord sheet, or the song from ukemusic, here\]$/);
+  assert.match(ai.practicePrompt(), /\[paste the chord sheet, or the song from the app, here\]$/);
   assert.match(ai.AI_PRACTICE_PROMPT, /Don't add, change, fix or\s+complete any words/);
 });
 

@@ -22,7 +22,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const SITE_URL = 'https://markbeachill.github.io/ukemusic/';
+const { siteUrl: SITE_URL } = require('../src/project');
+const { prepareSite } = require('./prepare-site');
+const sitePath = new URL(SITE_URL).pathname;
 const LIMITS = { title: [25, 70], description: [50, 160] };
 
 const decode = (t) => String(t)
@@ -71,7 +73,7 @@ function target(root, file, href) {
   if (!ref) return null;
   let full;
   try { ref = decodeURIComponent(ref); } catch (_e) { /* keep it as it is */ }
-  if (ref.startsWith('/ukemusic/')) full = path.join(root, ref.slice('/ukemusic/'.length));
+  if (ref.startsWith(sitePath)) full = path.join(root, ref.slice(sitePath.length));
   else if (ref.startsWith('/')) full = path.join(root, ref.slice(1));
   else full = path.join(path.dirname(file), ref);
   if (ref.endsWith('/') || (fs.existsSync(full) && fs.statSync(full).isDirectory())) full = path.join(full, 'index.html');
@@ -181,9 +183,7 @@ function assembleLocal(repo) {
   if (!fs.existsSync(path.join(repo, 'site', 'sitemap.xml')) || !fs.existsSync(path.join(app, 'index.html'))) {
     throw new Error('Build the website first: node web/make.js');
   }
-  fs.cpSync(path.join(repo, 'site'), out, { recursive: true });
-  fs.cpSync(app, path.join(out, 'app'), { recursive: true });
-  fs.rmSync(path.join(out, 'app', 'ukemusic-web.html'), { force: true });
+  prepareSite(repo, out);
   return out;
 }
 

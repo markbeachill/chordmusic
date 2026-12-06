@@ -16,6 +16,7 @@
 // unit tests. The zip is
 // stored (not compressed): the files are small, and any zip program or browser opens it.
 const prompts = require('./ai-prompt');
+const { name } = require('./project');
 const { instrument } = require('./instruments');
 const { stringifyIni } = require('./ini-utils');
 
@@ -35,7 +36,7 @@ function files(song = {}) {
   return out;
 }
 
-const OTHER_FILES = `THE SONG'S OTHER FILES (from ukemusic)
+const OTHER_FILES = `THE SONG'S OTHER FILES (from ${name})
 These come with the sheet. The song's tempo, time and strum are the
 {tempo}, {time} and first {pattern} lines at the top of the sheet;
 song.ini is its other settings (key, capo, credits); notes.txt is my
@@ -75,7 +76,7 @@ function text(song = {}) {
 /** The prompt for the zip: the sheet is in the attached files */
 function zipPrompt(song = {}) {
   const list = files(song).map((f) => `  ${f.name}`).join('\n');
-  return `${promptFor(song, `(The song is in the zip file attached, in ukemusic's own song folder:\n${list}\nThe sheet is the -song.txt file.)`)}\n\n${OTHER_FILES}\n`;
+  return `${promptFor(song, `(The song is in the zip file attached, in ${name}'s own song folder:\n${list}\nThe sheet is the -song.txt file.)`)}\n\n${OTHER_FILES}\n`;
 }
 
 // ── a small zip writer (stored), for the browser as well as the desktop ──

@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.15.0 · ChordMusic for guitar and ukulele
+*6 Dec 2026*
+
+- ChordMusic installs separately from ukemusic with its own settings. Choose Guitar, Ukulele or Both when you start. You can open the songs folder you already use.
+- The desktop app and the web player share the ChordMusic name. The website has an introduction for each instrument.
+- You can build your own copy from GitHub and set its app name, website and release address in one place.
+
 ## v5.14.0 · Chords and Music for guitar and ukulele
 
 *6 Dec 2026*

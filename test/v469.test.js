@@ -54,7 +54,7 @@ test('web player: a built-in song you change becomes yours, marked, in its place
   assert.match(app, /\.\.\.\(song\.from \? \{ from: song\.from \} : \{\}\)/, 'kept with the song');
   assert.match(app, /Built-in, changed/);
   assert.match(app, /go back to the built-in song\?/);
-  assert.match(app, /Built-in songs come with ukemusic and can’t be deleted/);
+  assert.match(app, /Built-in songs come with \$\{appName\} and can’t be deleted/);
   assert.match(app, /delete copy\.builtIn; delete copy\.from;/, 'a copy is simply yours');
 });
 

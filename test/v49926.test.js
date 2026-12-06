@@ -15,10 +15,10 @@ let n = 0;
 const t = (name, fn) => { fn(); n += 1; };
 
 t('the prompt: leave what works, a plain chord fills the bar, give back what you take out', () => {
-  assert.ok(flat.includes("If the sheet is already in ukemusic's format, leave what's right as it is: don't rewrite notation that already works ([Cx3] and [C x3] are the same)."));
+  assert.ok(flat.includes(`If the sheet is already in ${require('../src/project').name}'s format, leave what's right as it is: don't rewrite notation that already works ([Cx3] and [C x3] are the same).`));
   assert.ok(flat.includes("a plain chord fills the bar: [C] on the beat is a whole bar; after a chord of a few beats it's the rest of that bar"));
   assert.ok(flat.includes("Don't take anything out of the song (a comment, a recap, a second ending) without saying so; give me what you took out, ready to paste into my notes."));
-  assert.ok(flat.includes('give the files you changed as a zip in the same layout, so ukemusic can check them (Bring back)'));
+  assert.ok(flat.includes(`give the files you changed as a zip in the same layout, so ${require('../src/project').name} can check them (Bring back)`));
   assert.ok(ai.AI_PRACTICE_PROMPT.split('\n').every((l) => l.length <= 74));
   // and it's true: the two ways of writing three bars play the same
   const bars = (s) => songSlots(parse(s), { beatsPerBar: 4 }).slots.reduce((x, sl) => x + sl.len / sl.beats, 0);

@@ -12,7 +12,7 @@ const app = read('web/app.html');
 
 test('the web player: Your instrument under Your songs, asked on the first visit', () => {
   assert.match(app, /<label class="my-instrument"[^>]*>Your instrument <select id="myInstrument"><\/select><\/label>/);
-  assert.match(app, /<div id="instrumentAsk" class="banner" hidden><strong>Welcome to Chords and Music\. What do you play\?<\/strong>/);
+  assert.match(app, /<div id="instrumentAsk" class="banner" hidden><strong>Welcome to ChordMusic\. What do you play\?<\/strong>/);
   assert.match(app, /\$\('instrumentAsk'\)\.hidden = local\.get\('instrument', null\) !== null;/);
 });
 

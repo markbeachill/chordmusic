@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SITE = 'https://markbeachill.github.io/ukemusic';
+const SITE = require('../src/project').siteUrl.replace(/\/$/, '');
 
 /** CHANGELOG text + "v4.36.0" (or "4.36.0") -> that version's notes, or null */
 function notesFor(changelog, tag) {

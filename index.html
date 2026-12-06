@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ukemusic</title>
+    <title>ChordMusic</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -3620,7 +3620,7 @@
             </div>
             <div id="aiHelperPane" class="details-pane ai-helper-pane" hidden>
               <h3>AI Helper</h3>
-              <p class="details-hint">An AI chat (Claude, ChatGPT, Gemini…) can fill in what a chord sheet leaves out. ukemusic writes the prompt for you, with the song in it.</p>
+              <p class="details-hint">An AI chat (Claude, ChatGPT, Gemini…) can fill in what a chord sheet leaves out. ChordMusic writes the prompt for you, with the song in it.</p>
               <h4>What this song is missing</h4>
               <ul id="aiHelperMissing" class="ai-helper-missing"></ul>
               <h4>What the AI should do</h4>
@@ -4215,16 +4215,16 @@
     </div>
     <section id="library" class="library" aria-label="Your songs">
       <header class="library-bar">
-        <div class="library-brand"><span data-icon="uke" aria-hidden="true"></span><strong>ukemusic</strong></div>
+        <div class="library-brand"><span data-icon="uke" aria-hidden="true"></span><strong data-project-label="%s">ChordMusic</strong></div>
         <!-- 4.94: the two places: your songs, and My Practice (no song needed) -->
-        <nav class="home-tabs" role="tablist" aria-label="ukemusic">
+        <nav class="home-tabs" role="tablist" aria-label="ChordMusic">
           <button id="homeTabSongs" class="home-tab active" type="button" role="tab" aria-selected="true" title="Your songs and setlists">Songs</button>
           <button id="libPractice" class="home-tab practice-tab" type="button" role="tab" aria-selected="false" title="Warm-ups, chords, strumming, picking, scales and routines: no song needed"><span data-icon="metronome" aria-hidden="true"></span>My Practice</button>
         </nav>
         <span class="appbar-spacer"></span>
         <!-- 5.2: the library's folder and choices on a screen of their own, not at the top -->
         <button id="libLibraryButton" class="appbar-button" type="button" data-icon="folder" title="This library: its folder and songs; with all features, your other libraries, library packs and tools">Library</button>
-        <button id="libGuideButton" class="appbar-button" type="button" data-feature="userGuide" data-icon="help" title="Open the ukemusic user guide in your browser">Guide</button>
+        <button id="libGuideButton" class="appbar-button" type="button" data-feature="userGuide" data-icon="help" title="Open the ChordMusic user guide in your browser">Guide</button>
         <button id="libSettingsButton" class="appbar-button" type="button" data-icon="gear" title="Defaults for all songs">Settings</button>
         <button id="libBackButton" class="appbar-button" type="button" data-icon="back" title="Go back to the song you were working on" hidden>Back to song</button>
       </header>
@@ -4310,7 +4310,7 @@
     <dialog id="convertDialog" class="wide">
       <form id="convertForm" method="dialog">
         <h2 id="convertHeading">Paste from a website</h2>
-        <p class="dialog-note">Paste a song with the chords on the line above the words — from a website, a PDF or a scan. It's turned into ukemusic's <code>[C]hord</code> format as you go. Section names like "Verse 1:" or "[Chorus]" become headings.</p>
+        <p class="dialog-note">Paste a song with the chords on the line above the words — from a website, a PDF or a scan. It's turned into ChordMusic's <code>[C]hord</code> format as you go. Section names like "Verse 1:" or "[Chorus]" become headings.</p>
         <div class="convert-panes">
           <div class="convert-pane">
             <label for="convertInput">Chord sheet</label>
@@ -4322,11 +4322,11 @@
           </div>
         </div>
         <p id="convertReport" class="dialog-note"></p>
-        <p class="dialog-note" id="convertAiNote">Help from an AI chat (Claude, ChatGPT, Gemini…): copy a prompt, <a href="https://claude.ai/new" target="_blank" rel="noopener" id="convertAiOpen" title="Opens Claude in your browser; any AI chat will do">open an AI chat</a>, paste the prompt with the chord sheet, then paste its answer here. Most sheets leave out how long each chord lasts, the strum and the tempo: <b>Ready to practise</b> fills them in, names the parts, and lists what it changed or guessed (for you to check by playing along) and how to practise it; with a song open and nothing pasted here, it takes that song. <b>Copy AI prompt</b> only tidies a sheet that won't paste cleanly (a PDF, a scan, the timing written in words) into ukemusic's format. Check the timing when you play it.</p>
+        <p class="dialog-note" id="convertAiNote">Help from an AI chat (Claude, ChatGPT, Gemini…): copy a prompt, <a href="https://claude.ai/new" target="_blank" rel="noopener" id="convertAiOpen" title="Opens Claude in your browser; any AI chat will do">open an AI chat</a>, paste the prompt with the chord sheet, then paste its answer here. Most sheets leave out how long each chord lasts, the strum and the tempo: <b>Ready to practise</b> fills them in, names the parts, and lists what it changed or guessed (for you to check by playing along) and how to practise it; with a song open and nothing pasted here, it takes that song. <b>Copy AI prompt</b> only tidies a sheet that won't paste cleanly (a PDF, a scan, the timing written in words) into ChordMusic's format. Check the timing when you play it.</p>
         <div class="dialog-actions">
           <div class="ai-buttons" style="display:flex;gap:8px;flex-wrap:wrap">
           <button id="convertAiPractice" type="button" title="Copy a prompt that gets the song ready to practise, play along with and learn: the timing, the parts, strums, what it changed or guessed (with the sheet pasted here, or the song that's open)">Copy AI prompt: ready to practise</button>
-          <button id="convertAiPrompt" type="button" title="Copy a prompt that tells an AI chat ukemusic's song format, to tidy a difficult chord sheet">Copy AI prompt</button>
+          <button id="convertAiPrompt" type="button" title="Copy a prompt that tells an AI chat ChordMusic's song format, to tidy a difficult chord sheet">Copy AI prompt</button>
           </div>
           <div class="right">
             <button id="convertCancel" type="button">Cancel</button>
@@ -4338,14 +4338,14 @@
     </dialog>
 
     <dialog id="aboutDialog" class="about-dialog info-dialog" aria-labelledby="aboutTitle">
-      <form method="dialog" class="info-dialog-head"><h2 id="aboutTitle">About ukemusic</h2><button type="submit" class="primary">Close</button></form>
+      <form method="dialog" class="info-dialog-head"><h2 id="aboutTitle" data-project-label="About %s">About ChordMusic</h2><button type="submit" class="primary">Close</button></form>
       <div class="info-dialog-body">
         <div id="aboutBody" class="about-body"></div>
-        <p><a href="https://markbeachill.github.io/ukemusic/" target="_blank" rel="noopener">ukemusic website</a></p>
+        <p><a data-project-link="" target="_blank" rel="noopener" data-project-label="%s website">ChordMusic website</a></p>
         <!-- 5.2: Check for new versions (also Help → Check for New Versions…) -->
         <div id="aboutCheckRow" class="about-check-row">
-          <button id="aboutCheckButton" type="button" title="Ask GitHub, where ukemusic is published, for the newest version">Check for new versions</button>
-          <p id="aboutVersionCheck" class="about-version-check" aria-live="polite" hidden><span id="aboutVersionText"></span> <a id="aboutVersionLink" href="https://markbeachill.github.io/ukemusic/#download" target="_blank" rel="noopener" hidden>Download it from the website</a></p>
+          <button id="aboutCheckButton" type="button" title="Ask GitHub, where ChordMusic is published, for the newest version">Check for new versions</button>
+          <p id="aboutVersionCheck" class="about-version-check" aria-live="polite" hidden><span id="aboutVersionText"></span> <a id="aboutVersionLink" data-project-link="#download" target="_blank" rel="noopener" hidden>Download it from the website</a></p>
         </div>
       </div>
     </dialog>
@@ -4419,7 +4419,7 @@
       <form method="dialog" class="info-dialog-frame">
         <div class="info-dialog-head"><h2 id="phoneTitle">Phone and tablet</h2><button id="phoneClose" type="button">Close</button></div>
       <div class="info-dialog-body">
-        <p class="dialog-note">The web player (ukemusic in the browser on a phone, a tablet or another computer) keeps its own copy of your songs, and you can write and change songs there too. Songs go back and forth in a file: put it somewhere both can reach, like iCloud Drive, OneDrive or Google Drive, or email it to yourself.</p>
+        <p class="dialog-note">The web player (ChordMusic in the browser on a phone, a tablet or another computer) keeps its own copy of your songs, and you can write and change songs there too. Songs go back and forth in a file: put it somewhere both can reach, like iCloud Drive, OneDrive or Google Drive, or email it to yourself.</p>
         <div class="phone-ways">
           <section>
             <h3>To the web player</h3>
@@ -4749,7 +4749,7 @@
           <label><input type="radio" name="packWhich" id="packAll" value="all" /> All the songs (only for your own use, or with permission)</label>
         </div>
         <p><label><input type="checkbox" id="packNotes" /> Include each song's notes</label></p>
-        <p class="dialog-note">A library pack is one .ukelib file (a zip). Anyone with ukemusic can open it as a library. Exports aren't included: they're made again from the songs.</p>
+        <p class="dialog-note">A library pack is one .ukelib file (a zip). Anyone with ChordMusic can open it as a library. Exports aren't included: they're made again from the songs.</p>
         <div class="dialog-actions">
           <span></span>
           <div class="right">
@@ -4921,7 +4921,7 @@
     <!-- 4.59: first run: the instrument you play, before choosing the songs folder -->
     <dialog id="instrumentDialog">
       <form id="instrumentForm" method="dialog">
-        <h2>Welcome to Chords and Music</h2>
+        <h2 data-project-label="Welcome to %s">Welcome to ChordMusic</h2>
         <p class="dialog-note" style="margin:0 0 10px">What do you play? Chord shapes, tab and playback are set for it. You can change it any time in Settings → All songs, or for one song.</p>
         <div id="instrumentChoices" role="radiogroup" aria-label="Instrument" style="display:grid;gap:6px;margin:0 0 6px">
           <label><input type="radio" name="firstInstrument" value="soprano" checked /> Ukulele: soprano, concert or tenor (GCEA)</label>
@@ -4930,7 +4930,7 @@
           <label><input type="radio" name="firstInstrument" value="guitar" /> Guitar (EADGBE)</label>
           <label><input type="radio" name="firstInstrument" value="both" /> Both guitar and ukulele</label>
         </div>
-        <label style="display:block;margin:10px 0 6px"><input id="firstAllFeatures" type="checkbox" /> Show all features: for running a club, Stage copies and songbooks, picking and more. Off, ukemusic starts simple; you can change it any time in Settings → Features.</label>
+        <label style="display:block;margin:10px 0 6px"><input id="firstAllFeatures" type="checkbox" /> Show all features: for running a club, Stage copies and songbooks, picking and more. Off, ChordMusic starts simple; you can change it any time in Settings → Features.</label>
         <div class="dialog-actions">
           <span></span>
           <div class="right"><button id="instrumentOk" class="primary" type="submit">Next: where to keep your songs</button></div>
@@ -5549,6 +5549,11 @@
     <script src="src/plan-rows.js"></script>
     <script src="src/playback-audio.js"></script>
     <script>
+      const project = window.ukemusic.project;
+      document.title = project.name;
+      for (const link of document.querySelectorAll("[data-project-link]")) link.href = project.siteUrl + link.dataset.projectLink;
+      for (const label of document.querySelectorAll("[data-project-label]")) label.textContent = label.dataset.projectLabel.replace("%s", project.name);
+
       // Error logging: send uncaught errors (with stack traces) to logs/ukemusic.log
       (() => {
         function send(entry) {
@@ -5997,7 +6002,7 @@
         function updateFileLabel() {
           const name = state.song ? state.song.title : (state.suggestedTitle || 'New song');
           fileLabel.textContent = name;
-          document.title = state.song ? `${state.song.title} — ukemusic` : 'ukemusic';
+          document.title = state.song ? `${state.song.title} — ${project.name}` : project.name;
           document.getElementById('settingsHint').textContent = state.song
             ? `Settings for "${state.song.title}". Each one uses the default from All songs unless you untick "Use default" — then the value you choose is saved with this song only.`
             : 'Open or save a song to give it its own settings. Defaults for every song are under All songs.';

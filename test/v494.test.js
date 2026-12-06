@@ -43,7 +43,7 @@ test('desktop song: × closes it; reading: a firm line above the song, no Bring 
 });
 
 test('web player alike: the tabs, New song\'s choices', () => {
-  assert.match(WEB, /<nav class="home-tabs" role="tablist" aria-label="ukemusic"><button id="homeTabSongs"[^>]*>Songs<\/button><button id="libPractice" class="home-tab practice-tab"/);
+  assert.match(WEB, /<nav class="home-tabs" role="tablist" aria-label="ChordMusic"><button id="homeTabSongs"[^>]*>Songs<\/button><button id="libPractice" class="home-tab practice-tab"/);
   assert.ok(!WEB.includes('class="practice-cta" type="button"'));
   assert.match(WEB, /<dialog id="newWayDialog" class="new-way-dialog">[\s\S]*?id="pasteSongBtn"[\s\S]*?id="writeSongBtn"[\s\S]*?for="updateInput"[\s\S]*?<\/dialog>/);
   assert.ok(WEB.includes("$('newSongBtn').addEventListener('click', () => $('newWayDialog').showModal());"));

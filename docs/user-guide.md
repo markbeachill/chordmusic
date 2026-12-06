@@ -1,25 +1,25 @@
-# The ukemusic user guide
+# The ChordMusic user guide
 
-**The guides:** this user guide · [for phones and tablets](user-guide-phone.md) · [How to write songs](../WRITING.md) (everything you can type in a song) · [ukemusic and ChordPro](../CHORDPRO.md)
+**The guides:** this user guide · [for phones and tablets](user-guide-phone.md) · [How to write songs](../WRITING.md) (everything you can type in a song) · [ChordMusic and ChordPro](../CHORDPRO.md)
 
 **On a phone or tablet?** See [the guide for phones and tablets](user-guide-phone.md): the web player, step by step, with pictures from a phone.
 
-How to use ukemusic, step by step. It covers the desktop app (Windows, Mac and Linux) and the web player (any browser, on a phone, tablet or computer); where they differ, it says so. [Writing a song: the basics](#writing-a-song-the-basics) shows what to type; everything else is in [How to write songs](../WRITING.md).
+How to use ChordMusic, step by step. It covers the desktop app (Windows, Mac and Linux) and the web player (any browser, on a phone, tablet or computer); where they differ, it says so. [Writing a song: the basics](#writing-a-song-the-basics) shows what to type; everything else is in [How to write songs](../WRITING.md).
 
 ## Getting started
 
-- **In a browser:** open the [web player](https://markbeachill.github.io/ukemusic/app/). Nothing to install, no account. On a phone or tablet, add it to your Home Screen (see [On a phone or tablet](#on-a-phone-or-tablet)).
-- **On your computer:** download the desktop app from the [website](https://markbeachill.github.io/ukemusic/#get) and install it.
+- **In a browser:** open the [web player](https://markbeachill.github.io/chordmusic/app/). Nothing to install, no account. On a phone or tablet, add it to your Home Screen (see [On a phone or tablet](#on-a-phone-or-tablet)).
+- **On your computer:** download the desktop app from the [website](https://markbeachill.github.io/chordmusic/#get) and install it.
 
-The first time, ukemusic asks what you play: ukulele (high or low G), baritone ukulele or guitar. Chord shapes, tab, playback and My Practice follow your answer. You can change it later in Settings.
+The first time, ChordMusic asks what you play: ukulele (high or low G), baritone ukulele or guitar. Chord shapes, tab, playback and My Practice follow your answer. You can change it later in Settings.
 
 Playing a song on another instrument, or moving between a ukulele and a baritone? See [Switching instruments](#switching-instruments).
 
-ukemusic comes with songs that are out of copyright, ready to play. Open one and press **Play** to hear it.
+ChordMusic comes with songs that are out of copyright, ready to play. Open one and press **Play** to hear it.
 
 ## The home screen: Songs and My Practice
 
-The two tabs at the top are the two places in ukemusic:
+The two tabs at the top are the two places in ChordMusic:
 
 - **Songs:** your songs and setlists.
 - **My Practice:** exercises with no song needed (see [My Practice](#free-practice)). **Songs** takes you back.
@@ -36,7 +36,7 @@ On the desktop:
 
 ## Adding a song
 
-On first launch, choose **Ukulele**, **Guitar** or **Both** to set up Chords and Music. Change the starting setup in Settings. The song’s own Instrument choice stays with the song.
+On first launch, choose **Ukulele**, **Guitar** or **Both** to set up ChordMusic. Change the starting setup in Settings. The song’s own Instrument choice stays with the song.
 
 Use **Guide** beside **Library** to open this guide in your browser.
 
@@ -44,19 +44,19 @@ Press **New song**. It asks how:
 
 ![New song: paste from a website, write your own, or import a file](../site/img/guide/desktop-L4.jpg)
 
-- **Paste from a website:** copy a chord sheet from any website (from the title to the last chord), then paste it in. ukemusic moves the chords into the words and finds the parts.
+- **Paste from a website:** copy a chord sheet from any website (from the title to the last chord), then paste it in. ChordMusic moves the chords into the words and finds the parts.
 - **Write your own:** give it a title, then type the words with the chords in square brackets.
-- **Import a file:** a text or ChordPro (`.cho`) file from your computer. (Web player: **Add songs from files**, which also takes a zipped songs folder or a backup.) A club's ChordPro songbook can come in a whole folder at once: see [ukemusic and ChordPro](../CHORDPRO.md).
+- **Import a file:** a text or ChordPro (`.cho`) file from your computer. (Web player: **Add songs from files**, which also takes a zipped songs folder or a backup.) A club's ChordPro songbook can come in a whole folder at once: see [ChordMusic and ChordPro](../CHORDPRO.md).
 
-![Paste from a website: the sheet as copied on the left, as ukemusic will have it on the right](../site/img/guide/desktop-L6.jpg)
+![Paste from a website: the sheet as copied on the left, as ChordMusic will have it on the right](../site/img/guide/desktop-L6.jpg)
 
-After pasting, check the result: the chords should sit in the words, and the parts should have headings. Press **Play** and listen. Most sheets don't say how many bars each chord lasts, or the strum and tempo: [Adding songs](https://markbeachill.github.io/ukemusic/songs.html#ai) has an AI prompt that fills them in.
+After pasting, check the result: the chords should sit in the words, and the parts should have headings. Press **Play** and listen. Most sheets don't say how many bars each chord lasts, or the strum and tempo: [Adding songs](https://markbeachill.github.io/chordmusic/songs.html#ai) has an AI prompt that fills them in.
 
 A new, pasted or imported song opens ready to edit. Press **Save** to keep it.
 
 ## Writing a song: the basics
 
-Bringing work back from an AI chat? Open **Write → AI Helper**, then **Bring back the answer**. Review the suggested changes to the song, settings and notes before choosing what to keep. [Adding songs and using AI Helper](https://markbeachill.github.io/ukemusic/songs.html#ai).
+Bringing work back from an AI chat? Open **Write → AI Helper**, then **Bring back the answer**. Review the suggested changes to the song, settings and notes before choosing what to keep. [Adding songs and using AI Helper](https://markbeachill.github.io/chordmusic/songs.html#ai).
 
 
 A song is plain text: the words, with each chord in square brackets just before the word where it changes. A few more marks give the parts and the strum:
@@ -76,14 +76,14 @@ with my [G7]banjo on my [C]knee
 - `{tempo: 112}` and `{time: 4/4}` at the top: the song's tempo and time. With the first strum, they're the song's own settings, kept in the song itself (see [Tempo, time and strum: in the song](#tempo-time-and-strum-in-the-song)).
 - On the desktop, the **Write** tab has buttons that put these in for you; **How to write** (F1) opens the full guide.
 
-Paste a chord sheet from a website and ukemusic writes most of this for you. Everything else you can type (bars, repeats, tab, the tune, picking patterns, key changes) is in [How to write songs](../WRITING.md), with examples; songs from other apps in ChordPro are covered in [ukemusic and ChordPro](../CHORDPRO.md).
+Paste a chord sheet from a website and ChordMusic writes most of this for you. Everything else you can type (bars, repeats, tab, the tune, picking patterns, key changes) is in [How to write songs](../WRITING.md), with examples; songs from other apps in ChordPro are covered in [ChordMusic and ChordPro](../CHORDPRO.md).
 
 ## A song: reading and editing
 
 A song opens as the sheet to play from. Down the left edge is a strip of the song's tabs: **Details** (artist, year, key, tempo, time, tags), **Links**, **Exports**, **Notes** and **ChordPro** fields. Click one and it opens in a column beside the sheet; it opens on the notes, if the song has any (a dot on **Notes** says so), or on the tab you last looked at.
 
 - Click the open tab again, or **Hide** at the bottom of the strip, and the sheet has the whole width. Any tab (or **Show**) brings the column back.
-- ukemusic keeps it the way you left it, from song to song.
+- ChordMusic keeps it the way you left it, from song to song.
 
 ![A song open as the sheet, with its notes beside it and the tools above it](../site/img/guide/desktop-S1.jpg)
 
@@ -117,7 +117,7 @@ Anything you change waits for **Save**, whether you're editing or not: the words
 - When something has changed, **Save** and **Discard** appear at the top, beside **Not saved**.
 - **Discard** asks first, then takes the song back to how it was last saved.
 - **Done** doesn't save: your changes stay until you Save or Discard them.
-- If you close a song with changes, ukemusic asks whether to save them.
+- If you close a song with changes, ChordMusic asks whether to save them.
 - Every save keeps the one before. **File → Earlier versions** shows them, and puts one back.
 
 Two things are never saved with the song: **Practice speed** (Play tab) and trying the song **higher or lower** (Song tab), until you keep that key.
@@ -171,7 +171,7 @@ Here is C–D7–F–C on each:
 
 The song then sounds five semitones lower (or higher) than written, which is usually fine to sing. A moved key is for trying out; **Keys ▾ → Save this key as a version** keeps it (the web player keeps it for that song on that device). **Your shapes?**, under the Instrument menu (the web player: **?** beside it), shows this table in the app.
 
-**Or let ukemusic keep the names you know** (with all features). The **Instrument** menu has **Bari, uke shapes** (your ukulele shapes on a baritone; it sounds a fourth lower) and **Uke, bari shapes** (your baritone or guitar shapes on a ukulele; it sounds a fourth higher). The sheet keeps the chord names you know, each diagram says what it sounds as (**C**, *sounds G*), and the line under the song gives the key it sounds in ("Key C · sounds in G"). More in [Instruments](../INSTRUMENTS.md#the-shapes-you-know-on-the-other-instrument-499).
+**Or let ChordMusic keep the names you know** (with all features). The **Instrument** menu has **Bari, uke shapes** (your ukulele shapes on a baritone; it sounds a fourth lower) and **Uke, bari shapes** (your baritone or guitar shapes on a ukulele; it sounds a fourth higher). The sheet keeps the chord names you know, each diagram says what it sounds as (**C**, *sounds G*), and the line under the song gives the key it sounds in ("Key C · sounds in G"). More in [Instruments](../INSTRUMENTS.md#the-shapes-you-know-on-the-other-instrument-499).
 
 ![Bari, uke shapes: the ukulele's chords and shapes, each saying what it sounds as on the baritone](../site/img/shapes-sounds.webp)
 
@@ -200,7 +200,7 @@ The **Display** tab changes how the song looks on screen and when printed: chord
 
 ## Playing along
 
-Press **Play** (top right, or on the **Play** tab, or F5). ukemusic plays the song on a real ukulele (or guitar) the way it's written, and the sheet follows: the line lights up, with the chord now, the strum and the next shapes above it.
+Press **Play** (top right, or on the **Play** tab, or F5). ChordMusic plays the song on a real ukulele (or guitar) the way it's written, and the sheet follows: the line lights up, with the chord now, the strum and the next shapes above it.
 
 ![The Wild Rover playing: the line, the chord and the strum lit, the next shapes ready](../site/img/playing.webp)
 
@@ -215,7 +215,7 @@ Press **Play** (top right, or on the **Play** tab, or F5). ukemusic plays the so
 
 ![Karaoke: the words lit as they're sung, with the chord shapes for now, next and then](../site/img/karaoke.webp)
 
-On the **Song** tab, **Written key** sets the key used for chord numbers and spelling. Leave it on **Auto** to use the guess, choose a key yourself, or press **Suggest** to see why ukemusic picked it. **Key to play in** changes the pitch you hear.
+On the **Song** tab, **Written key** sets the key used for chord numbers and spelling. Leave it on **Auto** to use the guess, choose a key yourself, or press **Suggest** to see why ChordMusic picked it. **Key to play in** changes the pitch you hear.
 
 ## Learning a song by heart
 
@@ -244,13 +244,13 @@ Open **Practise shapes and chord changes** to drill just the song's shapes or pi
 
 ### A song's own practice plan
 
-With all features, a song's page in My Practice (**Songs** → the song) has **Edit**: the plan **Practise this song** runs, step by step, and the plan as text to change, on the same page; **Done** saves it. (The song's **Practice** tab, beside Notes, opens My Practice on that song.) Until you change it, ukemusic makes it from the song each time. Change any line and it's yours, saved as you type: kept in the song's folder (learn/practice-plan.txt), so it goes wherever the song goes, and never rewritten unless you press **Start again with automatic choices** (at the top of the plan). A club leader can write one for the group; an advanced player can make it harder. It goes with the song: through Dropbox to and from the web player, in library packs (so a club's songs come with the leader's plans), in the web player's backups and Songs for the web, and when you copy a song to another library.
+With all features, a song's page in My Practice (**Songs** → the song) has **Edit**: the plan **Practise this song** runs, step by step, and the plan as text to change, on the same page; **Done** saves it. (The song's **Practice** tab, beside Notes, opens My Practice on that song.) Until you change it, ChordMusic makes it from the song each time. Change any line and it's yours, saved as you type: kept in the song's folder (learn/practice-plan.txt), so it goes wherever the song goes, and never rewritten unless you press **Start again with automatic choices** (at the top of the plan). A club leader can write one for the group; an advanced player can make it harder. It goes with the song: through Dropbox to and from the web player, in library packs (so a club's songs come with the leader's plans), in the web player's backups and Songs for the web, and when you copy a song to another library.
 
 ![Edit on a song's page: the song's plan as steps, with a note on one, and the plan as text below](../site/img/guide/desktop-R14.jpg)
 
 **Steps** and **Text**, at the top, switch between two ways of changing it. In **Steps**, each step is a row: change its minutes, its **Speed** (60 for 60 bpm, or 70% of the song's; empty for the step's usual) and its note, move it up or down, or remove it. On a change step, a speed makes it changes to a beat (see below). **+ Add step** puts in another, at the end, and lights it for a moment. It offers the song's own steps: a change the plan already practises isn't offered again, a second **Hard changes** is the next two hardest, and sections with the same chords are one choice. **Text** shows the whole plan as text, with how to write it above, for writing or pasting one in: a club leader's way in.
 
-One line per step: the minutes, what to do, **at** a tempo (60, or 70% of the song's), and **;** a note shown in My Practice while you do that step. Words before the first step show when the plan starts; **Then:** is what it says at the end. **#** starts a line ukemusic ignores.
+One line per step: the minutes, what to do, **at** a tempo (60, or 70% of the song's), and **;** a note shown in My Practice while you do that step. Words before the first step show when the plan starts; **Then:** is what it says at the end. **#** starts a line ChordMusic ignores.
 
 ```
 Count three in every bar, and sing as you play.
@@ -280,7 +280,7 @@ Then: the song from memory
 
 **How Hard changes picks its pairs.** It scores every change in the song by how your fingers move (a finger going to a new string counts most, then a slide, a new finger, a lift and a barre; a finger that stays put helps) and takes the highest, the one played more often on a tie. Each pair is its own step of a minute, so the row shows them all: **Hard change: Am → F · Hard change: Am → D**. To practise a pair of your own choosing, use **Change Am to F**. More: [Which changes are hardest](explanation/learning-a-song.md#7-which-changes-are-hardest).
 
-**Shapes**, **Hard changes**, **Strum** and **Chords in order** on their own follow the song: change its chords and they change too. Chords you write stay as written, in the song's own key; play the song in another key or with a capo and they move with it. A chord the song no longer has, or a line ukemusic can't read, is marked under the text. **+ Add step** puts in a ready-made line, filled from the song: its own chords, each of its hardest changes, its strum and its sections, as well as every My Practice exercise.
+**Shapes**, **Hard changes**, **Strum** and **Chords in order** on their own follow the song: change its chords and they change too. Chords you write stay as written, in the song's own key; play the song in another key or with a capo and they move with it. A chord the song no longer has, or a line ChordMusic can't read, is marked under the text. **+ Add step** puts in a ready-made line, filled from the song: its own chords, each of its hardest changes, its strum and its sections, as well as every My Practice exercise.
 
 The **learn sheet** prints your plan, with its notes and how long it takes, in place of the usual steps for learning a song: a handout for the group.
 
@@ -324,7 +324,7 @@ Four tabs, the same on a computer and a phone: **Today**, **Exercises**, **Songs
 - **Getting started** (the first kind in Exercises, until it's done) is a suggested order for a beginner, one new thing at a time. Nothing is locked.
 - Open any exercise, then **Start** and **Stop** (or Space). The notes or chords show on a fretboard in time with the metronome. The speed is at the bottom; the settings are behind the ⚙.
 - **How it works** shows, in pictures, what the exercise does and which finger is which.
-- **That was clean** (beside Start and Stop) records a clean round at that speed; ukemusic remembers your best.
+- **That was clean** (beside Start and Stop) records a clean round at that speed; ChordMusic remembers your best.
 - **Changes on the beat** (Chords) is the step after One-minute changes: one strum on beat 1, change during the bar, one strum of the next chord on the next beat 1. Then every 2 beats, then every beat. The click is off on beat 1, so your strum is the only sound there (**Click on beat 1 too** puts it back). With **🎤 Use the microphone** ticked it hears each strum: the chord, crossed out when it wasn't the chord due, and a dot on a lane for early, on time or late. A strum is clean when it's the chord due, in time (within 60 ms to start; 40 or 25 in the settings) and every string sounds. Five clean in a row and the tempo goes up 4, then back 2 the next time (60, 64, 62, 66…), each recorded as a clean round; **Clean in a row to move the tempo** changes the five, or keeps the tempo where it is. The first time on each device, Start offers a 20-second timing check: rest your hand on the strings and chuck on each silent beat 1, so the app knows how late this device hears (Bluetooth most of all). It's kept on the device; **Check the microphone's timing again** in the settings does it again.
 
   ![Changes on the beat: the last strum on time, four clean in a row](../site/img/beat-heard.webp)
@@ -343,7 +343,7 @@ The **Songs** tab lists the songs you've practised with **Practise this song** o
 
 ![Learn a strum: the second step, the strum as chucks on muted strings](../site/img/learn-strum.webp)
 
-More: the [My Practice guide](https://markbeachill.github.io/ukemusic/practice-guide.html), and the [list of exercises](https://markbeachill.github.io/ukemusic/practice/).
+More: the [My Practice guide](https://markbeachill.github.io/chordmusic/practice-guide.html), and the [list of exercises](https://markbeachill.github.io/chordmusic/practice/).
 
 ## Setlists
 
@@ -401,7 +401,7 @@ Open it from a song (**Play → Session screen**, with all features) or a setlis
 
 **Write → AI Helper** opens the song’s **AI Helper** tab, beside Notes and Practice. It’s where an AI chat (Claude, ChatGPT, Gemini…) helps with the song. It shows what the song is missing for playing along: a strum, a tempo, the time, or chord lengths (when every chord plays one bar). Choose **Fill in what's missing**, a **Full review** (the chat first lists its changes in a table for you to say yes or no to), or **Choose the jobs** (timing, parts, chords, strums, practice notes). Every answer ends with a list of what the AI changed or guessed, so you can play along and check those spots yourself. **Copy the prompt with the song** copies the prompt with the song and its other files (its settings, notes and practice plan) to paste into the chat; for a chat that takes files, **Save the song as a zip** puts the song's files in its exports folder and **Copy the prompt for the zip** copies the prompt to paste with it. In the web player it's all under **Edit → Help from an AI chat**, and its **Add songs from files** opens the zip.
 
-When the chat gives you something back (a zip, the song's files, an edit list, `EDITS.txt`, or just its answer: paste it in), **Bring back the answer** (web player: **Bring back from an AI chat**) checks it against the song before anything changes. Paste the whole reply, including any **Notes** or **Practice notes** section. Tick **Notes** in the check to keep it with the song. A song pasted from the chat keeps your song's lines above `--START MUSIC--`. It says whether the words change, whether the chords change or move to another key, how many bars each part plays before and after, which settings change, whether any of your notes would be lost (they're kept), and whether ukemusic can run the practice plan. Each file has a tick: anything to look at starts unticked. **Use the ticked files** puts them in the song; Save keeps the song and its settings, and the version before stays in its history. With an edit list, tick the rows you agreed with in the chat.
+When the chat gives you something back (a zip, the song's files, an edit list, `EDITS.txt`, or just its answer: paste it in), **Bring back the answer** (web player: **Bring back from an AI chat**) checks it against the song before anything changes. Paste the whole reply, including any **Notes** or **Practice notes** section. Tick **Notes** in the check to keep it with the song. A song pasted from the chat keeps your song's lines above `--START MUSIC--`. It says whether the words change, whether the chords change or move to another key, how many bars each part plays before and after, which settings change, whether any of your notes would be lost (they're kept), and whether ChordMusic can run the practice plan. Each file has a tick: anything to look at starts unticked. **Use the ticked files** puts them in the song; Save keeps the song and its settings, and the version before stays in its history. With an edit list, tick the rows you agreed with in the chat.
 
 A **songbook** is one PDF of a setlist, with a cover and contents: **Songbook PDF** on the setlist.
 
@@ -409,7 +409,7 @@ A **songbook** is one PDF of a setlist, with a cover and contents: **Songbook PD
 
 ![A Stage copy of The Wild Rover: plain words with the chords in them](../site/img/stage.webp)
 
-The web player saves sheets from **Download** (⤓ on a song). See real files in the [gallery](https://markbeachill.github.io/ukemusic/gallery.html).
+The web player saves sheets from **Download** (⤓ on a song). See real files in the [gallery](https://markbeachill.github.io/chordmusic/gallery.html).
 
 ## Settings and the simple view
 
@@ -420,14 +420,14 @@ The web player saves sheets from **Download** (⤓ on a song). See real files in
 The first three are the ones to look at first:
 
 - **Your instrument:** what you play. New songs, chord shapes, tab and playback follow it.
-- **Features: the simple view.** At first ukemusic shows what someone new needs. Tick **Show all features** here (or press **More features** on the tabs) to see everything. **What the simple view shows**, at the end of Settings, chooses one feature at a time. Hidden isn't off: a song that uses a hidden feature plays and prints as before.
+- **Features: the simple view.** At first ChordMusic shows what someone new needs. Tick **Show all features** here (or press **More features** on the tabs) to see everything. **What the simple view shows**, at the end of Settings, chooses one feature at a time. Hidden isn't off: a song that uses a hidden feature plays and prints as before.
 - **Opening a song:** tick it to have every song open with the words and chords showing.
 
 Then **Songs folder**, **Chord diagrams** (including **Left-handed**), **How the chord sheet looks**, **Fonts, colours and printing**, **Stage copies**, **Playback and karaoke** and **App appearance**.
 
 ## On a phone or tablet
 
-The [guide for phones and tablets](user-guide-phone.md) covers this step by step. In short: the web player is ukemusic in the browser. It has the songs, playing along, karaoke, Learn, Picking, the Music stand, the Session screen, setlists and My Practice.
+The [guide for phones and tablets](user-guide-phone.md) covers this step by step. In short: the web player is ChordMusic in the browser. It has the songs, playing along, karaoke, Learn, Picking, the Music stand, the Session screen, setlists and My Practice.
 
 ![The web player on a phone: your songs, with Songs and My Practice at the top](../site/img/phone-library.webp)
 
@@ -437,7 +437,7 @@ The [guide for phones and tablets](user-guide-phone.md) covers this step by step
 
 ![A song in the web player on a phone](../site/img/phone-song.webp)
 
-On an iPad or iPhone, the Home Screen app keeps its own songs, separate from Safari's. More: [Phone and tablet](https://markbeachill.github.io/ukemusic/phone.html).
+On an iPad or iPhone, the Home Screen app keeps its own songs, separate from Safari's. More: [Phone and tablet](https://markbeachill.github.io/chordmusic/phone.html).
 
 ## Keeping your songs safe, and moving them
 
@@ -447,12 +447,12 @@ On an iPad or iPhone, the Home Screen app keeps its own songs, separate from Saf
 
 ![Phone and tablet: songs to the web player, and back from it](../site/img/guide/desktop-D2.jpg)
 
-- **One set of songs everywhere:** keep the desktop app's songs folder in Dropbox, and connect the web player to it with **More → Dropbox…**. My Practice (`practice.json`, in the songs folder) comes along: practice from every device is merged, sessions from all of them and the routine as you last changed it. See [Sharing songs through Dropbox](https://markbeachill.github.io/ukemusic/dropbox.html), which also covers sharing with a club or band.
+- **One set of songs everywhere:** keep the desktop app's songs folder in Dropbox, and connect the web player to it with **More → Dropbox…**. My Practice (`practice.json`, in the songs folder) comes along: practice from every device is merged, sessions from all of them and the routine as you last changed it. See [Sharing songs through Dropbox](https://markbeachill.github.io/chordmusic/dropbox.html), which also covers sharing with a club or band.
 
 ## Where next
 
 - [How to write songs](../WRITING.md): everything you can type in a song.
-- [ukemusic and ChordPro](../CHORDPRO.md): what it reads from ChordPro files and writes back.
-- [Adding songs](https://markbeachill.github.io/ukemusic/songs.html), with AI prompts that fill in the timing a sheet leaves out.
+- [ChordMusic and ChordPro](../CHORDPRO.md): what it reads from ChordPro files and writes back.
+- [Adding songs](https://markbeachill.github.io/chordmusic/songs.html), with AI prompts that fill in the timing a sheet leaves out.
 - [What's new](../CHANGELOG.md) in each version.
-- Questions and ideas: [ukemusic on GitHub](https://github.com/markbeachill/ukemusic).
+- Questions and ideas: [ChordMusic on GitHub](https://github.com/markbeachill/chordmusic).

@@ -51,12 +51,9 @@ test('the same split-bar song keeps the same timings when played on guitar and u
   assert.notDeepEqual(guitar.events[0].notes, ukulele.events[0].notes);
 });
 
-test('both edition pages use the same player and installer identity stays compatible', () => {
+test('both edition pages use the same player and download', () => {
   const pages = read('web/pages.js');
   assert.match(pages, /app\/\?edition=\$\{id\}/);
   assert.match(pages, /href="\.\/#download"/);
   assert.match(read('site/index.html'), /guitar\.html[\s\S]*ukulele\.html/);
-  const app = require('../package.json');
-  assert.equal(app.build.appId, 'com.ukemusic.app');
-  assert.equal(app.build.productName, 'ukemusic');
 });

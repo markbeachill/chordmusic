@@ -30,7 +30,7 @@ const SONG = {
     assert.ok(text.startsWith(require('../src/ai-prompt').AI_PRACTICE_PROMPT.split('[paste')[0].split('- Song and artist:')[0]));
     assert.ok(text.includes('- Song and artist: Evening Walk, Made Up'));
     assert.ok(text.includes('Here is the sheet:\n--START MUSIC--\n[[Verse 1]]'));
-    assert.ok(text.includes("THE SONG'S OTHER FILES (from ukemusic)"));
+    assert.ok(text.includes(`THE SONG'S OTHER FILES (from ${require('../src/project').name})`));
     for (const h of ['=== song.ini ===\n[song]\ntempo = 96', '=== notes.txt ===\nHold the G.', '=== learn/practice-plan.txt ===\n2 min  Shapes']) assert.ok(text.includes(h), h);
     assert.ok(!B.text({ title: 'Bare', text: '[C]x' }).includes('OTHER FILES'), 'no other files: no heading for them');
   });

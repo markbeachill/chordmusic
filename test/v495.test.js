@@ -26,7 +26,7 @@ test('the pages: the system font, no web fonts, plain headings', () => {
   assert.ok(home.includes('--sans: system-ui,'));
   assert.ok(!/fonts\.googleapis/.test(home + read('web/pages.js') + read('web/docs.js')));
   assert.ok(!home.includes('class="eyebrow"') && !home.includes('id="doors"'));
-  assert.match(home, /<h1>ukemusic: chord sheets, play-along and practice for the ukulele<\/h1>/);
+  assert.match(home, /<h1>ChordMusic: chord sheets, play-along and practice<\/h1>/);
   assert.match(read('web/pages.js'), /h1: 'Playing at a gig or a club night',/);
   assert.match(read('web/pages.js'), /<figure><img class="shot" src="img\/\$\{f\.img\}"[^`]*<figcaption>\$\{esc\(f\.cap \|\| f\.alt \|\| ''\)\}<\/figcaption><\/figure>/);
 });

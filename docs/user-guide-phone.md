@@ -1,27 +1,27 @@
-# The ukemusic guide for phones and tablets
+# The ChordMusic guide for phones and tablets
 
-How to use ukemusic's web player on an iPhone, iPad or Android phone or tablet: step by step, with pictures from an iPhone. On an iPad or a tablet it's the same, with more room. Using the desktop app on a computer? See the [main user guide](user-guide.md).
+How to use ChordMusic's web player on an iPhone, iPad or Android phone or tablet: step by step, with pictures from an iPhone. On an iPad or a tablet it's the same, with more room. Using the desktop app on a computer? See the [main user guide](user-guide.md).
 
-**The guides:** [the user guide](user-guide.md) (the desktop app) · this guide, for phones and tablets · [How to write songs](../WRITING.md) (everything you can type in a song) · [ukemusic and ChordPro](../CHORDPRO.md)
+**The guides:** [the user guide](user-guide.md) (the desktop app) · this guide, for phones and tablets · [How to write songs](../WRITING.md) (everything you can type in a song) · [ChordMusic and ChordPro](../CHORDPRO.md)
 
 ## Putting it on your Home Screen
 
 The web player runs in the browser: there's nothing to install from an app store, and no account.
 
-1. Open the [web player](https://markbeachill.github.io/ukemusic/app/) in **Safari** (iPhone and iPad) or **Chrome** (Android).
+1. Open the [web player](https://markbeachill.github.io/chordmusic/app/) in **Safari** (iPhone and iPad) or **Chrome** (Android).
 2. **iPhone and iPad:** press **Share**, then **Add to Home Screen**. **Android:** press **⋮**, then **Install app** (or **Add to Home screen**).
-3. Open ukemusic from its new icon. It works without a connection from then on.
+3. Open ChordMusic from its new icon. It works without a connection from then on.
 
 On an iPhone or iPad, the Home Screen app keeps its own songs, separate from Safari's. Use one or the other, and keep a backup (see [Keeping your songs safe](#keeping-your-songs-safe)).
 
 ## Your songs
 
-The first time, ukemusic asks what you play: ukulele (high or low G), baritone ukulele or guitar. Chord shapes, playback and My Practice follow your answer; change it any time in **Settings**.
+The first time, ChordMusic asks what you play: ukulele (high or low G), baritone ukulele or guitar. Chord shapes, playback and My Practice follow your answer; change it any time in **Settings**.
 
-![Songs: what do you play?, New song, and the songs that come with ukemusic](../site/img/guide/iphone-L1.jpg)
+![Songs: what do you play?, New song, and the songs that come with ChordMusic](../site/img/guide/iphone-L1.jpg)
 
 - **Songs** and **My Practice** are the two tabs at the top.
-- The songs that come with ukemusic are out of copyright, ready to play. Tap one to open it.
+- The songs that come with ChordMusic are out of copyright, ready to play. Tap one to open it.
 - **Find** (at the top of the list) searches titles, artists, tags and keys.
 - **Setlists** (above the list) holds your setlists (see [Setlists](#setlists)).
 
@@ -33,9 +33,9 @@ Tap **+ New song**. It asks how:
 
 ![New song: paste from a website, write your own, or add songs from files](../site/img/guide/iphone-L4.jpg)
 
-- **Paste from a website:** in the browser, copy a chord sheet from any website (from the title to the last chord), then come back and paste it in. ukemusic moves the chords into the words and finds the parts. Check the title, then **Add the song**.
+- **Paste from a website:** in the browser, copy a chord sheet from any website (from the title to the last chord), then come back and paste it in. ChordMusic moves the chords into the words and finds the parts. Check the title, then **Add the song**.
 - **Write your own:** give it a title, then type the words with the chords in square brackets (see [Writing a song: the basics](#writing-a-song-the-basics)).
-- **Add songs from files:** song files (ukemusic, ChordPro, or chords above the words), a zipped songs folder from the desktop app, or a backup. For ChordPro, see [ukemusic and ChordPro](../CHORDPRO.md).
+- **Add songs from files:** song files (ChordMusic, ChordPro, or chords above the words), a zipped songs folder from the desktop app, or a backup. For ChordPro, see [ChordMusic and ChordPro](../CHORDPRO.md).
 
 ![Paste from a website: paste the sheet, and give it a title](../site/img/guide/iphone-L6.jpg)
 
@@ -72,7 +72,7 @@ It then sounds five semitones lower (or higher) than written. **?** beside Instr
 
 ## Playing along
 
-Tap **Play**. ukemusic plays the song on a real ukulele (or guitar) the way it's written, and the sheet follows: the line lights up, with the chord, the strum and the next shapes in the player.
+Tap **Play**. ChordMusic plays the song on a real ukulele (or guitar) the way it's written, and the sheet follows: the line lights up, with the chord, the strum and the next shapes in the player.
 
 ![Playing: the line lit, the chord and the strum, the next shapes](../site/img/guide/iphone-P2.jpg)
 
@@ -110,7 +110,7 @@ The full plan is in My Practice from the song: its shapes, its two hardest chang
 
 ## Writing a song: the basics
 
-If you already have an AI reply for this song, choose **Edit → Help from an AI chat**, then **Paste what the chat wrote**. Review the suggested changes to the song, settings and notes before choosing what to keep. [Adding songs and using AI Helper](https://markbeachill.github.io/ukemusic/songs.html#ai).
+If you already have an AI reply for this song, choose **Edit → Help from an AI chat**, then **Paste what the chat wrote**. Review the suggested changes to the song, settings and notes before choosing what to keep. [Adding songs and using AI Helper](https://markbeachill.github.io/chordmusic/songs.html#ai).
 
 
 A song is plain text: the words, with each chord in square brackets just before the word where it changes. A few more marks give the parts and the strum:
@@ -128,7 +128,7 @@ with my [G7]banjo on my [C]knee
 - `{tempo: 112}` and `{time: 4/4}` at the top: the song's own tempo and time, kept in the song (**Details** changes them there). `{x_display: strum-plus}` shows the strum again under each section's heading.
 - In **✎ Edit**, the buttons above the words put in a chord `[ ]`, a heading `[[ ]]` or a strum `{ }`; **?** opens How to write songs.
 
-Paste a chord sheet from a website and ukemusic writes most of this for you. Everything else you can type (bars, repeats, tab, the tune, picking patterns, key changes) is in [How to write songs](../WRITING.md), with examples; songs from other apps in ChordPro are covered in [ukemusic and ChordPro](../CHORDPRO.md).
+Paste a chord sheet from a website and ChordMusic writes most of this for you. Everything else you can type (bars, repeats, tab, the tune, picking patterns, key changes) is in [How to write songs](../WRITING.md), with examples; songs from other apps in ChordPro are covered in [ChordMusic and ChordPro](../CHORDPRO.md).
 
 ## Changing a song
 
@@ -159,7 +159,7 @@ Tap **My Practice** at the top. It has 43 exercises with no song needed: warm-up
 
 ![How it works: one finger for each fret](../site/img/guide/iphone-F14.jpg)
 
-More: the [My Practice guide](https://markbeachill.github.io/ukemusic/practice-guide.html).
+More: the [My Practice guide](https://markbeachill.github.io/chordmusic/practice-guide.html).
 
 ## Setlists
 
@@ -196,11 +196,11 @@ Your songs, and any you've added or changed, are kept in the browser on this dev
 - **More → Add songs from files** brings a backup back, on this device or another.
 - Deleting the Home Screen icon, or clearing the browser's website data, deletes the songs on this device. Back up first.
 
-![The end of your songs: backing up, and adding ukemusic to the Home Screen](../site/img/guide/iphone-L11.jpg)
+![The end of your songs: backing up, and adding ChordMusic to the Home Screen](../site/img/guide/iphone-L11.jpg)
 
 ### What updates keep
 
-When ukemusic is updated, or the copy it keeps for using it offline is refreshed, only ukemusic itself changes: its screens, sounds and starter songs. **Everything of yours stays as it was**:
+When ChordMusic is updated, or the copy it keeps for using it offline is refreshed, only ChordMusic itself changes: its screens, sounds and starter songs. **Everything of yours stays as it was**:
 
 - your songs, the ones you've added and the ones you've changed (a starter song you've changed is your own copy, and a new version of it from the website doesn't replace it);
 - your set lists;
@@ -212,9 +212,9 @@ When ukemusic is updated, or the copy it keeps for using it offline is refreshed
 
 Everything of yours is kept in the browser, on this device only. It can be lost when:
 
-- **you clear the browser's website data** or history (for this website or for all of them), or delete ukemusic's Home Screen icon;
+- **you clear the browser's website data** or history (for this website or for all of them), or delete ChordMusic's Home Screen icon;
 - **you use a private window**: what you do there is forgotten when the window is closed;
-- **on an iPhone or iPad, in Safari, you don't open ukemusic for a few weeks**: Safari may delete what a website keeps when it isn't used. ukemusic asks the browser to keep it, and ukemusic on the Home Screen keeps it.
+- **on an iPhone or iPad, in Safari, you don't open ChordMusic for a few weeks**: Safari may delete what a website keeps when it isn't used. ChordMusic asks the browser to keep it, and ChordMusic on the Home Screen keeps it.
 
 Each browser and each device keeps its own copy: songs changed on your phone aren't on your tablet, or in another browser on the same phone, unless you use Dropbox.
 
@@ -228,7 +228,7 @@ Each browser and each device keeps its own copy: songs changed on your phone are
 
 - **Songs from the desktop app:** on the computer, the library's **Phone and tablet…** saves your songs in one file. Open it here with **More → Add songs from files**.
 - **Back to the desktop:** **Back up all songs** here, then on the computer **Phone and tablet… → Bring in songs from the web player**.
-- **One set of songs everywhere:** keep the desktop app's songs folder in Dropbox and connect with **More → Dropbox…**. See [Sharing songs through Dropbox](https://markbeachill.github.io/ukemusic/dropbox.html).
+- **One set of songs everywhere:** keep the desktop app's songs folder in Dropbox and connect with **More → Dropbox…**. See [Sharing songs through Dropbox](https://markbeachill.github.io/chordmusic/dropbox.html).
 
 ![Songs in Dropbox: connect to the desktop app's songs folder](../site/img/guide/iphone-D1.jpg)
 
@@ -236,5 +236,5 @@ Each browser and each device keeps its own copy: songs changed on your phone are
 
 - [The main user guide](user-guide.md), for the desktop app.
 - [How to write songs](../WRITING.md): everything you can type in a song.
-- [ukemusic and ChordPro](../CHORDPRO.md): what it reads from ChordPro files and writes back.
-- [Phone and tablet](https://markbeachill.github.io/ukemusic/phone.html): more on the Home Screen app and its songs.
+- [ChordMusic and ChordPro](../CHORDPRO.md): what it reads from ChordPro files and writes back.
+- [Phone and tablet](https://markbeachill.github.io/chordmusic/phone.html): more on the Home Screen app and its songs.

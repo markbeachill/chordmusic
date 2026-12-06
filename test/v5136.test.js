@@ -6,7 +6,7 @@ const { headlines } = require('../web/docs');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
 
 test('every version has a date and the website keeps it in the collapsed heading', () => {
-  const versions = [...read('CHANGELOG.md').matchAll(/^## (v[\d.]+) · [^\n]+\n\n\*((?:By )?\d{1,2} [A-Z][a-z]{2,3} \d{4})\*/gm)];
+  const versions = [...read('CHANGELOG.md').matchAll(/^## (v[\d.]+) · [^\n]+\n\n?\*((?:By )?\d{1,2} [A-Z][a-z]{2,3} \d{4})\*/gm)];
   assert.equal(versions.length, read('CHANGELOG.md').match(/^## v/gm).length);
   assert.ok(versions.some(([, , date]) => date.startsWith('By ')));
   const shown = headlines('<h2 id="guide-v5-13-6-title">v5.13.6 · Setup help</h2>\n<p><em>6 Dec 2026</em></p>\n<p>Details</p>');

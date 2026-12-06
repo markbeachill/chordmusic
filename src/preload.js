@@ -133,6 +133,7 @@ function ensureEditorManager() {
 }
 
 contextBridge.exposeInMainWorld('ukemusic', {
+  project: require('./project'),
   // 4.61: the web player (the same code, built for the browser) or the desktop app
   isWeb: typeof process !== 'undefined' && process.platform === 'web',
   // 4.61: Chords by key (My Practice): the page, and the desktop's PDF of it in "Practice sheets"

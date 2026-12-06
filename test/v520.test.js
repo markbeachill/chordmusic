@@ -48,15 +48,15 @@ test('versions compare as numbers, and GitHub\'s answer becomes plain words', ()
   assert.strictEqual(updates.compareVersions('5.2.1', '5.2.0'), 1);
   const newer = updates.versionCheck('5.2.0', { tag_name: 'v5.3.0' });
   assert.ok(newer.ok && newer.newer && newer.latest === '5.3.0' && newer.url === updates.DOWNLOAD_PAGE, JSON.stringify(newer));
-  assert.strictEqual(newer.message, 'ukemusic 5.3.0 is out (you have 5.2.0).');
+  assert.strictEqual(newer.message, `${require('../src/project').name} 5.3.0 is out (you have 5.2.0).`);
   const same = updates.versionCheck('5.2.0', { tag_name: 'v5.2.0' });
   assert.ok(same.ok && !same.newer);
   assert.strictEqual(same.message, 'You have the newest version (5.2.0).');
   assert.ok(updates.versionCheck('5.3.0', { tag_name: 'v5.2.0' }).newer === false, 'a build newer than the release is up to date');
   assert.strictEqual(updates.versionCheck('5.2.0', {}).ok, false);
-  assert.strictEqual(updates.tagFromUrl('https://github.com/markbeachill/ukemusic/releases/tag/v5.2.0'), 'v5.2.0');
-  assert.strictEqual(updates.tagFromUrl('https://github.com/markbeachill/ukemusic/releases'), '');
-  assert.strictEqual(updates.RELEASES_API, 'https://api.github.com/repos/markbeachill/ukemusic/releases/latest');
+  assert.strictEqual(updates.tagFromUrl('https://github.com/markbeachill/chordmusic/releases/tag/v5.2.0'), 'v5.2.0');
+  assert.strictEqual(updates.tagFromUrl('https://github.com/markbeachill/chordmusic/releases'), '');
+  assert.strictEqual(updates.RELEASES_API, require('../src/project').releasesApi);
 });
 
 test('Help → Check for New Versions and the About box ask, only when pressed', () => {

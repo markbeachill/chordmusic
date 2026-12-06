@@ -66,8 +66,10 @@ const ACKNOWLEDGEMENTS = [
   }
 ];
 
+const { name, repoUrl } = require('./project');
+
 const ABOUT = {
-  name: 'ukemusic',
+  name,
   tagline: 'Write, transpose, play and practise songs for ukulele, baritone ukulele and guitar.',
   author: 'Mark Beachill'
 };
@@ -100,7 +102,7 @@ function aboutHtml({ version = '', edition = 'desktop', platform = '' } = {}) {
     }
     parts.push('</ul>');
   }
-  parts.push('<p class="about-foot">Licence details are in the <a href="https://github.com/markbeachill/ukemusic/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">third-party notices</a>.</p>');
+  parts.push(`<p class="about-foot">Licence details are in the <a href="${escapeHtml(repoUrl)}/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">third-party notices</a>.</p>`);
   return parts.join('\n');
 }
 

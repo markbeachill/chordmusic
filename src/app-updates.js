@@ -2,9 +2,8 @@
 // latest release; these pure parts turn the answer into words. The web player needs none: it is
 // always the website's newest. Unit tested (test/v520.test.js).
 
-const RELEASES_API = 'https://api.github.com/repos/markbeachill/ukemusic/releases/latest';
-const RELEASES_PAGE = 'https://github.com/markbeachill/ukemusic/releases/latest';   // redirects to …/tag/vX.Y.Z
-const DOWNLOAD_PAGE = 'https://markbeachill.github.io/ukemusic/#download';
+const { name, siteUrl, releasesApi: RELEASES_API, releasesUrl: RELEASES_PAGE } = require('./project');
+const DOWNLOAD_PAGE = siteUrl + '#download';
 
 /** "v5.2.0" or "5.2.0" -> [5, 2, 0]; null when it isn't a version */
 function parseVersion(text) {
@@ -32,7 +31,7 @@ function versionCheck(current, release) {
   const latest = parseVersion(release && release.tag_name) ? String(release.tag_name).trim().replace(/^v/, '') : '';
   if (!latest) return { ok: false, current, message: 'Couldn’t find the newest version just now. Try again later, or look on the website.' };
   const order = compareVersions(current, latest);
-  if (order === -1) return { ok: true, newer: true, current, latest, url: DOWNLOAD_PAGE, message: `ukemusic ${latest} is out (you have ${current}).` };
+  if (order === -1) return { ok: true, newer: true, current, latest, url: DOWNLOAD_PAGE, message: `${name} ${latest} is out (you have ${current}).` };
   return { ok: true, newer: false, current, latest, message: `You have the newest version (${current}).` };
 }
 

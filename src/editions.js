@@ -1,6 +1,6 @@
 const { instrument, isInstrument } = require('./instruments');
 
-const BRAND = 'Chords and Music';
+const { name: BRAND } = require('./project');
 const EDITIONS = {
   ukulele: { label: 'Ukulele Edition', starter: 'Amazing Grace' },
   guitar: { label: 'Guitar Edition', starter: 'Danny Boy' },

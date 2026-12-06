@@ -1,7 +1,7 @@
-<title>ukemusic web</title>
+<title>ChordMusic web</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ukemusic">
+<meta name="apple-mobile-web-app-title" content="ChordMusic">
 <meta name="theme-color" content="#0e6b64">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -558,9 +558,9 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <!-- Library -->
   <section id="libraryView">
     <header class="bar"><div class="bar-row gutter">
-      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="15.5" r="4.5"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><path d="M11.7 12.3 19 5"/><path d="m17.5 3.5 3 3"/></svg><span class="brand-name">ukemusic</span></div>
+      <div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="15.5" r="4.5"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><path d="M11.7 12.3 19 5"/><path d="m17.5 3.5 3 3"/></svg><span class="brand-name">ChordMusic</span></div>
       <!-- 4.94: the two places: your songs, and My Practice (no song needed) -->
-      <nav class="home-tabs" role="tablist" aria-label="ukemusic"><button id="homeTabSongs" class="home-tab active" type="button" role="tab" aria-selected="true">Songs</button><button id="libPractice" class="home-tab practice-tab" type="button" role="tab" aria-selected="false" title="Warm-ups, chords, strumming, picking, scales and routines: no song needed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="m12 15 5-9"/><path d="M7.5 15h9"/></svg>My Practice</button></nav>
+      <nav class="home-tabs" role="tablist" aria-label="ChordMusic"><button id="homeTabSongs" class="home-tab active" type="button" role="tab" aria-selected="true">Songs</button><button id="libPractice" class="home-tab practice-tab" type="button" role="tab" aria-selected="false" title="Warm-ups, chords, strumming, picking, scales and routines: no song needed"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l4 18H5z"/><path d="m12 15 5-9"/><path d="M7.5 15h9"/></svg>My Practice</button></nav>
       <span class="spacer"></span>
       <span id="syncState" class="sync"></span>
       <span id="cloudState" class="sync" hidden></span>
@@ -577,7 +577,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
         <label class="my-instrument" title="Songs without an instrument of their own, new songs and My Practice use it">Your instrument <select id="myInstrument"></select></label>
         </div>
       </div>
-      <div id="instrumentAsk" class="banner" hidden><strong>Welcome to Chords and Music. What do you play?</strong> Choose how to start. You can change your setup in Settings.
+      <div id="instrumentAsk" class="banner" hidden><strong>Welcome to ChordMusic. What do you play?</strong> Choose how to start. You can change your setup in Settings.
         <div id="instrumentAskButtons" class="add-row" style="margin-top:8px"></div><label class="check-row" style="margin-top:6px"><input id="askAllFeatures" type="checkbox"> Show all features: for running a club, Stage copies, the Session screen and more. You can change it any time in Settings.</label></div>
       <div id="storeBanner" class="banner" hidden></div>
       <!-- 5.0 (UI review D5): what to do first, until a song has been played (as in the desktop app) -->
@@ -585,12 +585,12 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
       <div class="add-row lib-add">
         <button id="newSongBtn" class="btn primary" type="button" aria-haspopup="dialog" title="Add a song: paste one from a website, write your own, or add song files">+ New song</button>
         <details id="libMore" class="lib-more"><summary class="btn">More <span aria-hidden="true">▾</span></summary><div class="lib-more-items">
-          <label class="btn" for="updateInput" title="Song files (ukemusic, ChordPro, or chords above the words), a zipped songs folder, or a backup">Add songs from files…</label>
+          <label class="btn" for="updateInput" title="Song files (ChordMusic, ChordPro, or chords above the words), a zipped songs folder, or a backup">Add songs from files…</label>
           <button id="cloudBtn" class="btn" type="button" hidden title="Keep your songs in Dropbox, in the desktop app's songs folder: changes here go there, and changes there come here">Dropbox…</button>
           <button id="backupBtn" class="btn" type="button" title="Every song in one file, to keep somewhere safe (iCloud Drive, Google Drive, your computer) and to bring changes back into the desktop app">Back up all songs</button>
           <p id="offlineNote" class="lib-more-note" hidden></p>
           <!-- 5.2.1: what an update keeps, and what can lose your songs (Mark asked) -->
-          <p id="keptNote" class="lib-more-note">Updates never change your songs, settings or practice. They're kept in this browser, on this device only: clearing its website data loses them, so back up or use Dropbox. <a href="https://markbeachill.github.io/ukemusic/user-guide-phone.html#guide-what-updates-keep" target="_blank" rel="noopener">More</a></p>
+          <p id="keptNote" class="lib-more-note">Updates never change your songs, settings or practice. They're kept in this browser, on this device only: clearing its website data loses them, so back up or use Dropbox. <a href="https://markbeachill.github.io/chordmusic/user-guide-phone.html#guide-what-updates-keep" target="_blank" rel="noopener">More</a></p>
         </div></details>
         <input id="updateInput" type="file" multiple hidden>
       </div>
@@ -611,8 +611,8 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
       <input id="search" class="search" type="search" placeholder="Find a song, artist, tag or key…" autocomplete="off" aria-label="Find a song">
       <div id="songList" class="songs"><div class="empty">Loading your songs…</div></div>
       <p class="note">The songs here stay on this device: <strong>Back up all songs</strong> now and then, and keep the file somewhere safe. To take songs you've changed here back to the desktop app, open the backup there with <strong>Phone and tablet → Bring in songs from the web player</strong>.</p>
-      <p class="note"><button id="aboutBtn" class="link-button" type="button">About ukemusic and thanks</button></p>
-      <p class="note">On iPhone and iPad, Safari's Share button → <strong>Add to Home Screen</strong> gives ukemusic its own icon, and then it works without a connection. Its songs are separate from Safari's, so bring your songs in from the icon. On Android, Chrome's menu → <strong>Install app</strong>. Key, capo, instrument and tempo changes are kept on each device.<span id="phoneHelp" hidden> <a href="../phone.html">More about using ukemusic on a phone or tablet</a>.</span></p>
+      <p class="note"><button id="aboutBtn" class="link-button" type="button">About ChordMusic and thanks</button></p>
+      <p class="note">On iPhone and iPad, Safari's Share button → <strong>Add to Home Screen</strong> gives ChordMusic its own icon, and then it works without a connection. Its songs are separate from Safari's, so bring your songs in from the icon. On Android, Chrome's menu → <strong>Install app</strong>. Key, capo, instrument and tempo changes are kept on each device.<span id="phoneHelp" hidden> <a href="../phone.html">More about using ChordMusic on a phone or tablet</a>.</span></p>
     </main>
   </section>
 
@@ -715,7 +715,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
           <div id="editSheet" class="sheet edit-preview"></div>
         </div>
 <details class="note"><summary>Help with insertion buttons</summary><p>Chord inserts [ ] before a word, for example [C]Hello. Heading inserts [[Verse 1]] on its own line. Strum inserts a pattern such as {D-DU-UDU}. The bar line | separates bars. Tune inserts note names for the next line, for example {melody: E E F G}.</p></details>
-<details class="note ai-help"><summary>Help from an AI chat</summary><p>Most chord sheets leave out how long each chord lasts, the strum and the tempo. An AI chat can fill them in: copy a prompt with this song, <a href="https://claude.ai/new" target="_blank" rel="noopener">open an AI chat</a> (Claude, or ChatGPT, Gemini…), paste it in, then bring back its answer. It takes this song as it is, so paste the website's sheet here first if that's what you have. Every answer ends with a list of what the AI changed or guessed, so you can play along and check those spots yourself.</p><div data-feature="aiHelper" class="ai-helper"><p><b>AI Helper:</b> <span id="aiHelperMissing">this song</span></p><div class="add-row"><button id="aiHelperFillBtn" class="btn primary" type="button">Copy: fill in what's missing</button><button id="aiHelperReviewBtn" class="btn" type="button">Copy: full review</button><button id="aiPracticeBtn" class="btn" type="button" data-feature="aiChat">Copy: let the chat ask</button></div><p class="note">Each copies the prompt with this song, its settings, notes and plan. The full review gives you a table of changes to approve first; with <b>let the chat ask</b>, the chat shows you a list of jobs to choose from.</p></div><p data-feature="aiChat"><b>For a chat that takes files:</b> download the song's files as a zip to attach, and copy the prompt for the zip to paste with it.</p><div class="add-row" data-feature="aiChat"><button id="aiZipBtn" class="btn" type="button">Download for an AI chat (zip)</button><button id="aiZipPromptBtn" class="btn" type="button">Copy the prompt for the zip</button></div><p data-feature="aiChat"><b>Bring back:</b> what the chat gave you (a zip, the song's files or an edit list), checked first: whether the words, chords or key change, the bars each part plays, the settings, notes and plan. Then use the files you tick.</p><div class="add-row" data-feature="aiChat"><label class="btn" for="aiBackFiles">Bring back from an AI chat</label><input id="aiBackFiles" type="file" multiple accept=".zip,.txt,.ini,.md" hidden><button id="aiBackPaste" class="btn" type="button">Paste what the chat wrote</button></div><p><b>A sheet that won't paste cleanly</b> (a PDF, a scan): <b>Tidy a sheet</b> only puts it into ukemusic's format.</p><div class="add-row"><button id="aiPromptBtn" class="btn" type="button">Copy prompt: tidy a sheet</button></div></details>
+<details class="note ai-help"><summary>Help from an AI chat</summary><p>Most chord sheets leave out how long each chord lasts, the strum and the tempo. An AI chat can fill them in: copy a prompt with this song, <a href="https://claude.ai/new" target="_blank" rel="noopener">open an AI chat</a> (Claude, or ChatGPT, Gemini…), paste it in, then bring back its answer. It takes this song as it is, so paste the website's sheet here first if that's what you have. Every answer ends with a list of what the AI changed or guessed, so you can play along and check those spots yourself.</p><div data-feature="aiHelper" class="ai-helper"><p><b>AI Helper:</b> <span id="aiHelperMissing">this song</span></p><div class="add-row"><button id="aiHelperFillBtn" class="btn primary" type="button">Copy: fill in what's missing</button><button id="aiHelperReviewBtn" class="btn" type="button">Copy: full review</button><button id="aiPracticeBtn" class="btn" type="button" data-feature="aiChat">Copy: let the chat ask</button></div><p class="note">Each copies the prompt with this song, its settings, notes and plan. The full review gives you a table of changes to approve first; with <b>let the chat ask</b>, the chat shows you a list of jobs to choose from.</p></div><p data-feature="aiChat"><b>For a chat that takes files:</b> download the song's files as a zip to attach, and copy the prompt for the zip to paste with it.</p><div class="add-row" data-feature="aiChat"><button id="aiZipBtn" class="btn" type="button">Download for an AI chat (zip)</button><button id="aiZipPromptBtn" class="btn" type="button">Copy the prompt for the zip</button></div><p data-feature="aiChat"><b>Bring back:</b> what the chat gave you (a zip, the song's files or an edit list), checked first: whether the words, chords or key change, the bars each part plays, the settings, notes and plan. Then use the files you tick.</p><div class="add-row" data-feature="aiChat"><label class="btn" for="aiBackFiles">Bring back from an AI chat</label><input id="aiBackFiles" type="file" multiple accept=".zip,.txt,.ini,.md" hidden><button id="aiBackPaste" class="btn" type="button">Paste what the chat wrote</button></div><p><b>A sheet that won't paste cleanly</b> (a PDF, a scan): <b>Tidy a sheet</b> only puts it into ChordMusic's format.</p><div class="add-row"><button id="aiPromptBtn" class="btn" type="button">Copy prompt: tidy a sheet</button></div></details>
       </div>
       <div id="editInfoPanel" class="fields" hidden><p class="note">Song details · saved with the song and shared through Dropbox when linked. Playing choices are separate.</p>
         <div class="row"><label for="fTitle">Title</label><input id="fTitle" autocomplete="off"></div>
@@ -734,7 +734,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
       <!-- 4.99.17: the song's practice plan (src/song-practice.js), kept with the song -->
       <div id="editPlanPanel" class="plan-panel" hidden>
         <!-- 5.11: Start again at the top; Steps | Text, the help only with the text -->
-        <div class="plan-head"><strong>Practice plan</strong> <span id="planWhose" class="note"></span><span class="spacer"></span><button id="planReset" class="btn plan-reset" type="button" title="Put back the plan ukemusic makes from the song">↺ Start again with automatic choices</button><button id="planPractise" class="btn primary" type="button">Practise this plan</button></div>
+        <div class="plan-head"><strong>Practice plan</strong> <span id="planWhose" class="note"></span><span class="spacer"></span><button id="planReset" class="btn plan-reset" type="button" title="Put back the plan ChordMusic makes from the song">↺ Start again with automatic choices</button><button id="planPractise" class="btn primary" type="button">Practise this plan</button></div>
         <p id="planHint" class="note"></p>
         <div class="plan-mode" role="group" aria-label="Change the plan as"><button id="planModeSteps" type="button" aria-pressed="true">Steps</button><button id="planModeText" type="button" aria-pressed="false">Text</button></div>
         <div id="planStepsView">
@@ -757,7 +757,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
             <li><b>Section Chorus</b>: that section</li>
             <li><b>Exercise:</b> <i>name</i>: any My Practice exercise (+ Add step lists them)</li>
           </ul>
-          <p><b>Speed:</b> <b>at 60</b> (bpm) or <b>at 70%</b> (of the song's). On a change, a speed or <b>to a beat</b> makes it changes to a beat. <b>;</b> starts a note shown while you practise it. Words before the first step show when the plan starts; <b>Then:</b> is what it says at the end; <b>#</b> starts a line ukemusic ignores. <b>Shapes</b>, <b>Hard changes</b>, <b>Strum</b> and <b>Chords in order</b> on their own follow the song; with chords or a strum they stay as you write them.</p>
+          <p><b>Speed:</b> <b>at 60</b> (bpm) or <b>at 70%</b> (of the song's). On a change, a speed or <b>to a beat</b> makes it changes to a beat. <b>;</b> starts a note shown while you practise it. Words before the first step show when the plan starts; <b>Then:</b> is what it says at the end; <b>#</b> starts a line ChordMusic ignores. <b>Shapes</b>, <b>Hard changes</b>, <b>Strum</b> and <b>Chords in order</b> on their own follow the song; with chords or a strum they stay as you write them.</p>
         </div>
           <textarea id="planText" class="notes-box plan-text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The plan as text"></textarea>
         </details>
@@ -771,7 +771,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 
 <dialog id="cloudDialog">
   <h2>Songs in Dropbox</h2>
-  <p class="note">Keep the desktop app's songs folder in Dropbox, and ukemusic here reads and writes the same songs: change a song here and it's on your computer a moment later, and the other way round. The songs are kept on this device too, so they work without a connection.</p>
+  <p class="note">Keep the desktop app's songs folder in Dropbox, and ChordMusic here reads and writes the same songs: change a song here and it's on your computer a moment later, and the other way round. The songs are kept on this device too, so they work without a connection.</p>
   <div id="cloudConnect" class="fields">
     <div id="cloudKeyRow" class="row"><label for="cloudKey">Dropbox app key (from dropbox.com/developers: see the Phone and tablet page)</label><input id="cloudKey" autocomplete="off" spellcheck="false"></div>
     <div class="add-row"><button id="cloudSignIn" class="btn primary" type="button">Connect to Dropbox</button><button id="cloudSignInCode" class="btn" type="button" title="For a Home Screen app on iPhone or iPad: Dropbox shows a code to copy back here">Connect with a code</button></div>
@@ -787,7 +787,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
     <p class="note" style="color:var(--ink)">Songs folder: <strong id="cloudFolderShown"></strong></p>
     <p id="cloudStatusLine" class="note"></p>
     <div class="add-row"><button id="cloudSyncNow" class="btn primary" type="button">Sync now</button><button id="cloudChange" class="btn" type="button">Change folder</button><button id="cloudDisconnect" class="btn danger" type="button">Disconnect</button></div>
-    <p class="note">It syncs when ukemusic opens, a few seconds after you change a song, and when the connection comes back. A song changed both here and on the computer between syncs is kept twice: the computer's, and this device's as “… (changed on this device)”. A song deleted here goes to Archived songs in the folder.</p>
+    <p class="note">It syncs when ChordMusic opens, a few seconds after you change a song, and when the connection comes back. A song changed both here and on the computer between syncs is kept twice: the computer's, and this device's as “… (changed on this device)”. A song deleted here goes to Archived songs in the folder.</p>
   </div>
   <div class="dialog-actions"><button id="cloudClose" class="btn" type="button">Close</button></div>
 </dialog>
@@ -819,7 +819,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <div class="new-ways">
     <button id="pasteSongBtn" class="new-way" type="button"><strong>Paste from a website</strong><span>Copy a chord sheet from any website, then paste it here: the chords go into the words for you.</span></button>
     <button id="writeSongBtn" class="new-way" type="button"><strong>Write your own</strong><span>Type the words, with the chords in square brackets.</span></button>
-    <label class="new-way" for="updateInput" id="filesSongBtn"><strong>Add songs from files</strong><span>Song files (ukemusic, ChordPro, or chords above the words), a zipped songs folder, or a backup.</span></label>
+    <label class="new-way" for="updateInput" id="filesSongBtn"><strong>Add songs from files</strong><span>Song files (ChordMusic, ChordPro, or chords above the words), a zipped songs folder, or a backup.</span></label>
   </div>
   <div class="dialog-actions"><button id="newWayCancel" class="btn" type="button">Cancel</button></div>
 </dialog>
@@ -838,7 +838,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <p class="features-row"><label class="check-row"><input id="allFeatures" type="checkbox"> Show all features</label> <button id="featuresBtn" class="btn" type="button" title="Which features the simple view shows: change any of them">Features…</button></p>
   <p data-feature="edition" data-feature-grey><label>Starting setup <select id="webEditionSelect"><option value="ukulele">Ukulele Edition</option><option value="guitar">Guitar Edition</option><option value="both">Both instruments</option></select></label></p>
   <div id="appDisplaySlot"></div>
-  <p class="add-row"><button id="appTheme" class="btn" type="button">Light or dark</button><button id="appBackup" class="btn" type="button">Back up all songs</button><button id="appAbout" class="btn" type="button">About ukemusic</button></p>
+  <p class="add-row"><button id="appTheme" class="btn" type="button">Light or dark</button><button id="appBackup" class="btn" type="button">Back up all songs</button><button id="appAbout" class="btn" type="button">About ChordMusic</button></p>
   <div class="dialog-actions"><button id="appSettingsClose" class="btn" type="button">Close</button></div>
 </dialog>
 <dialog id="setlistDialog" class="setlist-dialog" aria-labelledby="setlistDialogTitle">
@@ -872,7 +872,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <p id="printPages" class="note" aria-live="polite"></p>
   <p class="note">Files are saved to your device (on iPhone and iPad: Files or the share sheet).</p>
   <div class="choice-list">
-    <button type="button" data-dl="song"><strong>Song file (.txt)</strong><span>The song as written, to open in the ukemusic desktop app</span></button>
+    <button type="button" data-dl="song"><strong>Song file (.txt)</strong><span>The song as written, to open in the ChordMusic desktop app</span></button>
     <button type="button" data-dl="html"><strong>Chord sheet web page</strong><span>As shown here, in the current key</span></button>
     <button type="button" data-dl="stage" data-feature="stage"><strong>Stage copy</strong><span>Big and easy to scan at a gig, in the Stage format chosen for this song</span></button>
     <button type="button" data-dl="lyrics" data-feature="downloadMore"><strong>Lyrics only (.txt)</strong><span>The words, without chords</span></button>
@@ -970,7 +970,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 </dialog>
 
 <dialog id="aboutDialog" class="guide-dialog info-dialog" aria-labelledby="aboutTitle">
-  <div class="info-dialog-head"><h2 id="aboutTitle">About ukemusic</h2><button id="aboutClose" class="btn" type="button">Close</button></div>
+  <div class="info-dialog-head"><h2 id="aboutTitle">About ChordMusic</h2><button id="aboutClose" class="btn" type="button">Close</button></div>
   <div id="aboutBody" class="guide-body about-body info-dialog-body"></div>
 </dialog>
 
@@ -1056,6 +1056,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
 <script>
 (async () => {
   const U = window.ukemusic;
+  const appName = U.editions.BRAND;
   const $ = (id) => document.getElementById(id);
   const local = {
     get(key, fallback) { try { const v = localStorage.getItem('ukeweb.' + key); return v === null ? fallback : JSON.parse(v); } catch (_e) { return fallback; } },
@@ -1466,7 +1467,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const list = [...songs.values()];
     if (!list.length) { toast('No songs to back up yet.'); return; }
     const data = JSON.stringify(U.webSongs.build(list.map((x) => ({ title: x.title, text: x.text, settings: x.settings, notes: x.notes, practicePlan: x.practicePlan, edited: x.edited, updated: x.updated })), { appVersion: U.appVersion }));
-    const ok = await saveFile({ filename: `ukemusic songs ${new Date().toISOString().slice(0, 10)}.json`, data, type: 'application/json' });
+    const ok = await saveFile({ filename: `${appName} songs ${new Date().toISOString().slice(0, 10)}.json`, data, type: 'application/json' });
     if (ok) toast(`${count(list.length, 'song')} backed up.`);
   });
 
@@ -1494,7 +1495,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   }
 
   // ── Cloud (4.47): the songs folder in Dropbox, read and written here ──
-  // The desktop's songs folder sits in Dropbox; here, ukemusic signs in to Dropbox (PKCE: no
+  // The desktop's songs folder sits in Dropbox; here, ChordMusic signs in to Dropbox (PKCE: no
   // secret, nothing stored but the sign-in on this device) and syncs the song folders: changes
   // here go there, changes there come here, and a song changed in both places is kept twice.
   // The songs are still kept on this device too, so everything works offline (and syncs later).
@@ -2360,7 +2361,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   });
   $('editDelete').addEventListener('click', async () => {
     if (!view.song) return;
-    if (view.song.builtIn) { toast('Built-in songs come with ukemusic and can’t be deleted. To hide them all, use Hide beside Built-in songs.'); return; }
+    if (view.song.builtIn) { toast(`Built-in songs come with ${appName} and can’t be deleted. To hide them all, use Hide beside Built-in songs.`); return; }
     const back = view.song.from === 'built-in' && builtinFor(view.song);
     if (!(await askConfirm(back ? `Delete your changes to “${view.song.title}” and go back to the built-in song?` : UkeSongUI.deletionInfo(view.song, cloudOn()).confirm, { ok: back ? 'Delete my changes' : 'Delete this song', danger: true }))) return;
     if (!await flushEdit()) return;
@@ -3604,7 +3605,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
   };
   $('learnPracticeBtn').addEventListener('click', () => practiseSongPlan());
   // 4.99.17: Edit → Practice: the plan as steps, and as text to change; yours once you change it
-  // (kept with the song), ukemusic's own until then
+  // (kept with the song), ChordMusic's own until then
   let planTimer = 0;
   let planFresh = 0;   // 5.11: the line + Add step just put in, lit in the rows
   // 5.11: Steps | Text: the rows, or the plan as text with how to write it
@@ -3635,7 +3636,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
     const own = Boolean(String(view.song.practicePlan || '').trim());
     $('planReset').disabled = !own;
     $('planWhose').textContent = own ? 'Your plan' : 'Made from the song';
-    $('planHint').textContent = own ? 'This song\'s own plan: changes are saved with the song as you type. Learn → Practise this song runs it.' : 'ukemusic makes this from the song each time: its shapes, its hardest changes and its strum. Change any line below and it\'s saved as this song\'s own plan.';
+    $('planHint').textContent = own ? 'This song\'s own plan: changes are saved with the song as you type. Learn → Practise this song runs it.' : 'ChordMusic makes this from the song each time: its shapes, its hardest changes and its strum. Change any line below and it\'s saved as this song\'s own plan.';
     let plan;
     try { plan = songPlanFor($('planText').value); } catch (_e) { return; }
     // 4.99.22: a row for each step (src/plan-rows.js): its minutes, tempo and note, up, down, remove
@@ -3661,7 +3662,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
     planTimer = setTimeout(() => setPlan($('planText').value), 400);   // a change makes it yours
   });
   $('planReset').addEventListener('click', async () => {
-    if (!(await askConfirm('Start again with automatic choices? Your plan for this song is replaced by the one ukemusic makes from the song.', { ok: 'Start again' }))) return;
+    if (!(await askConfirm('Start again with automatic choices? Your plan for this song is replaced by the one ChordMusic makes from the song.', { ok: 'Start again' }))) return;
     clearTimeout(planTimer);
     $('planText').value = U.songPlanAutoText;
     setPlan('');

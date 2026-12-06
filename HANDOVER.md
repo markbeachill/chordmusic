@@ -1,6 +1,6 @@
 # ukemusic — AI Context Handover Document
 
-**Version:** 5.14.0
+**Version:** 5.15.0
 **Date:** 2026-12-06
 **Purpose:** Complete project context for continuing development in a new AI session
 
@@ -958,6 +958,7 @@ Full description: **INSTRUMENTS.md** (users and developers).
 | 5.13.4 | Keep Close in the header of long reference dialogs. The website header stays at the top on all informational pages and gallery sheets. The mobile menu uses details, and page introductions link to their sections. test/v5134.test.js. |
 | 5.13.5 | Written key and Suggest on the desktop Song tab, per-song common diagrams, song drills beside the plan in both apps, clearer Picking and Learn, Adding songs walkthrough and guide sidebars. test/v5135.test.js. |
 | 5.13.6 | Setup mic on My Practice home in both apps. Desktop Guide and website links, darker ribbon captions, compact Undo and Redo and AI Helper on Write. The writing guides explain bringing back replies, and changelog entries carry dates. test/v5136.test.js. |
+| 5.15.0 | 2026-12-06 | ChordMusic branding and separate desktop profile, new site and release addresses, documented configuration for forks. |
 | 5.14.0 | Chords and Music instrument setups in one app, two edition pages, shared AI playing context and instrument review. See docs/how-to/chords-and-music-rollout.md. test/v5140.test.js. |
 | 5.13.3 | AI Helper: recognise a notes.txt block or a Notes or Practice notes section in pasted answers on desktop and web. Prompt requests notes.txt when asked, and both apps report a notes save failure. test/v5133.test.js. |
 | 5.13.2 | Verified review fixes for safe saves, notes and history, web migration/import and Dropbox archive retry, setlists, time and playback, Stage and Pick exports, and practice progress. Regression checks in test/v5132.test.js. |

@@ -1,8 +1,8 @@
-# How to write songs in ukemusic
+# How to write songs in ChordMusic
 
 A guide for anyone writing or editing songs. It covers everything you can type, with examples. In the app, it's under **Write → How to write** (or F1; the web player: **?**).
 
-A song is plain text. Chords go in square brackets inside the words, and a few other kinds of brackets add sections, strums and repeats. ukemusic turns that into a chord sheet, plays it, and prints it.
+A song is plain text. Chords go in square brackets inside the words, and a few other kinds of brackets add sections, strums and repeats. ChordMusic turns that into a chord sheet, plays it, and prints it.
 
 Have a reply from an AI chat? See [Bringing back an AI reply](#bringing-back-an-ai-reply) to review it before putting it in your song.
 
@@ -292,7 +292,7 @@ It can go on a line of its own (shown as a STOP box), or in the words just befor
 
 ### Strums, mutes and holds in the brackets
 
-Many ukulele clubs mark strums inside the chord's brackets. ukemusic reads the same marks (the North Shore Ukulele Circle's), and shows them as written:
+Many ukulele clubs mark strums inside the chord's brackets. ChordMusic reads the same marks (the North Shore Ukulele Circle's), and shows them as written:
 
 | You type | It means |
 |---|---|
@@ -326,7 +326,7 @@ G|--------------|
 
 One line per string, numbers are frets, dashes are space, `|` is a bar line. **Write → Insert tab** adds an empty block, and inside a block typing writes over the dashes. [TABLATURE.md](TABLATURE.md) has all the details.
 
-Tab doesn't say how long notes are, so ukemusic times it by the spacing: the most common gap between notes is an eighth. **A time after the word tab** (`` ```tab 4/4 ``, `` ```tab 3/4 ``, `` ```tab 6/8 ``) times it by its bars instead: each `|…|` is a whole bar, and a note's place in its bar is when it's played. That's exact for held notes and slow patterns; it's what **Picking → Write out** writes. Lines of words and chord names inside the block are shown with the tab and don't affect the timing.
+Tab doesn't say how long notes are, so ChordMusic times it by the spacing: the most common gap between notes is an eighth. **A time after the word tab** (`` ```tab 4/4 ``, `` ```tab 3/4 ``, `` ```tab 6/8 ``) times it by its bars instead: each `|…|` is a whole bar, and a note's place in its bar is when it's played. That's exact for held notes and slow patterns; it's what **Picking → Write out** writes. Lines of words and chord names inside the block are shown with the tab and don't affect the timing.
 
 **Display → Tab look** sets how tab looks in every song: the fret numbers (bold in the chord colour, bold, or plain), its size compared with the words, a shaded box behind it, and faint dashes so the frets stand out. **Export → Tab in PDFs** can leave it out of printed sheets.
 
@@ -356,7 +356,7 @@ A song can be picked instead of strummed (the **Pick** tab), and change pattern 
 
 ## The tune
 
-A song can carry its tune, so ukemusic can play it while you learn the song (**Picking → Play the tune**) and make a picked solo from it (**Picking → Start with → Chord melody**). Write it on a line of its own, just above the words it's sung to:
+A song can carry its tune, so ChordMusic can play it while you learn the song (**Picking → Play the tune**) and make a picked solo from it (**Picking → Start with → Chord melody**). Write it on a line of its own, just above the words it's sung to:
 
 ```
 {melody: E E F G | G F E D | C C D E | E. D/2 D2}
@@ -366,7 +366,7 @@ A song can carry its tune, so ukemusic can play it while you learn the song (**P
 - **Notes by name**, in the song's written key: `E`, `F#`, `Bb`. (They move with the key you play in, and when you rewrite the song in another key.)
 - **Lengths:** a note lasts one count (a beat; an eighth in 6/8). `E2` is two counts, `E3` three, `E/2` half a count, `E.` one and a half, `E2.` three. `r` (or `-`) is a rest, with the same lengths: `r2`.
 - **Octaves:** each note is taken as the nearest one to the note before, so a tune that moves by step needs no thought. Add `'` for an octave higher than that (`G'`) or `,` for an octave lower (`G,`).
-- **Bars:** `|` marks the bars, to make it easier to read and check (ukemusic warns about a bar that doesn't add up). A **short first bar is a pickup**: the notes sung before the line's first chord, like the "A-" of "A-[C]mazing":
+- **Bars:** `|` marks the bars, to make it easier to read and check (ChordMusic warns about a bar that doesn't add up). A **short first bar is a pickup**: the notes sung before the line's first chord, like the "A-" of "A-[C]mazing":
   ```
   {melody: G | C2 E/2 C/2 | E2 D | C2 A | G2 G}
   A[Cx2]mazing grace, how [F]sweet the [C]sound that
@@ -383,7 +383,7 @@ It's saved with the song (the default for all songs is in Settings → All songs
 
 Tab isn't used for the tune: a fret number is a different note on every instrument, while a note name works for all of them.
 
-**Tunes from ChordPro files.** A ChordPro song with its tune in ABC (`{start_of_abc}`) comes in with `{melody}` lines when the tune's bars match its lines; and a ChordPro export can carry your tune as ABC notation for other apps (see [ukemusic and ChordPro](CHORDPRO.md)).
+**Tunes from ChordPro files.** A ChordPro song with its tune in ABC (`{start_of_abc}`) comes in with `{melody}` lines when the tune's bars match its lines; and a ChordPro export can carry your tune as ABC notation for other apps (see [ChordMusic and ChordPro](CHORDPRO.md)).
 
 ## Bold, italic and underline
 
@@ -418,14 +418,14 @@ When some lines are a harmony part sung with (or over) the main line, put `{harm
 
 ## Pasting songs from websites
 
-- **New song → Paste from a website** (on Songs; while editing a song, also **File → Paste from a website**) takes a song copied from a chord website and turns it into ukemusic's format.
+- **New song → Paste from a website** (on Songs; while editing a song, also **File → Paste from a website**) takes a song copied from a chord website and turns it into ChordMusic's format.
 - **Most sheets leave out the timing:** how long each chord lasts, the strum, the tempo and the time. **Copy AI prompt: ready to practise** in the same window copies a prompt for an AI chat (Claude, ChatGPT, Gemini…) that fills them in: each chord's length (so playback follows the recording), strums for your level, the parts named the same way each time, a list of what it changed or guessed (for you to check by playing along), and practice notes. It takes the sheet pasted in the window or, if that's empty, the song that's open. The window’s **open an AI chat** link opens one. For a new song, paste the formatted song into ukemusic. For a song already open, use [Bringing back an AI reply](#bringing-back-an-ai-reply) so you can review the changes first. Check the timing by ear when you play it.
-- **A sheet that won't paste cleanly** (a PDF or scan where the chords have lost their places, or the timing written in words): **Copy AI prompt** copies a prompt that only puts it into ukemusic's format. In the web player both prompts are under **Edit → Help from an AI chat**.
+- **A sheet that won't paste cleanly** (a PDF or scan where the chords have lost their places, or the timing written in words): **Copy AI prompt** copies a prompt that only puts it into ChordMusic's format. In the web player both prompts are under **Edit → Help from an AI chat**.
 - Many websites put the chords **on a line above the words**. **File → Tidy chords** moves them into the words as `[chords]`. Check lines it marks: where a website has lost the spacing, it has to guess.
 - ChordPro files (`.cho`, `.chopro`) can be imported with **File → Import file**. A whole folder of them (a club's songbook, say) comes in at once with **the library’s ▾ menu → Import ChordPro files…** (or the library button): one song each, with their tags and links, and each subfolder becomes a setlist.
-- Songbook marks in the brackets (`[C↓]`, `[x]`, `[.]`, `[Gs4]`…) are part of ukemusic's own format, so they come in as written; strum boxes of arrows over counts become strum patterns, and `[Riff 1]` a label.
-- Saved as ChordPro, ukemusic's shorthand goes out as ChordPro notes, which other apps print above the words: `[C][*×3]`, `[Em][*2 beats]`, `[*stop][C]`. They come back exactly as they were.
-- Everything about ChordPro (what comes in, what goes out, and what ukemusic adds to it) is in [ukemusic and ChordPro](CHORDPRO.md).
+- Songbook marks in the brackets (`[C↓]`, `[x]`, `[.]`, `[Gs4]`…) are part of ChordMusic's own format, so they come in as written; strum boxes of arrows over counts become strum patterns, and `[Riff 1]` a label.
+- Saved as ChordPro, ChordMusic's shorthand goes out as ChordPro notes, which other apps print above the words: `[C][*×3]`, `[Em][*2 beats]`, `[*stop][C]`. They come back exactly as they were.
+- Everything about ChordPro (what comes in, what goes out, and what ChordMusic adds to it) is in [ChordMusic and ChordPro](CHORDPRO.md).
 - **Words templates:** a line where each letter is a dot and the chords sit in brackets at their letter, `[Dm:2]······· [F:1][G:1]····`. Paste the line of words underneath and **File → Tidy chords** fills them in, each chord on its syllable. Handy when you have the chords and their places, and the words are in another document.
 
 ---
@@ -434,7 +434,7 @@ When some lines are a harmony part sung with (or over) the main line, put `{harm
 
 On the desktop, open the song and choose **Write → AI Helper**, then **Bring back the answer**. In both editions, the AI request follows the instrument you’re playing for the open song. In the web player, choose **Edit → Help from an AI chat**, then **Paste what the chat wrote**. Paste the whole reply, including any Notes or Practice notes. If the chat returned files, use **Bring back the answer** on desktop or **Bring back from an AI chat** on web.
 
-Read the review before applying the changes. You can see which parts of the song, settings and notes would change, then keep the parts you tick. Save the song when you’re happy with it. See [Adding songs and using AI Helper](https://markbeachill.github.io/ukemusic/songs.html#ai) for the full walkthrough.
+Read the review before applying the changes. You can see which parts of the song, settings and notes would change, then keep the parts you tick. Save the song when you’re happy with it. See [Adding songs and using AI Helper](https://markbeachill.github.io/chordmusic/songs.html#ai) for the full walkthrough.
 
 ## Key changes
 
@@ -534,7 +534,7 @@ The **Learn** tab is for getting a song into your head and your fingers, so you 
 
 ## On a phone or tablet
 
-The web player (ukemusic in the browser) keeps its own songs on the device, and you can write and change them there: **New song**, or **Edit** on a song. The buttons over the editor type the brackets a touch keyboard hides: `[ ]` for a chord, `[[ ]]` for a heading, `{ }` for a strum, `|` for a bar line, and ♪ for a tune line. Changes are saved as you type.
+The web player (ChordMusic in the browser) keeps its own songs on the device, and you can write and change them there: **New song**, or **Edit** on a song. The buttons over the editor type the brackets a touch keyboard hides: `[ ]` for a chord, `[[ ]]` for a heading, `{ }` for a strum, `|` for a bar line, and ♪ for a tune line. Changes are saved as you type.
 
 - **Add songs from files…** brings in song files, ChordPro files, chord sheets, a zipped songs folder, or a backup.
 - **Back up all songs** saves every song in one file. Keep it somewhere safe.

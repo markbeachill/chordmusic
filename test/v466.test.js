@@ -57,7 +57,7 @@ test('home page: structured data lists each app\'s features', () => {
 });
 
 test('the start: what it is, free, offline, no account (4.95: plain words)', () => {
-  const h1 = 'ukemusic: chord sheets, play-along and practice for the ukulele';
+  const h1 = 'ChordMusic: chord sheets, play-along and practice';
   assert.ok(home.includes(`<h1>${h1}</h1>`));
   assert.ok(readme.includes(h1));
   assert.match(home, /Works offline\. No account and no adverts\./);
