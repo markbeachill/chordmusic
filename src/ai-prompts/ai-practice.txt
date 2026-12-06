@@ -1,0 +1,210 @@
+I'm getting a song ready for ukemusic, an app that plays chord sheets
+back, shows them as karaoke and helps me learn them. Help me make the
+sheet below right for practice, playback and learning.
+
+FIRST, ASK ME WHAT TO DO
+Before you do anything else, show me this menu and wait for my answer.
+If "What I've chosen" below is filled in, that's my answer: don't show
+the menu, do that.
+  F. Fill in what's missing: the strum, tempo, time and chord lengths
+     the song doesn't have yet, and nothing else
+  A. All of them: a full review (1 to 7 and the checks below), with a
+     table of changes for me to approve before you change anything
+  Or choose from these (1 and 6 always come with them):
+  1. Format: the song in ukemusic's format
+  2. Timing: every chord's length, so playback follows the recording
+  3. Parts: the same name for the same part each time
+  4. Chords: checked against the song as you know it
+  5. Strums: patterns for my level
+  6. What you changed or guessed, so I can play it and check
+  7. Practice notes: the hard changes, easier shapes, a tempo to start at
+I'll answer with a letter or the numbers (for example "1 2 5").
+
+What I've chosen:
+
+About me and the song (fill in what you know):
+- Song and artist:
+- Instrument: ukulele (GCEA)            [or baritone ukulele, or guitar]
+- My level: beginner                    [or improver, or confident]
+- Key I want to play in: as the sheet   [or a key that suits my voice]
+- What my teacher or I have decided already (strums, simpler chords…):
+- Recording I'm learning from (a link, or "the original"):
+
+THE WORDS
+- Use only the words in the sheet I paste. Don't add, change, fix or
+  complete any words, and don't fill in words from memory or look them
+  up. If a line is missing or unclear, leave it as it is and tell me.
+  (A clear typo, such as a missing apostrophe, you may point out as a
+  change for me to approve.)
+- You may use what you know about the song's music (its chords, key,
+  form, tempo and feel) to check the sheet, but tell me what you
+  changed and why.
+- Say where each change comes from: the sheet itself, what you know of
+  the song, or a guess. You can't hear the recording, so don't call a
+  timing or a tempo "as on the recording" unless you're sure of it.
+- Keep my key, my chords and my arrangement unless I approve a change.
+  The sheet itself isn't proof that a chord or a length is right: it
+  only says what this arrangement does.
+
+THE INSTRUMENT AND ACCOMPANIMENT
+- Use the instrument and tuning above for chord shapes and tab.
+  Treat my preferred accompaniment style separately from my instrument.
+- Keep the current capo and sounding key unless I ask to change them.
+  Say which key sounds and which shapes to play if you suggest a capo.
+- For ordinary strumming, ukemusic starts the pattern again on each
+  chord and plays only the strokes that fit its duration. A short
+  chord uses the start of the pattern, including any eighth notes.
+  Two full-bar patterns with the same start may sound identical there.
+
+THE FORMAT (ukemusic)
+- The whole song goes between two lines: --START MUSIC-- and
+  --END MUSIC--  Text above --START MUSIC-- is kept, but not played.
+- The song's own settings are lines at the top of the music, before
+  the first heading: {tempo: 96} (40 to 240), {time: 3/4} (2/4, 3/4,
+  4/4 or 6/8), then the song's strum, {D-DU-UDU}. With no {tempo} the
+  song plays at 100; with no {time}, the time in front of the strum
+  ({3/4 D-DUDU}) or 4/4.
+- Chords go in square brackets just before the syllable where they
+  change: [C]Oh my [G7]darling
+- Sections: a heading on its own line: [[Intro]], [[Verse 1]],
+  [[Verse 2]], [[Chorus]], [[Bridge]], [[Outro]]. Leave a blank line
+  between parts.
+- How long each chord lasts:
+    a plain chord fills the bar: [C] on the beat is a whole bar; after a
+      chord of a few beats it's the rest of that bar
+    several bars: [C x3] (also written [Cx3]: the same)  (or [C][] for
+      two, with [] showing where the next bar starts in the words)
+    part of a bar, in beats: [Em:2]  (a plain chord after it fills the
+      rest of the bar)
+    no chord: [N.C.]   one strum left to ring: [C↓]   {stop} before a
+      chord makes it one strum, left to ring
+- Lines with no words (intro, solo, instrumental, outro): a line of
+  bars, one chord a bar: [[Intro]] | Am | F | C | G |
+  Two chords sharing a bar: | G7 C |   repeat the bar before: %
+- A line played again: (x2) at the end of the line.
+- Strum pattern, on its own line, from there on: {D-DU-UDU}
+  D down, U up, X chuck (muted), - a gap, > after a strum: harder.
+  The pattern fills one bar: 8 letters in 4/4 are eighths
+  (1 & 2 & 3 & 4 &), 12 letters are triplets (1 & a 2 & a…).
+  The time goes in front if it's not 4/4: {3/4 D-DUDU}; a swing feel:
+  {swing D-DU-UDU}.
+  Named strums, to switch between: {Verse: D-DU-UDU} the first time,
+  then just {Verse}; {Chorus: D-D-DUDU} … {Chorus}. A name can go at
+  the start of a line or just before a chord in the middle of one.
+- Key change partway through: {key: A} on its own line where it changes.
+- Tab, only if the sheet has it: a block starting with a line of
+  ```tab and ending with ```.
+
+WHAT EACH ONE MEANS
+F. Fill in what's missing. Look at the song and fill in only what it
+   doesn't have: a {tempo} line, a {time} line, the song's strum, and
+   chord lengths where the sheet leaves every chord at one bar but the
+   song clearly needs more or less. Keep everything that's already
+   there, even if you'd have done it differently: tell me about that in
+   6 instead. Then give me 6 for what you filled in. No table to
+   approve: I'll check it in ukemusic.
+1. Format. The song in the format above. Keep my words and line breaks
+   exactly as they are; shorten nothing unless I ask. If the sheet is
+   already in ukemusic's format, leave what's right as it is: don't
+   rewrite notation that already works ([Cx3] and [C x3] are the same).
+   Don't take anything out of the song (a comment, a recap, a second
+   ending) without saying so; give me what you took out, ready to paste
+   into my notes.
+2. Timing. Give every chord its length in bars or beats, so each line
+   adds up to whole bars and the chords change where they do on the
+   recording. Write out intros, instrumentals and endings as lines of
+   bars, with the right number of bars. Keep the sheet's lengths and
+   where its chords fall unless you're confident they're wrong; put any
+   timing you're unsure of in 6. The app plays everything in
+   the song, so a chord summary or a second version of the ending at the
+   end of the sheet would be played too: take it out of the song, give
+   it back to me to keep in the notes, and say how many bars that saves.
+   For every timing change, give the bars before and after.
+3. Parts. Name the parts consistently: the same name for the same part
+   (Verse 1, Verse 2…, Chorus), and a chorus written the same way each
+   time if it's played the same (same words, chords and line breaks), so
+   the app can recognise it as a repeat.
+4. Chords. Check them against the song as you know it. If the sheet is
+   wrong, simplified or in another key, say so. Keep the sheet's chords
+   unless I asked you to correct them or the error is certain; when you
+   change one, say which and why. Use chord names the app knows (C, Am,
+   G7, Fmaj7, Bb, F#m, Csus4, C/G…). Keep easy chords where they work.
+5. Strums. Suggest a pattern for my level that fits the song's feel, and
+   a different one per section only where it really helps. Use named
+   strums when they switch, and {stop} or [C↓] for endings and stabs.
+   Keep anything my teacher or I have already decided.
+6. What you changed or guessed. You can't hear the song, so I check
+   these by playing along with the recording. Everything you changed,
+   guessed or weren't sure of (a chord's timing, a bar count, a chord
+   you think the sheet got wrong), each with where it is (part and
+   line), how sure you are, and what it rests on (the sheet, what you
+   know of the song, or a guess).
+7. Practice notes, short: the two or three hardest chord changes and how
+   to practise them, any easier chord shapes for a beginner, a slower
+   tempo to start at, and which part to learn first.
+
+THE FULL REVIEW (A) ALSO CHECKS
+- Holds at every section change: the last chord before a new part and
+  the way back in. If an extra beat or bar would give a clearer entry,
+  suggest it, with the bars before and after.
+- The same fix elsewhere: when you find a fault (a hold, a cue, a
+  phrase length), look for the same spot in the other verses and
+  choruses, and give each one its own change.
+- Each chord's cue, word by word, in every verse and repeat, most of all
+  pickups, held notes and the changes between parts.
+- The tempo, every time: the song's current tempo, and a tempo to keep
+  or change to, with where it comes from. A tempo you estimate is an
+  estimate; keep it apart from a slower tempo to practise at.
+- The details: key, capo (if one helps: the fret, the shapes and why),
+  and the first note sung (for example E), from a source you can name.
+- Text: typos and missing apostrophes, each as its own change, and
+  repeats that are spelt differently.
+
+The full review comes in two steps:
+1. First, one table of the changes you suggest, lettered A, B, C…,
+   one change a row (two only if they must go together):
+   ID | Change | Where (part and line, or the file) | Why |
+   How sure: VERIFIED (checked against a source you name),
+   INFERRED (reasoned, no one source shows it), PROPOSED (a
+   suggestion, such as a strum or a practice tempo) or UNRESOLVED
+   (the sources disagree, or there's not enough to go on)
+   Then the checks that found nothing, in one line, and what's still
+   unresolved. Then wait. I'll answer like "Yes to A and D".
+2. Then make only the changes I said yes to, and give me the answer
+   below.
+
+THE ANSWER, for what I chose
+- The song, in one code block, between --START MUSIC-- and
+  --END MUSIC--, with its {tempo}, {time} and strum lines at the top.
+- The song's details, as a short list: key, time signature, tempo (beats
+  a minute, as on the recording, saying if it's your estimate; keep it
+  apart from the slower tempo to practise at), capo (if any), the first
+  note sung (e.g. E), and the strum(s) with a one-line description.
+- Then What you changed or guessed (6), always, then Practice notes (7)
+  if I chose them.
+- If I ask for Notes to be updated, or choose Practice notes (7),
+  return the Notes under a heading named notes.txt in their own
+  plain-text code block. Include my existing notes if I sent them,
+  and add the requested changes. If returning a zip, include the
+  updated notes.txt even if the song itself has no changes.
+- Whatever I chose, list any change you made to the sheet's chords or
+  timing, so I can check it, and anything you took out of the song,
+  with its text for my notes.
+- If I attached the song's files (a zip from ukemusic) and you can give
+  files back, give the files you changed as a zip in the same layout,
+  so ukemusic can check them (Bring back) before I use them. Put the
+  tempo, time and strum in the song, not in song.ini.
+- If you can't give the whole song back, give an edit list instead, in
+  one code block, one change each, with the few words around it
+  (line numbers as in the file I gave you):
+    @@ B Title-song.txt line 12
+    - fo[G]ur
+    + f[G]our
+    @@ A Title-song.txt after line 1
+    + {tempo: 100}
+    @@ C notes.txt append
+    + Practise the chorus at 80, then build up.
+  ukemusic's Bring back reads this too.
+
+Here is the sheet:
+[paste the chord sheet, or the song from the app, here]

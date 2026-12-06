@@ -1,0 +1,921 @@
+      /* ── Practice window ───────────────────────────────── */
+      .practice { position: fixed; inset: 0; z-index: 55; display: grid; grid-template-rows: auto 1fr; background: var(--panel-bg); color: var(--text); }
+      .practice[hidden] { display: none; }
+      .practice-bar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--toolbar-bg); border-bottom: 1px solid var(--border); }
+      .practice-bar .pr-title { font-size: 20px; }
+      .practice-bar button { padding: 8px 14px; font-size: 15px; }
+      .pr-modes { display: flex; gap: 4px; background: var(--panel-bg); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+      .pr-modes .pr-mode { border: 0; border-radius: 8px; background: none; padding: 7px 16px; font-weight: 600; }
+      .pr-modes .pr-mode.active { background: var(--accent); color: #fff; }
+      .practice-body { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+      .practice-controls { overflow-y: auto; overflow-x: hidden; padding: 14px 18px 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
+      .pr-section h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+      .pr-section[hidden] { display: none; }
+      .pr-field { display: grid; gap: 4px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+      .pr-field select, .pr-field input[type="text"] { font: inherit; font-weight: 400; font-size: 14px; padding: 6px 8px; width: 100%; min-width: 0; box-sizing: border-box; }
+      .pr-field input[type="range"] { width: 100%; }
+      .pr-pair { display: flex; gap: 6px; }
+      .pr-pair select { flex: 1; }
+      .pr-check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 8px; }
+      .pr-tempo { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+      .pr-tempo input { width: 70px; font-size: 16px; padding: 5px; text-align: center; }
+      .pr-tempo button { padding: 4px 12px; font-size: 16px; }
+      .pr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 10px; }
+      .pr-chips button { font-size: 12px; padding: 3px 9px; border-radius: 999px; }
+      .pr-go { display: flex; gap: 8px; position: sticky; bottom: 0; background: var(--panel-bg); padding-top: 6px; }
+      .pr-go button { flex: 1; padding: 12px; font-size: 17px; font-weight: 700; }
+      .pr-go button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .practice-stage { overflow-y: auto; padding: 22px 32px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+      .practice-stage > * { flex-shrink: 0; }
+      .pr-shapes { display: flex; gap: 40px; align-items: flex-start; justify-content: center; }
+      .pr-shapes figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+      .pr-shapes figcaption { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+      .pr-chord { font-size: 64px; font-weight: 800; color: #b91c1c; line-height: 1.05; min-width: 2ch; text-align: center; }
+      .pr-chord.small { font-size: 36px; color: var(--muted); }
+      .pr-diagram { display: flex; gap: 14px; --rhythm-color: #555; --chord-color: #b22222; --text-color: #111; --bg-color: #fff; }
+      [data-theme="dark"] .pr-diagram { --rhythm-color: #aaa; --chord-color: #f08080; --text-color: #eee; --bg-color: #1e1e1e; }
+      .pr-now .pr-diagram .chord-diagram { --diagram-size: 150px; }
+      .pr-next .pr-diagram .chord-diagram { --diagram-size: 96px; opacity: 0.75; }
+      .pr-diagram .chord-diagram svg { width: var(--diagram-size); }
+      .pr-diagram .shuffle-on .chord-diagram { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+      .pr-note { font-size: 14px; color: var(--muted); max-width: 360px; text-align: center; }
+      .pr-steps .k-step { width: 52px; height: 70px; }
+      .pr-steps .k-step .sym { font-size: 30px; }
+      .pr-beats { display: flex; gap: 14px; }
+      .pr-beats span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); }
+      .pr-beats span.one { width: 28px; height: 28px; }
+      .pr-beats span.on { background: var(--accent); border-color: var(--accent); }
+      .pr-where { font-size: 18px; font-weight: 600; min-height: 1.4em; }
+      /* 4.99.17: a song plan's words: what it starts with, and each step's note */
+      .pr-plan-note { max-width: 640px; margin: 4px auto; padding: 8px 12px; border-left: 4px solid var(--pr-cat, #2563eb); background: rgba(37, 99, 235, 0.07); border-radius: 6px; font-size: 16px; line-height: 1.4; text-align: left; }
+      .pr-plan-note p { margin: 0; }
+      .pr-plan-note p + p { margin-top: 4px; }
+      .pr-plan-note .warn { color: #b45309; font-size: 14px; }
+      .pr-grid { display: grid; grid-template-columns: repeat(4, 90px); gap: 6px; }
+      .pr-grid[hidden] { display: none; }
+      .pr-grid span { border: 1px solid var(--border); border-radius: 8px; padding: 10px 0; text-align: center; font-size: 20px; font-weight: 700; }
+      .pr-grid span.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .pr-tips { font-size: 15px; max-width: 560px; text-align: center; color: var(--text); }
+      .pr-tips p { margin: 4px 0; }
+      .pr-count { font-size: 20px; font-weight: 700; }
+      .pr-showme { width: 100%; padding: 9px; font-size: 15px; font-weight: 700; }
+      .pr-fret { width: min(760px, 100%); }
+      .pr-fret[hidden], .pr-tab[hidden], .pr-finger-now[hidden], .pr-shapes[hidden], .pr-steps[hidden] { display: none; }
+      .pr-fret svg { width: 100%; height: auto; display: block; }
+      .pr-fret .board { fill: #f3e3c3; }
+      .pr-fret .fretwire { stroke: #9a8a70; stroke-width: 2; }
+      .pr-fret .nut { stroke: #333; stroke-width: 6; }
+      .pr-fret .string { stroke: #6b6b6b; }
+      .pr-fret .inlay { fill: #d9c6a0; }
+      .pr-fret .fretnum { font: 600 12px system-ui, sans-serif; fill: #777; text-anchor: middle; }
+      .pr-fret .strname { font: 700 14px system-ui, sans-serif; fill: #444; text-anchor: end; dominant-baseline: middle; }
+      .pr-fret .hand { transition: transform 0.35s ease; }
+      .pr-fret .hand .box { fill: rgba(120, 120, 120, 0.07); stroke: rgba(80, 80, 80, 0.35); stroke-dasharray: 6 4; }
+      .pr-fret .palm { fill: #f1c8a3; stroke: #c48d62; stroke-width: 1.5; }
+      .pr-fret .finger { fill: none; stroke: #f1c8a3; stroke-width: 20; stroke-linecap: round; transition: d 0.12s ease; filter: drop-shadow(0 0 0.6px #a26f47); }
+      .pr-fret .finger.pressing { stroke: #e9b083; }
+      .pr-fret .knuckle { fill: #f1c8a3; stroke: #c48d62; stroke-width: 1.5; }
+      .pr-fret .knuckle-num { font: 800 13px system-ui, sans-serif; fill: #6b4423; text-anchor: middle; dominant-baseline: central; }
+      .pr-fret .hand-label { font: 600 12px system-ui, sans-serif; fill: #777; text-anchor: middle; }
+      .pr-fret .picker { transition: transform 0.15s ease; }
+      .pr-fret .pick-arrow { fill: #b91c1c; }
+      .pr-fret .pick-text { font: 800 15px system-ui, sans-serif; fill: #b91c1c; dominant-baseline: central; }
+      .pr-fret .picker.waiting .pick-arrow, .pr-fret .picker.waiting .pick-text { fill: #2563eb; }
+      .pr-fret .dot { transition: transform 0.12s ease, opacity 0.2s; }
+      .pr-fret .dot circle { fill: #b91c1c; stroke: #fff; stroke-width: 2; }
+      .pr-fret .dot text { font: 800 15px system-ui, sans-serif; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+      .pr-fret .dot.next circle { fill: rgba(37, 99, 235, 0.12); stroke: #2563eb; stroke-width: 2.5; stroke-dasharray: 4 3; }
+      .pr-fret .dot.next text { fill: #2563eb; }
+      .pr-fret .dot.held circle { fill: #b91c1c; opacity: 0.35; }
+      .pr-fret .dot.now { animation: pr-pulse 0.5s ease-out; }
+      .pr-fret .pluck { stroke: #b91c1c; stroke-width: 4; opacity: 0; }
+      .pr-fret .pluck.on { animation: pr-pluck 0.45s ease-out; }
+      @keyframes pr-pulse { from { transform: scale(1.45); } to { transform: scale(1); } }
+      @keyframes pr-pluck { from { opacity: 0.9; } to { opacity: 0; } }
+      .pr-fret .dot { transform-box: fill-box; transform-origin: center; }
+      .pr-finger-now { font-size: 21px; font-weight: 700; min-height: 1.3em; text-align: center; }
+      .pr-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); }
+      .pr-legend[hidden] { display: none; }
+      .pr-help { width: min(720px, 94vw); max-height: 86vh; }
+      .css-dialog { width: min(900px, 94vw); }
+      .css-dialog textarea { width: 100%; box-sizing: border-box; height: min(60vh, 560px); font: 13px/1.45 Consolas, "Courier New", monospace; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--toolbar-bg); color: var(--text); resize: vertical; tab-size: 2; }
+      .pr-help details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+      .pr-help summary { font-weight: 700; font-size: 15px; cursor: pointer; }
+      .pr-help h3 { font-size: 14px; margin: 12px 0 4px; }
+      .pr-help li { margin: 5px 0; line-height: 1.45; }
+      .pr-help p { line-height: 1.5; }
+      .pr-help .lg-now, .pr-help .lg-next, .pr-help .lg-held { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font: 800 11px system-ui, sans-serif; vertical-align: middle; }
+      .pr-help .lg-now { background: #b91c1c; color: #fff; }
+      .pr-help .lg-next { border: 2px dashed #2563eb; color: #2563eb; }
+      .pr-help .lg-held { background: rgba(185, 28, 28, 0.35); color: #fff; }
+      .pr-legend i { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 800 12px system-ui, sans-serif; font-style: normal; margin-right: 4px; vertical-align: middle; }
+      .pr-legend .lg-now { background: #b91c1c; color: #fff; }
+      .pr-legend .lg-next { border: 2px dashed #2563eb; color: #2563eb; background: rgba(37, 99, 235, 0.12); }
+      .pr-legend .lg-held { background: rgba(185, 28, 28, 0.35); color: #fff; }
+      .pr-legend .lg-pluck { color: #b91c1c; width: auto; }
+      .pr-tab { font: 600 17px/1.35 Consolas, "Courier New", monospace; background: var(--toolbar-bg); border-radius: 8px; padding: 10px 14px; max-width: 100%; overflow-x: auto; margin: 0; }
+      .pr-tab .cell.done { color: var(--muted); }
+      .pr-tab .cell.on { background: #b91c1c; color: #fff; border-radius: 3px; }
+      /* Practice menu (4.12) */
+      .practice-body[hidden], .pr-home[hidden], .pr-beats[hidden], .pr-big[hidden], .pr-cards[hidden], .pr-routines[hidden], .pr-routine-bar[hidden], .practice [hidden] { display: none !important; }
+      .pr-heading { display: flex; align-items: center; gap: 10px; }
+      .pr-today, .pr-timer { font-size: 14px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+      .pr-timer { color: var(--text); font-variant-numeric: tabular-nums; }
+      .practice-bar .pr-clean { background: #15803d; color: #fff; border-color: #15803d; font-weight: 700; }
+      .pr-routine-bar { display: flex; align-items: center; gap: 8px; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.4); border-radius: 10px; padding: 4px 6px 4px 12px; font-size: 14px; font-weight: 600; }
+      .practice-bar .pr-routine-bar button { padding: 4px 10px; font-size: 13px; }
+      .pr-home { display: grid; grid-template-columns: 260px 1fr; min-height: 0; }
+      .pr-cats { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; border-right: 1px solid var(--border); overflow-y: auto; }
+      .pr-cat { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; text-align: left; border: 0; background: none; border-radius: 8px; padding: 9px 10px; font-size: 15px; font-weight: 600; }
+      .pr-cat:hover { background: var(--toolbar-bg); }
+      .pr-cat.active { background: var(--accent); color: #fff; }
+      .pr-cat-icon { font-size: 18px; text-align: center; }
+      .pr-cat-count { font-size: 12px; opacity: 0.7; }
+      .pr-home-main { overflow-y: auto; padding: 18px 28px 28px; }
+      .pr-home-head h2 { margin: 0 0 4px; }
+      .pr-home-head p { margin: 0 0 16px; }
+      .pr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+      .pr-memory-q { display: grid; place-items: center; width: 84px; height: 110px; margin: 0 auto; border: 2px dashed var(--border); border-radius: 10px; font-size: 40px; font-weight: 700; color: var(--muted, #888); }
+      .pr-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); cursor: pointer; font: inherit; color: inherit; }
+      .pr-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+      .pr-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 16px; }
+      .pr-card-aim { font-size: 14px; line-height: 1.4; }
+      .pr-card-meta { font-size: 12px; color: var(--muted); margin-top: auto; }
+      .pr-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+      .pr-badge.beginner { background: #dcfce7; color: #166534; }
+      .pr-badge.improver { background: #fef3c7; color: #92400e; }
+      .pr-badge.intermediate { background: #fee2e2; color: #991b1b; }
+      .pr-routines { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+      .pr-routine { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+      .pr-routine-head { display: flex; justify-content: space-between; font-size: 16px; }
+      .pr-routine ol { margin: 8px 0; padding-left: 22px; font-size: 14px; }
+      .pr-routine-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .pr-routine-actions .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .pr-routine-add { min-height: 80px; border: 2px dashed var(--border); border-radius: 12px; background: none; font-size: 16px; font-weight: 600; }
+      .pr-routine-edit { grid-column: 1 / -1; display: grid; gap: 8px; max-width: 640px; }
+      .pr-routine-name { font: inherit; font-size: 17px; font-weight: 700; padding: 6px 8px; }
+      .pr-step { display: flex; gap: 6px; align-items: center; }
+      .pr-step select { flex: 1; font: inherit; padding: 5px; }
+      .pr-step-min { width: 60px; font: inherit; padding: 5px; }
+      .pr-big { display: grid; justify-items: center; gap: 8px; }
+      .pr-big-main { font-size: 96px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+      .pr-big-main.one { color: var(--accent); }
+      .pr-big-sub { font-size: 18px; color: var(--muted); text-align: center; }
+      .pr-count-button { font-size: 24px; font-weight: 800; padding: 16px 40px; border-radius: 14px; background: #15803d; color: #fff; border-color: #15803d; }
+      .pr-count-button:disabled { opacity: 0.4; }
+      .pr-count-button.bump { animation: pr-pulse 0.25s ease-out; }
+      .pr-scores-title { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 6px; }
+      .pr-bars { display: flex; gap: 6px; align-items: flex-end; height: 80px; }
+      .pr-bars span { width: 26px; background: var(--accent); border-radius: 4px 4px 0 0; position: relative; }
+      .pr-bars b { position: absolute; top: -17px; left: 0; right: 0; text-align: center; font-size: 11px; }
+      .pr-fret .dot.open circle { fill: #fff; stroke: #b91c1c; stroke-width: 3; }
+      .pr-fret .dot.open text { fill: #b91c1c; }
+      .pr-fret .dot.next.open circle { fill: rgba(37, 99, 235, 0.12); stroke: #2563eb; }
+      .pr-fret .safe circle { fill: #94a3b8; opacity: 0.55; }
+      .pr-fret .safe.tone circle { fill: #f59e0b; opacity: 0.9; }
+      .pr-fret .safe.root circle { stroke: #111; stroke-width: 3; }
+      .pr-fret .safe text { font: 700 10px system-ui, sans-serif; fill: #111; text-anchor: middle; dominant-baseline: central; }
+      .pr-legend .lg-safe { background: #94a3b8; width: 14px; height: 14px; }
+      .pr-legend .lg-tone { background: #f59e0b; }
+      .pr-legend .lg-root { background: #f59e0b; box-shadow: inset 0 0 0 3px #111; }
+      @media (max-width: 760px) { .pr-home { grid-template-columns: 1fr; } .pr-cats { border-right: 0; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; } }
+      @media (max-width: 760px) { .practice-body { grid-template-columns: 1fr; } .practice-controls { border-right: 0; border-bottom: 1px solid var(--border); } }
+
+      .k-steps { display: flex; gap: 4px; }
+      .k-step {
+        width: 44px;
+        height: 60px;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        justify-items: center;
+        align-items: center;
+        border-radius: 10px;
+        background: var(--panel-bg);
+        border: 1px solid var(--border);
+        transition: background 60ms, color 60ms;
+      }
+      .k-step .sym { font-size: 26px; line-height: 1; }
+      .k-step .num { font-size: 12px; color: var(--muted); padding-bottom: 4px; min-height: 16px; }
+      .k-step.accent .sym { font-weight: 800; font-size: 30px; color: var(--chord, #b22222); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; } /* 4.99.16: as the sheet's strum box */
+      .k-step.on.accent .sym { color: inherit; }
+      .k-step.rest .sym { color: var(--muted); }
+      .k-step.past { opacity: 0.55; }
+      .k-step.on { background: var(--accent); border-color: var(--accent); color: #fff; opacity: 1; }
+      .k-step.on .num { color: #fff; }
+
+/* 4.50: optional focused help, recent exercises and a playing view on phones. */
+.pr-home { grid-template-rows: auto minmax(0, 1fr); }
+.pr-tab { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+.practice button:disabled { opacity: 0.45; cursor: default; }
+.pr-mobile-go[hidden] { display: none !important; }
+.pr-quick { grid-column: 1 / -1; padding: 12px 24px; border-bottom: 1px solid var(--border); display: grid; gap: 12px; }
+.pr-quick h2 { font-size: 17px; margin: 0 0 8px; }
+.pr-shortcuts { display: flex; gap: 8px; flex-wrap: wrap; }
+.pr-shortcuts button, .pr-quick button, .pr-import { padding: 9px 14px; font: inherit; }
+.pr-shortcuts button { min-height: 44px; }
+.pr-import { display: inline-block; cursor: pointer; border: 1px solid var(--border); border-radius: 8px; }
+.pr-import input { display: block; max-width: 240px; font-size: 13px; }
+.pr-help { padding: 0; width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+.pr-help-head { position: sticky; top: 0; z-index: 2; background: var(--panel-bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.pr-help-head h2 { margin: 0; font-size: 20px; }
+.pr-help-head button { min-width: 90px; min-height: 44px; font: inherit; }
+#prHelpContent { padding: 8px 20px 20px; line-height: 1.6; }
+.pr-goal { font-size: 15px; margin: 0; max-width: 65ch; text-align: center; }
+.pr-save-status { margin: 0; color: var(--muted); font-size: 14px; }
+.pr-save-status:empty { display: none; }
+.pr-ear-controls { padding: 8px 0; }
+.pr-ear-controls[hidden], #prScoreEntry[hidden] { display: none; }
+#prScoreEntry input { width: 90px; font: inherit; padding: 8px; }
+#prScoreEntry button { padding: 10px; font: inherit; }
+.pr-count-button { min-height: 44px; }
+.pr-routine-edit .pr-step { flex-wrap: wrap; }
+.pr-step label { display: grid; gap: 4px; }
+.pr-step select { min-width: 0; max-width: 100%; }
+.pr-settings-summary { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .practice *, .practice *::before { animation: none !important; transition: none !important; } }
+@media (max-width: 760px) {
+  .practice .practice-body { display: block; overflow-y: auto; }
+  .practice:not(.pr-settings-open) #prControls { display: none; }
+  .practice .practice-stage { overflow: visible; padding: 12px; gap: 12px; }
+  .practice .practice-controls { overflow: visible; padding-bottom: 12px; }
+  .practice:not(.pr-settings-open) #prReset { display: none; }
+  .practice.pr-settings-open .practice-stage { display: none; }
+  .practice:not(.pr-settings-open) .pr-mobile-go { display: flex; }
+  .pr-mobile-go { display: none; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; padding: 10px; background: var(--panel-bg); border-top: 1px solid var(--border); }
+  .pr-mobile-go button { min-height: 44px; padding: 8px 12px; font: inherit; }
+  .pr-mobile-go .primary { flex: 1; }
+  .pr-mobile-tempo { display: flex; align-items: center; gap: 6px; }
+  .pr-quick { padding: 12px; }
+  .pr-shapes { gap: 18px; }
+  .pr-now .pr-diagram .chord-diagram { --diagram-size: 105px; }
+  .pr-next .pr-diagram .chord-diagram { --diagram-size: 75px; }
+  .pr-chord { font-size: 44px; }
+  .pr-next .pr-chord { font-size: 28px; }
+  .pr-steps { max-width: 100%; overflow-x: auto; gap: 2px; }
+  .pr-steps .k-step { min-width: 24px; width: 32px; height: 48px; }
+  .pr-steps .k-step .sym { font-size: 22px; }
+  .pr-grid { grid-template-columns: repeat(4, minmax(45px, 1fr)); max-width: 100%; width: 100%; }
+  .pr-help-head h2 { font-size: 17px; }
+}
+
+/* ── 4.87: My Practice redesigned ─────────────────────────────────────────────────────────
+   A colour for each kind of exercise (--pr-cat, set on the card, the step or the whole screen),
+   pictures on the cards, today's practice and the first steps above the catalogue, slides for
+   the instructions, and one layout rule for the exercise screen at every width: the settings
+   are a panel you open, and Start is always at the bottom when they're shut. */
+.practice { --pr-cat: var(--accent); --pr-tint: color-mix(in srgb, var(--pr-cat) 11%, var(--panel-bg)); --pr-line: color-mix(in srgb, var(--pr-cat) 38%, var(--border)); }
+[data-theme="dark"] .practice { --pr-tint: color-mix(in srgb, var(--pr-cat) 22%, var(--panel-bg)); }
+.pr-chip, .pr-cat, .pr-card, .pr-path-step, .pr-today-steps li, .pr-home-main, .pr-help { --pr-tint: color-mix(in srgb, var(--pr-cat) 11%, var(--panel-bg)); --pr-line: color-mix(in srgb, var(--pr-cat) 38%, var(--border)); --pr-ink: color-mix(in srgb, var(--pr-cat) 78%, var(--text)); }
+[data-theme="dark"] .pr-chip, [data-theme="dark"] .pr-cat, [data-theme="dark"] .pr-card, [data-theme="dark"] .pr-path-step, [data-theme="dark"] .pr-today-steps li, [data-theme="dark"] .pr-home-main, [data-theme="dark"] .pr-help { --pr-tint: color-mix(in srgb, var(--pr-cat) 24%, var(--panel-bg)); --pr-ink: color-mix(in srgb, var(--pr-cat) 45%, #fff); }
+.pr-pic { display: block; width: 100%; height: auto; }
+
+/* the bar: one row at every width */
+.practice-bar { gap: 10px; padding: 10px 16px; border-bottom: 3px solid color-mix(in srgb, var(--pr-cat) 55%, var(--border)); flex-wrap: nowrap; }
+.practice-bar .pr-title { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pr-heading { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+.practice-bar > button, .practice-bar > .pr-timer, .practice-bar > .pr-today { flex: none; }
+.practice-bar .k-spacer { flex: 1 1 0; min-width: 0; }
+.pr-routine-bar button { white-space: nowrap; flex: none; }
+.practice[data-view="player"] #prSetupMic { display: none; }
+.practice-bar .pr-icon-button { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; white-space: nowrap; }
+.practice[data-view="home"] #prTimer, .practice[data-view="home"] #prToday { display: none; }
+.pr-routine-bar { min-width: 0; flex: 0 100 auto; }
+.practice-bar:has(.pr-routine-bar:not([hidden])) #prToday { display: none; }
+.practice .practice-controls { padding-bottom: 0; }
+.practice .pr-go { padding: 10px 0 14px; margin-top: auto; }
+.pr-routine-bar #prRoutineText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* home: one scrolling page */
+.pr-home { display: block; overflow-y: auto; min-height: 0; background: var(--toolbar-bg); }
+.pr-home-inner { max-width: 1180px; margin: 0 auto; padding: 18px 24px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.pr-home h2 { font-size: 18px; margin: 0 0 8px; }
+.pr-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.pr-top { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: stretch; }
+.pr-today-card, .pr-week-card, .pr-path-section, .pr-catalogue, .pr-recent { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
+.pr-today-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 18px; align-items: center; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06); }
+.pr-well-done { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: 10px; background: #dcfce7; color: #14532d; font-weight: 700; }
+.pr-today-steps { list-style: none; margin: 8px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.pr-today-steps li { display: grid; grid-template-columns: 54px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--pr-tint); border: 1px solid var(--pr-line); }
+.pr-today-pic { grid-row: 1 / 3; color: var(--pr-ink); }
+.pr-today-name { font-weight: 700; font-size: 14.5px; line-height: 1.25; align-self: end; }
+.pr-today-min { font-size: 12.5px; color: var(--muted); align-self: start; }
+.pr-today-why { margin: 0; font-size: 13.5px; color: var(--muted); }
+.practice .pr-today-start { font-size: 20px; font-weight: 800; padding: 16px 30px; border-radius: 14px; background: var(--accent); color: #fff; border-color: var(--accent); min-height: 60px; }
+.pr-week-card { display: grid; gap: 6px; align-content: start; }
+.pr-week-days { display: flex; justify-content: space-between; gap: 4px; margin: 4px 0; }
+.pr-day { display: grid; justify-items: center; gap: 3px; font-size: 11px; color: var(--muted); }
+.pr-day i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); font-style: normal; font-weight: 800; font-size: 13px; color: #fff; }
+.pr-day.on i { background: var(--accent); border-color: var(--accent); }
+.pr-day.today i { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+.pr-day.today b { color: var(--text); }
+.pr-week-line { margin: 0; font-size: 14px; }
+.pr-recent { padding: 12px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pr-recent h2 { margin: 0; font-size: 14px; color: var(--muted); font-weight: 700; }
+.practice .pr-chip { border: 1px solid var(--pr-line); background: var(--pr-tint); border-radius: 999px; padding: 8px 14px 8px 12px; font: inherit; font-weight: 600; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; }
+.pr-chip::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--pr-cat); }
+
+/* first steps */
+.pr-path-section > summary { cursor: pointer; font-size: 18px; font-weight: 800; list-style-position: inside; }
+.pr-path-note { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.pr-path-lead { margin: 6px 0 12px; font-size: 14px; }
+.pr-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.practice .pr-path-step { width: 100%; height: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-bg); font: inherit; color: inherit; cursor: pointer; }
+.pr-path-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--pr-line); font-weight: 800; color: var(--pr-ink); }
+.pr-path-words { display: grid; gap: 2px; min-width: 0; }
+.pr-path-words strong { font-size: 14.5px; line-height: 1.25; }
+.pr-path-words span { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.pr-path-step.done .pr-path-num { background: var(--pr-cat); border-color: var(--pr-cat); color: #fff; }
+.pr-path-step.done { background: var(--pr-tint); }
+.practice .pr-path-step.next { border: 2px solid var(--pr-cat); background: var(--pr-tint); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07); }
+.pr-path-step:hover { border-color: var(--pr-cat); }
+
+/* the catalogue */
+.pr-catalogue-title { margin-bottom: 10px; }
+.pr-cats { flex-direction: row; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; overflow: visible; margin-bottom: 14px; }
+.practice .pr-cat { display: inline-flex; grid-template-columns: none; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; min-height: 40px; background: var(--panel-bg); font-size: 14.5px; white-space: nowrap; }
+.pr-cat-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pr-cat); flex: none; }
+.pr-cat:hover { background: var(--pr-tint); border-color: var(--pr-line); }
+.practice .pr-cat.active { background: var(--pr-cat); border-color: var(--pr-cat); color: #fff; }
+.pr-cat.active .pr-cat-dot { background: #fff; }
+.pr-home-main { overflow: visible; padding: 0; }
+.pr-home-head h3 { margin: 0 0 2px; font-size: 17px; color: var(--pr-ink); }
+.pr-home-head p { margin: 0 0 12px; font-size: 14px; }
+.pr-cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.practice .pr-card { padding: 0 0 12px; gap: 6px; overflow: hidden; border-radius: 14px; }
+.pr-card > :not(.pr-card-pic) { padding: 0 14px; }
+.pr-card-pic { position: relative; display: block; background: var(--pr-tint); color: var(--pr-ink); padding: 10px 28px 6px; border-bottom: 1px solid var(--pr-line); margin-bottom: 4px; }
+.pr-card-pic .pr-pic { max-height: 86px; width: auto; margin: 0 auto; }
+.pr-card:hover { border-color: var(--pr-cat); }
+.pr-card:hover .pr-card-pic { background: color-mix(in srgb, var(--pr-cat) 18%, var(--panel-bg)); }
+.pr-state { position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--panel-bg); color: var(--muted); border: 1px solid var(--border); }
+.pr-state.tried { color: var(--pr-ink); border-color: var(--pr-line); }
+.pr-state.clean { background: var(--pr-cat); border-color: var(--pr-cat); color: #fff; }
+.pr-card-top { font-size: 15.5px; }
+.pr-card-aim { font-size: 13.5px; }
+[data-theme="dark"] .pr-badge.beginner { background: #14532d; color: #bbf7d0; }
+[data-theme="dark"] .pr-badge.improver { background: #713f12; color: #fde68a; }
+[data-theme="dark"] .pr-badge.intermediate { background: #7f1d1d; color: #fecaca; }
+.pr-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+.practice .pr-foot-card { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-bg); font: inherit; color: inherit; cursor: pointer; }
+.pr-foot-card > span:last-child { display: grid; gap: 2px; }
+.pr-foot-card .muted { font-size: 13px; }
+.pr-foot-pic { color: var(--accent); }
+/* 5.1: One-minute changes fits a PC window: the chords and the count side by side, the count at the top */
+.pr-duo { display: contents; }
+.practice[data-mode="oneminute"] .pr-duo { display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: flex-start; justify-content: center; width: 100%; }
+.practice[data-mode="oneminute"] .pr-shapes { gap: 28px; }
+.practice.practice[data-mode="oneminute"] .pr-shapes .pr-diagram .chord-diagram { --diagram-size: 110px; opacity: 1; }
+.practice[data-mode="oneminute"] .pr-chord, .practice[data-mode="oneminute"] .pr-chord.small { font-size: 48px; }
+.practice[data-mode="oneminute"] .pr-big { flex: 0 1 380px; justify-items: start; }
+.practice[data-mode="oneminute"] .pr-big-main { font-size: 72px; }
+.practice[data-mode="oneminute"] .pr-big-sub { text-align: left; }
+.pr-heard { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; max-width: 380px; }
+.pr-heard[hidden], .pr-advice[hidden] { display: none; }
+.pr-heard-title { width: 100%; font-size: 13px; color: var(--muted); }
+.pr-heard i { font-style: normal; font-weight: 800; font-size: 14px; min-width: 2.4ch; padding: 2px 6px; border-radius: 6px; text-align: center; border: 1px solid var(--border); }
+.pr-heard i.from { background: color-mix(in srgb, var(--pr-cat) 18%, transparent); }
+.pr-heard i.to { background: color-mix(in srgb, var(--pr-cat) 45%, transparent); }
+.pr-heard i.unsure { opacity: 0.55; border-style: dashed; }
+/* 5.3: Changes on the beat: the chord heard at each strum; one that isn't the chord due is marked */
+.pr-beat-heard { max-width: none; justify-content: center; margin: 4px auto 0; }
+.pr-beat-heard[hidden] { display: none; }
+.pr-beat-heard .pr-heard-title { text-align: center; }
+.pr-heard i.wrong { border: 2px solid #b45309; text-decoration: line-through; }
+.pr-advice { margin: 0; padding-left: 1.2em; max-width: 380px; display: grid; gap: 4px; font-size: 14.5px; }
+#prScoreEntry p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.pr-advice li.good { list-style: none; margin-left: -1.2em; }
+/* 5.1: every exercise fits a PC window and a phone (measured at 1280×720, 1366×768 and an iPhone 13):
+   That was clean is beside Start and Stop (5.10: the aim and the key to the dots stay as they are while playing), the chord's name
+   shows once, less space between the parts, and smaller pictures on a short screen */
+.practice .practice-stage { gap: 10px; padding-top: 12px; }
+.practice .practice-stage .pr-count-button:disabled { background: #15803d; color: #fff; border-color: #15803d; } /* it was white on white before Start */
+.practice .pr-go { flex-wrap: wrap; }
+.practice .pr-go .pr-clean { flex: 1 0 100%; font-size: 16px; padding: 10px; min-height: 44px; }
+.practice .pr-mobile-go { flex-wrap: wrap; }
+.practice .pr-mobile-go .pr-clean { order: -1; flex: 1 0 100%; min-height: 42px; padding: 6px 12px; font-size: 16px; }
+.practice .pr-mobile-go .pr-clean[hidden] { display: none; }
+@media (min-width: 761px) and (max-height: 820px) {
+  .practice.practice .pr-now .pr-diagram .chord-diagram { --diagram-size: 120px; }
+  .practice.practice .pr-next .pr-diagram .chord-diagram { --diagram-size: 80px; }
+  .practice .pr-chord { font-size: 48px; }
+  .practice .pr-chord.small { font-size: 30px; }
+  .practice .pr-fret { width: min(640px, 100%); }
+  .practice .pr-steps .k-step { width: 44px; height: 56px; }
+  .practice .pr-steps .k-step .sym { font-size: 24px; }
+  .practice .pr-beats span { width: 18px; height: 18px; }
+  .practice .pr-beats span.one { width: 22px; height: 22px; }
+  .practice .pr-grid span { padding: 6px 0; font-size: 17px; }
+  .practice .pr-tab { font-size: 14px; }
+}
+/* A phone: in an exercise, the app's own header goes (its ← and ✕ are in the exercise's bar), and the
+   count is above the chords in One-minute changes, so it's seen without scrolling */
+@media (max-width: 760px) {
+  #practice.pr-under-home[data-view="player"] { top: 0; }
+  .practice[data-mode="oneminute"] .pr-big { order: -1; justify-items: center; flex-basis: 100%; }
+  .practice[data-mode="oneminute"] .pr-big-sub { text-align: center; }
+}
+/* 5.1: the chord listener test */
+.pr-ear-test { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-bg); }
+.pr-ear-test h2 { margin: 0; }
+.pr-ear-test p { margin: 0; }
+.pr-ear-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-ear-for input { width: min(100%, 420px); }
+.pr-ear-now { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.pr-ear-chord { font-size: 44px; font-weight: 800; color: var(--accent); min-width: 2.5ch; }
+.pr-ear-list { margin: 0; padding-left: 2.2em; max-height: 320px; overflow: auto; display: grid; gap: 2px; }
+.pr-ear-list li b { display: inline-block; min-width: 3.5ch; }
+.pr-ear-list li.unsure b { opacity: 0.55; }
+.pr-safe { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.pr-safe summary { font-weight: 700; cursor: pointer; }
+.pr-safe button, .pr-import { padding: 9px 14px; font: inherit; }
+
+/* an exercise: the stage in the middle, the settings a panel at the side, Start at the bottom */
+.practice { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.practice .practice-body { grid-template-columns: 320px minmax(0, 1fr); }
+.practice:not(.pr-settings-open) .practice-body { grid-template-columns: minmax(0, 1fr); }
+.practice:not(.pr-settings-open) #prControls { display: none; }
+.practice.pr-settings-open .pr-mobile-go { display: none; }
+.pr-controls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+.pr-controls-head button { padding: 5px 12px; font: inherit; font-size: 13px; }
+.practice-stage { padding: 20px 24px 28px; gap: 16px; background: linear-gradient(var(--pr-tint), var(--panel-bg) 180px); }
+.pr-goal { font-size: 15.5px; font-weight: 600; padding: 8px 16px; border-radius: 999px; background: var(--panel-bg); border: 1px solid var(--pr-line); }
+.pr-chord { color: color-mix(in srgb, var(--pr-cat) 80%, var(--text)); }
+[data-theme="dark"] .pr-chord { color: color-mix(in srgb, var(--pr-cat) 45%, #fff); }
+.pr-chord.small { color: var(--muted); }
+.pr-diagram { --chord-color: color-mix(in srgb, var(--pr-cat) 80%, #111); }
+.pr-beats span.on, .pr-grid span.on { background: var(--pr-cat); border-color: var(--pr-cat); }
+.pr-big-main.one { color: var(--pr-cat); }
+.practice .k-step.on { background: var(--pr-cat); border-color: var(--pr-cat); }
+.practice .pr-clean { background: #15803d; color: #fff; border-color: #15803d; font: inherit; font-weight: 800; font-size: 17px; padding: 12px 26px; border-radius: 999px; min-height: 48px; }
+.practice .pr-clean:disabled { background: var(--panel-bg); color: var(--muted); border-color: var(--border); opacity: 1; }
+.pr-mobile-go { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--panel-bg); border-top: 1px solid var(--border); position: static; flex-wrap: nowrap; }
+.pr-mobile-go button { min-height: 48px; padding: 8px 16px; font: inherit; font-size: 16px; font-weight: 700; border-radius: 12px; }
+.practice .pr-mobile-go .primary { flex: 0 1 280px; background: var(--accent); color: #fff; border-color: var(--accent); font-size: 18px; }
+.pr-mobile-tempo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pr-mobile-tempo #prMobileTempo { min-width: 68px; text-align: center; }
+.practice[data-view="home"] .pr-mobile-go { display: none; }
+
+/* the slides */
+.pr-help { width: min(520px, calc(100vw - 24px)); border-radius: 18px; }
+.pr-help-head { padding: 10px 16px; }
+.pr-help-head h2 { font-size: 16px; color: var(--muted); }
+.pr-help-head button { min-width: 0; min-height: 40px; padding: 6px 14px; }
+#prHelpContent.pr-slide { padding: 0 22px 6px; text-align: center; min-height: 330px; }
+.pr-slide-pic { color: var(--pr-ink); background: var(--pr-tint); border-radius: 14px; padding: 14px 40px; margin: 14px 0 10px; }
+.pr-slide-pic .pr-pic { max-height: 170px; margin: 0 auto; }
+.pr-slide-count { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.pr-slide h3 { font-size: 21px; margin: 4px 0 6px; }
+.pr-slide p { font-size: 16px; line-height: 1.5; margin: 0 auto; max-width: 42ch; }
+.pr-slide-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px 16px 16px; }
+.pr-slide-nav button { min-height: 46px; padding: 8px 18px; font: inherit; font-weight: 700; border-radius: 12px; }
+.pr-slide-nav #prSlideBack { justify-self: start; }
+.pr-slide-nav #prSlideNext { justify-self: end; background: var(--accent); color: #fff; border-color: var(--accent); min-width: 110px; }
+.pr-slide-nav button:disabled { visibility: hidden; }
+.pr-slide-dots { display: flex; gap: 6px; }
+.pr-slide-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.pr-slide-dots i.on { background: var(--pr-cat); width: 20px; border-radius: 4px; }
+
+/* room to spare: bigger chords and arrows when the settings are shut */
+@media (min-width: 761px) and (min-height: 700px) {
+  .practice:not(.pr-settings-open) .pr-now .pr-diagram .chord-diagram { --diagram-size: 190px; }
+  .practice:not(.pr-settings-open) .pr-next .pr-diagram .chord-diagram { --diagram-size: 120px; }
+  .practice:not(.pr-settings-open) .pr-chord { font-size: 84px; }
+  .practice:not(.pr-settings-open) .pr-chord.small { font-size: 46px; }
+  .practice:not(.pr-settings-open) .pr-shapes { gap: 64px; }
+  .practice:not(.pr-settings-open) .pr-steps { width: 100%; max-width: 100%; justify-content: center; }
+  .practice:not(.pr-settings-open) .pr-steps .k-step { flex: 0 1 64px; width: auto; min-width: 34px; height: 84px; }
+  .practice:not(.pr-settings-open) .pr-steps .k-step .sym { font-size: 36px; }
+  .practice:not(.pr-settings-open) .pr-fret { width: min(900px, 100%); }
+  .practice:not(.pr-settings-open) .pr-tips { font-size: 17px; }
+}
+/* a tablet upright, and a phone */
+@media (max-width: 1000px) {
+  .pr-top { grid-template-columns: minmax(0, 1fr); }
+  .pr-week-card { grid-template-columns: auto 1fr; column-gap: 18px; align-items: center; }
+  .pr-week-card .pr-kicker { grid-column: 1 / -1; }
+  .pr-week-days { grid-row: 2 / 4; justify-content: flex-start; gap: 8px; }
+  .pr-path { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .practice[data-view="player"] #prToday { display: none; }
+  #prBack .pr-wide-label, #practiceClose .pr-wide-label { display: none; }
+}
+@media (max-width: 760px) {
+  .practice-bar { padding: 8px 10px; gap: 6px; }
+  .practice-bar .pr-wide-label { display: none; }
+  .practice-bar #prSetupMic { font-size: 13px; }
+  .practice-bar .pr-icon-button { min-width: 44px; min-height: 44px; justify-content: center; padding: 6px 10px; font-size: 18px; }
+  .practice-bar .pr-title { font-size: 16px; }
+  .pr-heading { flex: 1 1 0; }
+  .practice-bar .k-spacer { display: none; }
+  .practice[data-view="player"] #prToday, .practice[data-view="player"] #prTimer { display: none; }
+  .practice .pr-level { display: none; }
+  .pr-routine-bar { order: 10; flex: 1 0 100%; }
+  .practice-bar:has(.pr-routine-bar:not([hidden])) { flex-wrap: wrap; }
+  .pr-home-inner { padding: 12px 12px 32px; gap: 12px; }
+  .pr-today-card, .pr-week-card, .pr-path-section, .pr-catalogue, .pr-recent { padding: 14px; border-radius: 14px; }
+  .pr-today-card { grid-template-columns: minmax(0, 1fr); }
+  .practice .pr-today-start { width: 100%; }
+  .pr-today-steps { grid-template-columns: minmax(0, 1fr); }
+  .pr-week-card { grid-template-columns: minmax(0, 1fr); }
+  .pr-week-days { grid-row: auto; justify-content: space-between; }
+  .pr-path { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
+  .pr-path li { flex: 0 0 200px; scroll-snap-align: start; }
+  .pr-cats { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px 12px; padding: 2px 14px 6px; border: 0; }
+  .pr-cards { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .practice .pr-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 0; column-gap: 0; row-gap: 2px; align-items: start; }
+  .pr-card-pic { grid-row: 1 / 5; height: 100%; padding: 22px 8px 8px; border-bottom: 0; border-right: 1px solid var(--pr-line); margin: 0; display: grid; align-content: center; }
+  .pr-card > :not(.pr-card-pic) { padding: 0 12px; }
+  .pr-card .pr-card-top { padding-top: 10px; }
+  .pr-card .pr-card-meta { padding-bottom: 10px; }
+  .pr-state { top: 6px; left: 6px; right: auto; font-size: 10px; }
+  .practice .practice-body { display: block; overflow-y: auto; }
+  .practice.pr-settings-open .practice-stage { display: none; }
+  .practice .practice-stage { padding: 12px 12px 20px; }
+  .pr-goal { border-radius: 12px; font-size: 14.5px; }
+  .pr-mobile-go { padding-left: 10px; padding-right: 10px; gap: 8px; }
+  .practice .pr-mobile-go .primary { flex: 1; }
+  #prHelpContent.pr-slide { padding: 0 16px 6px; min-height: 300px; }
+  .pr-slide-pic { padding: 10px 24px; }
+  .pr-slide h3 { font-size: 19px; }
+  .pr-slide p { font-size: 15.5px; }
+}
+
+
+/* 4.88: one-minute changes: count by listening */
+/* 5.4: Use the microphone, one tick box at the top of the stage */
+.practice .pr-mic { align-self: flex-start; font-weight: 700; font-size: 15px; min-height: 36px; margin: 0 0 4px; }
+.practice .pr-mic[hidden] { display: none; }
+.practice .pr-mic input { width: 20px; height: 20px; accent-color: var(--pr-cat); }
+.practice .pr-mic .muted { font-weight: 400; font-size: 13px; }
+.pr-count-button small { display: block; font-size: 12px; font-weight: 600; opacity: 0.85; }
+/* 4.99.6: Practise a song */
+.pr-song-plans .pr-song-plan { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+.pr-song-plans .pr-song-plan .pr-shortcut { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 12px; }
+.pr-song-plans .pr-song-plan .pr-shortcut span { font-size: 12px; opacity: 0.8; }
+.pr-song-plans #prSongPlansNote { margin: 0 0 8px; }
+/* 4.99.9: a song's plan ends at the song */
+.pr-well-done p { margin: 0; }
+/* 4.99.20: a running plan: its own line under the title (step, time left, and the plan's buttons) */
+.practice-bar:has(.pr-routine-bar:not([hidden])) { flex-wrap: wrap; }
+.practice-bar .pr-routine-bar { order: 10; flex: 1 0 100%; flex-wrap: wrap; row-gap: 4px; }
+.practice-bar .pr-routine-bar #prRoutineText { flex: 1 1 auto; }
+@media (max-width: 600px) {
+  .practice-bar .pr-routine-bar #prRoutineText { flex: 1 0 100%; white-space: normal; }
+  .practice-bar .pr-routine-bar button { flex: 1 1 0; }
+}
+/* a song plan's preview */
+.pr-plan-preview { max-width: 520px; width: calc(100vw - 32px); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+.pr-plan-preview h2 { margin: 0 0 4px; font-size: 20px; }
+.pr-plan-preview-what { margin: 0 0 8px; color: var(--muted); }
+.pr-plan-preview-intro { font-style: italic; margin: 0 0 8px; }
+.pr-plan-preview-steps { margin: 0; padding-left: 26px; }
+.pr-plan-preview-steps li { margin: 2px 0; }
+.pr-plan-preview-steps button { all: unset; cursor: pointer; display: block; padding: 4px 6px; border-radius: 6px; width: 100%; box-sizing: border-box; }
+.pr-plan-preview-steps button:hover, .pr-plan-preview-steps button:focus-visible { background: rgba(37, 99, 235, 0.1); outline: 2px solid rgba(37, 99, 235, 0.4); }
+.pr-plan-preview-steps .min { color: var(--muted); font-size: 13px; }
+.pr-plan-preview-steps .note { display: block; color: var(--muted); font-size: 13px; }
+.pr-plan-preview-hint { font-size: 13px; color: var(--muted); margin: 6px 0 12px; }
+.pr-plan-preview-actions { display: flex; gap: 8px; align-items: center; }
+.pr-plan-preview::backdrop { background: rgba(0, 0, 0, 0.35); }
+.pr-plan-preview { background: var(--panel-bg); color: var(--text); }
+.pr-plan-preview-actions button { min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.pr-plan-preview-actions .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pr-plan-hint { font-size: 14px; color: var(--muted); }
+/* 4.99.21: a song passage: Again, Slower, That was clean */
+.pr-passage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.pr-plan-note p + .pr-passage-actions, .pr-plan-note .pr-passage-actions:first-child { margin-top: 6px; }
+.pr-passage-actions button { min-height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel-bg); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.pr-passage-actions .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pr-passage-say { align-self: center; font-size: 14px; font-weight: 600; }
+.pr-well-done-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-weight: 400; }
+/* ── 5.3: My Practice: your routine on the left; the songs you're working on and your history on the right. On a phone, tabs ── */
+.pr-mine { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+/* 5.6: four tabs on every screen, kept in sight as the tab's list scrolls */
+.pr-mine-tabs { display: flex; position: sticky; top: 0; z-index: 3; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel-bg); box-shadow: 0 0 0 6px var(--toolbar-bg); }
+.practice .pr-mine-tabs button { flex: 1; border: 0; border-radius: 0; padding: 10px 4px; min-height: 44px; font-size: 16px; font-weight: 700; background: none; color: var(--muted); }
+.practice .pr-mine-tabs button + button { border-left: 1px solid var(--border); }
+.practice .pr-mine-tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.pr-mine[data-tab="routine"] .pr-mine-panel:not([data-panel="routine"]),
+.pr-mine[data-tab="exercises"] .pr-mine-panel:not([data-panel="exercises"]),
+.pr-mine[data-tab="songs"] .pr-mine-panel:not([data-panel="songs"]),
+.pr-mine[data-tab="history"] .pr-mine-panel:not([data-panel="history"]) { display: none; }
+.pr-mine-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; min-width: 0; display: grid; gap: 8px; align-content: start; }
+/* 5.8.3: every tab as wide as the tabs (Today, Songs and History were 860px, and their padding went on top, past a phone's edge) */
+.pr-mine-panel { box-sizing: border-box; }
+.pr-routine-panel { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.pr-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pr-exercises { gap: 12px; }
+.pr-exercises .pr-cats { margin: 0; }
+.pr-exercises .pr-foot { margin-top: 8px; }
+.pr-path-section { border: 0; padding: 0; background: none; border-radius: 0; margin-bottom: 4px; }
+.pr-path-section .pr-path-lead { margin: 0 0 10px; }
+.pr-path-section .pr-path { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.pr-path li { display: grid; grid-template-rows: 1fr auto; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel-bg); }
+.practice .pr-path li .pr-path-step { border: 0; border-radius: 0; }
+.practice .pr-path li .pr-path-step.next { border: 0; box-shadow: inset 0 0 0 2px var(--pr-cat); }
+.pr-path .pr-card-foot { padding: 0 10px 8px; }
+/* 5.6: a card opens the exercise; + Add puts it in My routine (again, for another copy) */
+.practice .pr-card { padding: 0; gap: 0; cursor: default; }
+.practice .pr-card-open { display: flex; flex-direction: column; gap: 6px; flex: 1; text-align: left; padding: 0 0 8px; border: 0; border-radius: 0; background: none; font: inherit; color: inherit; cursor: pointer; min-height: 0; }
+.pr-card-open > :not(.pr-card-pic) { padding: 0 14px; }
+.pr-card:hover .pr-card-open .pr-card-top strong, .pr-card-open:focus-visible .pr-card-top strong { text-decoration: underline; }
+.pr-card-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: 34px; }
+.pr-card > .pr-card-foot { padding: 0 14px 12px; }
+.pr-card-count { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+.practice .pr-card-add { margin-left: auto; font-size: 13.5px; font-weight: 700; padding: 4px 12px; border-radius: 8px; border: 1.5px solid var(--accent); color: var(--accent); background: var(--panel-bg); }
+.practice .pr-card-add:hover { background: color-mix(in srgb, var(--accent) 10%, var(--panel-bg)); }
+.pr-card-foot .pr-add-form { flex: 1 1 100%; padding: 6px; gap: 6px; }
+.pr-card-foot .pr-add-form button, .pr-card-foot .pr-add-form select { font-size: 13px; padding: 4px 8px; }
+.pr-card-foot .pr-add-form .primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.pr-song-empty { display: grid; gap: 8px; justify-items: start; }
+.pr-song-empty p { margin: 0; }
+.pr-history .pr-safe { margin-top: 8px; }
+.pr-plan-host #planPractise, .pr-plan-host #planNoSong { display: none; }
+.pr-plan-host > * { position: static; inset: auto; overflow: visible; padding: 0; }
+.pr-mine-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pr-home .pr-mine-head h2 { margin: 0; }
+.pr-mine-lead { margin: 0; font-size: 13.5px; }
+.practice .pr-play-routine { font-size: 17px; font-weight: 800; padding: 10px 20px; border-radius: 12px; background: var(--accent); color: #fff; border-color: var(--accent); min-height: 46px; }
+.practice .pr-play-routine:disabled { background: var(--panel-bg); color: var(--muted); border-color: var(--border); }
+.pr-routine-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pr-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border: 1px solid var(--border); border-left: 4px solid var(--pr-cat, var(--accent)); border-radius: 10px; background: var(--panel-bg); }
+.pr-item.off { background: var(--toolbar-bg); }
+.pr-item.off .pr-item-open strong { font-weight: 600; color: var(--muted); }
+.pr-item-tick { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.practice .pr-item-open { display: grid; gap: 1px; text-align: left; background: none; border: 0; padding: 4px 2px; min-width: 0; font: inherit; color: inherit; cursor: pointer; }
+.pr-item-open strong { font-size: 15px; line-height: 1.25; }
+.pr-item-open:hover strong { text-decoration: underline; }
+.pr-item-kind { color: var(--muted); font-weight: 600; }
+.pr-item-what { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-item-right { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pr-item-done { color: #15803d; font-weight: 700; }
+[data-theme="dark"] .pr-item-done { color: #4ade80; }
+.practice select.pr-item-min { font-size: 13px; padding: 3px 4px; }
+.pr-item-tools { display: inline-flex; gap: 2px; }
+.practice .pr-item-tools button { min-width: 30px; min-height: 30px; padding: 2px 6px; font-size: 13px; }
+.pr-item-empty { padding: 10px; }
+.pr-mine-add { display: flex; gap: 8px; flex-wrap: wrap; }
+.pr-add-box:empty { display: none; }
+.pr-add-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px; border: 1px dashed var(--border); border-radius: 10px; }
+.pr-add-form p { margin: 0; flex: 1 1 100%; }
+.pr-add-form select { max-width: 100%; }
+.pr-suggestions { display: grid; gap: 6px; }
+.pr-suggestion { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px dashed color-mix(in srgb, var(--accent) 60%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--panel-bg)); border-radius: 10px; }
+.pr-suggestion p { margin: 0; font-size: 13.5px; flex: 1 1 240px; }
+.pr-suggestion-actions { display: flex; gap: 6px; }
+.pr-suggestion-actions .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pr-run-done:empty { display: none; }
+.pr-history .pr-week-card { border: 0; padding: 0; background: none; }
+.pr-trend { display: grid; gap: 2px; }
+.pr-trend-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.pr-trend-line { width: 100%; height: 56px; }
+.pr-trend-line polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.pr-trend-line circle { fill: var(--accent); }
+.pr-trend-note, .pr-trend-empty { font-size: 12.5px; margin: 0; }
+.pr-history-days { max-height: 420px; overflow-y: auto; display: grid; gap: 8px; }
+.pr-day-block h3 { margin: 4px 0; font-size: 14px; }
+.pr-day-block ul { list-style: none; margin: 0; padding: 0; }
+.pr-day-block li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.pr-mine-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 14px; }
+@media (max-width: 760px) {
+  .pr-mine { gap: 8px; }
+  .practice .pr-mine-tabs button { font-size: 14.5px; padding: 9px 0; min-height: 42px; }
+  .pr-mine-panel { padding: 12px; border-radius: 14px; }
+  .pr-path-section .pr-path { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; overflow: visible; }
+  .practice .pr-card-open { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 0; column-gap: 0; row-gap: 2px; align-items: start; }
+  .pr-card-open > .pr-card-pic { grid-row: 1 / 5; height: auto; align-self: stretch; padding: 22px 8px 8px; border-bottom: 0; border-right: 1px solid var(--pr-line); margin: 0; display: grid; align-content: center; }
+  .pr-card-open > :not(.pr-card-pic) { padding: 0 12px; }
+  .pr-card-open .pr-card-top { padding-top: 10px; }
+  .pr-card-open .pr-card-meta { padding-bottom: 6px; }
+  .practice .pr-card { display: flex; flex-direction: column; }
+  .pr-card > .pr-card-foot { padding: 6px 12px 8px; border-top: 1px solid var(--border); }
+  .practice .pr-play-routine { width: 100%; }
+  .pr-item { gap: 8px; padding: 6px; }
+  .pr-item-what { white-space: normal; }
+  .pr-item-right { flex-direction: column; align-items: flex-end; gap: 2px; }
+}
+
+/* 5.4: Changes on the beat, heard: the timing lane (early | on time | late), clean in a row */
+.practice .pr-lane { position: relative; flex: 0 0 100%; width: 100%; height: 34px; margin: 8px 0 2px; border-radius: 8px; background: var(--panel-bg); border: 1px solid var(--border); overflow: hidden; }
+.practice .pr-lane-band { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, #15803d 18%, transparent); }
+.practice .pr-lane-mid { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #15803d; }
+.practice .pr-lane i { position: absolute; top: 50%; width: 12px; height: 12px; min-width: 0; padding: 0; border: 0; margin: -6px 0 0 -6px; border-radius: 50%; background: #b45309; opacity: .55; font-style: normal; }
+.practice .pr-lane i.clean { background: #15803d; }
+.practice .pr-lane i.unsure { background: transparent; border: 2px solid #94a3b8; }
+.practice .pr-lane i.last { width: 18px; height: 18px; margin: -9px 0 0 -9px; opacity: 1; box-shadow: 0 0 0 2px var(--panel-bg); }
+.practice .pr-lane b { position: absolute; bottom: 1px; font-size: 11px; font-weight: 600; color: var(--muted, #64748b); }
+.practice .pr-lane b.early { left: 6px; }
+.practice .pr-lane b.late { right: 6px; }
+.practice .pr-lane-last, .practice .pr-inrow, .practice .pr-lane-tip { flex: 1 0 100%; text-align: center; margin: 4px 0 0; font-size: 14px; }
+.practice .pr-inrow span { color: #15803d; letter-spacing: 2px; font-size: 16px; }
+.practice .pr-lane-tip { color: var(--muted, #64748b); }
+/* 5.4: the strum-along check */
+.practice .pr-delay { border: 2px solid var(--pr-cat, var(--accent)); border-radius: 12px; padding: 12px 16px; background: var(--panel-bg); margin: 8px 0; }
+.practice .pr-delay[hidden] { display: none; }
+.practice .pr-delay h3 { margin: 0 0 6px; font-size: 18px; }
+.practice .pr-delay p { margin: 0 0 8px; }
+.practice .pr-delay-status { font-weight: 700; min-height: 1.4em; }
+.practice .pr-delay-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 760px) { .practice .pr-mic .muted { display: none; } }
+/* 5.5: your strum, heard: a bar of eighths (↓ ↑ ✕ played, missed, added) */
+.practice .pr-rhythm { max-width: none; flex-direction: column; align-items: center; margin: 6px auto 0; }
+.practice .pr-rhythm[hidden] { display: none; }
+.practice .pr-rhythm-bar { display: flex; gap: 3px; margin-top: 4px; }
+.practice .pr-rhythm-bar i { font-style: normal; font-weight: 800; width: 34px; height: 34px; line-height: 30px; text-align: center; border-radius: 6px; border: 2px solid var(--border); font-size: 18px; position: relative; }
+.practice .pr-rhythm-bar i.rest { color: var(--muted, #94a3b8); border-color: transparent; }
+.practice .pr-rhythm-bar i.pending { opacity: .45; }
+.practice .pr-rhythm-bar i.hit { background: color-mix(in srgb, #15803d 20%, transparent); border-color: #15803d; color: #14532d; }
+.practice .pr-rhythm-bar i.missed { border-color: #b91c1c; border-style: dashed; color: #b91c1c; }
+.practice .pr-rhythm-bar i.unheard { border-color: #94a3b8; border-style: dashed; color: #64748b; }
+.practice .pr-rhythm-bar i.extra, .practice .pr-rhythm-bar i.plus { box-shadow: inset 0 0 0 2px #d97706; }
+.practice .pr-rhythm-bar i.extra { color: #b45309; }
+.practice .pr-rhythm-bar i.accent::after { content: '>'; position: absolute; top: -14px; left: 0; right: 0; font-size: 12px; color: var(--text); }
+.practice .pr-rhythm-bar i.weak { background: color-mix(in srgb, #d97706 22%, transparent); }
+@media (max-width: 420px) { .practice .pr-rhythm-bar i { width: 28px; height: 30px; line-height: 26px; font-size: 16px; } }
+@media (prefers-color-scheme: dark) { .practice .pr-rhythm-bar i.hit { color: #bbf7d0; } }
+
+/* ── 5.8: a song's own page (Songs → the song), and buttons that match across My Practice's home ── */
+.pr-song-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.practice .pr-song-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 12px; border: 1px solid var(--border); border-left: 4px solid #be185d; border-radius: 10px; background: var(--panel-bg); color: inherit; font: inherit; cursor: pointer; min-height: 52px; }
+.pr-song-row:hover strong, .pr-song-row:focus-visible strong { text-decoration: underline; }
+.pr-song-row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pr-song-row-text strong { font-size: 15.5px; }
+.pr-song-row-text .muted { font-size: 12.5px; }
+.pr-song-chev { color: var(--muted); font-size: 22px; line-height: 1; }
+.pr-song-page { display: grid; gap: 10px; }
+.pr-song-page[hidden], .pr-song-list-view[hidden] { display: none; }
+.pr-song-actions, .pr-song-foot, .pr-song-edit-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-song-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.practice .pr-home .pr-song-head #prSongBackSong { margin-left: auto; align-self: center; }
+.pr-home .pr-song-head h2 { margin: 0; font-size: 21px; }
+.pr-song-head .muted { font-size: 13.5px; }
+.practice .pr-song-actions #prSongPlayAll { flex: 1 1 220px; }
+.pr-song-hint { margin: 0; font-size: 13px; }
+.pr-song-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.pr-song-step { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-bg); }
+.pr-song-step.off { background: var(--toolbar-bg); }
+.pr-song-step.off #prSongDrills { margin-block: 12px; border-block: 1px solid var(--border); padding-block: 10px; }
+#prSongDrills summary { cursor: pointer; font-weight: 600; }
+#prSongShapes { margin-top: 8px; }
+#prSongChanges { list-style: none; padding: 0; margin: 0; }
+#prSongChanges li { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding-block: 8px; border-top: 1px solid var(--border); }
+#prSongChanges strong { grid-column: 1 / -1; }
+#prSongChanges p { margin: 4px 0; }
+.pr-song-change-shapes { display: flex; align-self: start; gap: 4px; --diagram-size: 58px; --rhythm-color: var(--muted, var(--text)); --text-color: var(--text); --chord-color: var(--text); --bg-color: var(--panel-bg); }
+.pr-song-change-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 560px) {
+  #prSongChanges li { grid-template-columns: 1fr; }
+}
+.pr-song-step-text { opacity: 0.55; }
+.pr-song-step.off .pr-song-step-text strong { text-decoration: line-through; }
+.pr-song-step-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pr-song-step-text strong { font-size: 15px; line-height: 1.25; }
+.pr-song-step-text .muted { font-size: 12.5px; }
+/* a switch: on (teal) plays in Practise all; off is skipped */
+.practice input.pr-switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 999px; background: var(--border); cursor: pointer; transition: background 0.15s; }
+.practice input.pr-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: left 0.15s; }
+.practice input.pr-switch:checked { background: var(--accent); }
+.practice input.pr-switch:checked::after { left: 19px; }
+.practice input.pr-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pr-song-edit { display: grid; gap: 10px; border: 1.5px dashed var(--border); border-radius: 12px; padding: 12px; }
+.pr-song-edit[hidden] { display: none; }
+.pr-song-actions .pr-song-edit-title { flex: 1 1 220px; font-size: 17px; min-height: var(--pr-btn-h, 34px); display: flex; align-items: center; }   /* 5.10: in Practise all's place */
+.practice .pr-song-actions [hidden] { display: none; }
+.pr-song-edit-foot { border-top: 1px solid var(--border); padding-top: 10px; }
+.pr-song-edit-foot .muted { font-size: 12.5px; }
+.pr-plan-host:empty { display: none; }
+.practice .pr-home .pr-song-edit-foot .pr-danger { color: #b91c1c; }
+[data-theme="dark"] .practice .pr-home .pr-song-edit-foot .pr-danger { color: #f87171; }
+/* one button style and one height: outlined, with one filled button for the main action */
+.practice .pr-home { --pr-btn-h: 34px; }
+.practice .pr-home :where(.pr-mine-head, .pr-song-page, .pr-song-empty, .pr-suggestion-actions, .pr-well-done-actions, .pr-mine-add, .pr-card-foot, .pr-item-tools, .pr-safe) button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--pr-btn-h); padding: 0 14px; border: 1.5px solid var(--border); border-radius: 8px;
+  background: var(--panel-bg); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer;
+}
+.practice .pr-home :where(.pr-mine-head, .pr-song-page, .pr-song-empty, .pr-suggestion-actions, .pr-well-done-actions, .pr-mine-add, .pr-card-foot, .pr-item-tools, .pr-safe) button:hover:not(:disabled) { border-color: var(--accent); }
+.practice .pr-home :where(.pr-mine-head, .pr-song-page, .pr-song-empty, .pr-suggestion-actions, .pr-well-done-actions, .pr-mine-add, .pr-card-foot, .pr-safe) button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.practice .pr-home .pr-play-routine:disabled { background: var(--panel-bg); color: var(--muted); border-color: var(--border); }
+.practice .pr-home :where(.pr-song-page, .pr-item-tools) button.pr-icon-square, .practice .pr-home .pr-item-tools button { width: var(--pr-btn-h); min-width: var(--pr-btn-h); padding: 0; flex: none; }
+.practice .pr-home .pr-card-foot .pr-card-add { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 760px) {
+  .practice .pr-home { --pr-btn-h: 44px; }
+  .practice .pr-home :where(.pr-song-page, .pr-mine-head) button { font-size: 15px; }
+}
+/* 5.8.1: the kinds of exercise as a grid of equal buttons (they were pills of seven widths) */
+@media (min-width: 761px) {
+  .pr-exercises .pr-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pr-exercises .pr-cats .pr-cat { display: flex; width: 100%; border-radius: 12px; }
+  .pr-exercises .pr-cats .pr-cat-count { margin-left: auto; }
+}
+/* 5.8.1: a done step keeps its number, with a tick in the corner */
+.practice .pr-path-step { position: relative; }
+.pr-path-tick { position: absolute; top: 6px; right: 9px; font-weight: 800; font-size: 14px; color: var(--pr-ink, var(--pr-cat)); }
+/* 5.8.1: under the web player's My Practice tab, the tab says My Practice: the bar doesn't say it again */
+.practice.pr-under-home[data-view="home"] .pr-title { visibility: hidden; }
+/* ── 5.10: one stage for every exercise ──
+   The stage is five areas, the same for every exercise and in the same order (see the markup):
+   aim · microphone · picture (the chords, the fretboard, the 12 bars, the count) ·
+   panel (the beat, what was heard, where you are, the tab, the routine note) · tips.
+   Each area keeps its size from opening the exercise to Stop: what appears while playing has its
+   room kept from the start, so pressing Start (or a button in the routine note) moves nothing.
+   On a wide window, an exercise whose picture is narrow (chords, the count) has it on the left
+   and the panel on the right; one whose picture is wide (the fretboard, the 12 bars) has it on top.
+   Measure with npm run practice-steady; a new part goes into one of the areas. */
+.practice .practice-stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "aim" "mic" "pic" "panel" "tips"; align-content: start; align-items: start; justify-items: stretch; row-gap: 12px; column-gap: 40px; }
+.practice .practice-stage > * { min-width: 0; }
+.practice .pr-area { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+.practice .pr-area-aim { grid-area: aim; gap: 4px; }
+.practice .pr-area-mic { grid-area: mic; }
+.practice .pr-area-mic:not(:has(> :not([hidden]))) { display: none; }
+.practice .pr-area-pic { grid-area: pic; }
+.practice .pr-area-panel { grid-area: panel; }
+.practice .pr-area-tips { grid-area: tips; }
+.practice .pr-area-beat, .practice .pr-area-heard { display: flex; flex-direction: column; align-items: inherit; gap: 10px; max-width: 100%; }
+.practice .pr-area-beat:not(:has(> :not([hidden]))), .practice .pr-area-heard:not(:has(> :not([hidden]))) { gap: 0; }
+.practice .pr-area > *, .practice .pr-area-beat > *, .practice .pr-area-heard > * { max-width: 100%; box-sizing: border-box; }
+/* the beat: its row of strum boxes stays one height, the beat dots under it */
+.practice .pr-area-beat .pr-steps { max-width: 100%; overflow-x: auto; }
+/* what was heard: its room is kept while the microphone is ticked, before Start too */
+.practice[data-mode="strum"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
+.practice[data-mode="change"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
+.practice .pr-area-heard > .pr-heard { margin: 0; }
+/* where you are: one line on a PC, two on a phone, kept */
+.practice .pr-where { min-height: 1.4em; line-height: 1.4; text-align: center; }
+/* the routine note: one size, whatever it says ("Trying it out" / "Saved") */
+.practice .pr-area-panel .pr-plan-note { width: min(640px, 100%); margin: 0; box-sizing: border-box; }
+.practice .pr-plan-note:has(.pr-mine-note) { min-height: 52px; display: flex; align-items: center; }
+.practice .pr-plan-note[hidden] { display: none; }
+.practice .pr-mine-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; gap: 6px 12px; }
+.practice .pr-mine-note button { white-space: nowrap; }
+/* the aim: one look, before Start and while playing */
+.practice .pr-area-aim .pr-goal { max-width: min(65ch, 100%); box-sizing: border-box; }
+@media (min-width: 1000px) {
+  /* a narrow picture: the chords on the left, the panel on the right; the columns don't change
+     width with what's in them, so a longer note or result can't move the chords */
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .pr-area-pic { align-items: flex-end; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .pr-area-panel { align-items: flex-start; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .pr-area-mic { align-items: center; }
+}
+/* the 12 bars beside the chords, in the picture */
+.practice[data-mode="blues"] .pr-area-pic { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 40px; }
+/* the settings panel: Start and Stop sit in a footer of their own, with a line above it */
+.practice .practice-controls .pr-go { border-top: 1px solid var(--border); margin-top: 10px; padding: 10px 0 12px; z-index: 1; }
+/* the exercise's name: two lines on a phone rather than cut off */
+@media (max-width: 760px) {
+  .practice .practice-bar .pr-title { white-space: normal; overflow: visible; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+  .practice .pr-where { min-height: 2.8em; }
+  .practice .pr-plan-note:has(.pr-mine-note) { min-height: 64px; }
+  .practice .pr-mine-note { grid-template-columns: minmax(0, 1fr); }
+  .practice .pr-mine-note button { justify-self: start; }
+}
+/* 5.10: a progression's name is long: the key ("in C") goes on the line under it, so neither is cut off */
+.practice .pr-pair:has(#prProgression, #prNoodleBacking) { flex-wrap: wrap; }
+.practice .pr-pair:has(#prProgression, #prNoodleBacking) select:first-child { flex: 1 1 100%; }
+.practice .pr-pair:has(#prProgression, #prNoodleBacking) select + select { flex: 0 0 7em; }
+/* 5.10: a phone: One-minute changes' count is above the chords (5.1); its room is kept, so the chords don't move as its words change */
+@media (max-width: 760px) {
+  .practice[data-mode="oneminute"] .pr-big { min-height: 160px; align-content: start; }
+}
+/* 5.10: the finger picture's words keep three lines' room on a phone (one line or three, the beat stays put),
+   and a chord's name has room for three letters, so a longer one doesn't push the other chord along */
+.practice .pr-shapes .pr-chord { min-width: 3ch; }
+@media (max-width: 760px) {
+  .practice .pr-finger-now:not([hidden]) { min-height: 76px; box-sizing: border-box; }
+}
+
+/* ── 5.10.1: chord diagrams one size whatever the chord ──
+   Every diagram is drawn four frets high (prDiagram's min_rows), and no chord (none next, N.C.,
+   from memory's ?) keeps an empty diagram's room (prBlankDiagram), so a change of chord moves
+   nothing (npm run practice-steady plays C B E7 Bb in the shape drill to check). */
+.practice .pr-diagram-blank { visibility: hidden; }
+.practice .pr-diagram:has(.pr-memory-q) { position: relative; }
+.practice .pr-diagram .pr-memory-q { position: absolute; inset: 0; margin: auto; max-height: 100%; }
+
+/* ── 5.11: the microphone's timing check over the stage, not in it ──
+   It came in the panel's flow (240 px on a PC, 280 on a phone), pushed where you are, the routine
+   note and the tips down, and on a phone scrolled the aim off the top. It now sits over the panel,
+   from the heard area down, so opening and closing it moves nothing (npm run practice-steady
+   presses Start once with no timing known to check). */
+.practice .pr-area-panel { position: relative; }
+.practice .pr-area-heard > .pr-delay { position: absolute; z-index: 6; left: 0; right: 0; margin: 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }   /* no top: where it would have been */
+/* on a phone the panel is below the fold: the check is a sheet at the foot of the screen, so the
+   page doesn't scroll to it */
+@media (max-width: 760px) {
+  /* 5.11: where you are straight under the beat, above what the microphone heard, so it's on a
+     phone's screen while playing (with the microphone on it was below the bottom: npm run
+     practice-fit now has a working microphone) */
+  .practice .pr-area-panel > .pr-area-beat { order: 1; }
+  .practice .pr-area-panel > #prWhere { order: 2; }
+  .practice .pr-area-panel > .pr-area-heard { order: 3; }
+  .practice .pr-area-panel > #prTab { order: 4; }
+  .practice .pr-area-panel > #prPlanNote { order: 5; }
+  /* the 12 bars take the room on a phone: the blues' chord diagrams smaller (four frets high since
+     5.10.1), so where you are stays on the screen */
+  .practice.practice[data-mode="blues"] .pr-now .pr-diagram .chord-diagram { --diagram-size: 80px; }
+  .practice.practice[data-mode="blues"] .pr-next .pr-diagram .chord-diagram { --diagram-size: 60px; }
+  .practice.practice[data-mode="blues"] .pr-where { min-height: 1.4em; }   /* "Round 1 of 2 · bar 1 of 12": one line */
+  .practice .pr-area-heard > .pr-delay { position: fixed; left: 8px; right: 8px; bottom: 8px; max-height: 70vh; overflow-y: auto; }
+}
+/* 5.11: a song's page and its editor never wider than the screen (a long + Add step choice made
+   the select, and so the page, wider than a phone) */
+.practice .pr-song-page, .practice .pr-song-edit, .practice .pr-plan-host { min-width: 0; }

@@ -1,0 +1,65 @@
+# --- Dependencies and builds ---
+node_modules/
+dist/
+web/node_modules/
+web/umw.js
+web/out/
+site/guide.html
+site/chordpro.html
+site/changes.html
+site/how-learn-works.html
+site/user-guide.html
+site/user-guide-phone.html
+site/learn.html
+site/practise.html
+site/perform.html
+site/teach.html
+site/chord-sheets.html
+site/songs.html
+site/phone.html
+site/instruments.html
+site/guitar.html
+site/ukulele.html
+site/features.html
+site/dropbox.html
+site/gallery.html
+site/practice-guide.html
+*.AppImage
+*.dmg
+*.exe
+*.snap
+
+# --- Your own songs: never published (most are under copyright) ---
+mysongs/
+**/exports/
+**/.history/
+
+# --- Private SongFix2 workflow and song files ---
+/SongFix2/
+
+# --- Public Domain Songs: songs whose rights aren't confirmed yet stay local ---
+public domain songs/Public Domain Songs/C C Rider (See See Rider)/
+
+# --- Working files ---
+logs/
+test_exports/
+REVIEW.md
+audit-text.txt
+*.tmp
+.*.tmp
+*.bak
+
+# --- System files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- The UI review (npm run ui-review): made again whenever it is run ---
+UI review/
+
+# --- Made by web/pages.js on each website build ---
+site/practice/
+site/sitemap.xml
+
+# git bundles used to move commits to a local clone; never commit them
+*.bundle
