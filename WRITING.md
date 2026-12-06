@@ -434,7 +434,7 @@ When some lines are a harmony part sung with (or over) the main line, put `{harm
 
 On the desktop, open the song and choose **Write → AI Helper**, then **Bring back the answer**. In both editions, the AI request follows the instrument you’re playing for the open song. In the web player, choose **Edit → Help from an AI chat**, then **Paste what the chat wrote**. Paste the whole reply, including any Notes or Practice notes. If the chat returned files, use **Bring back the answer** on desktop or **Bring back from an AI chat** on web.
 
-Read the review before applying the changes. You can see which parts of the song, settings and notes would change, then keep the parts you tick. Save the song when you’re happy with it. See [Adding songs and using AI Helper](https://markbeachill.github.io/chordmusic/songs.html#ai) for the full walkthrough.
+Read the review before applying the changes. You can see which parts of the song, settings and notes would change, then keep the parts you tick. Save the song when you’re happy with it. See **Add songs** on the website for the full walkthrough.
 
 ## Key changes
 
