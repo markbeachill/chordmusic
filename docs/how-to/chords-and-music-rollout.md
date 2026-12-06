@@ -2,7 +2,7 @@
 
 ChordMusic is one app with Guitar Edition and Ukulele Edition as starting setups. Both use the same song and setlist formats. ChordMusic has its own desktop identity and starts with a fresh settings profile. Leave your ukemusic installation available while you try it. To use your songs, choose your existing songs folder in ChordMusic. Use a copy of that folder to try edits independently.
 
-The new site uses GitHub Pages from `markbeachill/chordmusic`. Keep the ukemusic site and Git repository available. If you kept songs in the old web player, back them up there and import the file in ChordMusic. You can export and restore My Practice separately from the practice home screen.
+The new site uses GitHub Pages from `markbeachill/chordmusic`. Keep the ukemusic site and Git repository available. In the same browser profile, the two GitHub Pages paths share browser storage because they use the same host. Back up your songs from the old player before trying the new one. If you switch to a custom domain or another browser profile, import the backup there. You can export and restore My Practice separately from the practice home screen.
 
 ## Build and publish a fork
 
