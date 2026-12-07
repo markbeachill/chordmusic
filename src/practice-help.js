@@ -1,5 +1,6 @@
 // Short, optional help for the selected exercise; no full manual in the playing flow.
 const { exercise } = require('./practice-catalog');
+const { name: APP_NAME } = require('./project');
 const MODES = {
   spider: { steps: ['Press Show me to watch one slow round, or Start to play along.', 'The red dot is the current note; blue is next. The number is your fretting finger. The arrow names the string to pluck.', 'Keep each note clear and your hand relaxed. Stop if anything hurts.'], goal: 'Play one relaxed round with every note clear and in time.' },
   change: { steps: ['Choose the chord you are coming from and the chord to learn.', 'Start slowly. Follow Now and Next, changing on the beat without stopping the strum.', 'Check that every string rings before increasing the tempo.'], goal: 'Make each change cleanly without a gap in the beat.' },
@@ -117,7 +118,7 @@ td.thumb { width: 24mm; } td.thumb svg { width: 22mm; height: auto; display: blo
 .newpage { break-before: page; }
 </style></head><body>
 <h1>My Practice guide</h1>
-<p class="lead">How ukemusic’s practice exercises work, what each kind looks like, and all ${EXERCISES.length} of them.</p>
+<p class="lead">How ${APP_NAME}’s practice exercises work, what each kind looks like, and all ${EXERCISES.length} of them.</p>
 <div class="row tour">${TOUR.map((t) => panel({ ...t, picture: pictures.named(t.pic) }, '#0f766e')).join('')}</div>
 <h2>Your hands</h2>
 <div class="row tour">${['spider-1234', 'single-string', 'downs'].map((id) => panel(handSlides(exercise(id))[0], '#0f766e')).join('')}</div>
@@ -129,7 +130,7 @@ td.thumb { width: 24mm; } td.thumb svg { width: 22mm; height: auto; display: blo
 ${kinds}
 <h1 class="newpage">All ${EXERCISES.length} exercises</h1>
 <div class="cats">${cats}</div>
-<p class="foot">ukemusic My Practice${made ? ' · ' + escape(made) : ''}</p>
+<p class="foot">${APP_NAME} My Practice${made ? ' · ' + escape(made) : ''}</p>
 </body></html>`;
 }
 /** The pieces of the guide for the website's page (web/pages.js): the same words and pictures */

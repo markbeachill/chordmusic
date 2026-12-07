@@ -1300,14 +1300,14 @@
           $p('prExport').addEventListener('click', () => {
             const data = JSON.stringify({ format: 'ukemusic-practice', data: pr.progress }, null, 2);
             const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-            a.href = url; a.download = 'ukemusic-practice.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+            a.href = url; a.download = 'chordmusic-practice.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
             $p('prStorageStatus').textContent = 'Practice backup download requested.';
           });
           $p('prImport').addEventListener('change', async (event) => {
             const file = event.target.files[0]; if (!file) return;
             try {
               const backup = JSON.parse(await file.text());
-              if (backup.format !== 'ukemusic-practice') throw new Error('Choose a ukemusic practice backup.');
+              if (backup.format !== 'ukemusic-practice') throw new Error('Choose a ChordMusic or ukemusic practice backup.');
               const restored = PP.normalise(backup.data);
               const question = 'Replace practice progress, recent exercises and routines on this device with this backup?\n\nSongs are kept.';
               if (!(await window.ukemusicAskConfirm(question, { ok: 'Replace', danger: true }))) return; // the app's own question (4.87)
@@ -2842,9 +2842,10 @@
 
         // ── 5.4: the strum-along check: how late this device hears, kept on this device only ──
         // (speakers or headphones, Bluetooth, the microphone: a PC tens of ms, Bluetooth 200 or more)
-        const DELAY_KEY = 'ukemusic.micDelay';
+        // 5.17: kept under the app's own name (ukemusic's web player shares the website's storage)
+        const DELAY_KEY = (window.ukemusic?.project?.appId || 'chordmusic') + '.micDelay';
         function prDelay() {
-          try { const d = JSON.parse(localStorage.getItem(DELAY_KEY) || 'null'); return d && Number.isFinite(d.ms) ? d : null; } catch (_e) { return null; }
+          try { const d = JSON.parse(localStorage.getItem(DELAY_KEY) ?? localStorage.getItem('ukemusic.micDelay') ?? 'null'); return d && Number.isFinite(d.ms) ? d : null; } catch (_e) { return null; }
         }
         function prDelaySave(d) { try { localStorage.setItem(DELAY_KEY, JSON.stringify(d)); } catch (_e) { /* asked again next time */ } }
         /** A moment (performance.now) as a time in the music, as it was heard: the output's own clock where there is one */

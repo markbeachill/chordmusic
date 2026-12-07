@@ -46,7 +46,8 @@
         }
         // Chord shapes in the karaoke bar: the chord now and the next two different chords
         function karaokeShapesOn() {
-          try { return localStorage.getItem('ukemusic.karaokeShapes') !== '0'; } catch (_err) { return true; }
+          // 5.17: kept under the app's own name (ukemusic's web player shares the website's storage)
+          try { return (localStorage.getItem((window.ukemusic?.project?.appId || 'chordmusic') + '.karaokeShapes') ?? localStorage.getItem('ukemusic.karaokeShapes')) !== '0'; } catch (_err) { return true; }
         }
         function drawKaraokeShapes(index) {
           const holder = document.getElementById('karaokeShapes');
@@ -91,7 +92,7 @@
         }
         document.getElementById('karaokeShapesToggle').addEventListener('click', (event) => {
           const on = !karaokeShapesOn();
-          try { localStorage.setItem('ukemusic.karaokeShapes', on ? '1' : '0'); } catch (_err) { /* session only */ }
+          try { localStorage.setItem((window.ukemusic?.project?.appId || 'chordmusic') + '.karaokeShapes', on ? '1' : '0'); } catch (_err) { /* session only */ }
           event.currentTarget.setAttribute('aria-pressed', String(on));
           karaokeView.shapesKey = null;
           const holder = document.getElementById('karaokeShapes');

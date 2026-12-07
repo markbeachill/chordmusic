@@ -14,6 +14,7 @@
 //
 //   current / back: { chart, notes, ini, plan } as text (ini: song.ini as text; '' for none)
 const parse = require('./parser');
+const { name: APP_NAME } = require('./project');
 const { songSlots } = require('./playback-schedule');
 const { parseIni, stringifyIni } = require('./ini-utils');
 const { instrument, isInstrument } = require('./instruments');
@@ -262,7 +263,7 @@ function compare(current, back, { beatsPerBar = 4, checkPlan = (plan, chart) => 
       entry.lines = lineDiff(before.split('\n'), after.split('\n'));
       const problems = checkPlan ? checkPlan(after, clean(back.chart ?? current.chart)) : [];
       if (problems.length) for (const p of problems) look(`Plan line ${p.line}: ${p.message}`);
-      else ok('ukemusic can run every step of the plan.');
+      else ok(APP_NAME + ' can run every step of the plan.');
     }
     if (!entry.changed && !entry.checks.length) ok('Nothing changes.');
     entry.ok = !entry.checks.some((c) => c.level === 'look');

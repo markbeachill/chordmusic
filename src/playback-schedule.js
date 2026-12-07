@@ -164,7 +164,7 @@ function isCompound(beats, label = '') {
  * strum plays D-DU. A slot never crosses a bar line: a long chord is split into slots there.
  */
 function songSlots(irNodes, options = {}) {
-  const beatsPerBar = Math.max(2, Math.min(7, Number(options.beatsPerBar) || 4));
+  const beatsPerBar = Math.max(2, Math.min(12, Number(options.beatsPerBar) || 4));
   const instrument = profile(options.instrument).id;
   const nodes = expandRepeats(irNodes || []);
   const slots = [];
@@ -296,7 +296,7 @@ function songSlots(irNodes, options = {}) {
 function buildSchedule(irNodes, options = {}) {
   const instrument = profile(options.instrument).id;
   const tempo = Math.max(40, Math.min(240, Number(options.tempo) || 100));
-  const beatsPerBar = Math.max(2, Math.min(7, Number(options.beatsPerBar) || 4));
+  const beatsPerBar = Math.max(2, Math.min(12, Number(options.beatsPerBar) || 4));
   const beat = 60 / tempo;
   const startLine = Number(options.startLine) || 0;
   const endLine = Number(options.endLine) || 0;

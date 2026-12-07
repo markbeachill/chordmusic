@@ -15,6 +15,7 @@
 // which side changed: only the drive (bring it in), only here (send it), or both (keep both).
 
 const ini = require('ini');
+const { name: APP_NAME } = require('./project');
 const { settingsFromIni } = require('./song-files');
 
 const SONG_SUFFIX = '-song.txt';
@@ -63,7 +64,7 @@ function songHash(song) {
 function iniText(settings) {
   const s = JSON.parse(JSON.stringify(settings || {}));
   s.song = { ...(s.song || {}), settings_format: 2 };
-  const header = '; ukemusic song settings: this song\'s facts (key, tempo, versions…) plus any setting\n'
+  const header = '; ' + APP_NAME + ' song settings: this song\'s facts (key, tempo, versions…) plus any setting\n'
     + '; you made custom for this song. Anything not listed here uses the global default.\n';
   return header + ini.stringify(s, { whitespace: true });
 }

@@ -73,7 +73,7 @@ test('the shared practice prompt distinguishes chord sequence from verified timi
     const prompt = bundle.text({ choice, text: '[C]Day breaks.' }).replace(/\s+/g, ' ');
     assert.match(prompt, /For missing or disputed timing in F, 2 or A, look for a source you can inspect that gives beats or bars/);
     assert.match(prompt, /A chord sheet without durations can support the chord sequence and approximate cues.*?mark the timing UNRESOLVED/);
-    assert.match(prompt, /any suggested length PROPOSED and name where I should check by ear/);
+    assert.match(prompt, /any suggested length PROPOSED and say where to check it against\s+the recording/);
     assert.match(prompt, /before and after duration in beats or bars/);
     assert.match(prompt, /which beats or subdivisions to strike before the next change/);
   }

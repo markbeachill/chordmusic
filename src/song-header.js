@@ -20,7 +20,7 @@ const DISPLAY_RE = /^\s*\{\s*x_display\s*:\s*([^}]*?)\s*\}\s*$/i;
 const CUSTOM_RE = /^\s*\{\s*x_[\w-]*\s*(?::[^}]*)?\}\s*$/i; // any {x_…: …}: ChordPro's custom directives
 const PATTERN_RE = /^\s*\{([^{}:]*)\}\s*$/;                  // {D-DU-UDU}, {3/4 D-DUDU}, {swing D-DU-UDU}
 const TIME_PREFIX_RE = /^\s*(\d{1,2})\s*\/\s*(\d{1,2})\s+/;
-const BEATS = [2, 3, 4, 6];
+const BEATS = [2, 3, 4, 6, 9, 12];
 const DISPLAYS = ['strum-plus'];
 
 const lineBreak = (text) => (/\r\n/.test(String(text || '')) ? '\r\n' : '\n');
@@ -58,7 +58,7 @@ function isPatternLine(line) {
 /** 3 -> '3/4', 6 -> '6/8' */
 function timeLabel(beats) {
   const n = Number(beats);
-  return `${n}/${n === 6 ? 8 : 4}`;
+  return `${n}/${[6, 9, 12].includes(n) ? 8 : 4}`;
 }
 
 /** '3/4' -> 3, '6/8' -> 6; anything else -> null */
@@ -110,7 +110,7 @@ function readSongHeader(text) {
       if (n >= 40 && n <= 240) out.tempo = n;
     } else if (out.time === null && (m = line.match(TIME_RE))) {
       const beats = beatsFromTime(`${m[1]}/${m[2]}`);
-      if (beats) { out.beats = beats; out.time = timeLabel(beats); }
+      if (beats) { out.beats = beats; const written = m[1] + '/' + m[2]; out.time = ['2/2', '3/8', '6/4'].includes(written) ? written : timeLabel(beats); }
     } else if ((m = line.match(DISPLAY_RE))) {
       for (const word of m[1].toLowerCase().split(/[\s,]+/)) if (DISPLAYS.includes(word) && !out.display.includes(word)) out.display.push(word);
     }

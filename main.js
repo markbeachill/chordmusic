@@ -6,6 +6,7 @@ const { loadChordLibrary } = require('./src/chord-library');
 const songs = require('./src/song-library');
 const starters = require('./src/starters');
 const publicSongs = require('./src/public-songs');
+const settingsImport = require('./src/settings-import');
 const { attachContextMenu } = require('./src/context-menu');
 const setlists = require('./src/setlists');
 const libraries = require('./src/libraries');
@@ -264,6 +265,31 @@ async function ensureAppFiles() {
 
   ensureDirectory(configDir);
 
+  // 5.17: the first time, offer to bring the settings from ukemusic (copied: ukemusic keeps its own).
+  // Not for the tools that run the app with a settings folder of their own.
+  if (!fs.existsSync(configPath) && !process.env.UKEMUSIC_USER_DATA) {
+    const legacy = settingsImport.legacyFolder(app.getPath('appData'));
+    if (path.resolve(legacy) !== path.resolve(configDir) && settingsImport.settingsToCopy(legacy).length) {
+      const { response } = await dialog.showMessageBox({
+        type: 'question',
+        buttons: ['Bring my settings', 'Start fresh'],
+        defaultId: 0,
+        cancelId: 1,
+        title: APP_NAME,
+        message: `Bring your settings from ukemusic?`,
+        detail: `${APP_NAME} found ukemusic on this computer. Your songs folder, look, style sets and chord shapes can be copied across. ukemusic keeps its own, and you still choose your instrument next.`
+      });
+      if (response === 0) {
+        try {
+          const copied = settingsImport.copySettings(legacy, configDir);
+          log.info('main', `Settings brought from ukemusic: ${copied.join(', ')}`);
+        } catch (error) {
+          log.error('main', 'Could not bring the settings from ukemusic', error);
+        }
+      }
+    }
+  }
+
   if (!fs.existsSync(configPath)) {
     await writeConfigObject(DEFAULT_CONFIG);
   }
@@ -462,7 +488,7 @@ function buildMenu() {
           label: `About ${APP_NAME}`,
           click: () => sendMenuAction('about')
         },
-        { label: 'About', click: () => shell.openExternal(SITE_URL) }
+        { label: `${APP_NAME} website`, click: () => shell.openExternal(SITE_URL) }
       ]
     }
   ];
@@ -729,7 +755,7 @@ function registerIpc() {
     const bundle = buildWebSongs(list, { appVersion: require('./package.json').version });
     const result = await dialog.showSaveDialog(mainWindow, {
       title: 'Save songs for the web',
-      defaultPath: path.join(songsFolder, 'ukemusic-web-songs.json'),
+      defaultPath: path.join(songsFolder, 'chordmusic-web-songs.json'),
       filters: [{ name: 'ChordMusic songs for the web', extensions: ['json'] }]
     });
     if (result.canceled || !result.filePath) return null;
@@ -814,9 +840,14 @@ function registerIpc() {
   handle('songs:openPublicLibrary', () => {
     const folder = publicLibrary();
     const info = path.join(folder, libraries.LIBRARY_FILE);
-    if (!fs.existsSync(info)) {
-      fs.mkdirSync(folder, { recursive: true });
-      publicSongs.copyPublicSongs(getBundledResourcePath(publicSongs.sourcePath), folder);
+    const first = !fs.existsSync(info);
+    // 5.17: a new version brings its new songs and corrections into the copy (your changes are kept)
+    try {
+      publicSongs.refreshPublicSongs(getBundledResourcePath(publicSongs.sourcePath), folder, app.getVersion());
+    } catch (error) {
+      log.warn('main', 'Could not bring the public-domain songs up to date', error);
+    }
+    if (first) {
       libraries.writeInfo(folder, { name: publicSongs.name, licence: 'Public domain',
         description: 'Songs to play straight away. Use the More menu to copy a song to your own library.' });
     }

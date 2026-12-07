@@ -78,7 +78,7 @@ test('the screens: one microphone tick box, the timing check, the lane; desktop 
   assert.match(markup, /<label class="pr-check pr-mic pr-listen-row" hidden[^>]*><input id="prListen" type="checkbox" checked> 🎤 Use the microphone/);
   assert.doesNotMatch(markup + js, /prListenToggle|Count by listening: /);
   for (const id of ['prDelayCheck', 'prDelayStart', 'prDelaySkip', 'prDelayRedo', 'prInRow', 'prBand']) assert.match(markup, new RegExp(`id="${id}"`));
-  assert.match(js, /const DELAY_KEY = 'ukemusic\.micDelay';/, 'the delay is kept on the device, not in practice.json');
+  assert.match(js, /const DELAY_KEY = \(window\.ukemusic\?\.project\?\.appId \|\| 'chordmusic'\) \+ '\.micDelay';/, 'the delay is kept on the device, not in practice.json');
   // (5.5: and the strumming exercises: prNeedsTiming)
   assert.match(js, /prNeedsTiming\(\) && \$p\('prListen'\)\.checked && !prDelay\(\) && !pr\.delaySkipped\) \{ prDelayShow\(true\); return; \}/);
   assert.match(js, /const prNeedsTiming = \(\) => pr\.exId === 'change-beat' \|\| pr\.mode === 'strum';/);

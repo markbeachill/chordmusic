@@ -3582,7 +3582,7 @@
                 <h3>Practice plan</h3>
                 <span id="planWhose" class="plan-whose"></span>
                 <span class="appbar-spacer"></span>
-                <button id="planReset" type="button" class="plan-reset" title="Put back the plan ukemusic makes from the song">↺ Start again with automatic choices</button>
+                <button id="planReset" type="button" class="plan-reset" title="Put back the plan ChordMusic makes from the song">↺ Start again with automatic choices</button>
                 <button id="planPractise" type="button" class="primary" title="Run this plan in My Practice, step by step">Practise this plan</button>
               </div>
               <p id="planHint" class="details-hint"></p>
@@ -3607,7 +3607,7 @@
             <li><b>Section Chorus</b>: that section</li>
             <li><b>Exercise:</b> <i>name</i>: any My Practice exercise (+ Add step lists them)</li>
           </ul>
-          <p><b>Speed:</b> <b>at 60</b> (bpm) or <b>at 70%</b> (of the song's). On a change, a speed or <b>to a beat</b> makes it changes to a beat. <b>;</b> starts a note shown while you practise it. Words before the first step show when the plan starts; <b>Then:</b> is what it says at the end; <b>#</b> starts a line ukemusic ignores. <b>Shapes</b>, <b>Hard changes</b>, <b>Strum</b> and <b>Chords in order</b> on their own follow the song; with chords or a strum they stay as you write them. Kept in learn/practice-plan.txt in the song&#39;s folder.</p>
+          <p><b>Speed:</b> <b>at 60</b> (bpm) or <b>at 70%</b> (of the song's). On a change, a speed or <b>to a beat</b> makes it changes to a beat. <b>;</b> starts a note shown while you practise it. Words before the first step show when the plan starts; <b>Then:</b> is what it says at the end; <b>#</b> starts a line ChordMusic ignores. <b>Shapes</b>, <b>Hard changes</b>, <b>Strum</b> and <b>Chords in order</b> on their own follow the song; with chords or a strum they stay as you write them. Kept in learn/practice-plan.txt in the song&#39;s folder.</p>
         </div>
                 <textarea id="planText" class="plan-text" spellcheck="false" aria-label="The plan as text"></textarea>
               </details>
@@ -3859,7 +3859,7 @@
                       </div>
                       <p class="help">Each song has its own folder in here, holding the song, its settings, notes and exports.</p>
                       <div class="field">
-                        <label for="library-start_screen">When ukemusic starts</label>
+                        <label for="library-start_screen">When ChordMusic starts</label>
                         <select id="library-start_screen" data-config-path="library.start_screen">
                           <option value="library">Show your songs (the library)</option>
                           <option value="last_song">Go straight back to the last song</option>
@@ -4405,7 +4405,7 @@
           <label for="cssCopyName">Save as a new set:</label>
           <input id="cssCopyName" type="text" placeholder="Name, e.g. My gig look" />
           <button id="cssCopy" type="button" title="Save what's in the box as a new style set of your own, and use it">Save as new set</button>
-          <button id="cssRestore" type="button" title="Put this built-in set back as it came with ukemusic">Put back as it came</button>
+          <button id="cssRestore" type="button" title="Put this built-in set back as it came with ChordMusic">Put back as it came</button>
           <button id="cssDelete" type="button" title="Delete this set of yours (Classic is used instead)">Delete this set</button>
           <button id="cssFolder" type="button" title="Open the folder where the style sets are kept">Open styles folder</button>
         </div>
@@ -5508,6 +5508,8 @@
 
 
 
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -6144,7 +6146,7 @@
         async function persistConfig() {
           // 4.31: if config.ini couldn't be read at start-up, never write defaults over it
           if (state.configReadFailed) {
-            setStatusMessage('Settings not saved: config.ini could not be read when ukemusic started. Close ukemusic and start it again.');
+            setStatusMessage('Settings not saved: config.ini could not be read when ChordMusic started. Close ChordMusic and start it again.');
             return;
           }
           const result = await window.ukemusic.configWrite({ config: state.config });
@@ -6278,7 +6280,7 @@
           } catch (error) {
             state.configReadFailed = true;
             window.ukemusicLogError('Startup: could not read config.ini', error);
-            setTimeout(() => showToast('Your settings could not be read', { detail: 'ukemusic is using its defaults for now and won\'t change config.ini. Close ukemusic and start it again; if this keeps happening, see config.ini.bak in the settings folder.', error: true }), 1500);
+            setTimeout(() => showToast('Your settings could not be read', { detail: 'ChordMusic is using its defaults for now and won\'t change config.ini. Close ChordMusic and start it again; if this keeps happening, see config.ini.bak in the settings folder.', error: true }), 1500);
           }
           try {
             const [stylesheetResult, configDirectory, , , ...libraries] = await Promise.all([
@@ -7597,7 +7599,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // 5.2: About (the version, Check for new versions, thanks) at the foot of the list, not in the header
           const about = document.createElement('button');
           about.type = 'button'; about.id = 'settingsAbout'; about.className = 'settings-nav-about';
-          about.textContent = 'About ukemusic';
+          about.textContent = 'About ' + (window.ukemusic?.project?.name || 'ChordMusic');
           about.title = 'The version, check for new versions, and thanks';
           about.addEventListener('click', () => window.ukemusicAbout());
           settingsNav.appendChild(about);
@@ -9708,7 +9710,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         // Chord shapes in the karaoke bar: the chord now and the next two different chords
         function karaokeShapesOn() {
-          try { return localStorage.getItem('ukemusic.karaokeShapes') !== '0'; } catch (_err) { return true; }
+          // 5.17: kept under the app's own name (ukemusic's web player shares the website's storage)
+          try { return (localStorage.getItem((window.ukemusic?.project?.appId || 'chordmusic') + '.karaokeShapes') ?? localStorage.getItem('ukemusic.karaokeShapes')) !== '0'; } catch (_err) { return true; }
         }
         function drawKaraokeShapes(index) {
           const holder = document.getElementById('karaokeShapes');
@@ -9753,7 +9756,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         document.getElementById('karaokeShapesToggle').addEventListener('click', (event) => {
           const on = !karaokeShapesOn();
-          try { localStorage.setItem('ukemusic.karaokeShapes', on ? '1' : '0'); } catch (_err) { /* session only */ }
+          try { localStorage.setItem((window.ukemusic?.project?.appId || 'chordmusic') + '.karaokeShapes', on ? '1' : '0'); } catch (_err) { /* session only */ }
           event.currentTarget.setAttribute('aria-pressed', String(on));
           karaokeView.shapesKey = null;
           const holder = document.getElementById('karaokeShapes');
@@ -11525,14 +11528,14 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prExport').addEventListener('click', () => {
             const data = JSON.stringify({ format: 'ukemusic-practice', data: pr.progress }, null, 2);
             const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
-            a.href = url; a.download = 'ukemusic-practice.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+            a.href = url; a.download = 'chordmusic-practice.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
             $p('prStorageStatus').textContent = 'Practice backup download requested.';
           });
           $p('prImport').addEventListener('change', async (event) => {
             const file = event.target.files[0]; if (!file) return;
             try {
               const backup = JSON.parse(await file.text());
-              if (backup.format !== 'ukemusic-practice') throw new Error('Choose a ukemusic practice backup.');
+              if (backup.format !== 'ukemusic-practice') throw new Error('Choose a ChordMusic or ukemusic practice backup.');
               const restored = PP.normalise(backup.data);
               const question = 'Replace practice progress, recent exercises and routines on this device with this backup?\n\nSongs are kept.';
               if (!(await window.ukemusicAskConfirm(question, { ok: 'Replace', danger: true }))) return; // the app's own question (4.87)
@@ -13067,9 +13070,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
 
         // ── 5.4: the strum-along check: how late this device hears, kept on this device only ──
         // (speakers or headphones, Bluetooth, the microphone: a PC tens of ms, Bluetooth 200 or more)
-        const DELAY_KEY = 'ukemusic.micDelay';
+        // 5.17: kept under the app's own name (ukemusic's web player shares the website's storage)
+        const DELAY_KEY = (window.ukemusic?.project?.appId || 'chordmusic') + '.micDelay';
         function prDelay() {
-          try { const d = JSON.parse(localStorage.getItem(DELAY_KEY) || 'null'); return d && Number.isFinite(d.ms) ? d : null; } catch (_e) { return null; }
+          try { const d = JSON.parse(localStorage.getItem(DELAY_KEY) ?? localStorage.getItem('ukemusic.micDelay') ?? 'null'); return d && Number.isFinite(d.ms) ? d : null; } catch (_e) { return null; }
         }
         function prDelaySave(d) { try { localStorage.setItem(DELAY_KEY, JSON.stringify(d)); } catch (_e) { /* asked again next time */ } }
         /** A moment (performance.now) as a time in the music, as it was heard: the output's own clock where there is one */
@@ -13785,7 +13789,7 @@ function showTab(tab) {
           stale.hidden = !map.outOfDate;
           const files = map.groups.flatMap((g) => g.files);
           const reasons = [...new Set(files.filter((f) => f.outOfDate).map((f) => f.reason))];
-          const why = { song: 'made before the song last changed', name: 'named after its old name', app: 'made by an earlier version of ukemusic', look: 'made before the look changed' };
+          const why = { song: 'made before the song last changed', name: 'named after its old name', app: 'made by an earlier version of ChordMusic', look: 'made before the look changed' };
           const because = reasons.map((r) => why[r]).filter(Boolean).join(', or ');
           stale.textContent = map.outOfDate === map.count
             ? `All ${map.count} files are out of date (${because}): export again to bring them up to date.`
@@ -14319,7 +14323,7 @@ function showTab(tab) {
           document.getElementById('planWhose').textContent = own ? 'Your plan' : 'Made from the song';
           document.getElementById('planHint').textContent = own
             ? 'This song\'s own plan: changes are saved with the song as you type. Learn → Practise this song runs it.'
-            : 'ukemusic makes this from the song each time: its shapes, your trouble spots, its hardest changes and its strum. Change any line below and it\'s saved as this song\'s own plan.';
+            : 'ChordMusic makes this from the song each time: its shapes, your trouble spots, its hardest changes and its strum. Change any line below and it\'s saved as this song\'s own plan.';
           const plan = await songPlanFor(text);
           syncPlanMode();
           fillPlanAdd(document.getElementById('planAdd').dataset.all === '1');   // 5.11: what's offered depends on the plan
@@ -14357,7 +14361,7 @@ function showTab(tab) {
           planSaveTimer = setTimeout(() => savePlan(planText.value), 800);
         });
         document.getElementById('planReset').addEventListener('click', async () => {
-          if (!(await askConfirm('Start again with automatic choices? Your plan for this song is replaced by the one ukemusic makes from the song.', { ok: 'Start again' }))) return;
+          if (!(await askConfirm('Start again with automatic choices? Your plan for this song is replaced by the one ChordMusic makes from the song.', { ok: 'Start again' }))) return;
           clearTimeout(planSaveTimer);
           await savePlan('');
           planText.value = window.ukemusic.songPlanAutoText;
