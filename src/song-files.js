@@ -240,4 +240,19 @@ function planImport(current, incoming) {
   return plan;
 }
 
-module.exports = { titleFromFile, looksLikeChordPro, songFromText, readZip, settingsFromIni, songsFromFiles, planImport, sameSong, differences, titleKey };
+/**
+ * A link from the Songbook: app/#import=<address of a song's ZIP on the Songbook site>.
+ * Only the Songbook's own ZIPs are taken (https, its own site, songs/<name>/<name>.zip); anything
+ * else gives null, so a link can't make the player fetch some other address.
+ */
+const SONGBOOK_ZIP = /^https:\/\/markbeachill\.github\.io\/chordmusic-songs\/songs\/([a-z0-9][a-z0-9-]{0,99})\/([a-z0-9][a-z0-9-]{0,99})\.zip$/;
+function songbookZipUrl(hash) {
+  const m = /^#import=(.{1,300})$/.exec(String(hash || ''));
+  if (!m) return null;
+  let url;
+  try { url = decodeURIComponent(m[1]); } catch (_e) { return null; }
+  const z = SONGBOOK_ZIP.exec(url);
+  return z && z[1] === z[2] ? url : null;
+}
+
+module.exports = { songbookZipUrl, titleFromFile, looksLikeChordPro, songFromText, readZip, settingsFromIni, songsFromFiles, planImport, sameSong, differences, titleKey };

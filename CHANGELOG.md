@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.18.0 · The Songbook can open a song in the web player
+*7 Dec 2026*
+
+- On the Songbook's song pages, **Open ChordMusic** now opens the web player with that song added and ready to play. If you already have the song, it is brought up to date (unless you have changed your copy here, which is kept).
+- The link only takes songs from the Songbook's own site.
+
 ## v5.17.1 · Minor updates: Stage PDF on 1 page no longer cuts songs off
 *7 Dec 2026*
 
