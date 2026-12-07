@@ -130,10 +130,7 @@ test('the ukemusic name is gone from what you see', () => {
 
 test('5.17.0: version, release notes and handover', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.17.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.17.0');
-  assert.equal(lock.packages[''].version, '5.17.0');
+  // (5.17.1: the version itself is checked by the newest release's test)
   assert.match(read('CHANGELOG.md'), /^## v5\.17\.0 · .+\n\*7 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.17\.0 \| 2026-12-07 \|.*test\/v5170\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5170\.test\.js/);
