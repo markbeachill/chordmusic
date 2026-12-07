@@ -3990,9 +3990,44 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
   // The website's links straight in: app/#practice opens My Practice; 4.99.10: app/#song=amazing-grace
   // opens a built-in song, ready to play (what you play is asked back in the library, after the song)
   let linkOpened = false;
+  // 5.18.0: the Songbook's "Open ChordMusic" button: app/#import=<the song's ZIP on the Songbook site>.
+  // The song is added (or its Songbook copy updated, unless you changed yours here) and opened to play.
+  async function openFromSongbook(url) {
+    try {
+      const response = await fetch(url, { credentials: 'omit' });
+      if (!response.ok) throw new Error(`the Songbook answered ${response.status}`);
+      const read = await U.songFiles.songsFromFiles([{ name: url.split('/').pop(), bytes: new Uint8Array(await response.arrayBuffer()) }]);
+      const incoming = read.songs[0];
+      if (!incoming) throw new Error('no song in the file');
+      const plan = U.songFiles.planImport([...songs.values()], [incoming]);
+      const key = U.songFiles.titleKey(incoming.title);
+      let id;
+      if (plan.add.length) {
+        id = uniqueId(incoming.title);
+        await store.save({ id, title: incoming.title, text: incoming.text, settings: incoming.settings || {}, notes: incoming.notes || '', ...(incoming.practicePlan ? { practicePlan: incoming.practicePlan } : {}) }, { edited: false });
+        toast(`${incoming.title} added from the Songbook. Press play to hear it.`);
+      } else {
+        const cur = [...songs.values()].find((c) => U.songFiles.titleKey(c.title) === key);
+        id = cur.id;
+        if (plan.update.length && !plan.update[0].editedHere) {
+          await store.save({ ...cur, text: incoming.text, settings: mergeSettings(cur.settings, incoming.settings), notes: incoming.notes !== undefined ? incoming.notes : cur.notes }, { edited: false });
+          toast(`${incoming.title} updated from the Songbook.`);
+        } else if (plan.update.length) toast(`You have changed ${incoming.title} here, so your copy is kept.`);
+      }
+      renderLibrary();
+      openSong(id);
+    } catch (error) { toast(`That song couldn’t be brought in from the Songbook (${error.message}).`); }
+  }
   function openFromLink() {
     if (linkOpened) return;
     const h = location.hash;
+    const songbookUrl = U.songFiles.songbookZipUrl(h);
+    if (songbookUrl) {
+      linkOpened = true;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (_e) { /* fine */ }
+      openFromSongbook(songbookUrl);
+      return;
+    }
     if (/^#practice$/i.test(h)) { linkOpened = true; setTimeout(() => { const b = $('libPractice'); if (b) b.click(); }, 0); return; }
     const m = h.match(/^#song=([a-z0-9-]{1,80})$/i);
     if (m && getSong(m[1].toLowerCase())) {
