@@ -1,4 +1,4 @@
-// ukemusic web player: the offline copy (4.45). Written by web/make.js into web/out/sw.js, with
+// ChordMusic web player: the offline copy (4.45). Written by web/make.js into web/out/sw.js, with
 // the version and the files filled in. Once the player has been opened with a connection, it
 // opens and plays with none: the page, the starter songs, the sounds, the icons and the fonts.
 // The page and the song list come from the network when it's there (so updates arrive), from
@@ -6,8 +6,21 @@
 const VERSION = '__VERSION__';
 const HASHES = __FILES__;            // 5.2: each file and its fingerprint
 const FILES = Object.keys(HASHES);
-const CACHE = `ukemusic-${VERSION}`;
-const FONTS = 'ukemusic-fonts';
+// 5.17: the copies are named after this app. ukemusic's web player is on the same website and named
+// its copies "ukemusic-…" too, and each deleted the other's as "an old copy". ChordMusic's own older
+// copies (5.16 and before, also "ukemusic-…") are told apart by the address of the files in them.
+const PREFIX = '__CACHE_PREFIX__-';
+const CACHE = PREFIX + VERSION;
+const FONTS = PREFIX + 'fonts';
+const LEGACY = 'ukemusic-';
+async function oursFromBefore(key) {
+  if (!key.startsWith(LEGACY) || key === LEGACY + 'fonts') return false;
+  try {
+    const scope = self.registration ? self.registration.scope : new URL('./', self.location.href).href;
+    const requests = await (await caches.open(key)).keys();
+    return requests.length > 0 && requests.every((r) => r.url.startsWith(scope));
+  } catch (_e) { return false; }
+}
 const LIST = './offline-files.json'; // kept in each copy: the fingerprints it was made from
 
 // 5.2: a new copy takes the files that haven't changed from the copy before, and fetches only the
@@ -16,7 +29,7 @@ async function fillCopy() {
   const cache = await caches.open(CACHE);
   const old = [];
   for (const key of await caches.keys()) {
-    if (key === CACHE || key === FONTS || !key.startsWith('ukemusic-')) continue;
+    if (key === CACHE || key === FONTS || !(key.startsWith(PREFIX) || await oursFromBefore(key))) continue;
     try {
       const c = await caches.open(key);
       const list = await c.match(LIST);
@@ -42,7 +55,14 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ukemusic-') && k !== CACHE && k !== FONTS).map((k) => caches.delete(k))))
+    .then(async (keys) => {
+      const old = [];
+      for (const k of keys) {
+        if (k === CACHE || k === FONTS) continue;
+        if (k.startsWith(PREFIX) || await oursFromBefore(k)) old.push(k);
+      }
+      return Promise.all(old.map((k) => caches.delete(k)));
+    })
     .then(() => self.clients.claim()));
 });
 

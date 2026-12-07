@@ -56,7 +56,8 @@ CHECK TIMING BEFORE CHANGING CHORD LENGTHS
   approximate cues. If that is all you checked, say so plainly and
   mark the timing UNRESOLVED. Keep written durations. If the app
   fills a bar by default, identify it as the app's default. Label
-  any suggested length PROPOSED and name where I should check by ear.
+  any suggested length PROPOSED and say where to check it against
+  the recording.
 - For each timing change give the part and line, the before and
   after duration in beats or bars, and what supports it. For tricky
   changes, say how long to hold the chord. With a chosen strum, say

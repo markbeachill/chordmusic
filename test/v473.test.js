@@ -60,8 +60,8 @@ test('desktop: the TV bar has the size buttons; the choice is saved', () => {
 
 test('web player: the karaoke scale and the Group screen size are kept on this device', () => {
   const app = read('web/app.html');
-  assert.match(app, /localStorage\.getItem\('ukeweb\.karaokeScale'\)/);
-  assert.match(app, /localStorage\.setItem\('ukeweb\.karaokeScale'/);
+  assert.match(app, /localStorage\.getItem\(window\.ukemusic\.project\.appId \+ '\.karaokeScale'\)/);   // 5.17: its own name
+  assert.match(app, /localStorage\.setItem\(window\.ukemusic\.project\.appId \+ '\.karaokeScale'/);
   assert.match(app, /look\.sessionSize = st\.size; look\.sessionSame = st\.same;/);
   assert.match(app, /size: stand \? 'book' : \(look\.sessionSize \|\| 'fit'\), same: look\.sessionSame \|\| 4\.5/); // 4.89: or the music stand
 });

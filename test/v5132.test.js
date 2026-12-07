@@ -70,7 +70,8 @@ test('legacy web songs migrate alongside existing records and survive a failed w
   const migrate = () => vm.runInNewContext('(async () => {' + source + '})()', {
     songs: new Map(), clean: (song) => song,
     local: { get: () => legacy }, localStorage: { removeItem: () => { legacy = []; } },
-    idb: { open: async () => true, all: async () => [...disk.values()],
+    storageKey: (key) => 'chordmusic.' + key,   // 5.17
+    idb: { open: async () => true, copyFromUkemusic: async () => {}, all: async () => [...disk.values()],
       put: async (song) => { if (fail) throw new Error('quota'); disk.set(song.id, song); } }
   });
   await migrate();

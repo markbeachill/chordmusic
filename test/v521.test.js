@@ -30,7 +30,8 @@ test('the phone guide explains what is kept, what can lose it and the safety net
 });
 
 test('an update only ever deletes the offline copy\'s own caches', () => {
-  assert.match(SW, /k\.startsWith\('ukemusic-'\) && k !== CACHE && k !== FONTS/);
+  // 5.17: its own prefix, and a "ukemusic-" copy only when every file in it is from this player's address
+  assert.match(SW, /if \(k === CACHE \|\| k === FONTS\) continue;\n\s*if \(k\.startsWith\(PREFIX\) \|\| await oursFromBefore\(k\)\) old\.push\(k\);/);
   assert.doesNotMatch(SW, /indexedDB|localStorage/);
   assert.doesNotMatch(APP, /store\.clear\(\)|localStorage\.clear\(\)|deleteDatabase/);
 });

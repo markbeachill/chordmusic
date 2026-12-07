@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const ini = require('ini');
+const { name: APP_NAME } = require('./project');
 const { writeFileSafe, retryBusy, explain } = require('./safe-write');
 
 const SONG_SUFFIX = '-song.txt';
@@ -405,7 +406,7 @@ function writeSongSettings(folder, settings) {
     if (value !== undefined && value !== null && value !== '') setPath(out, p, value);
   }
   setPath(out, 'rhythm.strum_compact', true);   // 4.55: written after the one-line strum box became the default
-  const header = '; ukemusic song settings: this song\'s facts (key, versions…) plus any setting\n'
+  const header = '; ' + APP_NAME + ' song settings: this song\'s facts (key, versions…) plus any setting\n'
     + '; you made custom for this song. Anything not listed here uses the global default.\n';
   writeFileSafe(file, header + ini.stringify(out, { whitespace: true }));
   return picked;
@@ -456,7 +457,7 @@ function moveSettingsToText(folder, songFile, content) {
   const moved = require('./song-header').moveSettingsIntoText(content, own, { pattern: defaultPattern });
   if (moved.text !== content) saveSong(songFile, moved.text, { allowEmpty: true });
   for (const p of MOVED_TO_TEXT_PATHS) deletePath(raw, p);
-  const header = '; ukemusic song settings: this song\'s facts (key, versions…) plus any setting\n'
+  const header = '; ' + APP_NAME + ' song settings: this song\'s facts (key, versions…) plus any setting\n'
     + '; you made custom for this song. Anything not listed here uses the global default.\n';
   writeFileSafe(path.join(folder, SONG_SETTINGS_FILE), header + ini.stringify(raw, { whitespace: true }));
   return moved.text;

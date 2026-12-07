@@ -120,7 +120,7 @@ function convertInline(line) {
     .replace(/\[\*\|\]/g, '[|]')
     .replace(/\[\*stop\]\s*(?=\[)/gi, '{stop}')
     .replace(/\[([^\]*][^\]]*)\]\[\*[x×](\d{1,2})\]/g, '[$1 x$2]')
-    .replace(/\[([^\]*][^\]]*)\]\[\*(\d{1,2}) beats?\]/g, '[$1:$2]');
+    .replace(/\[([^\]*][^\]]*)\]\[\*(\d{1,2}(?:\.\d{1,3})?) beats?\]/g, '[$1:$2]');
   const out = prefix + line.replace(/\[([^\]]*)\]/g, (whole, inner) => {
     const t = inner.trim();
     if (t === '|' || t === '||') return '[]';
@@ -553,8 +553,9 @@ function ownDirectivesNote(nodes, { abc = false } = {}) {
     voice: nodes.some((n) => n.type === 'lyric' && n.harmony)
   };
   if (!Object.values(uses).some(Boolean)) return [];
-  const lines = ['# ukemusic: this song uses ukemusic\'s own directives (ChordPro custom directives, x_…).',
-    '# ukemusic: Other ChordPro apps ignore them; ukemusic reads them back. What they mean:'];
+  // 5.17: the "# ukemusic:" marker stays (ukemusic and ChordMusic both read files with it); the words name the app
+  const lines = [`# ukemusic: this song uses ${name}\'s own directives (ChordPro custom directives, x_…).`,
+    `# ukemusic: Other ChordPro apps ignore them; ${name} reads them back. What they mean:`];
   if (uses.pick) {
     lines.push('# ukemusic:   {x_ukemusic_pick: up and back}   pick, don\'t strum, from here on: a pattern by name,');
     lines.push('# ukemusic:       or by string (g C E A E C; g+A together, - a rest) or by finger (p i m a);');
@@ -566,7 +567,7 @@ function ownDirectivesNote(nodes, { abc = false } = {}) {
     lines.push('# ukemusic:       each note is the nearest to the one before (\' an octave up, , down)');
   }
   if (uses.abc) lines.push('# ukemusic:   {x_ukemusic_melody_abc: …}   the tune of the next line, in ABC notation');
-  if (abc && (uses.melody || uses.abc)) lines.push('# ukemusic:   {start_of_abc} blocks show the same tune as notation, for apps that draw ABC; ukemusic reads the lines above instead');
+  if (abc && (uses.melody || uses.abc)) lines.push('# ukemusic:   {start_of_abc} blocks show the same tune as notation, for apps that draw ABC; ' + name + ' reads the lines above instead');
   if (uses.tab) lines.push('# ukemusic:   {x_ukemusic_tab_time: 4/4}   the next tab is timed by its bars: each |…| is a whole bar');
   if (uses.voice) lines.push('# ukemusic:   {x_voice: harmony} … {x_voice: lead}   the words between are a harmony part');
   lines.push(`# ${name}: More in WRITING.md at ${repoUrl}`);

@@ -1,8 +1,8 @@
 # Guide for AI assistants: where changes go
 
-This file is for AI coding assistants (Claude, Codex, Copilot and others) working on ukemusic. It says which file to change for which kind of change, the rules the project keeps, and what to check before finishing. `HANDOVER.md` has the long history, version by version; this file is the map.
+This file is for AI coding assistants (Claude, Codex, Copilot and others) working on ChordMusic (which grew out of ukemusic: the code still says `ukemusic` in places, such as `window.ukemusic`, and those names stay). It says which file to change for which kind of change, the rules the project keeps, and what to check before finishing. `HANDOVER.md` has the long history, version by version; this file is the map.
 
-ukemusic is one program in two forms:
+ChordMusic is one program in two forms:
 
 - **The desktop app** (Electron): `main.js` (the main process: files, settings, menus, PDFs; the right-click menu is `src/context-menu.js`) and `index.html` (the whole window: markup, CSS and script in one large file).
 - **The web player** (phones, tablets, any browser): `web/app.html`, built with the shared code in `src/` into `web/out/` by `node web/make.js`.
@@ -20,7 +20,7 @@ Most of the music logic lives in `src/` as plain functions, used by both. Change
 7. **Every release:** raise `"version"` in `package.json` (and both places in `package-lock.json`), add a section to `CHANGELOG.md` (a test fails without one) whose heading is the version and a headline, `## v4.99.6 · Practise a song: a Free Practice plan made from the song`, or `## v4.99.2 · Minor updates: fixes and small changes` when it's only fixes and small changes (the website's What's new page shows the headlines, the minor ones greyed). Put the date on its own italic line immediately after the heading, for example `*6 Dec 2026*`. Add a row to the table in `HANDOVER.md`, add `test/vNNN.test.js` for what changed and list it in the `test` script in `package.json`.
 8. **Run `npm test` before finishing.** All tests must pass. If you changed the website (`site/`, `web/pages.js`, `web/docs.js`, the web player's page), also run `node web/make.js` then `npm run site-check`: GitHub runs the same check before publishing and won't update the site if a page fails (titles 25–70 characters, descriptions 50–160, a canonical address, one h1, alt text, working links, every page in the sitemap).
 9. **Tests must pass on Windows too.** Windows checks files out with `\r\n` line endings, so a test that compares a file's text reads it with `.replace(/\r\n/g, '\n')`. The Tests workflow runs on Windows and Linux; the installers are built only when a release is made, so a Windows-only failure there stops the release (it happened to v4.67.0). To check here: clone with `git -c core.autocrlf=true clone` and run `npm test` in the clone.
-10. **Plain words for users.** Labels, help and changelog entries are written for ukulele players, not programmers: say what it does and where to find it.
+10. **Plain words for users.** Labels, help and changelog entries are written for guitar and ukulele players, not programmers: say what it does and where to find it.
 
 ## Where each kind of change goes
 

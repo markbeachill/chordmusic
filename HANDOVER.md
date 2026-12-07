@@ -1,7 +1,7 @@
-# ukemusic — AI Context Handover Document
+# ChordMusic (formerly ukemusic) — AI Context Handover Document
 
-**Version:** 5.16.2
-**Date:** 2026-12-06
+**Version:** 5.17.0
+**Date:** 2026-12-07
 **Purpose:** Complete project context for continuing development in a new AI session
 
 **Read these first:**
@@ -958,11 +958,12 @@ Full description: **INSTRUMENTS.md** (users and developers).
 | 5.13.4 | Keep Close in the header of long reference dialogs. The website header stays at the top on all informational pages and gallery sheets. The mobile menu uses details, and page introductions link to their sections. test/v5134.test.js. |
 | 5.13.5 | Written key and Suggest on the desktop Song tab, per-song common diagrams, song drills beside the plan in both apps, clearer Picking and Learn, Adding songs walkthrough and guide sidebars. test/v5135.test.js. |
 | 5.13.6 | Setup mic on My Practice home in both apps. Desktop Guide and website links, darker ribbon captions, compact Undo and Redo and AI Helper on Write. The writing guides explain bringing back replies, and changelog entries carry dates. test/v5136.test.js. |
+| 5.17.0 | 2026-12-07 | Fixes from the 7 Dec review. Parser: chord lengths in half beats (`[F:1.5]`, `[C:0.5]`; `CHORD_TOKEN_RE`, beats > 0), 9/8 and 12/8 (`BEATS`), 2/2 3/8 6/4 keep their names, playback up to 12 beats a bar, ChordPro `[*1.5 beats]` (was the songbook's chordmusic-converter.patch). Web player: every localStorage key under `U.project.appId + "."` (copied once from `ukeweb.*`, flag `.copiedFromUkemusic`), IndexedDB named appId (songs copied once from "ukemusic": `idb.copyFromUkemusic`), karaokeShapes/micDelay under appId with the old key as fallback; sw-template: caches `__CACHE_PREFIX__-` (appId, filled by make.js), an old "ukemusic-" cache removed only when all its URLs are under this scope (`oursFromBefore`). Desktop: `refreshPublicSongs` (src/public-songs.js, stamp `public-songs.json`: version + file fingerprints; changed files kept) runs each time the public library opens; first start offers to copy ukemusic's settings (`src/settings-import.js`: config.ini, style.css, styles/, chords*.json, club-logo). Names: user-visible "ukemusic" → ChordMusic/APP_NAME (song.ini header, Settings, About, practice guide, practice backup file chordmusic-practice.json (format id unchanged), web Library line, Help → ChordMusic website); ChordPro keeps its `# ukemusic:` marker. Prompt: "say where to check it against the recording" (not "by ear"). test/v5170.test.js. |
 | 5.16.2 | 2026-12-06 | Paste formatting points to AI Helper. Native clipboard write verifies its payload, and the tidy prompt includes the chart. test/v5162.test.js. |
 | 5.16.1 | 2026-12-06 | Public-domain song copies in the More menu on desktop and web. Removed the whole-library copy controls. test/v5161.test.js. |
 | 5.16.0 | 2026-12-06 | Default instrument setup, returning web edition links, separate web setup preferences, public-domain library and copies, blue branding and icon. test/v5160.test.js. |
 | 5.15.0 | 2026-12-06 | ChordMusic branding and separate desktop profile, new site and release addresses, documented configuration for forks. |
-| 5.14.0 | Chords and Music instrument setups in one app, two edition pages, shared AI playing context and instrument review. See docs/how-to/chords-and-music-rollout.md. test/v5140.test.js. |
+| 5.14.0 | 2026-12-06 | Chords and Music instrument setups in one app, two edition pages, shared AI playing context and instrument review. See docs/how-to/chords-and-music-rollout.md. test/v5140.test.js. |
 | 5.13.3 | AI Helper: recognise a notes.txt block or a Notes or Practice notes section in pasted answers on desktop and web. Prompt requests notes.txt when asked, and both apps report a notes save failure. test/v5133.test.js. |
 | 5.13.2 | Verified review fixes for safe saves, notes and history, web migration/import and Dropbox archive retry, setlists, time and playback, Stage and Pick exports, and practice progress. Regression checks in test/v5132.test.js. |
 | 5.13.1 | Song tiles: title full width (Mark, 2026-12-05). index.html tiles CSS: `.title` spans both columns (row 1); tags (`.tags-cell`, child 5) span both columns in row 4; `.lib-row-buttons` (child 7) in row 5, `justify-self: end`. On a tile the title's Starter song / difficulty chips and the `.artist` "Also in" line are hidden; `renderLibraryList()` adds `.tile-only` copies (chips at the start of `.tags-cell`, "· Also in X" in the artist cell), hidden in the list view. test/v5131.test.js. |

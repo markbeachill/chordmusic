@@ -74,7 +74,8 @@ if (fs.existsSync(root)) {
   const hash = crypto.createHash('sha1');
   for (const f of files.slice(1)) hash.update(fs.readFileSync(path.join(out, f)));
   const version = `${require(path.join(APP, 'package.json')).version}-${hash.digest('hex').slice(0, 10)}`;
-  const sw = fs.readFileSync(path.join(WEB, 'sw-template.js'), 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(hashes));
+  const sw = fs.readFileSync(path.join(WEB, 'sw-template.js'), 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(hashes))
+    .replace('__CACHE_PREFIX__', require(path.join(APP, 'src', 'project')).appId);
   fs.writeFileSync(path.join(out, 'sw.js'), sw);
   console.log('offline copy:', files.length, 'files,', version);
 }

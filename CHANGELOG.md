@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.17.0 · Songbook songs play as written, and ChordMusic keeps its own things
+*7 Dec 2026*
+
+- Chords can be half a beat long: `[F:1.5]`, `[C:0.5]`. Songs in 9/8 and 12/8 work too. Songs from the ChordMusic Songbook now play exactly as written.
+- The web player keeps its songs, settings and offline copy under its own name. Before, it shared them with the ukemusic web player on the same website, and opening one could delete the other's offline copy. Your songs and settings are copied across the first time; ukemusic keeps its own.
+- The public-domain songs get new songs and corrections when ChordMusic is updated. A song you've changed there is left as it is.
+- The first time ChordMusic starts on a computer with ukemusic, it offers to bring your settings across: your songs folder, look, style sets and chord shapes.
+- The ukemusic name is gone from Settings, About, the practice guide, the practice backup file and new song settings files. Help has a ChordMusic website item.
+
 ## v5.16.2 · Minor updates: copy the AI request with the song
 *6 Dec 2026*
 
@@ -31,7 +40,6 @@ Dates come from Git tags where available, or from when the entry first appears i
 - You can build your own copy from GitHub and set its app name, website and release address in one place.
 
 ## v5.14.0 · Chords and Music for guitar and ukulele
-
 *6 Dec 2026*
 
 - Choose Guitar, Ukulele or Both when you start. Change your starting setup in Settings.

@@ -22,7 +22,7 @@ Have a reply from an AI chat? See [Bringing back an AI reply](#bringing-back-an-
 | `\| C \| G C \| % \|` | A line of bars: one chord per bar, two in a shared bar, `%` repeats the bar before |
 | `… (x2)` | At the end of a line: play the line twice |
 | `{tempo: 96}` | The song's tempo, in beats a minute (at the top of the song) |
-| `{time: 3/4}` | The song's time: 2/4, 3/4, 4/4 or 6/8 (at the top of the song) |
+| `{time: 3/4}` | The song's time: 2/4, 3/4, 4/4, 6/8, 9/8 or 12/8 (at the top of the song) |
 | `{x_display: strum-plus}` | Show the strum again under each section's heading (see The song's tempo, time and strum) |
 | `{D-DU-UDU}` | Strum pattern from here on |
 | `{3/4 D-DUDU}` | Strum pattern, and the song is in 3/4 from here on |
@@ -68,7 +68,7 @@ The lines at the top of the song say how it goes. They're kept in the song itsel
 ```
 
 - `{tempo: 84}` is the tempo, from 40 to 240 beats a minute.
-- `{time: 3/4}` is the time: 2/4, 3/4, 4/4 or 6/8. Further down the song, after the words start, a `{time: 3/4}` line is a change of time from there on, like `{3/4}` (see Changing the time).
+- `{time: 3/4}` is the time: 2/4, 3/4, 4/4, 6/8, 9/8 or 12/8. Further down the song, after the words start, a `{time: 3/4}` line is a change of time from there on, like `{3/4}` (see Changing the time).
 - The first strum pattern before the words is the song's strum.
 
 The **Tempo** and **Time** boxes and **This song → Strum** change these lines for you, and a line you type changes the boxes, so it doesn't matter which you use. With no `{tempo}` line the song plays at 100; with no `{time}`, in the time of its first pattern (`{3/4 D-DUDU}`), or 4/4. `{tempo}` and `{time}` are ChordPro's own, so other ChordPro apps read them the same way.
@@ -132,6 +132,7 @@ Many songs change chord every two beats in places. Put the number of beats after
 ```
 
 - `[Em:2]` is Em for 2 beats, shown as **Em:2**.
+- Half beats work too: `[F:1.5]` is one and a half beats, `[C:0.5]` half a beat (a quick passing chord, or a pickup before the first bar).
 - **A plain chord after a short one fills the rest of the bar.** In `[Em:2]gone for[Am]ever`, Am gets the last 2 beats. So you only need the number where it isn't obvious.
 - `[C:1]`, `[C:3]` work too, and so does `[C:6]` (a bar and a half in 4/4).
 - **Every chord starts the strum pattern from the beginning.** So a 2-beat chord plays the first half of the pattern: with the Island strum `D-DU-UDU`, that's **D-DU**, starting with a down-strum on the chord change.

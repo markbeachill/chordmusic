@@ -38,7 +38,7 @@ const STRUM_DEF_RE = /^\s*([A-Za-z][A-Za-z0-9 ]{0,15}?)\s*:\s*(.*\S)\s*$/;
 const RESERVED = new Set(['stop', 'swing', 'shuffle', 'straight']);
 
 const NO_CHORD_RE = /^N\.?C\.?$/i;
-const CHORD_TOKEN_RE = /^(.+?)(?:\s*:\s*(\d{1,2}))?(?:\s*[x×]\s*(\d{1,2}))?$/;
+const CHORD_TOKEN_RE = /^(.+?)(?:\s*:\s*(\d{1,2}(?:\.\d{1,3})?))?(?:\s*[x×]\s*(\d{1,2}))?$/;
 const MARKS_RE = /^(.+?)([↓↑v!*]+)$/;                  // C↓ C↓↓ Cv C!
 const MUTED_RE = /^(?:x|mute)([↓↑v]*)$/i;              // x mute↓ x↓↓
 const HOLD_RE = /^[.…]+$/;                             // . ... …
@@ -101,7 +101,7 @@ function parseChordToken(inner) {
   if (noChord) token.noChord = true;
   if (m[2]) {
     const beats = Number(m[2]);
-    if (beats < 1 || beats > 12) return null;
+    if (beats <= 0 || beats > 12) return null;
     token.beats = beats;
   }
   if (m[3]) {

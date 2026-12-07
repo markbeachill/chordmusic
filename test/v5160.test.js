@@ -37,7 +37,7 @@ test('first launch asks for a concrete instrument and edition links keep a retur
   assert.doesNotMatch(desktop, /name="firstInstrument" value="both"/);
   assert.match(desktop, /await openPublicLibrary\(\)/);
   assert.match(web, /editionUse[\s\S]*?setEdition\(suggestedEdition, preferred\)/);
-  assert.match(web, /setupKeys.has\(key\) \? U.project.appId/);
+  assert.match(web, /const storageKey = \(key\) => U\.project\.appId \+ "\." \+ key;/);   // 5.17: every key, not just the setup ones
   assert.match(web, /indexedDB.open\('ukemusic', 1\)/);
 });
 
