@@ -7117,6 +7117,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
       .tp-cols-2 { background: linear-gradient(#b9b9b9, #b9b9b9) center / 1px 100% no-repeat; min-height: 40%; }
       .tp-col > :first-child, .tp-head > :first-child { margin-top: 0 !important; }
       .song-section.tp-piece + .song-section.tp-piece { margin-top: 0 !important; }
+      /* 5.17.1: a run of lines in a song with no part names (src/two-pager.js): its blank line is its gap */
+      html[data-tp-spacing="normal"] .song-section.tp-loose { margin-top: 0 !important; }
       /* 5.12: the words in plain type and only the chords in bold, so the chords stand out (all bold
          was hard to read once the text was small); the Heavy format keeps its all-bold look */
       html[data-two-pager]:not([data-stage-format="heavy"]) .inline-line, html[data-two-pager]:not([data-stage-format="heavy"]) .lyrics, html[data-two-pager]:not([data-stage-format="heavy"]) .lyric-line,

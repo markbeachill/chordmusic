@@ -30,12 +30,33 @@
 
   // The blocks a version is made of: what comes before the first part (title, chord shapes,
   // strum) spans the page at the top of page 1; then each part; then the shorthand key, if any.
+  // 5.17.1: a song with no part names ([[Verse]], [[Chorus]]) has no parts, and all its lines
+  // used to count as the top of the page: they were never measured against the page, so the
+  // copy came out at the biggest size, cut off at the foot of page 1. Now the top of the page
+  // stops at the first line of the song, and lines that aren't in a part are made into parts
+  // of their own, one for each run of lines between blank lines (tp-loose).
+  const isLine = (el) => el.matches('.line-group') && !el.querySelector('.strum-box') && el.textContent.trim() !== '';
+  const isBlank = (el) => el.matches('.line-group') && !el.querySelector('.strum-box') && el.textContent.trim() === '';
   function blocksOf(variant) {
     const head = [];
     const parts = [];
     let seenPart = false;
+    let loose = null;
+    const end = () => { loose = null; };
     for (const el of [...variant.children]) {
-      if (el.matches('.song-section')) { seenPart = true; parts.push(el); } else if (!seenPart) head.push(el); else parts.push(el);
+      if (el.matches('.song-section')) { seenPart = true; end(); parts.push(el); continue; }
+      if (!seenPart && !isLine(el)) { head.push(el); continue; }
+      seenPart = true;
+      if (isLine(el) || (loose && isBlank(el))) {
+        if (!loose) {
+          loose = document.createElement('div');
+          loose.className = 'song-section tp-loose';
+          parts.push(loose);
+        }
+        loose.append(el.cloneNode(true));
+        // a blank line ends the run (it stays with it: hidden once the gaps are closed)
+        if (isBlank(el)) end();
+      } else { end(); parts.push(el); }
     }
     return { head, parts };
   }
@@ -104,13 +125,18 @@
     blocks = out;
     hs = heights(blocks, colW, probe);
     const pages = [];
+    // 5.17.1: anything that can't fit where it goes (the top of the page taller than the page, a
+    // block taller than a column that can't be split) would be cut off in print: counted, so a
+    // layout with any is never taken as fitting
+    let over = headH > H + 1 ? 1 : 0;
     let page = { head: head.map((n) => n.cloneNode(true)), cols: [[]], room: H - headH };
     let colRoom = page.room;
     pages.push(page);
     const queue = blocks.map((b, i) => [b, hs[i]]);
     while (queue.length) {
       let [b, h] = queue.shift();
-      if (h > colRoom && page.cols[page.cols.length - 1].length) {
+      // (5.17.1: or under the top of page 1, where a column has less than a whole page's room)
+      if (h > colRoom && (page.cols[page.cols.length - 1].length || colRoom < H)) {
         // 5.12: a long part (over a third of a column: a song with few headings has long ones)
         // starts in the room that's left and goes on in the next column, rather than leaving
         // that room empty; a short part keeps together
@@ -127,10 +153,11 @@
         }
         if (split && h > colRoom) { queue.unshift([b, h]); continue; }
       }
+      if (h > colRoom + 1) over += 1;
       page.cols[page.cols.length - 1].push(b);
       colRoom -= h;
     }
-    return { pages, colW };
+    return { pages, colW, over };
   }
 
   // 5.12: a part may break between its lines when it's taller than this share of a column
@@ -234,7 +261,8 @@
     const steps = stepsFor(limit, { hasOnce, hasIn });
     const pagesAt = (step, px) => {
       setSize(px, step);
-      return pack(find(step), { W, H, cols: step.cols, probe }).pages.length;
+      const { pages, over } = pack(find(step), { W, H, cols: step.cols, probe });
+      return pages.length + (over ? 1 : 0);
     };
     // the biggest text (half-pixel steps) from lo to hi at which a step goes on `limit` pages
     const biggest = (step, lo, hi, n) => {
@@ -315,14 +343,16 @@
     if (spreadEm > 0) {
       const layoutOf = (em) => {
         document.documentElement.style.setProperty('--tp-spread', String(em));
-        const { pages: ps } = pack(find(chosen), { W, H, cols: chosen.cols, probe });
+        const { pages: ps, over } = pack(find(chosen), { W, H, cols: chosen.cols, probe });
+        if (over) return -1;
         // one column: the same number of pages; two: the same number of columns used, too
         return ps.length * 10 + ps[ps.length - 1].cols.length;
       };
       const want = layoutOf(0);
       let lo = 0;
       let hi = spreadEm;
-      if (layoutOf(hi) === want) lo = hi;
+      if (want < 0) hi = 0; // 5.17.1: already more than fits: no room to share out
+      else if (layoutOf(hi) === want) lo = hi;
       else while (hi - lo > 0.02) {
         const mid = (lo + hi) / 2;
         if (layoutOf(mid) === want) lo = mid; else hi = mid;
@@ -375,7 +405,7 @@
     };
   }
 
-  const api = { fit, pack, stepsFor, breaksIn, GUTTER };
+  const api = { fit, pack, stepsFor, breaksIn, blocksOf, GUTTER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.UkeTwoPager = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.17.1 · Minor updates: Stage PDF on 1 page no longer cuts songs off
+*7 Dec 2026*
+
+- Stage PDF, 1 page (and 2 pages) cut off a song that has no part names ([[Verse]], [[Chorus]]): it printed the first few lines in very big text and left the rest off the page. Now the whole song is fitted on the page like any other.
+- A long first verse under the title could run off the foot of page 1 (Danny Boy lost four lines). It now carries on in the next column or page.
+
 ## v5.17.0 · Songbook songs play as written, and ChordMusic keeps its own things
 *7 Dec 2026*
 
