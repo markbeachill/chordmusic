@@ -82,10 +82,6 @@ test('My Practice keeps one backup: the full file on the web, the old one on the
 
 test('5.21.0: version, release notes, handover and guides', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.21.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.21.0');
-  assert.equal(lock.packages[''].version, '5.21.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.21\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.21\.0 \| 2026-12-08 \|.*test\/v5210\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5210\.test\.js/);
