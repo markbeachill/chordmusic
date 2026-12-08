@@ -958,3 +958,15 @@
 .practice.pr-picking .pr-finger-now { display: none !important; }
 .practice .pr-pc-chords > span { white-space: nowrap; }
 @media (max-width: 600px) { .practice .pr-pc-chords { gap: 8px; } .practice .pr-pc-now { font-size: 20px; } .practice .pr-pc-finger { font-size: 16px; } .practice .pr-pc-next { font-size: 14px; padding: 1px 6px; } }
+
+/* 5.25.0: picking on a wide screen: the fretboard on the left, the count and what was heard on the right,
+   so the whole run fits without scrolling (Mark: "parts still off screen", 1080p at 125%) */
+@media (min-width: 1200px) {
+  .practice[data-mode="notes"].pr-picking .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
+  .practice[data-mode="notes"].pr-picking .pr-area-pic { align-items: center; }
+  .practice[data-mode="notes"].pr-picking .pr-area-mic { align-items: center; }
+  .practice[data-mode="notes"].pr-picking .pr-area-panel { align-items: center; }
+  .practice[data-mode="notes"].pr-picking .pr-where { min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; }   /* "Press Start, or Show me…" takes two lines in the column */
+}
+/* 5.25.0: picking with the microphone: the heard area keeps the room a run needs from Open, so Start moves nothing */
+.practice[data-mode="notes"].pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 200px); }

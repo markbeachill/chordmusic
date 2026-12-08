@@ -2287,6 +2287,13 @@
           if (!demo && pr.exId === 'change-beat') { prShowClean(); prBeatListen(ex, fromBar); }   // 5.3
           if (pr.rhythmOn) prRhythmListen(); else prRhythmStop();   // 5.5
           if (pr.pickOn) prPickListen(); else prPickStop();   // 5.22
+          // 5.25.0: the microphone ticked but not listening: say so, rather than play on in silence
+          if (!pr.pickOn && !demo && prPickKind() && $p('prListen').checked) {
+            $p('prRhythm').hidden = false;
+            $p('prRhythm').textContent = !prDelay() && !$p('prCountIn').checked
+              ? 'Not listening: tick Count in one bar (it measures the microphone’s timing), or check the timing.'
+              : 'Not listening: the microphone couldn’t start here.';
+          }
           prUpdateMobile();
           cancelAnimationFrame(pr.raf);
           pr.raf = requestAnimationFrame(prTick);
@@ -2726,7 +2733,7 @@
         // ── 5.5: hearing your strum (steps 4 and 5 of docs/explanation/my-practice-plan.md) ──
         // Every stroke, down to about 70 ms apart (src/strum-ear.js, in an AudioWorklet), against the
         // strokes the exercise asks for: played, missed or added, early or late, accents and chucks.
-        const prNeedsTiming = () => pr.exId === 'change-beat' || pr.mode === 'strum' || prPickKind();   // 5.22: picking too
+        const prNeedsTiming = () => pr.exId === 'change-beat' || pr.mode === 'strum' || (prPickKind() && !$p('prCountIn').checked);   // 5.22: picking too; 5.25.0: not with a count-in, which measures it
         function prHearsRhythm() {
           return pr.mode === 'strum' && $p('prListen').checked && Boolean(prDelay()) && Boolean(SE);
         }
@@ -2881,7 +2888,8 @@
         const PICK_KINDS = ['single', 'alternate', 'picking'];
         const prPickKind = () => pr.mode === 'notes' && PICK_KINDS.includes($p('prNotesKind').value);
         function prHearsPicking() {
-          return prPickKind() && $p('prListen').checked && Boolean(prDelay()) && Boolean(PE) && Boolean(SE);
+          // 5.25.0: the count-in measures the delay, so picking listens without the timing check
+          return Boolean(prPickKind()) && $p('prListen').checked && (Boolean(prDelay()) || $p('prCountIn').checked) && Boolean(PE) && Boolean(SE);
         }
         /** The microphone row, Play the notes too and the clean-in-a-row settings, for the picking kinds */
         function prPickListenShow() {
@@ -2895,6 +2903,7 @@
           $p('prPickCount').hidden = !on;
           practiceEl.classList.toggle('pr-picking', on);   // a phone drops the long sentence for it
           $p('prBeats').hidden = on || !(STAGE[pr.mode] || []).includes('beats');
+          $p('prTab').hidden = on || !(STAGE[pr.mode] || []).includes('tab');   // 5.25.0: the count says the same, with room for what was heard
           pr.cleanHeard = on;   // heard, with the microphone on and this device's delay known (prShowClean)
           if (!on) $p('prClean').hidden = false;
           prShowClean();
@@ -3240,7 +3249,7 @@
             $p('prDelayStart').textContent = '▶ Start the check';
             $p('prDelayAlong').hidden = false;   // 5.23.0: always there, for headphones
             $p('prDelayAlongHow').hidden = true;
-            $p('prDelayCheck').scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+            if (inSetup) $p('prDelayCheck').scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });   // 5.25.0: over an exercise it's a sheet: scrolling moved the stage
           }
         }
         function prDelayCancel() {

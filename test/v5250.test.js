@@ -73,6 +73,14 @@ test('the click setting, the finger in words, the trimmed board, in both apps', 
   assert.match(js, /const pickTrim = Boolean\(prPickKind\(\)\);/);
   assert.match(js, /finger\.textContent = note && !note\.hidden && note\.rh \? note\.rh : '';/);
   assert.match(read('web/pr_css.css'), /\.practice\.pr-picking \.pr-finger-now \{ display: none !important; \}\n/);
+  // Mark's run: no timing check on that device, so nothing listened and nothing said so. The count-in measures it now,
+  // and a run that can't listen says why
+  assert.match(js, /\(Boolean\(prDelay\(\)\) \|\| \$p\('prCountIn'\)\.checked\)/);
+  assert.match(js, /\(prPickKind\(\) && !\$p\('prCountIn'\)\.checked\)/);
+  assert.match(js, /'Not listening: tick Count in one bar/);
+  // the tab gives way to the count; on a wide screen the fretboard and the count with what was heard sit side by side
+  assert.match(js, /\$p\('prTab'\)\.hidden = on \|\|/);
+  assert.match(read('web/pr_css.css'), /\.practice\[data-mode="notes"\]\.pr-picking \.practice-stage \{ grid-template-columns:/);
 });
 
 test('5.25.0: version, release notes, handover and guide', () => {
