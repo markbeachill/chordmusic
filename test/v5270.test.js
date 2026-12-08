@@ -97,10 +97,11 @@ test('in the app: the click told by its sound, whose turn, and the score line, i
 
 test('5.27.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.27.0');
+  const atLeast = (v) => assert.ok(v.localeCompare('5.27.0', undefined, { numeric: true }) >= 0, v);
+  atLeast(pkg.version);
   const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.27.0');
-  assert.equal(lock.packages[''].version, '5.27.0');
+  atLeast(lock.version);
+  atLeast(lock.packages[''].version);
   assert.match(read('CHANGELOG.md'), /^## v5\.27\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.27\.0 \| 2026-12-08 \|.*test\/v5270\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5270\.test\.js/);

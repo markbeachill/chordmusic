@@ -396,6 +396,13 @@
                 <p>Every device hears a little late (Bluetooth most of all), so the app needs to know by how much before it can say whether you're in time. You do this once on each device.</p>
                 <p><strong>Turn the sound up and keep quiet for 8 seconds.</strong> The app plays 12 clicks and times how late the microphone hears them, so there's nothing for you to play.</p>
                 <p id="prDelayAlongHow" hidden><strong>Playing along (for headphones):</strong> rest your hand on the strings so they don't ring, and chuck once on each silent beat 1. The clicks play on 2, 3 and 4: two bars to get ready, then six chucks.</p>
+                <!-- 5.28.0: the check, drawn: a dot a click, the microphone's level, where each was heard -->
+                <div id="prDelayViz" class="pr-delay-viz" hidden>
+                  <div class="pr-dv-row"><span id="prDelayDots" class="pr-dv-dots" aria-hidden="true"></span><span class="pr-dv-meter" title="The microphone: this bar jumps when it hears sound"><span>🎤</span><b><i id="prDelayMeter"></i></b></span></div>
+                  <div id="prDelayBeat" class="pr-dv-beat" hidden aria-live="polite"></div>
+                  <div class="pr-dv-lane" aria-hidden="true"><span class="pr-dv-zero" style="left:20%">0</span><span class="pr-dv-mark" style="left:40%">100</span><span class="pr-dv-mark" style="left:60%">200</span><span class="pr-dv-mark" style="left:80%">300 ms</span><span id="prDelayTicks" class="pr-dv-ticks"></span><b id="prDelayLine" class="pr-dv-line" hidden></b></div>
+                  <p id="prDelayResult" class="pr-dv-result" aria-live="polite"></p>
+                </div>
                 <p id="prDelayStatus" class="pr-delay-status" aria-live="polite"></p>
                 <div class="pr-delay-buttons"><button type="button" id="prDelayStart" class="primary">▶ Start the check</button> <button type="button" id="prDelayAlong">With headphones: play along</button> <button type="button" id="prDelaySkip">Not now</button></div>
               </div>

@@ -2588,6 +2588,7 @@
             }
             if (level < ear.floor * 3) ear.floor = ear.floor * 0.97 + level * 0.03; // the room, between strums
             ear.prev = level;
+            ear.level = level;   // 5.28.0: the timing check's microphone meter
           }, 20);
           pr.ear = ear;
           return ear;
@@ -2972,7 +2973,16 @@
           const note = i >= 0 ? ex.notes[i] : null;
           let who = '', text = '';
           if (!playing) { who = ''; text = ''; }
-          else if (countIn) { who = 'count'; text = `Count-in ${countIn}: ${sound === 'demo' && ex.notes[pr.from || 0] && prPickAppPlays(ex.notes[pr.from || 0]) ? 'my turn first, then yours' : 'get ready'}`; }
+          else if (countIn) {
+            who = 'count';
+            text = `Count-in ${countIn}: ${sound === 'demo' && ex.notes[pr.from || 0] && prPickAppPlays(ex.notes[pr.from || 0]) ? 'my turn first, then yours' : 'get ready'}`;
+            // 5.28.0: the count-in's clicks as the microphone hears them (how the run learns its delay)
+            if (pr.pick) {
+              const heard = (pr.pick.countErrs || []).length;
+              const d = Number.isFinite(pr.pick.runDelay) ? ` · ${Math.round(pr.pick.runDelay * 1000)} ms` : '';
+              text += ` · 🎤 ${'●'.repeat(Math.min(heard, countIn))}${'○'.repeat(Math.max(0, countIn - heard))}${d}`;
+            }
+          }
           else if (sound === 'off') { who = 'app'; text = 'Watch only: no sound'; }
           else if (sound === 'demo' && note) {
             const mine = prPickAppPlays(note);
@@ -3319,6 +3329,7 @@
             $p('prDelayStart').textContent = '▶ Start the check';
             $p('prDelayAlong').hidden = false;   // 5.23.0: always there, for headphones
             $p('prDelayAlongHow').hidden = true;
+            $p('prDelayViz').hidden = true;   // 5.28.0: drawn from Start
             if (inSetup) $p('prDelayCheck').scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });   // 5.25.0: over an exercise it's a sheet: scrolling moved the stage
           }
         }
@@ -3358,6 +3369,7 @@
           }
           if (check.cancelled) { if (pr.ear === ear) prEarStop(); return; }
           const total = along ? bars - 2 : beats * bars;
+          prDelayViz(check, { total, unit: along ? barLen : beatLen, along });
           $p('prDelayStatus').textContent = along
             ? 'Get ready: two bars of clicks, then chuck on each silent beat 1.'
             : `Listening to the app’s own clicks: keep quiet for ${Math.ceil(bars * barLen)} seconds.`;
@@ -3369,11 +3381,70 @@
             const { slot, error } = got;
             check.slots.add(slot);
             check.errors.push(error);
+            prDelayMark(check, slot, error);
             $p('prDelayStatus').textContent = along ? `Heard ${check.errors.length} of 6.` : `Heard ${check.errors.length} of ${total} clicks.`;
           };
           prSound();
           if (!along) player.setVolume(Math.max(0.9, Number($p('prVolume').value) / 100));   // loud enough to hear itself
           await player.play(schedule, { onEnd: () => prDelayDone(check) });
+        }
+        // ── 5.28.0 (Mark: "not very visual"): the timing check, drawn: a dot a click (lit as it plays, green
+        // when heard), the microphone's level, and a lane from 0 to 400 ms with a tick where each was heard ──
+        const DELAY_LANE = { from: -100, to: 400 };
+        const laneAt = (ms) => `${Math.max(0, Math.min(100, ((ms - DELAY_LANE.from) / (DELAY_LANE.to - DELAY_LANE.from)) * 100)).toFixed(1)}%`;
+        function prDelayViz(check, { total, unit, along }) {
+          const viz = $p('prDelayViz');
+          viz.hidden = false;
+          $p('prDelayDots').replaceChildren(...Array.from({ length: total }, () => document.createElement('i')));
+          $p('prDelayTicks').replaceChildren();
+          $p('prDelayLine').hidden = true;
+          $p('prDelayResult').textContent = '';
+          $p('prDelayBeat').hidden = !along;
+          viz.dataset.state = 'running';
+          clearInterval(pr.delayVizTimer);
+          pr.delayVizTimer = setInterval(() => {
+            if (pr.delayCheck !== check) { clearInterval(pr.delayVizTimer); $p('prDelayMeter').style.width = '0%'; return; }
+            // the microphone's level: a bar that jumps with sound (nothing moving: it hears nothing)
+            const level = pr.ear?.level || 0;
+            $p('prDelayMeter').style.width = `${Math.min(100, Math.round(Math.sqrt(level / 0.3) * 100))}%`;
+            if (!player?.playing) return;
+            const pos = prSongTimeAt(performance.now());
+            const ready = along ? 2 : 0;
+            const slot = Math.floor(pos / unit) - ready;
+            [...$p('prDelayDots').children].forEach((d, k) => d.classList.toggle('now', k === slot));
+            if (along) {
+              const beat = $p('prDelayBeat');
+              const inBar = pos / unit - Math.floor(pos / unit);
+              const yours = slot >= 0 && slot < total;
+              beat.textContent = slot < 0 ? `Get ready… ${-slot}` : yours ? 'Chuck now' : 'Done';
+              beat.classList.toggle('flash', yours && inBar < 0.18);
+            }
+          }, 40);
+        }
+        function prDelayMark(check, slot, error) {
+          const dot = $p('prDelayDots').children[slot];
+          if (dot) dot.classList.add('heard');
+          const tick = document.createElement('i');
+          tick.style.left = laneAt(error * 1000);
+          tick.title = `${Math.round(error * 1000)} ms`;
+          $p('prDelayTicks').append(tick);
+        }
+        /** The result on the lane: the line at the delay, and whether the ticks agree */
+        function prDelayVizDone(result) {
+          clearInterval(pr.delayVizTimer);
+          $p('prDelayMeter').style.width = '0%';
+          $p('prDelayBeat').hidden = true;
+          const viz = $p('prDelayViz');
+          if (!result) { viz.dataset.state = 'failed'; return; }
+          const ms = Math.round(result.delay * 1000);
+          const line = $p('prDelayLine');
+          line.hidden = false;
+          line.style.left = laneAt(ms);
+          const steady = result.spread <= 0.04;
+          viz.dataset.state = steady ? 'good' : 'spread';
+          $p('prDelayResult').textContent = steady
+            ? `This device hears ${ms} ms late. The ticks are close together: a solid result.`
+            : `About ${ms} ms late, but the ticks are spread out (±${Math.round(result.spread * 1000)} ms). Turn the sound up or move nearer, and try again.`;
         }
         function prDelayDone(check) {
           if (check.cancelled || pr.delayCheck !== check) return;
@@ -3381,6 +3452,7 @@
           prEarStop();
           prSound();
           const result = T.delayFromStrums(check.errors, { min: check.along ? 5 : 6 });
+          prDelayVizDone(result);
           $p('prDelayStart').disabled = false;
           if (!result) {
             if (check.along) {
@@ -3399,8 +3471,10 @@
           }
           const ms = Math.round(result.delay * 1000);
           prDelaySave({ ms, spread: Math.round(result.spread * 1000), date: todayKey(), how: check.along ? 'along' : 'clicks' });
-          $p('prDelayStatus').textContent = `This device hears ${ms} ms late${check.along ? '' : ' (timed from its own clicks)'}. Timing saved on this device.`;
-          if (pr.view === 'player') pr.delayResume = setTimeout(() => { prDelayShow(false); if (pr.view === 'player' && prNeedsTiming()) prStart(); }, 1500);
+          $p('prDelayStatus').textContent = `Timing saved on this device${check.along ? ' (from your chucks)' : ' (timed from its own clicks)'}.`;   // 5.28.0: the result itself is on the lane
+          $p('prDelayStart').textContent = '▶ Check again';
+          // a spread-out result stays open, to try again; a solid one goes on to the exercise once it's been seen
+          if (pr.view === 'player' && result.spread <= 0.04) pr.delayResume = setTimeout(() => { prDelayShow(false); if (pr.view === 'player' && prNeedsTiming()) prStart(); }, 2500);
         }
         // ── 5.1: Test the chord listener (the foot of the home screen) ──
         // Each strum, listed with the chord heard: to see whether the microphone hears your chords

@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.28.0 · The timing check, drawn
+*8 Dec 2026*
+
+- The timing check shows a dot for each click: it lights as the click plays and turns green when the microphone hears it.
+- A small microphone meter beside the dots jumps with sound, so you can see straight away whether the microphone hears anything.
+- A lane from 0 to 300 ms shows where each click was heard, with a line at the result: "This device hears 74 ms late". Ticks close together are a solid result. Spread-out ticks get a warning, the check stays open, and **Check again** runs it once more.
+- Playing along with headphones: a big circle counts you in ("Get ready… 2"), then flashes **Chuck now** on each beat 1.
+- Picking: the count-in band shows the clicks the microphone heard (🎤 ●●○○) and the delay it found.
+
 ## v5.27.0 · Picking: whose turn it is, a fairer "even", and the click told by its sound
 *8 Dec 2026*
 

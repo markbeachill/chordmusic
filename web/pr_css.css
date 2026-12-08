@@ -989,3 +989,26 @@
 .practice.pr-picking .pr-pick-count { width: 560px; max-width: 100%; }
 .practice .pr-pc-turn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) { .practice .pr-pc-turn { display: block; line-height: 22px; text-align: center; } }
+
+/* 5.28.0: the timing check, drawn */
+.practice .pr-delay-viz { margin: 4px 0 8px; }
+.practice .pr-dv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.practice .pr-dv-dots { display: flex; gap: 5px; }
+.practice .pr-dv-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border, #cbd5e1); background: transparent; box-sizing: border-box; transition: background 0.1s; }
+.practice .pr-dv-dots i.now { border-color: var(--pr-cat, #4f46e5); background: color-mix(in srgb, var(--pr-cat, #4f46e5) 25%, transparent); }
+.practice .pr-dv-dots i.heard { border-color: #16a34a; background: #16a34a; }
+.practice .pr-dv-meter { display: inline-flex; align-items: center; gap: 4px; }
+.practice .pr-dv-meter b { display: inline-block; width: 90px; height: 10px; border-radius: 5px; background: var(--border, #e2e8f0); overflow: hidden; }
+.practice .pr-dv-meter i { display: block; height: 100%; width: 0%; background: #16a34a; transition: width 0.05s linear; }
+.practice .pr-dv-beat { margin: 8px auto 0; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; font-weight: 800; border: 4px solid var(--pr-cat, #4f46e5); color: var(--pr-cat, #4f46e5); }
+.practice .pr-dv-beat[hidden] { display: none; }
+.practice .pr-dv-beat.flash { background: var(--pr-cat, #4f46e5); color: #fff; }
+.practice .pr-dv-lane { position: relative; height: 34px; margin: 10px 4px 2px; border-radius: 6px; background: var(--border, #e2e8f0); }
+.practice .pr-dv-lane > span:not(.pr-dv-ticks) { position: absolute; bottom: -1px; transform: translateX(-50%); font-size: 11px; color: var(--muted, #64748b); }
+.practice .pr-dv-lane .pr-dv-zero::before, .practice .pr-dv-lane .pr-dv-mark::before { content: ''; position: absolute; left: 50%; bottom: 14px; height: 20px; border-left: 1px dashed var(--muted, #94a3b8); }
+.practice .pr-dv-ticks i { position: absolute; top: 4px; width: 3px; height: 16px; margin-left: -1px; background: #2563eb; border-radius: 2px; }
+.practice .pr-dv-line { position: absolute; top: -3px; bottom: -3px; width: 4px; margin-left: -2px; background: #15803d; border-radius: 2px; }
+.practice .pr-dv-line[hidden] { display: none; }
+.practice .pr-delay-viz[data-state="spread"] .pr-dv-line { background: #b45309; }
+.practice .pr-dv-result { margin: 6px 0 0; font-weight: 700; min-height: 1.3em; }
+.practice .pr-delay-viz[data-state="spread"] .pr-dv-result { color: #b45309; }
