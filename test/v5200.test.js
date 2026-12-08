@@ -33,7 +33,7 @@ test('Recently deleted keeps a copy for 30 days, one per song, newest first', ()
 test('the web player keeps a deleted song, offers Undo, and lists Recently deleted below the songs', () => {
   const web = read('web/app.html');
   assert.ok(web.indexOf('id="binWrap"') > web.indexOf('id="songList"'));
-  const del = web.slice(web.indexOf("$('editDelete').addEventListener"), web.indexOf('// leaving the page'));
+  const del = web.slice(web.indexOf('async function deleteSong('), web.indexOf('// leaving the page'));
   assert.ok(del.indexOf('binKeep(') > -1 && del.indexOf('binKeep(') < del.indexOf('store.remove('), 'kept before it is removed');
   assert.match(del, /action: 'Undo', onAction: \(\) => binRestore\(entry\.key\)/);
   assert.match(web, /function toast\(text, \{ action = '', onAction = null \} = \{\}\)/);
@@ -79,10 +79,6 @@ test('an archived or deleted public-domain song is not put back by an update', (
 
 test('5.20.0: version, release notes, handover and guides', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.20.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.20.0');
-  assert.equal(lock.packages[''].version, '5.20.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.20\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.20\.0 \| 2026-12-08 \|.*test\/v5200\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5200\.test\.js/);

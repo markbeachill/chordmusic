@@ -266,7 +266,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
   songbook: require('./songbook'),
   setlistText: require('./setlist-text'),   // 4.90: setlists as text (the web player keeps them too)
   cloudSync: require('./cloud-sync'),   // 4.47: songs in a cloud drive (the web player)   // 4.45: songs from files (the web player), and import plans
-  webSongs: { build: (songs, o) => require('./web-songs').buildWebSongs(songs, o), read: (t) => require('./web-songs').readWebSongs(t), id: (t) => require('./web-songs').songId(t) },
+  webSongs: { FORMAT: require('./web-songs').FORMAT, build: (songs, o) => require('./web-songs').buildWebSongs(songs, o), read: (t) => require('./web-songs').readWebSongs(t), id: (t) => require('./web-songs').songId(t) },
   pickSheet: require('./pick-sheet'),
   pickSong: require('./pick-song'),
   // 4.42: the prompt for tidying a chord sheet with an AI chat (also on the website), and a copy

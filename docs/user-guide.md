@@ -444,7 +444,7 @@ On an iPad or iPhone, the Home Screen app keeps its own songs, separate from Saf
 ## Keeping your songs safe, and moving them
 
 - **Desktop:** your songs are folders in your songs folder (Settings → Songs folder): one folder per song, with the song as a text file. Back up that folder as you would any other.
-- **Web player:** songs are kept in the browser on that device. **More → Back up all songs** saves them all in one file; keep it somewhere safe. Deleting the Home Screen icon or clearing the browser's data deletes them.
+- **Web player:** songs are kept in the browser on that device. **More → Back up everything** saves them all in one file, with setlists, practice and settings; keep it somewhere safe. Deleting the Home Screen icon or clearing the browser's data deletes them.
 - **Desktop to tablet and back:** the library's **Phone and tablet…** saves your songs in one file for the web player (**Add songs from files** there), and brings back the songs you wrote or changed on the tablet.
 
 ![Phone and tablet: songs to the web player, and back from it](../site/img/guide/desktop-D2.jpg)
