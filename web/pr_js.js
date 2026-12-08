@@ -2048,7 +2048,7 @@
           const withShape = Boolean(note.shape);
           const hidden = Boolean(note.hidden);
           // 5.25.0: picking: no hand picture, so no room kept for one above the board (same every frame: nothing moves)
-          const pickTrim = Boolean(prPickKind());
+          const pickTrim = Boolean(prPickKind()) && !prFretSlips();   // 5.30.0: scales, tunes, the spider keep the hand: which finger matters there
           const top = pickTrim ? fb.Y0 - 34 : 0;
           if ((fb.top || 0) !== top) { fb.top = top; fb.svg.setAttribute('viewBox', `0 ${top} ${fb.width} ${fb.height - top}`); }
           fb.hand.style.display = pickTrim || withShape || ex.noLeftHand || handAway ? 'none' : '';
@@ -2965,15 +2965,22 @@
         // Each note, as the strum ear hears each stroke (src/pick-ear.js, in an AudioWorklet), with the
         // sound around it: played, missed, early or late, and which string. Clean bars in a row move the
         // tempo, as in Changes on the beat. It can't hear which finger picked a note.
-        const PICK_KINDS = ['single', 'alternate', 'picking'];
-        const prPickKind = () => pr.mode === 'notes' && PICK_KINDS.includes($p('prNotesKind').value);
+        // 5.30.0: scales, tunes and the spider too: one note at a time, each with its string and fret
+        const PICK_KINDS = ['single', 'alternate', 'picking', 'scale', 'melody'];
+        const prPickKind = () => pr.mode === 'spider' || (pr.mode === 'notes' && PICK_KINDS.includes($p('prNotesKind').value));
+        /** 5.30.0: a note can be a fret out (not with a chord shape held, as in picking a chord) */
+        const prFretSlips = () => pr.mode === 'spider' || (pr.mode === 'notes' && ['scale', 'melody'].includes($p('prNotesKind').value));
         function prHearsPicking() {
           // 5.25.0: the count-in measures the delay, so picking listens without the timing check
           return Boolean(prPickKind()) && $p('prListen').checked && (Boolean(prDelay()) || $p('prCountIn').checked) && Boolean(PE) && Boolean(SE);
         }
         /** The microphone row, Play the notes too and the clean-in-a-row settings, for the picking kinds */
         function prPickListenShow() {
-          if (pr.mode !== 'notes') return;
+          if (pr.mode !== 'notes' && pr.mode !== 'spider') {   // 5.30.0: the spider too; any other exercise drops the picking layout
+            practiceEl.classList.remove('pr-picking');
+            $p('prPickCount').hidden = true;
+            return;
+          }
           const on = prPickKind();
           const listenRow = practiceEl.querySelector('.pr-listen-row');
           if (listenRow) listenRow.hidden = !on;
@@ -3014,7 +3021,8 @@
               const string = document.createElement('i');
               string.textContent = note && !note.hidden ? ex.names[note.string] : '';
               const finger = document.createElement('u');   // 5.25.0: the picking finger, p i m a
-              finger.textContent = note && !note.hidden && note.rh ? note.rh : '';
+              // 5.30.0: scales, tunes, the spider: no picking finger, so the fret (0 open)
+              finger.textContent = note && !note.hidden ? (note.rh ? note.rh : (Number.isFinite(note.fret) && prFretSlips() ? String(note.fret) : '')) : '';
               cell.append(count, string, finger);
               return cell;
             }));
@@ -3027,7 +3035,9 @@
           // 5.25.0: which finger and which string, in words, for the note now (the first while waiting)
           const now = ex.notes[i >= 0 ? i : start];
           const word = now && !now.hidden && now.rh ? NL.FINGER_WORDS[now.rh].replace(' finger', '') : '';   // Middle (m)
-          $p('prPcFinger').textContent = now && !now.hidden ? `${word ? `${word.charAt(0).toUpperCase()}${word.slice(1)} · ` : ''}${ex.names[now.string]} string` : '';
+          const LH = ['open', 'index', 'middle', 'ring', 'little'];
+          const fretWords = now && !now.rh && prFretSlips() && Number.isFinite(now.fret) ? (now.fret ? ` · fret ${now.fret}${LH[now.finger] && now.finger ? `, ${LH[now.finger]} finger` : ''}` : ' · open') : '';   // 5.30.0
+          $p('prPcFinger').textContent = now && !now.hidden ? `${word ? `${word.charAt(0).toUpperCase()}${word.slice(1)} · ` : ''}${ex.names[now.string]} string${fretWords}` : '';
           const next = $p('prPcNext');
           next.textContent = !countIn && cue?.next ? `Next: ${cue.next}` : '';
           next.classList.toggle('soon', Boolean(cue?.soon) && !countIn);
@@ -3100,8 +3110,8 @@
           // 5.26.0 (Mark): as you go, the share right and a score out of 10 (right and even)
           // 5.27.0 (Mark: "why 5/10?"): what it's made of, under it
           const live = PE.liveScore(state.graded, { band });
-          score.textContent = live ? `Right string ${live.right}% · Even ${live.even}% → Score ${live.score}/10` : '';
-          why.textContent = live ? `Score = notes on the right string and within ${Math.round(band * 1000)} ms of your steady beat, out of 10 (${live.good} of ${live.notes})` : '';
+          score.textContent = live ? `${prFretSlips() ? 'Right note' : 'Right string'} ${live.right}% · Even ${live.even}% → Score ${live.score}/10` : '';   // 5.30.0: a scale's slip is a note
+          why.textContent = live ? `Score = notes ${prFretSlips() ? 'right' : 'on the right string'} and within ${Math.round(band * 1000)} ms of your steady beat, out of 10 (${live.good} of ${live.notes})` : '';
           stats.title = why.textContent;
         }
         function prPickSchedule(schedule, ex) {
@@ -3216,7 +3226,7 @@
             const onClick = learned && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.035);
             const inWindow = learned && state.clicks.some((c) => c >= state.countIn && c - time > -0.035 && c - time < 0.09);
             const click = inWindow ? { windows: state.clickWins, sampleRate: stroke.rate } : null;
-            const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click });
+            const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click, nearFrets: prFretSlips() });
             // on a click with nothing left once the click's own sound is taken out: the click, not you
             if (onClick && which.string === null) { state.ignoredClicks = (state.ignoredClicks || 0) + 1; return; }
             // 5.27.0: near a click (the microphone hears a click up to ~100 ms either way) and sounding like
@@ -3229,7 +3239,7 @@
             if (!learned && state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
             const clickFlux = onClick ? [...state.clickFluxes].sort((a, b) => a - b)[Math.floor(state.clickFluxes.length / 2)] || 0 : 0;
             const flux = Math.max((stroke.flux || 0) - clickFlux, (stroke.flux || 0) * 0.25);   // a note on a click counts as the note, not the click
-            state.heard.push({ time, peak: stroke.peak, flux, onClick, forIndex: due.index, pick: which.verdict, heardString: which.string, top: Math.max(0, ...which.scores), scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
+            state.heard.push({ time, peak: stroke.peak, flux, onClick, forIndex: due.index, pick: which.verdict, heardString: which.string, ...(Number.isFinite(which.fret) ? { heardFret: which.fret } : {}), top: Math.max(0, ...which.scores), scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
           };
           state.timer = setInterval(() => prPickGrade(state), 250);
         }
@@ -3343,9 +3353,9 @@
               const tips = [];
               const even = g?.even ?? g?.error;   // 5.22.1: against the bar's own beat
               if (g?.result === 'hit') tips.push(Math.abs(even) < 0.025 ? 'even' : `${Math.round(Math.abs(even) * 1000)} ms ${even < 0 ? 'early' : 'late'}`);
-              if (g?.pick === 'wrong') tips.push(`heard the ${name(g.heardString)} string`);
+              if (g?.pick === 'wrong') tips.push(Number.isFinite(g.heardFret) && g.heardString === a.string ? `heard fret ${g.heardFret}: a fret out` : `heard the ${name(g.heardString)} string`);
               if (g?.result === 'missed') tips.push('missed');
-              return `<i class="${cls}" title="${escapeHtmlText(`${name(a.string)} string${a.fret ? `, fret ${a.fret}` : ''}`)}${tips.length ? `: ${escapeHtmlText(tips.join(', '))}` : ''}">${escapeHtmlText(g?.pick === 'wrong' ? name(g.heardString) : name(a.string))}</i>`;
+              return `<i class="${cls}" title="${escapeHtmlText(`${name(a.string)} string${a.fret ? `, fret ${a.fret}` : ''}`)}${tips.length ? `: ${escapeHtmlText(tips.join(', '))}` : ''}">${escapeHtmlText(g?.pick === 'wrong' ? `${name(g.heardString)}${Number.isFinite(g.heardFret) && g.heardString === a.string ? g.heardFret : ''}` : name(a.string))}</i>`;
             });
             return `<div class="pr-rhythm-bar pr-pick-bar">${cells.join('')}</div>`;
           });

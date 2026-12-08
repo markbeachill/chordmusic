@@ -840,7 +840,7 @@
 .practice .pr-area-beat .pr-steps { max-width: 100%; overflow-x: auto; }
 /* what was heard: its room is kept while the microphone is ticked, before Start too */
 .practice[data-mode="strum"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
-.practice[data-mode="notes"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }   /* 5.22: picking, heard */
+.practice:is([data-mode="notes"], [data-mode="spider"]):has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }   /* 5.22: picking, heard */
 .practice[data-mode="change"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
 .practice .pr-area-heard > .pr-heard { margin: 0; }
 /* where you are: one line on a PC, two on a phone, kept */
@@ -905,7 +905,7 @@
 .practice .pr-area-heard > .pr-delay { position: absolute; z-index: 6; left: 0; right: 0; margin: 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }   /* no top: where it would have been */
 /* 5.22: picking's stage is taller (the fretboard and the tab), so the check would open below a PC's
    screen and scroll the page to it: there it's a sheet at the foot of the screen, as on a phone */
-.practice[data-mode="notes"] .pr-area-heard > .pr-delay { position: fixed; left: auto; right: 16px; bottom: 16px; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; }
+.practice:is([data-mode="notes"], [data-mode="spider"]) .pr-area-heard > .pr-delay { position: fixed; left: auto; right: 16px; bottom: 16px; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; }
 /* on a phone the panel is below the fold: the check is a sheet at the foot of the screen, so the
    page doesn't scroll to it */
 @media (max-width: 760px) {
@@ -962,14 +962,14 @@
 /* 5.25.0: picking on a wide screen: the fretboard on the left, the count and what was heard on the right,
    so the whole run fits without scrolling (Mark: "parts still off screen", 1080p at 125%) */
 @media (min-width: 1200px) {
-  .practice[data-mode="notes"].pr-picking .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
-  .practice[data-mode="notes"].pr-picking .pr-area-pic { align-items: center; }
-  .practice[data-mode="notes"].pr-picking .pr-area-mic { align-items: center; }
-  .practice[data-mode="notes"].pr-picking .pr-area-panel { align-items: center; }
-  .practice[data-mode="notes"].pr-picking .pr-where { min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; }   /* "Press Start, or Show me…" takes two lines in the column */
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-area-pic { align-items: center; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-area-mic { align-items: center; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-area-panel { align-items: center; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-where { min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; }   /* "Press Start, or Show me…" takes two lines in the column */
 }
 /* 5.25.0: picking with the microphone: the heard area keeps the room a run needs from Open, so Start moves nothing */
-.practice[data-mode="notes"].pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 200px); }
+.practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 200px); }
 /* 5.26.0: as you play: right %, a score out of 10 */
 .practice .pr-pc-stats { min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--muted, #475569); text-align: center; font-variant-numeric: tabular-nums; }
 

@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.30.0 · The microphone for scales, tunes and the finger exercises
+*8 Dec 2026*
+
+- **🎤 Use the microphone** now works in the scales (C major, pentatonic, scales, sequences), A tune, and the Finger exercises (the spider walks, string hopping, stretch, fretboard walk), as it does for picking: the count with the string under each note, whose turn, a word after each bar, the live score, clean bars in a row and **Copy a detailed report**.
+- It also hears a note **a fret out**: the right string, the wrong note. The summary and tips name it separately from the wrong string, and the report shows the fret heard (E3✗E4).
+- The count shows the fret under each string, and the line beside the chord names the string, fret and fretting finger, such as **E string · fret 3, ring finger**. The score line says **Right note** here.
+- These exercises keep the left-hand picture (which finger matters there) and get the wide two-column layout on a big screen.
+
 ## v5.29.0 · Strumming listens like picking
 *8 Dec 2026*
 

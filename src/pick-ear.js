@@ -305,7 +305,7 @@ function growth(before, after, sampleRate, midi, skip = [], click = null) {
  * -> { verdict: 'right' | 'wrong' | 'unsure', string (the one heard, for wrong), scores, clarity }
  * Strings that would sound the same note as the one due can't be told apart: that counts as right.
  */
-function whichString({ before, after, sampleRate, note, tuning, shift = 0, margin = 1.5, floor = 0.0004, click = null }) {
+function whichString({ before, after, sampleRate, note, tuning, shift = 0, margin = 1.5, floor = 0.0004, click = null, nearFrets = false }) {
   if (!after) return { verdict: 'unsure', string: null, scores: [] };
   const list = candidates(note, tuning, shift);
   const fundamentals = list.map((c) => (c ? hz(c.midi) : null));
@@ -318,6 +318,20 @@ function whichString({ before, after, sampleRate, note, tuning, shift = 0, margi
   const others = scores.filter((x, i) => i !== best && x >= 0);
   const clarity = best < 0 ? 0 : scores[best] / ((others.length ? others.reduce((x, y) => x + y, 0) / others.length : 0) + floor / 4);
   if (best < 0 || scores[best] < floor) return { verdict: 'unsure', string: null, scores, clarity: 0 };
+  // 5.30.0: scales, tunes and the spider: the right string, but a fret out? The note a fret or two either
+  // side, on that string, against the one due and the other strings (a held chord shape has no such slip,
+  // so picking skips it). It also settles a note a fret out whose harmonic looked like another string.
+  if (nearFrets && due) {
+    const others = fundamentals.filter((g, j) => g && j !== note.string);
+    let near = null;
+    for (const d of [-2, -1, 1, 2]) {
+      const fret = (note.fret || 0) + d;
+      if (fret < 0) continue;
+      const sc = growth(before, after, sampleRate, due.midi + d, others, click);
+      if (!near || sc > near.score) near = { fret, score: sc };
+    }
+    if (near && near.score >= Math.max(floor, dueScore * margin) && near.score > scores[best]) return { verdict: 'wrong', string: note.string, fret: near.fret, scores, clarity };
+  }
   if (best === note.string || (due && list[best] && list[best].midi === due.midi)) return { verdict: 'right', string: note.string, scores, clarity };
   if (scores[best] >= dueScore * margin) return { verdict: 'wrong', string: best, scores, clarity };
   return { verdict: 'unsure', string: best, scores, clarity };
@@ -358,7 +372,7 @@ function gradePicking({ expected, heard, now = Infinity, step = 0.5 }) {
     let pick = sound.forIndex === n.index ? sound.pick : 'unsure';
     const weak = pick === 'wrong' && typical > 0 && Number.isFinite(sound.top) && sound.top < typical * 0.1;
     if (weak) pick = 'unsure';
-    return { ...n, result: 'hit', heard: sound, error: sound.time - n.time, pick, heardString: sound.heardString, ...(weak ? { weak: true } : {}) };
+    return { ...n, result: 'hit', heard: sound, error: sound.time - n.time, pick, heardString: sound.heardString, ...(Number.isFinite(sound.heardFret) ? { heardFret: sound.heardFret } : {}), ...(weak ? { weak: true } : {}) };
   });
   const bars = {};
   for (const n of out) {
@@ -448,8 +462,11 @@ function pickAdvice(graded, { names = null } = {}) {
   if (!done.some((n) => n.result === 'hit')) return 'It hasn’t heard a note yet: put the microphone near the instrument, and pick a little firmer.';
   // 5.26.0: lost your place (often just after the app's round): the count shows the string for each note
   if (done.filter((n) => n.lost).length >= 6) return 'You lost your place for a bar or more, playing the string from the bar before or after. Watch the lit count: the string to pick is under each number.';
+  // 5.30.0: a fret out, often: the finger lands a fret off
+  const fretOut = done.filter((n) => n.pick === 'wrong' && !n.lost && Number.isFinite(n.heardFret) && n.heardString === n.string);
+  if (fretOut.length >= 2 && fretOut.length / done.length >= 0.15) return 'Some notes are a fret out: one finger per fret, and press just behind the fret wire. Slow down until each finger lands on its own fret.';
   // the wrong string, most often
-  const wrong = done.filter((n) => n.pick === 'wrong' && !n.lost);
+  const wrong = done.filter((n) => n.pick === 'wrong' && !n.lost && !fretOut.includes(n));
   if (wrong.length >= 2 && wrong.length / done.length >= 0.15) {
     const pairs = {};
     for (const n of wrong) { const k = `${n.heardString}>${n.string}`; pairs[k] = (pairs[k] || 0) + 1; }
@@ -492,7 +509,10 @@ function pickSummary(graded, { names = null, band = 0.06 } = {}) {
   const lostBars = new Set(done.filter((n) => n.lost).map((n) => `${n.lost}:${n.round}:${n.bar}`));
   const behindBars = [...lostBars].filter((k) => k.startsWith('behind')).length;
   const aheadBars = lostBars.size - behindBars;
-  const wrong = done.filter((n) => n.pick === 'wrong' && !n.lost);
+  // 5.30.0: the right string, a fret out (scales, tunes, the spider)
+  const fretOut = done.filter((n) => n.pick === 'wrong' && !n.lost && Number.isFinite(n.heardFret) && n.heardString === n.string);
+  const wrong = done.filter((n) => n.pick === 'wrong' && !n.lost && !fretOut.includes(n));
+  if (fretOut.length) parts.push(`${fretOut.length} a fret out (the wrong note on the right string)`);
   if (wrong.length) {
     const pairs = {};
     for (const n of wrong) { const k = `${n.heardString}>${n.string}`; pairs[k] = (pairs[k] || 0) + 1; }
@@ -565,7 +585,7 @@ function pickReport({ head = {}, segments = [], names = null }) {
       const chord = list.find((n) => n.chord)?.chord;
       const cells = list.map((n) => {
         if (n.result !== 'hit') return `${name(n.string)}–${n.near === 'faint' ? '~' : '·'}`;
-        const mark = n.pick === 'wrong' ? `✗${name(n.heardString)}` : n.weak ? '?' : n.pick === 'unsure' ? '?' : '✓';
+        const mark = n.pick === 'wrong' ? `✗${name(n.heardString)}${Number.isFinite(n.heardFret) ? n.heardFret : ''}` : n.weak ? '?' : n.pick === 'unsure' ? '?' : '✓';
         return `${name(n.string)}${n.fret ? n.fret : ''}${mark}${ms(n.even ?? n.error)}`;
       });
       const parts = [`${info ? info.hits : list.filter((n) => n.result === 'hit').length}/${list.length}`];

@@ -91,7 +91,7 @@ test('in the app: the click told by its sound, whose turn, and the score line, i
   assert.match(js, /function prDrawTurn\(/);
   assert.match(js, /🔊 My turn: listen/);
   assert.match(js, /🎸 Your turn: play/);
-  assert.match(js, /Right string \$\{live\.right\}% · Even \$\{live\.even\}% → Score \$\{live\.score\}\/10/);
+  assert.match(js, /\$\{live\.right\}% · Even \$\{live\.even\}% → Score \$\{live\.score\}\/10/);   // 5.30.0: 'Right note' for scales
   assert.match(js, /heard: state\.heard \|\| \[\] \}\]/);
 });
 
