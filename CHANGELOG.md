@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.24.0 · Picking: when to play
+*8 Dec 2026*
+
+- The picking exercises count each bar out under the fretboard: 1 & 2 & 3 & 4 &, with the string to pick under each count and the note you're on lit.
+- The chord you're on is shown with the one coming next. **Next: Am** lights up on the bar's last beat, so you know when to change without counting to eight. Tick **Say the next chord** to hear it called out as well.
+- With **🎤 Use the microphone**, a word after each bar says how it went: behind or ahead of the click, uneven, notes missed or on the wrong string, or **Even and in time ✓**.
+
 ## v5.23.0 · The timing check times itself
 *8 Dec 2026*
 
