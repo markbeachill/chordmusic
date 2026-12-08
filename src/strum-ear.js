@@ -15,7 +15,7 @@
 // Pure: no audio here. The worklet runs onsetTracker's own source (WORKLET_SOURCE). Unit tested.
 
 /** Strokes from blocks of samples: push(samples, startTime) -> the strokes finished in it */
-function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128 } = {}) {
+function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 0.002 } = {}) {
   const state = {
     floor: 0.0005,        // the room's edge level, between strokes
     history: [],          // the edge level of the last 16 blocks (about 40 ms)
@@ -46,7 +46,7 @@ function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128 } = {}) {
         state.open = null;
       }
     }
-    const threshold = Math.max(state.floor * 4, 0.002);
+    const threshold = Math.max(state.floor * 4, minEdge);   // 5.22: picking listens for softer notes (minEdge)
     // against the edge 10 to 40 ms before (the ring of the last stroke), not the moment before,
     // which may already be the start of this one
     const h = state.history;

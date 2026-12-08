@@ -312,14 +312,15 @@
             <label class="pr-check" data-not="oneminute metronome"><input id="prCountIn" type="checkbox" checked /> Count in one bar</label>
             <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
             <label class="pr-check pr-rhythm-extra" hidden><input id="prStrumToo" type="checkbox" /> Play the strum too while it listens (use headphones, or the microphone hears the app)</label>
-            <!-- 5.4: with the microphone, clean is heard: the chord due, in time, every string sounding -->
-            <label class="pr-field pr-beat-extra" hidden>Clean in a row to move the tempo
+            <label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" /> Play the notes too while it listens (use headphones, or the microphone hears the app)</label>
+            <!-- 5.4: with the microphone, clean is heard: the chord due, in time, every string sounding (5.22: picking too: every note, in time, on the right string) -->
+            <label class="pr-field pr-beat-extra pr-timing-extra" hidden>Clean in a row to move the tempo
               <select id="prInRow"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="0">Don't move it</option></select>
             </label>
-            <label class="pr-field pr-beat-extra" hidden>On time is within
+            <label class="pr-field pr-beat-extra pr-timing-extra" hidden>On time is within
               <select id="prBand"><option value="60" selected>60 ms (to start)</option><option value="40">40 ms</option><option value="25">25 ms</option></select>
             </label>
-            <button type="button" id="prDelayRedo" class="link-button pr-beat-extra" hidden>Check the microphone’s timing again</button>
+            <button type="button" id="prDelayRedo" class="link-button pr-beat-extra pr-timing-extra" hidden>Check the microphone’s timing again</button>
           </section>
           <div class="pr-go">
             <!-- 5.1: That was clean beside Start and Stop, so it's always on screen (it was at the foot of the stage) -->
