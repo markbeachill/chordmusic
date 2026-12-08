@@ -390,15 +390,8 @@ contextBridge.exposeInMainWorld('ukemusic', {
   practicePlan: require('./practice-plan'),
   // 5.1: which chord the microphone hears (One-minute changes, Test the chord listener)
   // 5.5: every stroke of a strum pattern (src/strum-ear.js)
-  strumEar: {
-    WORKLET_SOURCE: require('./strum-ear').WORKLET_SOURCE,
-    onsetTracker: (o) => require('./strum-ear').onsetTracker(o),
-    expectedStrokes: (schedule) => require('./strum-ear').expectedStrokes(schedule),
-    gradeRhythm: (o) => require('./strum-ear').gradeRhythm(o),
-    rhythmAdvice: (strokes, o) => require('./strum-ear').rhythmAdvice(strokes, o),
-    slotName: (slot, slots, names) => require('./strum-ear').slotName(slot, slots, names),
-    isChuck: (stroke) => require('./strum-ear').isChuck(stroke)
-  },
+  // 5.29.0: the whole module (own-pace evenness, a score and a report, as picking has)
+  strumEar: require('./strum-ear'),
   // 5.22: hearing your picking: each note, and which string (src/pick-ear.js)
   pickEar: require('./pick-ear'),
   chordEar: {

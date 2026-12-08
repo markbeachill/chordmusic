@@ -2288,6 +2288,12 @@
           if (pr.rhythmOn) prRhythmListen(); else prRhythmStop();   // 5.5
           if (pr.pickOn) prPickListen(); else prPickStop();   // 5.22
           // 5.25.0: the microphone ticked but not listening: say so, rather than play on in silence
+          if (!pr.rhythmOn && !demo && pr.mode === 'strum' && $p('prListen').checked) {   // 5.29.0: strumming too
+            $p('prRhythm').hidden = false;
+            $p('prRhythm').textContent = !prDelay() && !$p('prCountIn').checked
+              ? 'Not listening: tick Count in one bar (it measures the microphone’s timing), or check the timing.'
+              : 'Not listening: the microphone couldn’t start here.';
+          }
           if (!pr.pickOn && !demo && prPickKind() && $p('prListen').checked) {
             $p('prRhythm').hidden = false;
             $p('prRhythm').textContent = !prDelay() && !$p('prCountIn').checked
@@ -2735,9 +2741,10 @@
         // ── 5.5: hearing your strum (steps 4 and 5 of docs/explanation/my-practice-plan.md) ──
         // Every stroke, down to about 70 ms apart (src/strum-ear.js, in an AudioWorklet), against the
         // strokes the exercise asks for: played, missed or added, early or late, accents and chucks.
-        const prNeedsTiming = () => pr.exId === 'change-beat' || pr.mode === 'strum' || (prPickKind() && !$p('prCountIn').checked);   // 5.22: picking too; 5.25.0: not with a count-in, which measures it
+        const prNeedsTiming = () => pr.exId === 'change-beat' || (pr.mode === 'strum' && !$p('prCountIn').checked) || (prPickKind() && !$p('prCountIn').checked);   // 5.29.0: strumming measures it from the count-in too   // 5.22: picking too; 5.25.0: not with a count-in, which measures it
         function prHearsRhythm() {
-          return pr.mode === 'strum' && $p('prListen').checked && Boolean(prDelay()) && Boolean(SE);
+          // 5.29.0: as picking (5.25.0): the count-in measures the delay, so it listens without the timing check
+          return pr.mode === 'strum' && $p('prListen').checked && (Boolean(prDelay()) || $p('prCountIn').checked || Number.isFinite(pr.rhythm?.runDelay)) && Boolean(SE);
         }
         function prRhythmSchedule(schedule, ex, fromBar) {
           const listenBar = (i) => ex.barList?.[fromBar + i]?.step === 'listen';   // Learn a strum: hear it first
@@ -2746,6 +2753,7 @@
           let out = { ...schedule, events };
           if (!events.some((e) => e.kind === 'click' && e.time >= (schedule.countInDuration || 0))) out = { ...out, events: [...events, ...T.addClicks(schedule).filter((e) => e.kind === 'click' && e.time >= (schedule.countInDuration || 0))].sort((a, b) => a.time - b.time) };
           pr.rhythmExpected = SE.expectedStrokes(schedule).filter((s) => !listenBar(s.barIndex));
+          pr.rhythmListenBars = new Set((schedule.bars || []).map((_, i) => i).filter(listenBar));   // 5.29.0: whose turn
           pr.rhythmClicks = out.events.filter((e) => e.kind === 'click').map((e) => e.time);
           return out;
         }
@@ -2784,7 +2792,9 @@
         }
         async function prRhythmListen() {
           const keep = pr.rhythm;
-          const state = { expected: pr.rhythmExpected || [], clicks: pr.rhythmClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, ear: keep?.ear || null, timer: null, cleanRow: keep ? keep.cleanRow : 0 };
+          const state = { expected: pr.rhythmExpected || [], clicks: pr.rhythmClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, ear: keep?.ear || null, timer: null, cleanRow: keep ? keep.cleanRow : 0,
+            // 5.29.0: the count-in's clicks, as heard (this run's delay); earlier tempos, for the report
+            countErrs: [], runDelay: keep ? keep.runDelay : null, ignoredClicks: 0, tempo: pr.schedule.tempo || prTempo(), segments: keep ? [...(keep.segments || []), { tempo: keep.tempo, strokes: keep.graded || [], result: keep.result, extra: keep.extra || [] }].filter((g) => g.strokes.length) : [] };
           if (keep) { clearInterval(keep.timer); keep.ear = null; }
           pr.rhythm = state;
           prDrawRhythm(state);
@@ -2801,19 +2811,36 @@
           const delay = (prDelay()?.ms || 0) / 1000;
           state.ear.onStroke = (stroke) => {
             if (pr.rhythm !== state || !player?.playing) return;
-            const time = prSongTimeAt(stroke.perf) - delay;
-            // the count-in: the app's own click, as the microphone hears it (so it isn't taken for a stroke)
-            if (time < state.countIn - 0.1) { if (state.clicks.some((c) => Math.abs(c - time) < 0.05)) state.clickLevel = Math.max(state.clickLevel, stroke.peak); return; }
-            if (state.clickLevel && stroke.peak < state.clickLevel * 1.5 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
+            const raw = prSongTimeAt(stroke.perf);
+            // the count-in: the app's own click, as the microphone hears it (so it isn't taken for a stroke).
+            // 5.29.0: how late each is heard is this run's delay (the timing check is only a fallback)
+            if (raw - (state.runDelay ?? delay) < state.countIn - 0.1) {
+              const c = state.clicks.find((t) => t < state.countIn && raw - t > -0.08 && raw - t < 0.35);
+              if (c === undefined) return;
+              state.clickLevel = Math.max(state.clickLevel, stroke.peak);
+              state.countErrs.push(raw - c);
+              const run = PE ? PE.delayFromCountIn(state.countErrs) : null;
+              if (run !== null) state.runDelay = run;
+              return;
+            }
+            const time = raw - (state.runDelay ?? delay);
+            // a sound near a click, no louder, that dies away at once and is a pure tone, not a strum's noise:
+            // the click. 5.29.0: a strum on the beat rings on, so it stays (soft strums were dropped as clicks)
+            const clickLike = stroke.decay !== null && stroke.decay !== undefined && stroke.decay < 0.3 && (stroke.zcr ?? 0) < 0.08;
+            if (state.clickLevel && clickLike && stroke.peak < state.clickLevel * 1.5 && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.06)) { state.ignoredClicks += 1; return; }
             state.heard.push({ ...stroke, time });
           };
           state.timer = setInterval(() => prRhythmGrade(state), 250);
         }
         function prRhythmGrade(state, { done = false } = {}) {
           if (!player?.playing && !done) return;
-          const now = done ? Infinity : prSongTimeAt(performance.now()) - 0.15;
+          const now = done ? (pr.userStopped && Number.isFinite(state.lastTime) ? state.lastTime - 0.15 : Infinity) : prSongTimeAt(performance.now()) - 0.15;   // 5.29.0: Stop part way doesn't count the rest as missed
           const due = state.expected.filter((s) => s.time < now);
-          const result = SE.gradeRhythm({ expected: due, heard: state.heard.filter((h) => h.time < now + 0.1), window: Math.min(0.07, 60 / (pr.schedule?.tempo || 80) / 4) });
+          // 5.29.0: a stroke counts as played within ~half an eighth of its place (was 70 ms, so a steady
+          // player a little fast lost strokes); how even it was is against the bar's own steady beat
+          const eighth = 60 / (pr.schedule?.tempo || 80) / 2;
+          const result = SE.gradeRhythm({ expected: due, heard: state.heard.filter((h) => h.time < now + 0.1), window: Math.min(0.18, eighth * 0.45) });
+          state.lastTime = prSongTimeAt(performance.now());
           state.graded = result.strokes;
           state.extra = result.extra;
           state.result = result;
@@ -2839,7 +2866,8 @@
           const box = $p('prRhythm');
           box.hidden = false;
           const graded = state.graded || [];
-          if (!graded.length) { box.innerHTML = `<span class="pr-heard-title">${state.clickLevel ? 'Listening (it heard the click, and leaves it out)' : 'Listening: play along after the count-in'}</span>`; return; }
+          const turn = prStrumTurn(state, { done });
+          if (!graded.length) { box.innerHTML = `${turn}<span class="pr-heard-title">${state.clickLevel ? 'Listening (it heard the click, and leaves it out)' : 'Listening: play along after the count-in'}</span>`; return; }
           const bars = [...new Set(state.expected.map((s) => s.bar))].filter((b) => graded.some((s) => s.bar === b)).slice(-2);
           const symbol = (s) => window.UkeStrumSymbols?.symbol(s) || s;
           const rows = bars.map((b) => {
@@ -2879,8 +2907,58 @@
           const heardAll = graded.filter((s) => s.result === 'hit').length;
           const title = done ? `Heard ${heardAll} of ${graded.length} strokes` : (state.result?.quiet ? 'It’s quiet here: move nearer the microphone' : 'Hearing your strum');
           const tip = SE.rhythmAdvice(all);
-          box.innerHTML = `<span class="pr-heard-title">${escapeHtmlText(title)}</span>${rows.join('')}${line ? `<p class="pr-lane-last">${escapeHtmlText(line)}</p>` : ''}${tip ? `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>` : ''}`;
+          // 5.29.0 (as picking): a word on the last bar, the score with what it's made of, and the report
+          const band = (Number($p('prBand').value) || 60) / 1000;
+          const said = info ? SE.strumBarPrompt(info, { band }) : null;
+          const sc = SE.strumScore(graded, { band });
+          const scoreLine = sc ? `<p class="pr-lane-score" title="Score = strokes played and within ${Math.round(band * 1000)} ms of your own steady beat, out of 10">Played ${sc.played}% · Even ${sc.even}% → Score ${sc.score}/10 <small>(${sc.good} of ${sc.strokes} played and even)</small></p>` : '';
+          let report = '';
+          if (done && graded.length) {
+            pr.pickReportText = prStrumReport(state);
+            report = `<p class="pr-lane-tip"><button type="button" class="link-button" data-copy-report>Copy a detailed report</button></p>`;
+          }
+          box.innerHTML = `${turn}<span class="pr-heard-title">${escapeHtmlText(title)}</span>${rows.join('')}${said ? `<p class="pr-lane-say" data-tone="${said.tone}">${escapeHtmlText(said.text)}</p>` : line ? `<p class="pr-lane-last">${escapeHtmlText(line)}</p>` : ''}${scoreLine}${tip ? `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>` : ''}${report}`;
           if (done) state.past = all.slice(-200);
+        }
+
+        /** 5.29.0: whose turn, for an exercise with Listen bars (Learn a strum): the app's bars aren't marked */
+        function prStrumTurn(state, { done = false } = {}) {
+          const listen = pr.rhythmListenBars;
+          if (done || !listen || !listen.size || !player?.playing) return '';
+          const t = prSongTimeAt(performance.now());
+          if (t < state.countIn) return '<div class="pr-strum-turn" data-turn="count">Count-in: get ready</div>';
+          let index = -1;
+          (pr.schedule?.bars || []).forEach((b, i) => { if (b.time <= t) index = i; });
+          const mine = listen.has(index);
+          const next = (pr.schedule?.bars || [])[index + 1];
+          const soon = next && listen.has(index + 1) !== mine && t > next.time - 60 / (pr.schedule?.tempo || 80);
+          return mine
+            ? `<div class="pr-strum-turn" data-turn="app">🔊 My turn: listen (not marked)${soon ? ' · yours next' : ''}</div>`
+            : `<div class="pr-strum-turn" data-turn="you">🎸 Your turn: play · I’m listening${soon ? ' · my turn next' : ''}</div>`;
+        }
+        /** 5.29.0: the strumming run as plain text (src/strum-ear.js strumReport) */
+        function prStrumReport(state) {
+          const inst = window.ukemusic.instrument(prInstrument());
+          const delay = prDelay();
+          return SE.strumReport({
+            head: {
+              version: window.ukemusic.appVersion || '',
+              exercise: pr.exDef?.title || 'Strumming',
+              instrument: inst.label || inst.name || prInstrument(),
+              tempo: state.tempo,
+              pattern: pr.schedule?.bars?.[0]?.pattern || '',
+              chords: ($p('prChords')?.value || '').trim(),
+              delayMs: delay ? delay.ms : null,
+              runDelayMs: Number.isFinite(state.runDelay) ? Math.round(state.runDelay * 1000) : null,
+              bandMs: Number($p('prBand').value) || 60,
+              when: new Date().toLocaleString(),
+              diag: [
+                `Count-in clicks heard at (raw, ms after each played): ${(state.countErrs || []).map((e) => Math.round(e * 1000)).join(', ') || 'none heard'}`,
+                `Strokes heard: ${(state.heard || []).length} · used: ${(state.graded || []).filter((g) => g.result === 'hit').length} · extra: ${(state.extra || []).length} · clicks left out: ${state.ignoredClicks || 0}`
+              ]
+            },
+            segments: [...(state.segments || []), { tempo: state.tempo, strokes: state.graded || [], result: state.result, extra: state.extra || [] }].filter((g) => g.strokes.length)
+          });
         }
 
         // ── 5.22: hearing your picking (the Fingerpicking exercises and Chord arpeggios) ──

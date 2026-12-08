@@ -2,6 +2,18 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.29.0 · Strumming listens like picking
+*8 Dec 2026*
+
+- Strumming listens with **Count in one bar** ticked, even without the timing check: the count-in's clicks tell the app how late this device hears. If the microphone is ticked but can't listen, the screen now says why instead of staying silent.
+- A stroke counts as played within about half an eighth of its place. It used to be 70 ms from the click, so a steady player running a little fast lost the strokes at the end of each bar. How even you are is now judged against your own steady beat in the bar, as picking is.
+- After each bar, a word: Even and in time ✓, uneven, ahead of or behind the click, even but rushing, or strokes missed.
+- A live score line: **Played 100% · Even 90% → Score 9/10**, with the count it's made of.
+- Learn a strum: a band says **🔊 My turn: listen** in the Listen bars and **🎸 Your turn: play** in yours, and warns before it changes.
+- **Copy a detailed report** when you stop: the score, every bar stroke by stroke against your own beat, pace, extra sounds, and diagnostics.
+- A soft strum on the beat was sometimes dropped as the click. Now only a sound that dies away at once, like the click, is left out.
+- Stopping part way no longer counts the strokes after Stop as missed.
+
 ## v5.28.0 · The timing check, drawn
 *8 Dec 2026*
 

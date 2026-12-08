@@ -14,6 +14,8 @@
 //
 // Pure: no audio here. The worklet runs onsetTracker's own source (WORKLET_SOURCE). Unit tested.
 
+const { steadyPace } = require('./pick-ear');   // 5.29.0: a bar's own steady beat (shared with picking)
+
 /** Strokes from blocks of samples: push(samples, startTime) -> the strokes finished in it */
 function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 0.002 } = {}) {
   const state = {
@@ -184,10 +186,89 @@ function gradeRhythm({ expected, heard, window = 0.07, quietBelow = 0.004 }) {
       if (s.stroke === 'X' && s.heard) s.chuckOk = isChuck(s.heard);
     }
     const hits = list.filter((s) => s.heard);
-    bars[bar] = { asked: list.length, hits: hits.length, drift: hits.length ? hits.reduce((a, s) => a + s.error, 0) / hits.length : null };
+    bars[bar] = { asked: list.length, hits: hits.length, drift: hits.length ? hits.reduce((a, s) => a + s.error, 0) / hits.length : null, pace: 0, spread: null };
+    // 5.29.0 (as picking, 5.27.0): even against your own steady beat in the bar, not the click: a bar
+    // a little fast but steady is even; how far it drifts from the click is drift and pace
+    if (hits.length) {
+      const fit = steadyPace(hits);
+      bars[bar].pace = fit.pace;
+      for (const s of hits) s.even = s.error - (fit.at ? fit.at(s.time) : bars[bar].drift);
+      bars[bar].spread = Math.max(...hits.map((s) => Math.abs(s.even)));
+    }
   }
   const extra = heard.filter((_, j) => !used.has(j));
   return { strokes, extra, bars, quiet };
+}
+
+/** 5.29.0: the live line: the share of strokes played, the share of those even, and a score out of 10
+ * (played and even). A stroke too light for this microphone ('unheard') doesn't count either way. */
+function strumScore(strokes, { band = 0.06 } = {}) {
+  const done = (strokes || []).filter((s) => s.result && s.result !== 'unheard');
+  if (!done.length) return null;
+  const hits = done.filter((s) => s.result === 'hit');
+  const good = hits.filter((s) => Math.abs(s.even ?? s.error ?? 0) <= band);
+  return { strokes: done.length, played: Math.round((hits.length / done.length) * 100), even: hits.length ? Math.round((good.length / hits.length) * 100) : 0, good: good.length, score: Math.round((good.length / done.length) * 10) };
+}
+
+/** 5.29.0: a word after each bar, as you play */
+function strumBarPrompt(bar, { band = 0.06 } = {}) {
+  if (!bar || !bar.asked) return null;
+  if (!bar.hits) return { text: 'Nothing heard in that bar: strum a little firmer, nearer the microphone', tone: 'miss' };
+  const parts = [];
+  const far = Math.max(0.08, band * 1.5);
+  if (bar.drift > far) parts.push('behind the click: push on a little');
+  else if (bar.drift < -far) parts.push('ahead of the click: hold back a little');
+  if (bar.spread > band) parts.push('uneven: keep the hand swinging steadily');
+  else if (bar.pace < -0.04) parts.push('even, but rushing: let the click lead');
+  else if (bar.pace > 0.04) parts.push('even, but slowing: keep up with the click');
+  const missed = bar.asked - bar.hits;
+  if (missed) parts.push(`${missed} missed`);
+  if (!parts.length) return { text: 'Even and in time ✓', tone: 'good' };
+  return { text: parts.join(' · ').replace(/^./, (c) => c.toUpperCase()), tone: missed && parts.length === 1 ? 'miss' : 'timing' };
+}
+
+/** 5.29.0: the run as plain text, to copy: the head, the score, bar by bar with each stroke against
+ * your own steady beat, and diagnostics. segments: [{ tempo, strokes, result, extra }] */
+function strumReport({ head = {}, segments = [] }) {
+  const ms = (x) => `${x >= 0 ? '+' : '−'}${Math.round(Math.abs(x) * 1000)}`;
+  const all = segments.flatMap((g) => g.strokes);
+  const band = (head.bandMs || 60) / 1000;
+  const sc = strumScore(all, { band });
+  const lines = [
+    `ChordMusic${head.version ? ` ${head.version}` : ''}: strumming heard by the microphone`,
+    `${head.exercise || 'Strumming'} · ${head.instrument || ''}`.trim(),
+    `When: ${head.when || ''}`,
+    `Tempo: ${segments.map((g) => g.tempo).filter((t, i, a) => a.indexOf(t) === i).join(' → ') || head.tempo} bpm${head.pattern ? ` · pattern ${head.pattern}` : ''}${head.chords ? ` · chords ${head.chords}` : ''}`,
+    `This device's delay (timing check): ${head.delayMs !== undefined && head.delayMs !== null ? `${head.delayMs} ms` : 'not measured'}`,
+    ...(head.runDelayMs !== undefined && head.runDelayMs !== null ? [`Delay heard from the count-in clicks, used for this run: ${head.runDelayMs} ms`] : []),
+    `On time is within ${head.bandMs || 60} ms of your own steady beat`,
+    ...(head.diag && head.diag.length ? ['', 'Diagnostics:', ...head.diag.map((d) => `  ${d}`)] : []),
+    ''
+  ];
+  const hits = all.filter((s) => s.result === 'hit').length;
+  const counted = all.filter((s) => s.result && s.result !== 'unheard').length;
+  lines.push(`Result: heard ${hits} of ${counted} strokes${all.some((s) => s.result === 'unheard') ? ` (${all.filter((s) => s.result === 'unheard').length} too light to hear)` : ''}`);
+  if (sc) lines.push(`Score: ${sc.score}/10 = strokes played and even, out of ${sc.strokes} (${sc.good}). Played: ${sc.played}% · even: ${sc.even}% of those heard`);
+  const tip = rhythmAdvice(all.slice(-64));
+  if (tip) lines.push(`Tip: ${tip}`);
+  lines.push('', 'Bar by bar (each stroke: D down, U up, X chuck; ✓ heard with ms against your own steady beat, – missed, ~ too light to hear; pace: faster or slower than the click):');
+  segments.forEach((g, k) => {
+    if (segments.length > 1) lines.push(`At ${g.tempo} bpm:`);
+    for (const b of [...new Set(g.strokes.map((s) => s.bar))]) {
+      const list = g.strokes.filter((s) => s.bar === b);
+      const info = g.result?.bars?.[b];
+      const cells = list.map((s) => `${s.stroke}${s.result === 'hit' ? `✓${ms(s.even ?? s.error)}` : s.result === 'unheard' ? '~' : '–'}`);
+      const parts = [`${info ? info.hits : list.filter((s) => s.result === 'hit').length}/${list.length}`];
+      if (info && info.drift !== null) parts.push(`${ms(info.drift)} ms against the click`, `spread ${Math.round((info.spread || 0) * 1000)} ms`);
+      if (info && Math.abs(info.pace || 0) >= 0.03) parts.push(`pace ${Math.round(Math.abs(info.pace) * 100)}% ${info.pace < 0 ? 'fast' : 'slow'}`);
+      const t0 = Math.min(...list.map((s) => s.time)), t1 = Math.max(...list.map((s) => s.time));
+      const extras = (g.extra || []).filter((h) => h.time >= t0 - 0.1 && h.time <= t1 + 0.1).length;
+      if (extras) parts.push(`${extras} extra sound${extras > 1 ? 's' : ''}`);
+      lines.push(`Bar ${b + 1}: ${parts.join(' · ')}: ${cells.join(' ')}`);
+    }
+    if (k < segments.length - 1) lines.push('');
+  });
+  return lines.join('\n');
 }
 
 /** Advice from the strokes so far: the slot most often missed, a drift, accents, chucks; null if none */
@@ -227,4 +308,4 @@ function slotName(slot, slots, names = null) {
   return `beat ${beat}`;
 }
 
-module.exports = { onsetTracker, WORKLET_SOURCE, isChuck, expectedStrokes, gradeRhythm, rhythmAdvice, slotName };
+module.exports = { strumScore, strumBarPrompt, strumReport, onsetTracker, WORKLET_SOURCE, isChuck, expectedStrokes, gradeRhythm, rhythmAdvice, slotName };

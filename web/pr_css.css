@@ -1012,3 +1012,15 @@
 .practice .pr-delay-viz[data-state="spread"] .pr-dv-line { background: #b45309; }
 .practice .pr-dv-result { margin: 6px 0 0; font-weight: 700; min-height: 1.3em; }
 .practice .pr-delay-viz[data-state="spread"] .pr-dv-result { color: #b45309; }
+
+/* 5.29.0: strumming: whose turn (Learn a strum), the word after a bar, the score */
+.practice .pr-strum-turn { display: block; margin: 0 auto 4px; padding: 3px 10px; border-radius: 10px; font-weight: 800; font-size: 16px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+.practice .pr-strum-turn[data-turn="app"] { background: #e2e8f0; color: #334155; }
+.practice .pr-strum-turn[data-turn="you"] { background: #16a34a; color: #fff; }
+.practice .pr-strum-turn[data-turn="count"] { background: #fef3c7; color: #92400e; }
+.practice .pr-lane-say { margin: 4px 0 0; font-weight: 700; text-align: center; }
+.practice .pr-lane-say[data-tone="good"] { color: #15803d; }
+.practice .pr-lane-say[data-tone="timing"] { color: #b45309; }
+.practice .pr-lane-say[data-tone="miss"] { color: #b91c1c; }
+.practice .pr-lane-score { margin: 2px 0 0; font-weight: 700; text-align: center; color: var(--muted, #475569); font-variant-numeric: tabular-nums; }
+.practice .pr-lane-score small { font-weight: 500; }
