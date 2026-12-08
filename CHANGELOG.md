@@ -2,6 +2,16 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.22.0 · The microphone hears your picking
+*8 Dec 2026*
+
+- **My Practice → Fingerpicking** (Single-string picking, Alternating fingers, Four-string pattern, Picking patterns, Flowing arpeggios) and **Chord arpeggios** now have **🎤 Use the microphone**, as strumming has. It's on unless you untick it.
+- While it listens, the app plays only the click and you play the notes. Tick **Play the notes too** if you wear headphones. With **Hear it, then you**, the app still plays its rounds and listens in yours.
+- Each note shows as it's heard, by its string: on time, early or late, missed, or **on the wrong string** (it shows the string it heard). Below them, the early/late lane and **Clean bars in a row**. A clean bar is every note heard, in time and on the right string. After 5 clean bars in a row it records a clean round and moves the tempo up, as Changes on the beat does.
+- When you stop, one line says how it went, such as "Heard 28 of 32 notes · 3 on the wrong string (mostly C for E) · in time", with a tip when there's one to give.
+- It can't hear which finger you picked with: thumb, index and middle sound the same.
+- The first time, it asks for the 20-second timing check, as strumming does (once on each device).
+
 ## v5.21.1 · Minor updates: Add from the Songbook opens its own window
 *8 Dec 2026*
 

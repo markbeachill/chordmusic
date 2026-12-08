@@ -398,6 +398,8 @@ contextBridge.exposeInMainWorld('ukemusic', {
     slotName: (slot, slots, names) => require('./strum-ear').slotName(slot, slots, names),
     isChuck: (stroke) => require('./strum-ear').isChuck(stroke)
   },
+  // 5.22: hearing your picking: each note, and which string (src/pick-ear.js)
+  pickEar: require('./pick-ear'),
   chordEar: {
     TEST_CHORDS: require('./chord-ear').TEST_CHORDS,
     onsetBack: (samples, rate, floor) => require('./chord-ear').onsetBack(samples, rate, floor),   // 5.4

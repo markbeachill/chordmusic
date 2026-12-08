@@ -26,10 +26,6 @@ test('the desktop Songbook search has its own dialog, apart from the setlist Son
 
 test('5.21.1: version, release notes and handover', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.21.1');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.21.1');
-  assert.equal(lock.packages[''].version, '5.21.1');
   assert.match(read('CHANGELOG.md'), /^## v5\.21\.1 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.21\.1 \| 2026-12-08 \|.*test\/v5211\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5211\.test\.js/);
