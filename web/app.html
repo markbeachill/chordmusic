@@ -445,6 +445,13 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 .club-logo-field img { max-height: 44px; max-width: 140px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
 #sessionView { position: fixed; inset: 0; z-index: 200; } /* its colours are the screen's own (src/session-screen.js), dark or light */
 #sessionView[hidden] { display: none; }
+.toast-action { margin-left: 10px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.bin { padding: 4px 0 8px; }
+.bin-list { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+.bin-list li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.bin-list li:last-child { border-bottom: 0; }
+.bin-list .t { flex: 1 1 12em; font-weight: 600; }
+.bin-list .when { color: var(--muted); font-size: 13px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); z-index: 60; background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; max-width: 90vw; }
 
 /* ── Karaoke (the desktop app's karaoke view) ── */
@@ -623,6 +630,12 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
       </details>
       <input id="search" class="search" type="search" placeholder="Find a song, artist, tag or key…" autocomplete="off" aria-label="Find a song">
       <div id="songList" class="songs"><div class="empty">Loading your songs…</div></div>
+      <!-- 5.20: Recently deleted: a song deleted here is kept on this device for 30 days -->
+      <div id="binWrap" class="bin" hidden>
+        <button id="binToggle" class="link-button" type="button" aria-expanded="false" title="Songs you've deleted on this device in the last 30 days: bring one back">Recently deleted</button>
+        <ul id="binList" class="bin-list" hidden></ul>
+        <p id="binNote" class="note" hidden>Kept on this device for 30 days after you delete them, then gone for good.</p>
+      </div>
       <div id="publicSongActions" popover aria-label="Public-domain song actions">
         <button id="publicSongCopy" class="btn" type="button">Copy to my library</button>
       </div>
@@ -1124,12 +1137,21 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     });
   }
   let toastTimer = null;
-  function toast(text) {
+  // 5.20: a toast can carry one button (Undo), and then stays a little longer
+  function toast(text, { action = '', onAction = null } = {}) {
     const el = $('toast');
     el.textContent = text;
+    if (action && onAction) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'toast-action';
+      button.textContent = action;
+      button.addEventListener('click', () => { el.hidden = true; clearTimeout(toastTimer); onAction(); });
+      el.append(' ', button);
+    }
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+    toastTimer = setTimeout(() => { el.hidden = true; }, action ? 8000 : 3200);
   }
   window.ukemusicToast = toast;
 
@@ -1266,6 +1288,61 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     }
   };
   function clean(song) { return JSON.parse(JSON.stringify({ title: song.title, text: song.text, settings: song.settings || {}, notes: song.notes || '', ...(song.practicePlan ? { practicePlan: song.practicePlan } : {}), updated: song.updated || '', ...(song.edited ? { edited: true } : {}), ...(song.cloud ? { cloud: song.cloud } : {}), ...(song.cloudSkip ? { cloudSkip: true } : {}), ...(song.from ? { from: song.from } : {}) })); }
+  // 5.20: Recently deleted. A song you delete here is kept on this device for 30 days (in this
+  // browser's storage, whichever store the songs are in), newest first, to bring back or delete for good.
+  let bin = UkeSongUI.binPurge(local.get('recentlyDeleted', []));
+  const saveBin = () => { local.set('recentlyDeleted', bin); renderBin(); };
+  function binKeep(song, prefs) {
+    const copy = { id: song.id, ...clean(song) };
+    bin = UkeSongUI.binAdd(bin, copy, prefs ? { prefs } : {});
+    saveBin();
+    return bin[0];
+  }
+  async function binRestore(key) {
+    const { entry, list } = UkeSongUI.binTake(bin, key);
+    if (!entry) return;
+    const song = entry.song;
+    const clash = songs.get(song.id) || [...songs.values()].find((m) => sameTitle(m, song));
+    if (clash) { toast(`There's already a song called “${clash.title}”. Rename it or delete it first.`); return; }
+    // Linked to Dropbox: if the deletion hasn't been synced yet, call it off; if it has, the song
+    // goes back as a new one (the Dropbox copy stays in Archived songs there)
+    if (song.cloud && song.cloud.folder) {
+      const pending = (cloudConf.deleted || []).filter((t) => t.folder === song.cloud.folder);
+      if (pending.length) { cloudConf.deleted = cloudConf.deleted.filter((t) => t.folder !== song.cloud.folder); saveCloud(); }
+      else delete song.cloud;
+    }
+    bin = list;
+    await store.save(song, { edited: Boolean(song.edited) });
+    if (entry.prefs) { devicePrefs[song.id] = entry.prefs; saveSoon(); }
+    saveBin();
+    renderLibrary();
+    toast(`“${song.title}” is back.`);
+  }
+  async function binForget(key) {
+    const { entry, list } = UkeSongUI.binTake(bin, key);
+    if (!entry) return;
+    if (!(await askConfirm(`Delete “${entry.song.title}” for good? It can't be brought back after this.`, { ok: 'Delete for good', danger: true }))) return;
+    bin = list;
+    saveBin();
+  }
+  function renderBin() {
+    const wrap = $('binWrap'); if (!wrap) return;
+    bin = UkeSongUI.binPurge(bin);
+    const list = $('binList'), open = !list.hidden;
+    wrap.hidden = !bin.length;
+    $('binToggle').textContent = `${open ? '▾' : '▸'} Recently deleted (${bin.length})`;
+    $('binToggle').setAttribute('aria-expanded', String(open));
+    $('binNote').hidden = !open;
+    list.innerHTML = bin.map((e) => {
+      const { ago, left } = UkeSongUI.binWhen(e);
+      return `<li><span class="t">${esc(e.song.title)}</span><span class="when">Deleted ${esc(ago)} · ${left} day${left === 1 ? '' : 's'} left</span><button class="btn" type="button" data-bin-back="${esc(e.key)}">Bring back</button><button class="btn danger" type="button" data-bin-forget="${esc(e.key)}">Delete for good…</button></li>`;
+    }).join('');
+  }
+  $('binToggle').addEventListener('click', () => { $('binList').hidden = !$('binList').hidden; renderBin(); });
+  $('binList').addEventListener('click', (event) => {
+    const back = event.target.closest('[data-bin-back]'); if (back) { binRestore(back.dataset.binBack); return; }
+    const forget = event.target.closest('[data-bin-forget]'); if (forget) binForget(forget.dataset.binForget);
+  });
   function setSync(text, warn = false) {
     for (const el of [$('syncState'), $('saveState')]) { el.textContent = text; el.classList.toggle('warn', warn); }
   }
@@ -1348,6 +1425,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const hide = $('hideBuiltIn'); if (hide) hide.addEventListener('click', () => setShowBuiltIn(false));
     const show = $('showBuiltIn'); if (show) show.addEventListener('click', () => setShowBuiltIn(true));
     try { renderSetlists(); } catch (_e) { /* not set up yet: it draws itself when it is */ }
+    renderBin();
   }
   const publicSongActions = $('publicSongActions');
   const publicSongCopy = $('publicSongCopy');
@@ -2533,6 +2611,8 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     clearTimeout(edit.saveTimer);
     edit.dirty = false;
     const id = view.song.id;
+    // 5.20: into Recently deleted first (with this device's key, capo… for it), so it can come back
+    const entry = binKeep(songs.get(id) || view.song, devicePrefs[id]);
     await store.remove(id);
     delete devicePrefs[id];
     saveSoon();
@@ -2541,7 +2621,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     $('editView').hidden = true;
     $('libraryView').hidden = false;
     renderLibrary();
-    toast('Deleted.');
+    toast(back ? 'Your changes are deleted: the built-in song is back.' : 'Deleted. It\'s in Recently deleted, below the song list.', { action: 'Undo', onAction: () => binRestore(entry.key) });
   });
   // leaving the page (or the app going to the background): save what's typed
   window.addEventListener('pagehide', () => { flushEdit(); });

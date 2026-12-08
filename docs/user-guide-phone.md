@@ -197,6 +197,7 @@ Your songs, and any you've added or changed, are kept in the browser on this dev
 - **More → Back up all songs** saves them all in one file. Keep it somewhere safe: iCloud Drive, Google Drive or your computer.
 - **More → Add songs from files** brings a backup back, on this device or another.
 - Deleting the Home Screen icon, or clearing the browser's website data, deletes the songs on this device. Back up first.
+- A song you delete (Edit → Remove from this device) goes to **Recently deleted**, below the song list, for 30 days: **Bring back** puts it back. Straight after deleting, **Undo** does the same.
 
 ![The end of your songs: backing up, and adding ChordMusic to the Home Screen](../site/img/guide/iphone-L11.jpg)
 

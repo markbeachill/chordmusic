@@ -28,6 +28,7 @@ function copyPublicSongs(root, destination, title) {
 // STAMP_FILE records the version it came from and a fingerprint of each file as copied, so a later
 // version can bring in new songs and corrections. A file you've changed since is left as it is.
 const STAMP_FILE = 'public-songs.json';
+const ARCHIVE_DIR = songs.ARCHIVE_DIR || 'Archived songs';
 const SONG_FILES = (folder) => {
   const out = [];
   for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
@@ -55,12 +56,20 @@ function refreshPublicSongs(root, destination, version) {
   if (stamp && stamp.version === version) return { added: [], updated: [], kept: [], unchanged: true };
   const before = (stamp && stamp.files) || {};
   const files = {};
-  const added = [], updated = [], kept = [];
+  const added = [], updated = [], kept = [], putAway = [];
   fs.mkdirSync(destination, { recursive: true });
   for (const entry of listPublicSongs(root)) {
     const folderName = path.basename(entry.folder);
     const target = path.join(destination, folderName);
     if (!fs.existsSync(target)) {
+      // 5.20: a song you archived (or archived and then deleted for good) stays away: it is in
+      // Archived songs, or the last stamp had it and it has gone since
+      const hadIt = Object.keys(before).filter((id) => id.startsWith(folderName + '/'));
+      if (hadIt.length || isArchived(destination, folderName)) {
+        for (const id of hadIt) files[id] = before[id];
+        putAway.push(entry.title);
+        continue;
+      }
       libraries.copySong(entry.folder, destination);
       for (const file of SONG_FILES(target)) files[key(folderName, file)] = fingerprint(path.join(target, file));
       added.push(entry.title);
@@ -86,7 +95,15 @@ function refreshPublicSongs(root, destination, version) {
     if (mine) kept.push(entry.title);
   }
   fs.writeFileSync(path.join(destination, STAMP_FILE), JSON.stringify({ version, files }, null, 2));
-  return { added, updated, kept };
+  return { added, updated, kept, putAway };
 }
 
-module.exports = { sourcePath, name, STAMP_FILE, listPublicSongs, copyPublicSongs, refreshPublicSongs };
+/** 5.20: is this song folder in the library's Archived songs (as itself, or as "Name (2)"…)? */
+function isArchived(destination, folderName) {
+  const archive = path.join(destination, ARCHIVE_DIR);
+  try {
+    return fs.readdirSync(archive).some((n) => n === folderName || (n.startsWith(folderName + ' (') && /\(\d+\)$/.test(n)));
+  } catch (_e) { return false; }
+}
+
+module.exports = { ARCHIVE_DIR, sourcePath, name, STAMP_FILE, listPublicSongs, copyPublicSongs, refreshPublicSongs };
