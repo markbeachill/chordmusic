@@ -322,6 +322,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     expectedChange: (o) => training.expectedChange(o),
     strumTiming: (o) => training.strumTiming(o),   // 5.4: feedback the app can hear
     delayFromStrums: (e, o) => training.delayFromStrums(e, o),
+    delayCheckSound: (p, o) => training.delayCheckSound(p, o),   // 5.23.0
     cleanStrum: (o) => training.cleanStrum(o),
     inRow: (c, clean, need) => training.inRow(c, clean, need),
     tempoStep: (t, m, o) => training.tempoStep(t, m, o),

@@ -1356,7 +1356,8 @@
           $p('prCount').addEventListener('click', () => prOneMinuteCount());
           $p('prListen').addEventListener('change', () => { prListenSave(); prListenShow(); prShowClean(); prChanged(); });
           // 5.4: the timing check: offered at Start, and again from the settings or the listening box
-          $p('prDelayStart').addEventListener('click', () => prDelayStart());
+          $p('prDelayStart').addEventListener('click', () => prDelayStart({ along: !$p('prDelayAlongHow').hidden }));
+          $p('prDelayAlong').addEventListener('click', () => prDelayStart({ along: true }));
           $p('prDelaySkip').addEventListener('click', () => {
             prDelayShow(false);
             if (pr.view === 'home') { $p('prSetupTiming').focus(); return; }
@@ -3130,6 +3131,8 @@
             $p('prDelayStatus').textContent = prDelay() ? `Now: ${prDelay().ms} ms late, measured ${prDelay().date || 'before'}.` : '';
             $p('prDelayStart').disabled = false;
             $p('prDelayStart').textContent = '▶ Start the check';
+            $p('prDelayAlong').hidden = false;   // 5.23.0: always there, for headphones
+            $p('prDelayAlongHow').hidden = true;
             $p('prDelayCheck').scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
           }
         }
@@ -3141,17 +3144,22 @@
           player?.stop();
           prEarStop();
         }
-        async function prDelayStart() {
+        // 5.23.0: the app times its own clicks through the speaker and microphone first (nothing to play, so
+        // nobody's reaction is measured); playing along (a chuck on each silent beat 1) is for headphones
+        async function prDelayStart({ along = false } = {}) {
           if (!player || pr.delayCheck) return;
           if (player.playing) { pr.userStopped = true; player.stop(); }
           prBeatEarStop();
-          const tempo = 96, beats = 4, bars = 8;   // two bars to get ready, then six chucks: 20 seconds
-          const barLen = beats * 60 / tempo;
-          const schedule = PL.metronomeSchedule({ tempo, beats, bars, accent: true });
-          schedule.events = schedule.events.filter((e) => !(e.accent && e.barIndex >= 2));   // beat 1 is yours after two bars
-          const check = { errors: [], bars: new Set(), cancelled: false };
+          const tempo = along ? 96 : 100, beats = 4, bars = along ? 8 : 3;   // along: two bars to get ready, then six chucks
+          const beatLen = 60 / tempo;
+          const barLen = beats * beatLen;
+          const schedule = PL.metronomeSchedule({ tempo, beats, bars, accent: along });
+          if (along) schedule.events = schedule.events.filter((e) => !(e.accent && e.barIndex >= 2));   // beat 1 is yours after two bars
+          const check = { errors: [], slots: new Set(), cancelled: false, along };
           pr.delayCheck = check;
           $p('prDelayStart').disabled = true;
+          $p('prDelayAlong').hidden = true;
+          $p('prDelayAlongHow').hidden = !along;
           $p('prDelayStatus').textContent = 'Asking for the microphone…';
           let ear;
           try { ear = await prEarStart({ listenFor: CE.TEST_CHORDS }); }
@@ -3163,36 +3171,49 @@
             return;
           }
           if (check.cancelled) { if (pr.ear === ear) prEarStop(); return; }
-          $p('prDelayStatus').textContent = 'Get ready: two bars of clicks, then chuck on each silent beat 1.';
+          const total = along ? bars - 2 : beats * bars;
+          $p('prDelayStatus').textContent = along
+            ? 'Get ready: two bars of clicks, then chuck on each silent beat 1.'
+            : `Listening to the app’s own clicks: keep quiet for ${Math.ceil(bars * barLen)} seconds.`;
           ear.onStrum = (_n, at) => {
             if (pr.delayCheck !== check || !player?.playing) return;
             const pos = prSongTimeAt(at);
-            const bar = Math.round(pos / barLen);
-            const error = pos - bar * barLen;
-            if (bar < 2 || bar >= bars || check.bars.has(bar) || error < -0.25 || error > 0.5) return;   // the clicks, or a second strum
-            check.bars.add(bar);
+            const got = T.delayCheckSound(pos, { unit: along ? barLen : beatLen, total, along });
+            if (!got || check.slots.has(got.slot)) return;   // the clicks, or a second sound
+            const { slot, error } = got;
+            check.slots.add(slot);
             check.errors.push(error);
-            $p('prDelayStatus').textContent = `Heard ${check.errors.length} of 6.`;
+            $p('prDelayStatus').textContent = along ? `Heard ${check.errors.length} of 6.` : `Heard ${check.errors.length} of ${total} clicks.`;
           };
           prSound();
+          if (!along) player.setVolume(Math.max(0.9, Number($p('prVolume').value) / 100));   // loud enough to hear itself
           await player.play(schedule, { onEnd: () => prDelayDone(check) });
         }
         function prDelayDone(check) {
           if (check.cancelled || pr.delayCheck !== check) return;
           pr.delayCheck = null;
           prEarStop();
-          const result = T.delayFromStrums(check.errors);
+          prSound();
+          const result = T.delayFromStrums(check.errors, { min: check.along ? 5 : 6 });
           $p('prDelayStart').disabled = false;
           if (!result) {
-            $p('prDelayStart').textContent = '▶ Try again';
-            $p('prDelayStatus').textContent = check.errors.length < 5
-              ? `Heard ${check.errors.length} of 6 chucks: not enough. Chuck a little louder, nearer the microphone, and try again.`
-              : 'The chucks were too far apart to agree. Try again, chucking with the beat you feel from the clicks.';
+            if (check.along) {
+              $p('prDelayStart').textContent = '▶ Try again';
+              $p('prDelayStatus').textContent = check.errors.length < 5
+                ? `Heard ${check.errors.length} of 6 chucks: not enough. Chuck a little louder, nearer the microphone, and try again.`
+                : 'The chucks were too far apart to agree. Try again, chucking with the beat you feel from the clicks.';
+            } else {
+              $p('prDelayStart').textContent = '▶ Try again';
+              $p('prDelayAlong').hidden = false;
+              $p('prDelayStatus').textContent = check.errors.length < 6
+                ? `The microphone heard ${check.errors.length} of the 12 clicks. Turn the sound up and try again, or, with headphones on, play along instead.`
+                : 'The clicks came back at different times (a noisy room?). Try again in a quiet moment, or play along instead.';
+            }
             return;
           }
           const ms = Math.round(result.delay * 1000);
-          prDelaySave({ ms, spread: Math.round(result.spread * 1000), date: todayKey() });
-          $p('prDelayStatus').textContent = `This device hears ${ms} ms late. Timing saved on this device.`;
+          prDelaySave({ ms, spread: Math.round(result.spread * 1000), date: todayKey(), how: check.along ? 'along' : 'clicks' });
+          $p('prDelayStatus').textContent = `This device hears ${ms} ms late${check.along ? '' : ' (timed from its own clicks)'}. Timing saved on this device.`;
           if (pr.view === 'player') pr.delayResume = setTimeout(() => { prDelayShow(false); if (pr.view === 'player' && prNeedsTiming()) prStart(); }, 1500);
         }
         // ── 5.1: Test the chord listener (the foot of the home screen) ──

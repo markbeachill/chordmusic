@@ -13,7 +13,7 @@ const MODES = {
   metronome: { steps: ['Choose the tempo and beats per bar, then press Start.', 'Play along with the click. The larger beat is the start of the bar.', 'Tap tempo several times to match a song; change subdivisions for extra timing cues.'], goal: 'Keep a steady pulse for a minute without speeding up or slowing down.' }
 };
 const EXTRA = {
-  'change-beat': 'With 🎤 Use the microphone ticked, the app hears each strum: a dot on the lane says early, on time or late, and a strum is clean when it’s the chord due, in time, with every string sounding. Five clean in a row and the tempo goes up, then partly back (60, 64, 62, 66…). The first time on each device it asks for a 20-second timing check.',
+  'change-beat': 'With 🎤 Use the microphone ticked, the app hears each strum: a dot on the lane says early, on time or late, and a strum is clean when it’s the chord due, in time, with every string sounding. Five clean in a row and the tempo goes up, then partly back (60, 64, 62, 66…). The first time on each device it asks for a short timing check: the app times its own clicks through the microphone.',
   'island': 'Say “down, down-up, up-down-up”. Keep moving through the two missed strokes.',
   'learn-strum': 'Four steps, one after another: Listen (the app plays it louder), Muted (rest your fretting hand lightly across the strings and copy the movement: only the rhythm sounds), On one chord, then With the changes. Choose any strum under Pattern, including My strums. When a round is clean, That was clean makes the next one faster.',
   'strum-switch': 'Two bars of each strum in turn. Look at the next strum before the change, and keep the hand moving down-up through it.',

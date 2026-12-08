@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.23.0 · The timing check times itself
+*8 Dec 2026*
+
+- The microphone's **timing check** no longer asks you to play. The app plays 12 clicks and times how late the microphone hears them, so your reaction time isn't counted. Turn the sound up and keep quiet for 8 seconds.
+- With headphones, the microphone can't hear the clicks, so **With headphones: play along** gives you the old check: chuck on each silent beat 1. It's also offered when the clicks aren't heard.
+
 ## v5.22.2 · Minor updates: a report of your picking to copy
 *8 Dec 2026*
 
