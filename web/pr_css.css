@@ -734,6 +734,7 @@
 @media (prefers-color-scheme: dark) { .practice .pr-rhythm-bar i.hit { color: #bbf7d0; } }
 /* 5.22: picking, heard: each note by its string; a note on the wrong string shows the string heard */
 .practice .pr-pick-bar i { width: auto; min-width: 30px; padding: 0 4px; font-size: 15px; }
+.practice .pr-rhythm .pr-lane { flex: none; width: min(100%, 480px); }   /* in the column of what was heard: its own height, not the column's */
 .practice .pr-rhythm-bar i.wrongstring { border-color: #b45309; background: color-mix(in srgb, #d97706 22%, transparent); color: #92400e; text-decoration: underline wavy #b45309; }
 
 /* ── 5.8: a song's own page (Songs → the song), and buttons that match across My Practice's home ── */
@@ -902,6 +903,9 @@
    presses Start once with no timing known to check). */
 .practice .pr-area-panel { position: relative; }
 .practice .pr-area-heard > .pr-delay { position: absolute; z-index: 6; left: 0; right: 0; margin: 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }   /* no top: where it would have been */
+/* 5.22: picking's stage is taller (the fretboard and the tab), so the check would open below a PC's
+   screen and scroll the page to it: there it's a sheet at the foot of the screen, as on a phone */
+.practice[data-mode="notes"] .pr-area-heard > .pr-delay { position: fixed; left: auto; right: 16px; bottom: 16px; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; }
 /* on a phone the panel is below the fold: the check is a sheet at the foot of the screen, so the
    page doesn't scroll to it */
 @media (max-width: 760px) {

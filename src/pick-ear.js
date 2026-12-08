@@ -19,7 +19,8 @@
 
 const { onsetTracker } = require('./strum-ear');
 
-/** The last `size` samples, by frame number: push(samples, startFrame); slice(from, to) -> Float32Array | null */
+/** The last `size` samples, by frame number: push(samples, startFrame); slice(from, to) -> Float32Array | null
+ * (self-contained: the worklet runs its source) */
 function sampleRing(size = 16384) {
   const buf = new Float32Array(size);
   let end = 0;   // the frame after the last sample kept
@@ -39,16 +40,15 @@ function sampleRing(size = 16384) {
   };
 }
 
-const BEFORE = 0.06;   // s of sound looked at before a note: what was still ringing
-const AFTER = 0.08;    // s after it: the note itself
-const SKIP = 0.006;    // s: the pluck's click, before the note settles
-
-/** The sound before and after a note began, as frames of a ring: { before, after } (Float32Array or null) */
-function noteWindows(ring, time, sampleRate) {
+/** The sound before and after a note began, as frames of a ring: { before, after } (Float32Array or null)
+ *   before: s looked at before the note (what was still ringing); after: s of the note itself, from
+ *   skip s in (past the pluck's click). Self-contained, with its numbers inside: the worklet runs its
+ *   source, and the web build renames anything outside it. */
+function noteWindows(ring, time, sampleRate, { before = 0.06, after = 0.08, skip = 0.006 } = {}) {
   const at = Math.round(time * sampleRate);
   return {
-    before: ring.slice(at - BEFORE * sampleRate, at),
-    after: ring.slice(at + SKIP * sampleRate, at + (SKIP + AFTER) * sampleRate)
+    before: ring.slice(at - before * sampleRate, at),
+    after: ring.slice(at + skip * sampleRate, at + (skip + after) * sampleRate)
   };
 }
 
@@ -56,7 +56,6 @@ function noteWindows(ring, time, sampleRate) {
 const WORKLET_SOURCE = `
 const onsetTracker = ${onsetTracker.toString()};
 const sampleRing = ${sampleRing.toString()};
-const BEFORE = ${BEFORE}, AFTER = ${AFTER}, SKIP = ${SKIP};
 const noteWindows = ${noteWindows.toString()};
 class UkeNotes extends AudioWorkletProcessor {
   constructor(options) {
@@ -187,6 +186,7 @@ const stringName = (names, s) => (names && names[s]) || `string ${s + 1}`;
 function pickAdvice(graded, { names = null } = {}) {
   const done = graded.filter((n) => n.result);
   if (done.length < 8) return null;
+  if (!done.some((n) => n.result === 'hit')) return 'It hasn’t heard a note yet: put the microphone near the instrument, and pick a little firmer.';
   // the wrong string, most often
   const wrong = done.filter((n) => n.pick === 'wrong');
   if (wrong.length >= 2 && wrong.length / done.length >= 0.15) {
@@ -240,4 +240,4 @@ function pickSummary(graded, { names = null } = {}) {
   return parts.join(' · ');
 }
 
-module.exports = { sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary, BEFORE, AFTER, SKIP };
+module.exports = { sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

@@ -2974,9 +2974,11 @@
         }
         function prPickGrade(state, { done = false } = {}) {
           if (!player?.playing && !done) return;
-          const now = done ? Infinity : prSongTimeAt(performance.now()) - 0.15;
+          if (player?.playing) state.lastTime = prSongTimeAt(performance.now());
+          // at the end: the notes due up to where it stopped (Stop part way through doesn't count the rest as missed)
+          const now = done ? (pr.userStopped ? (state.lastTime ?? -Infinity) + 0.1 : Infinity) : state.lastTime - 0.15;
           const due = state.expected.filter((n) => n.time < now);
-          const result = SE.gradeRhythm({ expected: due, heard: state.heard.filter((h) => h.time < now + 0.1), window: Math.min(0.08, state.step * 0.4) });
+          const result = SE.gradeRhythm({ expected: due, heard: state.heard.filter((h) => h.time < now + 0.1), window: Math.min(0.1, state.step * 0.4) });
           for (const n of result.strokes) {
             if (!n.heard) continue;
             n.pick = n.heard.forIndex === n.index ? n.heard.pick : 'unsure';
@@ -2991,7 +2993,7 @@
           for (const b of bars) {
             if (state.barsDone.has(b)) continue;
             const asked = state.expected.filter((n) => n.bar === b);
-            if (!done && !state.expected.some((n) => n.bar > b && n.time < now)) break;
+            if (!state.expected.some((n) => n.bar > b && n.time < now) && !(done && asked.every((n) => n.time < now))) break;
             if (asked.some((n) => n.time >= now)) break;
             state.barsDone.add(b);
             const row = PE.barsInRow(state.row, PE.cleanBar(state.graded.filter((n) => n.bar === b), band), need || 5);

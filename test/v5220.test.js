@@ -82,6 +82,15 @@ test('the onset tracker hears soft picked notes with picking\'s lower threshold'
   const hear = (minEdge) => { const tr = SE.onsetTracker({ sampleRate: RATE, minEdge }); const out = []; for (let i = 0; i < buf.length; i += 128) out.push(...tr.push(buf.subarray(i, i + 128), i / RATE)); return out.map((s) => Math.round(s.time * 10) / 10); };
   assert.deepEqual(hear(0.0012), [0.2, 0.7, 1.2, 1.7]);
   assert.match(PE.WORKLET_SOURCE, /registerProcessor\('uke-notes'/);
+  // the worklet's source runs on its own: each note posted with the sound around it
+  let Proc = null;
+  const posted = [];
+  const run = new Function('AudioWorkletProcessor', 'registerProcessor', 'sampleRate', 'frame', `let currentFrame = 0; ${PE.WORKLET_SOURCE}; return (p, block, f) => { currentFrame = f; p.process([[block]]); };`);
+  const step = run(class { constructor() { this.port = { postMessage: (m) => posted.push(m) }; } }, (n, c) => { Proc = c; }, RATE);
+  const proc = new Proc({ processorOptions: {} });
+  for (let i = 0; i < buf.length; i += 128) step(proc, buf.subarray(i, i + 128), i);
+  assert.deepEqual(posted.map((m) => Math.round(m.time * 10) / 10), [0.2, 0.7, 1.2, 1.7]);
+  assert.ok(posted.every((m) => m.before?.length === Math.round(0.06 * RATE) && m.after?.length === Math.round(0.08 * RATE)));
   assert.match(PE.WORKLET_SOURCE, /minEdge: o\.minEdge \|\| 0\.0012/);
 });
 
