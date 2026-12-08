@@ -4957,13 +4957,13 @@
       </div>
       <div class="dialog-actions"><span></span><div class="right"><button id="newSongCancel" type="button">Cancel</button></div></div>
     </dialog>
-    <dialog id="songbookDialog" class="songbook-dialog" aria-labelledby="songbookHeading">
-      <h2 id="songbookHeading">Add from the Songbook</h2>
+    <dialog id="addSongbookDialog" class="songbook-dialog" aria-labelledby="addSongbookHeading">
+      <h2 id="addSongbookHeading">Add from the Songbook</h2>
       <p class="dialog-note">Public-domain songs from the ChordMusic Songbook (needs the internet). Choose one to open it as a new song.</p>
-      <input id="songbookSearch" type="search" placeholder="Song title or writer" autocomplete="off" spellcheck="false" aria-label="Search the Songbook" />
-      <p id="songbookStatus" class="dialog-note" role="status"></p>
-      <ul id="songbookList" class="songbook-list"></ul>
-      <div class="dialog-actions"><span></span><div class="right"><button id="songbookClose" type="button">Cancel</button></div></div>
+      <input id="addSongbookSearch" type="search" placeholder="Song title or writer" autocomplete="off" spellcheck="false" aria-label="Search the Songbook" />
+      <p id="addSongbookStatus" class="dialog-note" role="status"></p>
+      <ul id="addSongbookList" class="songbook-list"></ul>
+      <div class="dialog-actions"><span></span><div class="right"><button id="addSongbookClose" type="button">Cancel</button></div></div>
     </dialog>
     <dialog id="titleDialog">
       <form id="titleForm" method="dialog">
@@ -16806,10 +16806,10 @@ function showTab(tab) {
           } catch (error) { setNotice(`That song couldn’t be brought in from the Songbook (${error.message}).`); }
         }
         async function openSongbookDialog() {
-          const dialog = document.getElementById('songbookDialog');
-          const status = document.getElementById('songbookStatus');
-          const list = document.getElementById('songbookList');
-          const search = document.getElementById('songbookSearch');
+          const dialog = document.getElementById('addSongbookDialog');
+          const status = document.getElementById('addSongbookStatus');
+          const list = document.getElementById('addSongbookList');
+          const search = document.getElementById('addSongbookSearch');
           const show = async () => {
             try {
               const catalogue = await window.ukemusic.songbook.loadCatalogue();
@@ -16821,7 +16821,7 @@ function showTab(tab) {
           status.textContent = 'Loading the Songbook…';
           list.textContent = '';
           search.oninput = show;
-          document.getElementById('songbookClose').onclick = () => dialog.close();
+          document.getElementById('addSongbookClose').onclick = () => dialog.close();
           dialog.showModal();
           search.focus();
           show();

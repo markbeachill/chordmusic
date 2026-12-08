@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.21.1 · Minor updates: Add from the Songbook opens its own window
+*8 Dec 2026*
+
+- On the desktop app, **New song → Add from the Songbook** opened the setlist "Songbook PDF" window by mistake, which could not be cancelled. It now opens the Songbook search, with its own Cancel button.
+
 ## v5.21.0 · Back up everything in one file on phones and the website
 *8 Dec 2026*
 
