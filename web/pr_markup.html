@@ -313,6 +313,7 @@
             <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
             <label class="pr-check pr-rhythm-extra" hidden><input id="prStrumToo" type="checkbox" /> Play the strum too while it listens (use headphones, or the microphone hears the app)</label>
             <label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" /> Play the notes too while it listens (use headphones, or the microphone hears the app)</label>
+            <label class="pr-check pr-pick-extra" hidden><input id="prSayChord" type="checkbox" /> Say the next chord, a beat before it comes</label>
             <!-- 5.4: with the microphone, clean is heard: the chord due, in time, every string sounding (5.22: picking too: every note, in time, on the right string) -->
             <label class="pr-field pr-beat-extra pr-timing-extra" hidden>Clean in a row to move the tempo
               <select id="prInRow"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="0">Don't move it</option></select>
@@ -376,17 +377,24 @@
             <div class="pr-area-beat">
               <div id="prSteps" class="k-steps pr-steps" aria-hidden="true"></div>
               <div id="prBeats" class="pr-beats" aria-hidden="true"></div>
+              <!-- 5.24.0: picking: when to play: the bar's count with the note now lit and the string under it, the chord coming, a word after each bar -->
+              <div id="prPickCount" class="pr-pick-count" hidden>
+                <div class="pr-pc-chords" aria-hidden="true"><span id="prPcNow" class="pr-pc-now"></span><span id="prPcNext" class="pr-pc-next"></span></div>
+                <div id="prPcCells" class="pr-pc-cells" aria-hidden="true"></div>
+                <div id="prPcSay" class="pr-pc-say" aria-live="polite"></div>
+              </div>
             </div>
             <div id="prDelayExercise" class="pr-area-heard">
               <div id="prBeatHeard" class="pr-heard pr-beat-heard" hidden aria-live="polite"></div><!-- 5.3: Changes on the beat: the chord heard at each strum -->
               <div id="prRhythm" class="pr-heard pr-rhythm" hidden aria-live="polite"></div><!-- 5.5: your strum, heard: each stroke of the bar -->
               <!-- 5.4: the strum-along check, once a device: how late this device hears (speakers, Bluetooth, the microphone) -->
               <div id="prDelayCheck" class="pr-delay" hidden>
-                <h3>20-second timing check</h3>
+                <h3>Timing check</h3>
                 <p>Every device hears a little late (Bluetooth most of all), so the app needs to know by how much before it can say whether you're in time. You do this once on each device.</p>
-                <p><strong>Rest your hand on the strings so they don't ring, and chuck once on each silent beat 1.</strong> The clicks play on 2, 3 and 4: two bars to get ready, then six chucks.</p>
+                <p><strong>Turn the sound up and keep quiet for 8 seconds.</strong> The app plays 12 clicks and times how late the microphone hears them, so there's nothing for you to play.</p>
+                <p id="prDelayAlongHow" hidden><strong>Playing along (for headphones):</strong> rest your hand on the strings so they don't ring, and chuck once on each silent beat 1. The clicks play on 2, 3 and 4: two bars to get ready, then six chucks.</p>
                 <p id="prDelayStatus" class="pr-delay-status" aria-live="polite"></p>
-                <div class="pr-delay-buttons"><button type="button" id="prDelayStart" class="primary">▶ Start the check</button> <button type="button" id="prDelaySkip">Not now</button></div>
+                <div class="pr-delay-buttons"><button type="button" id="prDelayStart" class="primary">▶ Start the check</button> <button type="button" id="prDelayAlong">With headphones: play along</button> <button type="button" id="prDelaySkip">Not now</button></div>
               </div>
             </div>
             <div id="prWhere" class="pr-where">Press Start.</div>

@@ -238,6 +238,18 @@ function delayFromStrums(errors, { min = 5 } = {}) {
   return { delay, spread };
 }
 
+/** 5.23.0: a sound heard during the timing check (s into it, raw), as { slot, error }, or null when it
+ * isn't one to count. The app's own clicks: one every `unit` s from 0, heard after they play (up to
+ * 0.5 s), never long before. Playing along: a chuck on each silent beat 1 (`unit` a bar) after `ready` bars. */
+function delayCheckSound(pos, { unit, total, along = false, ready = 2 } = {}) {
+  if (!Number.isFinite(pos) || !(unit > 0)) return null;
+  const slot = along ? Math.round(pos / unit) : Math.floor((pos + 0.1) / unit);
+  const error = pos - slot * unit;
+  if (along ? (slot < ready || slot >= ready + total) : (slot < 0 || slot >= total)) return null;
+  if (error < -0.25 || error > 0.5) return null;
+  return { slot, error };
+}
+
 /** Was a strum clean: the chord due, in time, no string muted or extra. null = couldn't tell
  * (a strum the app couldn't place: it neither counts nor breaks a run) */
 function cleanStrum({ chord, due, verdict, strings = [] }) {
@@ -314,5 +326,5 @@ function partnersFor(target) {
 
 module.exports = {
   barLines, EASY_CHORDS, BLUES_KEYS, ROOTS, TYPES, strumExercise, bluesChart, bluesExercise, changeExercise,
-  shuffleShape, definitionFromFrets, applyShuffle, addClicks, dropDownbeatClicks, expectedChange, strumTiming, delayFromStrums, cleanStrum, inRow, tempoStep, timingAdvice, changeTips, partnersFor, absoluteFrets, notesOf
+  shuffleShape, definitionFromFrets, applyShuffle, addClicks, dropDownbeatClicks, expectedChange, strumTiming, delayFromStrums, delayCheckSound, cleanStrum, inRow, tempoStep, timingAdvice, changeTips, partnersFor, absoluteFrets, notesOf
 };
