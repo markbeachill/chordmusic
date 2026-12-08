@@ -1,23 +1,122 @@
 // 5.22: hearing your picking (the Fingerpicking exercises and Chord arpeggios in My Practice).
 //
-// The strum ear (src/strum-ear.js) already hears every stroke, down to about 70 ms apart. A picked
-// note is a stroke too, only softer, so the same onsetTracker finds them (with a lower threshold).
-// What picking adds is which string: a note's own sound (a little before it and a little after it)
-// is kept with it, and the string whose note grew most at that moment is the one you picked.
+// 5.22.1 (after a try on a real instrument heard 24 of 128 notes): picked notes are found by the
+// change in the spectrum (fluxTracker), not by the strum ear's edge, which a soft note under strings
+// still ringing doesn't make. And a bar is graded by its notes in order and how even they are, not
+// against the click to the millisecond: each note asked for takes the strongest sound within half a
+// note of it, so you're judged on playing the right notes, evenly, wherever the app thinks the beat is.
 //
+//   fluxTracker     each note: a sharp rise in some pitches (log scale, so soft notes count)
 //   sampleRing      the last third of a second of sound, so a note's moment can be looked back at
-//   WORKLET_SOURCE  onsetTracker and sampleRing in an AudioWorklet: each note posted with its sound
+//   WORKLET_SOURCE  fluxTracker and sampleRing in an AudioWorklet: each note posted with its sound
 //   expectedNotes   the notes an exercise asks for, from its note list and the schedule it plays
 //   candidates      what each string would sound at that moment (the shape held, or the same fret)
 //   whichString     the string that was picked: 'right', 'wrong' (and which) or 'unsure'
-//   cleanBar        a bar is clean when every note was heard, on time and on the right string
+//   gradePicking    each note heard or missed, by order; each bar's offset and evenness; every sound counted
+//   cleanBar        a bar is clean when every note was heard, even and on the right string
 //   pickAdvice      a tip from the notes so far
-//   pickSummary     the line at the end: heard, wrong string, missed, early or late
+//   pickSummary     the line at the end; soundsLine: what the microphone heard, for when it's off
 //
 // It can't hear which finger picked a note (thumb, index and middle sound the same).
-// Pure: no audio here. Unit tested (test/v5220.test.js).
+// Pure: no audio here. Unit tested (test/v5220.test.js, test/v5221.test.js).
 
-const { onsetTracker } = require('./strum-ear');
+/** 5.22.1: picked notes, found by the change in the spectrum (spectral flux): push(samples, startTime) -> notes
+ * Each block of 256 samples, the last 1024 are looked at: a note is a sharp rise in some pitches
+ * (on a log scale, so a soft note counts as much as a loud one), above what the last quarter of a
+ * second has been doing. A string still ringing doesn't rise, so it doesn't hide the next note, as
+ * it does for the strum ear's edge. Self-contained: the worklet runs its source. */
+function fluxTracker({ sampleRate = 48000, size = 1024, hop = 256, minGap = 0.06, minFlux = 1.5, gate = 0.0015, lift = 1.5, lag = 2, top = 9000, tilt = 0.2 } = {}) {
+  const N = size;
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i += 1) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1));
+  const lo = Math.max(1, Math.floor((70 * N) / sampleRate));
+  const hi = Math.min(N / 2 - 1, Math.ceil((top * N) / sampleRate));
+  const re = new Float32Array(N), im = new Float32Array(N);
+  const back = [];         // the spectra of the last few hops (log scale, widened by a bin each way)
+  const buf = new Float32Array(N);
+  let filled = 0;          // samples in buf
+  let pos = 0;             // where the next sample goes (buf is a ring)
+  let sinceHop = 0;
+  const history = [];      // flux of the last 48 hops (a quarter second)
+  const recent = [];       // the last three hops: { flux, time, rms }
+  let last = -1;
+  let lastFlux = 0;
+  let floor = 0.001;       // the room's loudness, between notes
+  let hops = 0;
+  // the onset is about a third of the way into the frame where the flux peaks (measured, test/v5221)
+  const lead = (size - hop * 1.5) / sampleRate;
+  function fft() {
+    for (let i = 1, j = 0; i < N; i += 1) {
+      let bit = N >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+      const ang = (-2 * Math.PI) / len;
+      const wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < N; i += len) {
+        let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k += 1) {
+          const a = i + k, b = a + len / 2;
+          const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti;
+          re[a] += tr; im[a] += ti;
+          const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+        }
+      }
+    }
+  }
+  function frame(endTime) {
+    let sum = 0;
+    for (let i = 0; i < N; i += 1) { const x = buf[(pos + i) % N]; re[i] = x * win[i]; im[i] = 0; sum += x * x; }
+    const rms = Math.sqrt(sum / N);
+    fft();
+    const log = new Float32Array(hi + 2);
+    for (let k = lo - 1; k <= hi + 1; k += 1) log[k] = Math.log(1 + 1000 * Math.sqrt(re[k] * re[k] + im[k] * im[k]) / N);
+    // against the spectrum `lag` hops ago, each bin the loudest of it and its neighbours: a ringing
+    // string that wavers (beats between strings, a little vibrato) doesn't count as a new note
+    let flux = 0;
+    const ref = back.length >= lag ? back[back.length - lag] : null;
+    if (ref) for (let k = lo; k <= hi; k += 1) { const d = log[k] - Math.max(ref[k - 1], ref[k], ref[k + 1]); if (d > 0) flux += d * (1 + tilt * (k * sampleRate / N) / 1000); }
+    back.push(log);
+    if (back.length > lag) back.shift();
+    hops += 1;
+    const out = [];
+    recent.push({ flux, time: endTime - lead, rms });
+    if (recent.length > 3) recent.shift();
+    if (recent.length === 3 && hops > 4) {
+      const [a, b, c] = recent;
+      const mean = history.length ? history.reduce((x, y) => x + y, 0) / history.length : 0;
+      if (b.flux > a.flux && b.flux >= c.flux && b.flux > Math.max(minFlux, mean * lift) && Math.max(b.rms, c.rms) > Math.max(gate, floor * 2.5) && (b.time - last >= minGap || b.flux > lastFlux * 1.5)) {
+        // (a much stronger one soon after a faint one is the note: both go, and the grader takes the stronger)
+        last = b.time;
+        lastFlux = b.flux;
+        out.push({ time: b.time, peak: Math.max(b.rms, c.rms), flux: b.flux, decay: null, zcr: 0 });
+      }
+    }
+    floor = rms < floor ? floor * 0.8 + rms * 0.2 : floor * 1.0005;
+    history.push(flux);
+    if (history.length > 48) history.shift();
+    return out;
+  }
+  function push(samples, startTime) {
+    const out = [];
+    for (let i = 0; i < samples.length; i += 1) {
+      buf[pos] = samples[i];
+      pos = (pos + 1) % N;
+      if (filled < N) filled += 1;
+      sinceHop += 1;
+      if (filled === N && sinceHop >= hop) {
+        sinceHop = 0;
+        for (const s of frame(startTime + (i + 1) / sampleRate)) out.push(s);
+      }
+    }
+    return out;
+  }
+  return { push };
+}
+
 
 /** The last `size` samples, by frame number: push(samples, startFrame); slice(from, to) -> Float32Array | null
  * (self-contained: the worklet runs its source) */
@@ -54,21 +153,25 @@ function noteWindows(ring, time, sampleRate, { before = 0.06, after = 0.08, skip
 
 /** The worklet: every note, with the sound around it, posted with its time on the context's clock */
 const WORKLET_SOURCE = `
-const onsetTracker = ${onsetTracker.toString()};
+const fluxTracker = ${fluxTracker.toString()};
 const sampleRing = ${sampleRing.toString()};
 const noteWindows = ${noteWindows.toString()};
 class UkeNotes extends AudioWorkletProcessor {
   constructor(options) {
     super();
     const o = (options && options.processorOptions) || {};
-    this.tracker = onsetTracker({ sampleRate, hop: 128, minEdge: o.minEdge || 0.0012 });
+    this.tracker = fluxTracker({ sampleRate, ...(o.flux || {}) });
     this.ring = sampleRing(Math.pow(2, Math.ceil(Math.log2(sampleRate * 0.4))));
+    this.waiting = [];
   }
   process(inputs) {
     const input = inputs[0] && inputs[0][0];
     if (input) {
       this.ring.push(input, currentFrame);
-      for (const s of this.tracker.push(input, currentFrame / sampleRate)) {
+      for (const s of this.tracker.push(input, currentFrame / sampleRate)) this.waiting.push(s);
+      // each note once the 86 ms after it have come in (the tracker finds it in a few ms)
+      while (this.waiting.length && this.ring.end >= (this.waiting[0].time + 0.09) * sampleRate) {
+        const s = this.waiting.shift();
         const w = noteWindows(this.ring, s.time, sampleRate);
         this.port.postMessage({ ...s, before: w.before, after: w.after, rate: sampleRate });
       }
@@ -142,7 +245,7 @@ function growth(before, after, sampleRate, midi) {
   HARMONICS.forEach((weight, k) => {
     const a = peakNear(after, sampleRate, f * (k + 1));
     const b = before ? peakNear(before, sampleRate, f * (k + 1)) : 0;
-    score += weight * Math.max(0, a - 0.8 * b);
+    score += weight * Math.max(0, a - b);   // 5.22.1: a string ringing on doesn't grow (0.8 let a loud one look like a new note)
   });
   return score;
 }
@@ -150,7 +253,7 @@ function growth(before, after, sampleRate, midi) {
 /**
  * Which string was picked, from the sound around a note.
  *   note: the note due ({ string, fret, shape }); tuning: the strings' open notes (MIDI)
- * -> { verdict: 'right' | 'wrong' | 'unsure', string (the one heard, for wrong), scores }
+ * -> { verdict: 'right' | 'wrong' | 'unsure', string (the one heard, for wrong), scores, clarity }
  * Strings that would sound the same note as the one due can't be told apart: that counts as right.
  */
 function whichString({ before, after, sampleRate, note, tuning, shift = 0, margin = 1.5, floor = 0.0004 }) {
@@ -161,16 +264,73 @@ function whichString({ before, after, sampleRate, note, tuning, shift = 0, margi
   const dueScore = scores[note.string];
   let best = -1;
   scores.forEach((s, i) => { if (best < 0 || s > scores[best]) best = i; });
-  if (best < 0 || scores[best] < floor) return { verdict: 'unsure', string: null, scores };
-  if (best === note.string || (due && list[best] && list[best].midi === due.midi)) return { verdict: 'right', string: note.string, scores };
-  if (scores[best] >= dueScore * margin) return { verdict: 'wrong', string: best, scores };
-  return { verdict: 'unsure', string: best, scores };
+  // clarity: how far the strongest stands above the rest (a click or a knock lifts them all alike)
+  const others = scores.filter((x, i) => i !== best && x >= 0);
+  const clarity = best < 0 ? 0 : scores[best] / ((others.length ? others.reduce((x, y) => x + y, 0) / others.length : 0) + floor / 4);
+  if (best < 0 || scores[best] < floor) return { verdict: 'unsure', string: null, scores, clarity: 0 };
+  if (best === note.string || (due && list[best] && list[best].midi === due.midi)) return { verdict: 'right', string: note.string, scores, clarity };
+  if (scores[best] >= dueScore * margin) return { verdict: 'wrong', string: best, scores, clarity };
+  return { verdict: 'unsure', string: best, scores, clarity };
 }
 
-/** A bar of notes, all graded: clean when every one was heard, within `band` s, and none on the wrong string */
+/**
+ * The notes asked for, against what was heard, by order and spacing rather than the exact moment.
+ *   expected: expectedNotes; heard: [{ time, flux, forIndex, pick, heardString }] (time on the music's
+ *   clock, this device's delay taken off); now: the music's time (Infinity at the end); step: s a note
+ * Each note due takes the strongest sound within half a note of it; a sound much softer than the
+ * notes around it (under a third of their middle strength) is a string ringing on, not a note.
+ * -> { notes: [{ ...expected, result: 'hit' | 'missed', error, heard, pick, heardString }],
+ *      bars: { [bar]: { asked, hits, missed, wrong, offset, spread, done } }, onNotes,
+ *      missedNone (nothing heard near the note), missedFaint (only something faint) }
+ *   offset: the bar's notes against the click on average (a hint); spread: the furthest note from
+ *   the bar's own beat (offset taken off): how even it was
+ */
+function gradePicking({ expected, heard, now = Infinity, step = 0.5 }) {
+  const half = step / 2;
+  const due = expected.filter((n) => n.time + half <= now);
+  const used = new Set();
+  const notes = due.map((n) => {
+    let best = -1;
+    heard.forEach((h, j) => { if (!used.has(j) && h.time >= n.time - half && h.time < n.time + half && (best < 0 || (h.flux || 0) > (heard[best].flux || 0))) best = j; });
+    if (best >= 0) used.add(best);
+    return { ...n, h: best };
+  });
+  const strengths = notes.filter((n) => n.h >= 0).map((n) => heard[n.h].flux || 1).sort((a, b) => a - b);
+  const middle = strengths.length ? strengths[Math.floor(strengths.length / 2)] : 0;
+  const out = notes.map(({ h, ...n }) => {
+    const sound = h >= 0 ? heard[h] : null;
+    // missed: nothing at all near it, or only something faint (a string ringing on, or a very soft note)
+    if (!sound || (sound.flux || 1) < middle / 3) return { ...n, result: 'missed', heard: null, near: sound ? 'faint' : 'none' };
+    return { ...n, result: 'hit', heard: sound, error: sound.time - n.time, pick: sound.forIndex === n.index ? sound.pick : 'unsure', heardString: sound.heardString };
+  });
+  const bars = {};
+  for (const n of out) {
+    const b = (bars[n.bar] = bars[n.bar] || { asked: expected.filter((e) => e.bar === n.bar).length, hits: 0, missed: 0, wrong: 0, offset: null, spread: null, done: false, list: [] });
+    b.list.push(n);
+    if (n.result === 'hit') b.hits += 1; else b.missed += 1;
+    if (n.pick === 'wrong') b.wrong += 1;
+  }
+  for (const b of Object.values(bars)) {
+    b.done = b.list.length === b.asked;
+    const hits = b.list.filter((n) => n.result === 'hit');
+    if (hits.length) {
+      b.offset = hits.reduce((a, n) => a + n.error, 0) / hits.length;
+      for (const n of hits) n.even = n.error - b.offset;
+      b.spread = Math.max(...hits.map((n) => Math.abs(n.even)));
+    }
+    delete b.list;
+  }
+  const onNotes = out.filter((n) => n.result === 'hit').length;
+  const missedNone = out.filter((n) => n.near === 'none').length;
+  const missedFaint = out.filter((n) => n.near === 'faint').length;
+  return { notes: out, bars, onNotes, missedNone, missedFaint };
+}
+
+/** A bar of notes, all graded: clean when every one was heard, on the right string, and even:
+ * no note further than `band` s from the bar's own beat (where the click is doesn't matter) */
 function cleanBar(notes, band = 0.06) {
   if (!notes.length) return false;
-  return notes.every((n) => n.result === 'hit' && Math.abs(n.error) <= band && n.pick !== 'wrong');
+  return notes.every((n) => n.result === 'hit' && n.pick !== 'wrong' && Math.abs(n.even ?? n.error) <= band);
 }
 
 /** Clean bars in a row, as bars finish: { count, done } (done: `need` reached, and the count starts again) */
@@ -204,21 +364,25 @@ function pickAdvice(graded, { names = null } = {}) {
   const hits = done.filter((n) => n.result === 'hit').slice(-16);
   if (hits.length >= 8) {
     const mean = hits.reduce((a, n) => a + n.error, 0) / hits.length;
-    if (mean > 0.035) return 'You’re dragging (behind the click): keep the picking hand moving, and let the click lead.';
-    if (mean < -0.035) return 'You’re rushing (ahead of the click): relax, and let each note ring until the next.';
+    const even = (n) => n.even ?? n.error - mean;   // against your own beat (gradePicking works it out by bar)
     // two a beat: the notes between the beats, late or early against the ones on them
     const off = hits.filter((n) => n.slots > 4 && n.slot % 2 === 1);
     const on = hits.filter((n) => n.slots > 4 && n.slot % 2 === 0);
     if (off.length >= 4 && on.length >= 4) {
-      const d = off.reduce((a, n) => a + n.error, 0) / off.length - on.reduce((a, n) => a + n.error, 0) / on.length;
+      const d = off.reduce((a, n) => a + even(n), 0) / off.length - on.reduce((a, n) => a + even(n), 0) / on.length;
       if (Math.abs(d) > 0.04) return `The notes between the beats come ${d > 0 ? 'late' : 'early'}: count “1 and 2 and” and pick on each word.`;
     }
+    const wobble = hits.filter((n) => Math.abs(even(n)) > 0.06).length;
+    if (wobble / hits.length > 0.3) return 'The notes aren’t evenly spaced yet: slow down until every note lands on its count.';
+    // where the click is: only a hint (this device's delay may be a little out)
+    if (mean > 0.08) return 'Even, and a little behind the click: let the click lead.';
+    if (mean < -0.08) return 'Even, and a little ahead of the click: relax, and let each note ring until the next.';
   }
   return null;
 }
 
-/** The line at the end: "Heard 28 of 32 notes · 3 on the wrong string (mostly C for E) · 1 missed · in time" */
-function pickSummary(graded, { names = null } = {}) {
+/** The line at the end: "Heard 28 of 32 notes · 3 on the wrong string (mostly C for E) · 1 missed · evenly spaced" */
+function pickSummary(graded, { names = null, band = 0.06 } = {}) {
   const done = graded.filter((n) => n.result);
   if (!done.length) return 'No notes heard: is the microphone near the instrument?';
   const hits = done.filter((n) => n.result === 'hit');
@@ -235,9 +399,20 @@ function pickSummary(graded, { names = null } = {}) {
   if (missed) parts.push(`${missed} missed`);
   if (hits.length >= 4) {
     const mean = hits.reduce((a, n) => a + n.error, 0) / hits.length;
-    parts.push(Math.abs(mean) < 0.02 ? 'in time' : `${Math.round(Math.abs(mean) * 1000)} ms ${mean < 0 ? 'early' : 'late'} on average`);
+    const even = hits.filter((n) => Math.abs(n.even ?? n.error - mean) <= band).length / hits.length;
+    parts.push(even >= 0.8 ? 'evenly spaced' : `${Math.round((1 - even) * 100)}% of notes uneven`);
   }
   return parts.join(' · ');
 }
 
-module.exports = { sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+/** For a missed note, what the microphone heard there: nothing at all (too soft, or the microphone
+ * too far away) or only something faint (a string ringing on). null when nothing was missed. */
+function soundsLine({ missedNone = 0, missedFaint = 0 } = {}) {
+  const missed = missedNone + missedFaint;
+  if (!missed) return null;
+  if (!missedFaint) return `Where notes were missed, the microphone heard nothing: pick a little firmer, or move it nearer.`;
+  if (!missedNone) return `Where notes were missed, the microphone heard only something faint, such as a string ringing on: pick each note clearly.`;
+  return `Of the ${missed} missed notes, the microphone heard nothing at ${missedNone} and only something faint at ${missedFaint}.`;
+}
+
+module.exports = { fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

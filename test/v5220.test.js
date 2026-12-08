@@ -91,7 +91,7 @@ test('the onset tracker hears soft picked notes with picking\'s lower threshold'
   for (let i = 0; i < buf.length; i += 128) step(proc, buf.subarray(i, i + 128), i);
   assert.deepEqual(posted.map((m) => Math.round(m.time * 10) / 10), [0.2, 0.7, 1.2, 1.7]);
   assert.ok(posted.every((m) => m.before?.length === Math.round(0.06 * RATE) && m.after?.length === Math.round(0.08 * RATE)));
-  assert.match(PE.WORKLET_SOURCE, /minEdge: o\.minEdge \|\| 0\.0012/);
+  assert.match(PE.WORKLET_SOURCE, /fluxTracker\(\{ sampleRate/);   // 5.22.1: the spectrum, not the edge
 });
 
 test('expectedNotes: every note, on its bar and slot; Hear it rounds left out', () => {
@@ -117,8 +117,8 @@ test('graded with the strum ear: clean bars, bars in a row, the summary and tips
   const names = ['g', 'C', 'E', 'A'];
   const slips = bar((i) => (i % 4 === 2 ? { pick: 'wrong', heardString: 1 } : {}));
   assert.match(PE.pickAdvice(slips, { names }), /pick the C string when the E is due/);
-  assert.equal(PE.pickSummary(slips, { names }), 'Heard 8 of 8 notes · 2 on the wrong string (mostly C for E) · in time');
-  assert.match(PE.pickAdvice(bar(() => ({ error: 0.06 })), { names }), /dragging/);
+  assert.equal(PE.pickSummary(slips, { names }), 'Heard 8 of 8 notes · 2 on the wrong string (mostly C for E) · evenly spaced');   // 5.22.1
+  assert.match(PE.pickAdvice(bar(() => ({ error: 0.1 })), { names }), /behind the click/);   // 5.22.1: only a hint
   assert.match(PE.pickAdvice(bar((i) => (i % 2 ? { error: 0.05 } : { error: -0.01 })), { names }), /between the beats come late/);
   const gMissed = (i) => (i % 4 === 0 ? { result: 'missed', error: undefined } : {});
   assert.match(PE.pickAdvice([...bar(gMissed), ...bar(gMissed)], { names }), /g string are often missed/);
@@ -146,10 +146,6 @@ test('My Practice: the microphone row and Play the notes too for the picking kin
 
 test('5.22.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.22.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.22.0');
-  assert.equal(lock.packages[''].version, '5.22.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.22\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.22\.0 \| 2026-12-08 \|.*test\/v5220\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5220\.test\.js/);

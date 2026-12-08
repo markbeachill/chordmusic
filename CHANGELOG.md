@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.22.1 · Minor updates: picking is heard better, and judged on even notes
+*8 Dec 2026*
+
+- **Hearing your picking** now hears soft picked notes while other strings are still ringing. On a first try with a real ukulele it heard only 24 of 128 notes.
+- A bar is now judged on the notes you play, in order and evenly spaced. Each note counts if it comes within half a note of its place, so being a little ahead of or behind the click no longer counts as a miss. Where you are against the click is still shown as a tip.
+- A clean bar is every note heard, on the right string and even: no note further from your own beat than **On time is within** (60 ms to start).
+- When you stop with notes missed, a second line says what the microphone heard where they should have been: nothing at all (pick a little firmer, or move the microphone nearer), or only something faint, such as a string ringing on.
+
 ## v5.22.0 · The microphone hears your picking
 *8 Dec 2026*
 

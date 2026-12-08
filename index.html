@@ -5544,6 +5544,12 @@
 
 
 
+
+
+
+
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -13098,9 +13104,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const added = (state.extra || []).some((h) => Math.round((h.time - barTime) / slotLen) === k && h.time >= barTime && h.time < barTime + slots * slotLen);
               const cls = !a ? (added ? 'extra' : 'rest') : !g ? 'pending' : g.result;
               const tips = [];
-              if (g?.result === 'hit') tips.push(Math.abs(g.error) < 0.025 ? 'on time' : `${Math.round(Math.abs(g.error) * 1000)} ms ${g.error < 0 ? 'early' : 'late'}`);
+              const even = g?.even ?? g?.error;   // 5.22.1: against the bar's own beat
+              if (g?.result === 'hit') tips.push(Math.abs(even) < 0.025 ? 'even' : `${Math.round(Math.abs(even) * 1000)} ms ${even < 0 ? 'early' : 'late'}`);
               if (g?.result === 'missed') tips.push('missed');
-              if (g?.result === 'unheard') tips.push('couldn’t hear it');
               if (g?.accentOk === false) tips.push('accent not heard');
               if (g?.chuckOk === false) tips.push('rang (not a chuck)');
               if (added) tips.push('an extra stroke');
@@ -13184,8 +13190,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             ear.node = new AudioWorkletNode(ctx, 'uke-notes');
             ear.node.port.onmessage = (event) => deliver(event.data);
           } else {
-            const tracker = SE.onsetTracker({ sampleRate: ctx.sampleRate, minEdge: 0.0012 });
+            const tracker = PE.fluxTracker({ sampleRate: ctx.sampleRate });
             const ring = PE.sampleRing(32768);
+            const waiting = [];   // notes found, until the sound after them has come in
             let frame = null;
             ear.node = ctx.createScriptProcessor(1024, 1, 1);
             ear.node.onaudioprocess = (event) => {
@@ -13193,8 +13200,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const start = Math.round((ctx.currentTime - data.length / ctx.sampleRate) * ctx.sampleRate);
               frame = frame === null ? start : frame;
               ring.push(data, frame);
-              for (const s of tracker.push(data, frame / ctx.sampleRate)) deliver({ ...s, ...PE.noteWindows(ring, s.time, ctx.sampleRate) });
+              for (const s of tracker.push(data, frame / ctx.sampleRate)) waiting.push(s);
               frame += data.length;
+              while (waiting.length && ring.end >= (waiting[0].time + 0.09) * ctx.sampleRate) { const s = waiting.shift(); deliver({ ...s, ...PE.noteWindows(ring, s.time, ctx.sampleRate) }); }
             };
           }
           source.connect(ear.node);
@@ -13220,19 +13228,21 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const delay = (prDelay()?.ms || 0) / 1000;
           const tuning = pr.ex?.tuning || prTuning();
           const shift = prSoundShift();
-          const near = Math.max(0.12, state.step * 0.6);
+          const half = state.step / 2;
           state.ear.onStroke = (stroke) => {
             if (pr.pick !== state || !player?.playing) return;
             const time = prSongTimeAt(stroke.perf) - delay;
-            // the count-in: the app's own click, as the microphone hears it (so it isn't taken for a note)
+            // the count-in: the app's own click, as the microphone hears it
             if (time < state.countIn - 0.1) { if (state.clicks.some((c) => Math.abs(c - time) < 0.05)) state.clickLevel = Math.max(state.clickLevel, stroke.peak); return; }
-            if (state.clickLevel && stroke.peak < state.clickLevel * 1.5 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
-            // the note it's nearest: none near is the app's own round (Hear it, then you), or a knock
+            // the note it's nearest, within half a note: none is the app's own round (Hear it, then you)
             let due = null;
-            for (const n of state.expected) if (Math.abs(n.time - time) <= near && (!due || Math.abs(n.time - time) < Math.abs(due.time - time))) due = n;
+            for (const n of state.expected) if (Math.abs(n.time - time) < half && (!due || Math.abs(n.time - time) < Math.abs(due.time - time))) due = n;
             if (!due) return;
             const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift });
-            state.heard.push({ time, peak: stroke.peak, decay: stroke.decay, forIndex: due.index, pick: which.verdict, heardString: which.string });
+            // 5.22.1: the click, as loud as in the count-in and with no note in it, isn't you (a soft note
+            // on the click is kept: its own pitch stands out)
+            if (state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
+            state.heard.push({ time, peak: stroke.peak, flux: stroke.flux, forIndex: due.index, pick: which.verdict, heardString: which.string });
           };
           state.timer = setInterval(() => prPickGrade(state), 250);
         }
@@ -13240,15 +13250,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (!player?.playing && !done) return;
           if (player?.playing) state.lastTime = prSongTimeAt(performance.now());
           // at the end: the notes due up to where it stopped (Stop part way through doesn't count the rest as missed)
-          const now = done ? (pr.userStopped ? (state.lastTime ?? -Infinity) + 0.1 : Infinity) : state.lastTime - 0.15;
-          const due = state.expected.filter((n) => n.time < now);
-          const result = SE.gradeRhythm({ expected: due, heard: state.heard.filter((h) => h.time < now + 0.1), window: Math.min(0.1, state.step * 0.4) });
-          for (const n of result.strokes) {
-            if (!n.heard) continue;
-            n.pick = n.heard.forIndex === n.index ? n.heard.pick : 'unsure';
-            n.heardString = n.heard.heardString;
-          }
-          state.graded = result.strokes;
+          const now = done ? (pr.userStopped ? (state.lastTime ?? -Infinity) : Infinity) : state.lastTime;
+          // 5.22.1: by order and spacing: each note takes the strongest sound within half a note of it
+          const result = PE.gradePicking({ expected: state.expected, heard: state.heard, now, step: state.step });
+          state.graded = result.notes;
           state.result = result;
           // a bar is done when the next one has begun: clean bars in a row move the tempo
           const band = (Number($p('prBand').value) || 60) / 1000;
@@ -13256,9 +13261,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const bars = [...new Set(state.expected.map((n) => n.bar))];
           for (const b of bars) {
             if (state.barsDone.has(b)) continue;
-            const asked = state.expected.filter((n) => n.bar === b);
-            if (!state.expected.some((n) => n.bar > b && n.time < now) && !(done && asked.every((n) => n.time < now))) break;
-            if (asked.some((n) => n.time >= now)) break;
+            if (!result.bars[b]?.done) break;   // its last note isn't half a note behind yet
             state.barsDone.add(b);
             const row = PE.barsInRow(state.row, PE.cleanBar(state.graded.filter((n) => n.bar === b), band), need || 5);
             state.row = row.count;
@@ -13304,25 +13307,29 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const g = graded.find((n) => n.index === a.index);
               const cls = !g ? 'pending' : g.result !== 'hit' ? g.result : g.pick === 'wrong' ? 'wrongstring' : 'hit';
               const tips = [];
-              if (g?.result === 'hit') tips.push(Math.abs(g.error) < 0.025 ? 'on time' : `${Math.round(Math.abs(g.error) * 1000)} ms ${g.error < 0 ? 'early' : 'late'}`);
+              const even = g?.even ?? g?.error;   // 5.22.1: against the bar's own beat
+              if (g?.result === 'hit') tips.push(Math.abs(even) < 0.025 ? 'even' : `${Math.round(Math.abs(even) * 1000)} ms ${even < 0 ? 'early' : 'late'}`);
               if (g?.pick === 'wrong') tips.push(`heard the ${name(g.heardString)} string`);
               if (g?.result === 'missed') tips.push('missed');
-              if (g?.result === 'unheard') tips.push('couldn’t hear it');
               return `<i class="${cls}" title="${escapeHtmlText(`${name(a.string)} string${a.fret ? `, fret ${a.fret}` : ''}`)}${tips.length ? `: ${escapeHtmlText(tips.join(', '))}` : ''}">${escapeHtmlText(g?.pick === 'wrong' ? name(g.heardString) : name(a.string))}</i>`;
             });
             return `<div class="pr-rhythm-bar pr-pick-bar">${cells.join('')}</div>`;
           });
           const all = [...state.past, ...graded];
-          const title = done ? PE.pickSummary(graded, { names }) : (state.result?.quiet ? 'It’s quiet here: move nearer the microphone' : 'Hearing your picking');
-          let html = `<span class="pr-heard-title">${escapeHtmlText(title)}</span>${rows.join('')}`;
           const band = (Number($p('prBand').value) || 60) / 1000;
+          const title = done ? PE.pickSummary(graded, { names, band }) : `Hearing your picking: ${state.result?.onNotes || 0} of ${graded.length} notes`;
+          let html = `<span class="pr-heard-title">${escapeHtmlText(title)}</span>${rows.join('')}`;
           const place = (e) => 50 + Math.max(-1, Math.min(1, e / 0.25)) * 46;
           const hits = graded.filter((n) => n.result === 'hit');
-          const clean = (n) => Math.abs(n.error) <= band && n.pick !== 'wrong';
-          html += `<div class="pr-lane" role="img" aria-label="Your last notes: left of the middle is early, right is late"><span class="pr-lane-band" style="left:${place(-band)}%;right:${100 - place(band)}%"></span><span class="pr-lane-mid"></span>${hits.slice(-8).map((n, i, arr) => `<i class="${clean(n) ? 'clean' : 'miss'}${i === arr.length - 1 ? ' last' : ''}" style="left:${place(n.error)}%"></i>`).join('')}<b class="early">early</b><b class="late">late</b></div>`;
+          const even = (n) => n.even ?? n.error;
+          const clean = (n) => Math.abs(even(n)) <= band && n.pick !== 'wrong';
+          // 5.22.1: how even, against the bar's own beat (the click's place is only a hint)
+          html += `<div class="pr-lane" role="img" aria-label="Your last notes against your own beat: left of the middle is early, right is late"><span class="pr-lane-band" style="left:${place(-band)}%;right:${100 - place(band)}%"></span><span class="pr-lane-mid"></span>${hits.slice(-8).map((n, i, arr) => `<i class="${clean(n) ? 'clean' : 'miss'}${i === arr.length - 1 ? ' last' : ''}" style="left:${place(even(n))}%"></i>`).join('')}<b class="early">early</b><b class="late">late</b></div>`;
+          const heardLine = done && state.result ? PE.soundsLine(state.result) : null;   // 5.22.1: missed: nothing heard there, or only something faint
+          if (heardLine) html += `<p class="pr-lane-last">${escapeHtmlText(heardLine)}</p>`;
           const need = Number($p('prInRow').value) || 5;
           html += `<p class="pr-inrow" aria-label="${state.row} of ${need} clean bars in a row">Clean bars in a row: <span>${'●'.repeat(state.row)}${'○'.repeat(Math.max(0, need - state.row))}</span> at ${prTempo()} bpm</p>`;
-          const tip = state.note || PE.pickAdvice(all, { names });
+          const tip = state.note || PE.pickAdvice(all.slice(-64), { names });
           if (tip) html += `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>`;
           box.innerHTML = html;
           if (done) state.past = all.slice(-200);
