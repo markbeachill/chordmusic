@@ -5550,6 +5550,8 @@
 
 
 
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -11635,6 +11637,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           });
           $p('prDelayRedo').addEventListener('click', () => { if (player?.playing) prStop(); prDelayShow(true); });
           $p('prBeatHeard').addEventListener('click', (event) => { if (!event.target.closest?.('[data-delay-check]')) return; if (player?.playing) prStop(); prDelayShow(true); });
+          $p('prRhythm').addEventListener('click', (event) => { const b = event.target.closest?.('[data-copy-report]'); if (b) prCopyPickReport(b); });   // 5.22.2
           $p('prBack').addEventListener('click', () => { if (pr.routine) prRoutineEnd(); else prShowHome(); });
           $p('practiceClose').addEventListener('click', closePractice);
           $p('prHelpButton').addEventListener('click', () => prHelp());
@@ -13211,7 +13214,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         async function prPickListen() {
           const keep = pr.pick;
-          const state = { expected: pr.pickExpected || [], clicks: pr.pickClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, step: pr.schedule.step || 0.5, ear: keep?.ear || null, timer: null, row: 0, moves: keep ? keep.moves : 0, note: keep ? keep.note : '', barsDone: new Set() };
+          const state = { expected: pr.pickExpected || [], clicks: pr.pickClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, step: pr.schedule.step || 0.5, ear: keep?.ear || null, timer: null, row: 0, moves: keep ? keep.moves : 0, note: keep ? keep.note : '', barsDone: new Set(), tempo: pr.schedule.tempo || prTempo(), segments: keep ? [...keep.segments, { tempo: keep.tempo, notes: keep.graded || [], result: keep.result }].filter((g) => g.notes.length) : [] };   // 5.22.2: segments: earlier tempos, for the report
           if (keep) { clearInterval(keep.timer); keep.ear = null; }
           pr.pick = state;
           prDrawPick(state);
@@ -13242,7 +13245,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             // 5.22.1: the click, as loud as in the count-in and with no note in it, isn't you (a soft note
             // on the click is kept: its own pitch stands out)
             if (state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
-            state.heard.push({ time, peak: stroke.peak, flux: stroke.flux, forIndex: due.index, pick: which.verdict, heardString: which.string });
+            state.heard.push({ time, peak: stroke.peak, flux: stroke.flux, forIndex: due.index, pick: which.verdict, heardString: which.string, scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
           };
           state.timer = setInterval(() => prPickGrade(state), 250);
         }
@@ -13268,6 +13271,34 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (row.done && !done) prPickInRow(state, need);
           }
           prDrawPick(state, { done });
+        }
+        /** 5.22.2: the run as plain text (src/pick-ear.js pickReport) */
+        function prPickReport(state) {
+          const inst = window.ukemusic.instrument(prInstrument());
+          const delay = prDelay();
+          const kind = $p('prNotesKind').value;
+          const sound = $p('prSound');
+          const head = {
+            exercise: pr.exDef?.title || 'Picking',
+            instrument: inst.label || inst.name || prInstrument(),
+            tuning: (pr.ex?.names || []).join(' '),
+            tempo: state.tempo,
+            perBeat: Number($p('prPerBeat').value),
+            chords: kind === 'picking' ? $p('prPickChords').value : '',
+            delayMs: delay ? delay.ms : null,
+            delayDate: delay?.date || '',
+            sound: sound.options[sound.selectedIndex]?.text || sound.value,
+            notesToo: $p('prNotesToo').checked,
+            bandMs: Number($p('prBand').value) || 60,
+            when: new Date().toLocaleString()
+          };
+          return PE.pickReport({ head, segments: [...state.segments, { tempo: state.tempo, notes: state.graded || [], result: state.result }].filter((g) => g.notes.length), names: pr.ex?.names || null });
+        }
+        async function prCopyPickReport(button) {
+          const text = pr.pickReportText;
+          if (!text) return;
+          try { await navigator.clipboard.writeText(text); button.textContent = 'Copied: paste it anywhere, or into an AI chat'; }
+          catch (_e) { button.textContent = 'Couldn’t copy here'; }
         }
         /** Clean bars in a row: recorded as a clean round, and the tempo up and partly back (60, 64, 62, 66…) */
         function prPickInRow(state, need) {
@@ -13331,6 +13362,11 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           html += `<p class="pr-inrow" aria-label="${state.row} of ${need} clean bars in a row">Clean bars in a row: <span>${'●'.repeat(state.row)}${'○'.repeat(Math.max(0, need - state.row))}</span> at ${prTempo()} bpm</p>`;
           const tip = state.note || PE.pickAdvice(all.slice(-64), { names });
           if (tip) html += `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>`;
+          // 5.22.2: the whole run as text, to keep or to paste into an AI chat
+          if (done && graded.length) {
+            pr.pickReportText = prPickReport(state);
+            html += `<p class="pr-lane-tip"><button type="button" class="link-button" data-copy-report>Copy a detailed report</button></p>`;
+          }
           box.innerHTML = html;
           if (done) state.past = all.slice(-200);
         }

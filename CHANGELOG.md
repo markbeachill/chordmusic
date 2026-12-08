@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.22.2 · Minor updates: a report of your picking to copy
+*8 Dec 2026*
+
+- After a picking exercise with **🎤 Use the microphone**, **Copy a detailed report** copies the whole run as text. It includes the exercise, instrument, tempo, this device's timing check, the result, and every bar note by note: heard, on the wrong string (and which one it heard), or missed (nothing heard there, or only something faint), with how far each note was from your own beat. For a wrong string, it also shows how strongly each string sounded. Keep it, or paste it into an AI chat to ask what went wrong.
+- The string check no longer mistakes a string an octave below, ringing in sympathy, for the one you picked. On a baritone's C, Am and Em shapes, the D string fretted at 2 is an octave below the E string.
+
 ## v5.22.1 · Minor updates: picking is heard better, and judged on even notes
 *8 Dec 2026*
 
