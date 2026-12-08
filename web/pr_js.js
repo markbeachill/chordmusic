@@ -106,6 +106,17 @@
           }
           return pr.progress;
         }
+        // 5.21: the web player's Back up everything keeps practice in the same file as the songs,
+        // setlists and settings, and puts it back from there
+        window.ukemusicPracticeData = {
+          data: () => JSON.parse(JSON.stringify(pr.progress || prLoadProgress())),
+          restore: (data) => {
+            pr.progress = PP.normalise(data);
+            const ok = prSaveProgress();
+            try { if (pr.view === 'home' && typeof prRenderHome === 'function') prRenderHome(); } catch (_e) { /* drawn when next opened */ }
+            return ok;
+          }
+        };
         function prSaveProgress() {
           try {
             const saved = PP.write(songsFolder(), pr.progress);
@@ -1298,6 +1309,7 @@
           $p('prEarNew').addEventListener('click', () => { pr.earRepeat = false; pr.earCache = null; prStart(); });
           $p('prScoreSave').addEventListener('click', prSaveEnteredScore);
           $p('prExport').addEventListener('click', () => {
+            if (window.ukemusicFullBackup) { window.ukemusicFullBackup(); return; }   // 5.21: the web: one file for everything
             const data = JSON.stringify({ format: 'ukemusic-practice', data: pr.progress }, null, 2);
             const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
             a.href = url; a.download = 'chordmusic-practice.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
@@ -1307,8 +1319,10 @@
             const file = event.target.files[0]; if (!file) return;
             try {
               const backup = JSON.parse(await file.text());
-              if (backup.format !== 'ukemusic-practice') throw new Error('Choose a ChordMusic or ukemusic practice backup.');
-              const restored = PP.normalise(backup.data);
+              // 5.21: a full backup from the web player (Back up everything) holds practice too
+              const full = backup && backup.format === 'ukemusic-web-songs' && backup.practice;
+              if (backup.format !== 'ukemusic-practice' && !full) throw new Error('Choose a ChordMusic or ukemusic practice backup, or a Back up everything file.');
+              const restored = PP.normalise(full ? backup.practice : backup.data);
               const question = 'Replace practice progress, recent exercises and routines on this device with this backup?\n\nSongs are kept.';
               if (!(await window.ukemusicAskConfirm(question, { ok: 'Replace', danger: true }))) return; // the app's own question (4.87)
               pr.progress = restored;
@@ -1318,7 +1332,8 @@
             } catch (error) { $p('prStorageStatus').textContent = 'Could not restore: ' + error.message; }
             finally { event.target.value = ''; }
           });
-          $p('prStorageNote').textContent = location.protocol === 'file:' ? 'Progress and routines are saved in practice.json in your songs folder. Export a backup to move your personal practice history.' : 'Progress, recent exercises and routines are saved in this browser on this device. They are separate from songs and Dropbox sync. Export a practice backup before clearing browser data or changing devices.';
+          $p('prStorageNote').textContent = location.protocol === 'file:' ? 'Progress and routines are saved in practice.json in your songs folder. Export a backup to move your personal practice history.' : (window.ukemusicFullBackup ? 'Progress, recent exercises and routines are saved in this browser on this device. Back up everything keeps them in one file with your songs, setlists and settings: do it before clearing browser data or changing devices. Restore takes just the practice from that file.' : 'Progress, recent exercises and routines are saved in this browser on this device. They are separate from songs and Dropbox sync. Export a practice backup before clearing browser data or changing devices.');
+          if (window.ukemusicFullBackup) $p('prExport').textContent = 'Back up everything';
           pr.defaults = prCaptureSettings();
           $p('prShowMe').addEventListener('click', () => prStart({ demo: true }));
           $p('prProgression').addEventListener('change', prApplyProgression);

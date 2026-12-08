@@ -389,14 +389,14 @@ const PHONE_PAGE = {
 <section><div class="wrap">
   <h2>4. Keep them safe</h2>
   <div class="grid two">
-    <div class="card"><h3>Back up all songs</h3><p>Every song in one file. On an iPad or phone the share sheet opens: choose <strong>Save to Files</strong> (iCloud Drive is a good place), Google Drive, or Mail. Do it now and then, and after writing something you'd hate to lose.</p><p>To bring songs back, choose the backup with <strong>Add songs from files…</strong></p></div>
+    <div class="card"><h3>Back up everything</h3><p>Your songs, setlists, practice and settings in one file. On an iPad or phone the share sheet opens: choose <strong>Save to Files</strong> (iCloud Drive is a good place), Google Drive, or Mail. Do it now and then, and after writing something you'd hate to lose.</p><p>To bring them back, choose the backup with <strong>Add songs from files…</strong> A deleted song waits in <strong>Recently deleted</strong>, below the song list, for 30 days.</p></div>
     <div class="card"><h3>Where they're kept</h3><p>On the device, in the browser's own storage. They don't go anywhere else by themselves (unless you <a href="#dropbox">keep them in Dropbox</a>).</p><p><strong>Deleting the Home Screen icon, or clearing the browser's website data, deletes them</strong>, so keep a backup.</p></div>
   </div>
 </div></section>
 <section><div class="wrap">
   <h2>5. Back to your computer</h2>
   <ol class="steps">
-    <li><span>In the web player, press <strong>Back up all songs</strong> and save the file where the computer can reach it.</span></li>
+    <li><span>In the web player, press <strong>Back up everything</strong> and save the file where the computer can reach it.</span></li>
     <li><span>In the desktop app's library, press <strong>Phone and tablet… → Bring in songs from the web player…</strong> and choose that file.</span></li>
     <li><span>Tick the songs to bring in: the ones you wrote or changed on the tablet. Changed songs keep their earlier version in the song's history, and a song you've changed on the computer since is left alone.</span></li>
   </ol>

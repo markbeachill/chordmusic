@@ -2,6 +2,17 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.21.0 · Back up everything in one file on phones and the website
+*8 Dec 2026*
+
+- **More → Back up everything** (it was Back up all songs) now saves your songs, setlists, My Practice and settings in one file. The desktop app still takes the songs from it, as before.
+- **More → Add songs from files** brings it all back. You see what's in the file first, and choose whether to bring back the setlists, practice and settings too. Practice history is added to what's on the device, not swapped for it.
+- Below the button it says when you last backed up. If you've changed songs and it's been a month, a reminder shows above your songs, with **Back up now** and **Not now**.
+- My Practice's **Keep your practice safe** makes the same file, so there's one backup, not two. Its restore takes just the practice from it.
+- **Back up this song (.zip):** in **⤓ Download**, or **…** beside a song: just that song, with its details, notes and practice plan. Add songs from files brings it back.
+- **…** beside each of your songs now has **Remove from this device…** (or **Archive in shared Dropbox…**), as well as Back up this song.
+- When a backup removes songs that aren't in it, they go to **Recently deleted** for 30 days instead of being lost.
+
 ## v5.20.0 · Deleted songs are easy to get back
 *8 Dec 2026*
 

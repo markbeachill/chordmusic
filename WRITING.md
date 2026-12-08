@@ -538,7 +538,7 @@ The **Learn** tab is for getting a song into your head and your fingers, so you 
 The web player (ChordMusic in the browser) keeps its own songs on the device, and you can write and change them there: **New song**, or **Edit** on a song. The buttons over the editor type the brackets a touch keyboard hides: `[ ]` for a chord, `[[ ]]` for a heading, `{ }` for a strum, `|` for a bar line, and ♪ for a tune line. Changes are saved as you type.
 
 - **Add songs from files…** brings in song files, ChordPro files, chord sheets, a zipped songs folder, or a backup.
-- **Back up all songs** saves every song in one file. Keep it somewhere safe.
+- **Back up everything** saves your songs, setlists, practice and settings in one file. Keep it somewhere safe.
 - **Setlists** (in the songs list) and **+ Setlist** (on a song) put songs in order for a gig; **Music stand** reads them a page at a time, a tap to turn (see "On a tablet on a music stand").
 - In the desktop app, **Phone and tablet…** (in the library) sends your songs to the web player, and brings back the ones you wrote or changed there.
 
