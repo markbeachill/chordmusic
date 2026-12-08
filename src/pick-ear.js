@@ -194,7 +194,9 @@ function expectedNotes(notes, schedule, { heard = () => true } = {}) {
   const out = [];
   notes.forEach((note, i) => {
     if (!heard(note, i)) return;
-    out.push({ time: countIn + i * step, index: i, string: note.string, fret: note.fret, shape: note.shape || null, chord: note.chord || null, round: note.round, bar: Math.floor(i / perBar), slot: i % perBar, slots: perBar, stroke: 'N', accent: false });
+    // 5.26.0: the strings a bar before and a bar after, to tell a slip from losing your place
+    const before = notes[i - perBar], after = notes[i + perBar];
+    out.push({ time: countIn + i * step, index: i, string: note.string, fret: note.fret, shape: note.shape || null, chord: note.chord || null, round: note.round, bar: Math.floor(i / perBar), slot: i % perBar, slots: perBar, stroke: 'N', accent: false, barBefore: before ? before.string : null, barAfter: after ? after.string : null });
   });
   return out;
 }
@@ -334,13 +336,28 @@ function gradePicking({ expected, heard, now = Infinity, step = 0.5 }) {
   });
   const bars = {};
   for (const n of out) {
-    const b = (bars[n.bar] = bars[n.bar] || { asked: expected.filter((e) => e.bar === n.bar).length, hits: 0, missed: 0, wrong: 0, offset: null, spread: null, done: false, list: [] });
+    const b = (bars[n.bar] = bars[n.bar] || { asked: expected.filter((e) => e.bar === n.bar).length, hits: 0, missed: 0, wrong: 0, offset: null, spread: null, done: false, list: [], extras: 0, place: null });
     b.list.push(n);
     if (n.result === 'hit') b.hits += 1; else b.missed += 1;
     if (n.pick === 'wrong') b.wrong += 1;
   }
+  // 5.26.0: sounds that weren't a note (a knock, a string touched, a click left over), by the bar they fell in
+  heard.forEach((h, j) => {
+    if (used.has(j) || h.time > now) return;
+    let near = null;
+    for (const n of due) if (!near || Math.abs(n.time - h.time) < Math.abs(near.time - h.time)) near = n;
+    if (near && bars[near.bar]) bars[near.bar].extras += 1;
+  });
   for (const b of Object.values(bars)) {
     b.done = b.list.length === b.asked;
+    // 5.26.0: lost your place: most of the bar's notes on the string a bar before (or after), not a slip
+    const wrongs = b.list.filter((n) => n.pick === 'wrong');
+    const need = Math.max(3, Math.ceil(b.list.length * 0.6));
+    const behind = wrongs.filter((n) => n.barBefore !== null && n.barBefore !== undefined && n.barBefore !== n.string && n.heardString === n.barBefore).length;
+    const ahead = wrongs.filter((n) => n.barAfter !== null && n.barAfter !== undefined && n.barAfter !== n.string && n.heardString === n.barAfter).length;
+    if (behind >= need) b.place = 'behind';
+    else if (ahead >= need) b.place = 'ahead';
+    if (b.place) for (const n of b.list) if (n.pick === 'wrong') n.lost = b.place;
     const hits = b.list.filter((n) => n.result === 'hit');
     if (hits.length) {
       b.offset = hits.reduce((a, n) => a + n.error, 0) / hits.length;
@@ -376,8 +393,10 @@ function pickAdvice(graded, { names = null } = {}) {
   const done = graded.filter((n) => n.result);
   if (done.length < 8) return null;
   if (!done.some((n) => n.result === 'hit')) return 'It hasn’t heard a note yet: put the microphone near the instrument, and pick a little firmer.';
+  // 5.26.0: lost your place (often just after the app's round): the count shows the string for each note
+  if (done.filter((n) => n.lost).length >= 6) return 'You lost your place for a bar or more, playing the string from the bar before or after. Watch the lit count: the string to pick is under each number.';
   // the wrong string, most often
-  const wrong = done.filter((n) => n.pick === 'wrong');
+  const wrong = done.filter((n) => n.pick === 'wrong' && !n.lost);
   if (wrong.length >= 2 && wrong.length / done.length >= 0.15) {
     const pairs = {};
     for (const n of wrong) { const k = `${n.heardString}>${n.string}`; pairs[k] = (pairs[k] || 0) + 1; }
@@ -416,7 +435,11 @@ function pickSummary(graded, { names = null, band = 0.06 } = {}) {
   if (!done.length) return 'No notes heard: is the microphone near the instrument?';
   const hits = done.filter((n) => n.result === 'hit');
   const parts = [`Heard ${hits.length} of ${done.length} note${done.length === 1 ? '' : 's'}`];
-  const wrong = done.filter((n) => n.pick === 'wrong');
+  // 5.26.0: whole bars a bar out are one thing (you lost your place), not a string of wrong notes
+  const lostBars = new Set(done.filter((n) => n.lost).map((n) => `${n.lost}:${n.round}:${n.bar}`));
+  const behindBars = [...lostBars].filter((k) => k.startsWith('behind')).length;
+  const aheadBars = lostBars.size - behindBars;
+  const wrong = done.filter((n) => n.pick === 'wrong' && !n.lost);
   if (wrong.length) {
     const pairs = {};
     for (const n of wrong) { const k = `${n.heardString}>${n.string}`; pairs[k] = (pairs[k] || 0) + 1; }
@@ -424,6 +447,8 @@ function pickSummary(graded, { names = null, band = 0.06 } = {}) {
     const [got, due] = key.split('>').map(Number);
     parts.push(`${wrong.length} on the wrong string${wrong.length > 1 && count > 1 ? ` (mostly ${stringName(names, got)} for ${stringName(names, due)})` : ` (${stringName(names, got)} for ${stringName(names, due)})`}`);
   }
+  if (behindBars) parts.push(`${behindBars} bar${behindBars > 1 ? 's' : ''} a bar behind (lost your place)`);
+  if (aheadBars) parts.push(`${aheadBars} bar${aheadBars > 1 ? 's' : ''} a bar ahead (lost your place)`);
   const missed = done.filter((n) => n.result === 'missed').length;
   if (missed) parts.push(`${missed} missed`);
   if (hits.length >= 4) {
@@ -456,7 +481,7 @@ function pickReport({ head = {}, segments = [], names = null }) {
   const ms = (x) => `${x >= 0 ? '+' : '−'}${Math.round(Math.abs(x) * 1000)}`;
   const all = segments.flatMap((g) => g.notes);
   const lines = [
-    'ChordMusic: picking heard by the microphone',
+    `ChordMusic${head.version ? ` ${head.version}` : ''}: picking heard by the microphone`,
     `${head.exercise || 'Picking'} · ${head.instrument || ''}${head.tuning ? ` (${head.tuning})` : ''}`.trim(),
     `When: ${head.when || ''}`,
     `Tempo: ${segments.map((g) => g.tempo).filter((t, i, a) => a.indexOf(t) === i).join(' → ') || head.tempo} bpm, ${head.perBeat === 2 ? 'two notes a beat' : 'one note a beat'}${head.chords ? ` · chords ${head.chords}` : ''}`,
@@ -464,6 +489,7 @@ function pickReport({ head = {}, segments = [], names = null }) {
     ...(head.runDelayMs !== undefined && head.runDelayMs !== null ? [`Delay heard from the count-in clicks, used for this run: ${head.runDelayMs} ms${head.clickLearned ? ` · the click's own sound learned from ${head.clickLearned} clicks and taken out` : ''}`] : []),
     ...(head.clickLevel ? [`Click in your rounds: ${head.clickLevel}`] : []),
     `Sound: ${head.sound || ''}${head.notesToo ? ', with the notes played too' : ''} · on time is within ${head.bandMs || 60} ms`,
+    ...(head.diag && head.diag.length ? ['', 'Diagnostics:', ...head.diag.map((d) => `  ${d}`)] : []),
     '',
     `Result: ${pickSummary(all, { names, band: (head.bandMs || 60) / 1000 })}`
   ];
@@ -488,6 +514,8 @@ function pickReport({ head = {}, segments = [], names = null }) {
       });
       const parts = [`${info ? info.hits : list.filter((n) => n.result === 'hit').length}/${list.length}`];
       if (info?.offset !== null && info?.offset !== undefined) parts.push(`${ms(info.offset)} ms against the click`, `spread ${Math.round(info.spread * 1000)} ms`);
+      if (info?.place) parts.push(`a bar ${info.place} (lost place)`);
+      if (info?.extras) parts.push(`${info.extras} extra sound${info.extras > 1 ? 's' : ''}`);
       lines.push(`Bar ${b + 1}${chord ? ` (${chord})` : ''}: ${parts.join(' · ')}: ${cells.join(' ')}`);
     }
     if (k < segments.length - 1) lines.push('');
@@ -523,10 +551,22 @@ function chordCue(notes, index, perBar, perBeat = 2) {
   return { chord: note.chord, next, soon: Boolean(next) && index >= 0 && index % perBar >= perBar - perBeat };
 }
 
+/** 5.26.0: as you play: the share of notes due so far that were heard on the right string, and a score
+ * out of 10 for the notes that were right and even too (within `band` of the bar's own beat) */
+function liveScore(graded, { band = 0.06 } = {}) {
+  const done = (graded || []).filter((n) => n.result);
+  if (!done.length) return null;
+  const right = done.filter((n) => n.result === 'hit' && n.pick !== 'wrong');
+  const good = right.filter((n) => Math.abs(n.even ?? n.error ?? 0) <= band);
+  return { notes: done.length, right: Math.round((right.length / done.length) * 100), score: Math.round((good.length / done.length) * 10) };
+}
+
 /** A word after each bar, as you play (gradePicking's bar): what to do next, or that it was even */
 function barPrompt(bar, { band = 0.06 } = {}) {
   if (!bar || !bar.done) return null;
   if (!bar.hits) return { text: 'Nothing heard in that bar: pick a little firmer', tone: 'miss' };
+  if (bar.place === 'behind') return { text: 'A bar behind: that was the string from the bar before. Follow the count', tone: 'miss' };
+  if (bar.place === 'ahead') return { text: 'A bar ahead: that was the next bar’s string. Follow the count', tone: 'miss' };
   const parts = [];
   const off = bar.offset || 0;
   const far = Math.max(0.08, band * 1.5);
@@ -539,4 +579,4 @@ function barPrompt(bar, { band = 0.06 } = {}) {
   return { text: parts.join(' · ').replace(/^./, (c) => c.toUpperCase()), tone: off > far || off < -far || bar.spread > band ? 'timing' : 'miss' };
 }
 
-module.exports = { clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+module.exports = { liveScore, clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

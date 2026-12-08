@@ -970,3 +970,5 @@
 }
 /* 5.25.0: picking with the microphone: the heard area keeps the room a run needs from Open, so Start moves nothing */
 .practice[data-mode="notes"].pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 200px); }
+/* 5.26.0: as you play: right %, a score out of 10 */
+.practice .pr-pc-stats { min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--muted, #475569); text-align: center; font-variant-numeric: tabular-nums; }

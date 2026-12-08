@@ -69,7 +69,7 @@ test('the click setting, the finger in words, the trimmed board, in both apps', 
   const js = read('web/pr_js.js');
   assert.match(js, /PE\.delayFromCountIn\(state\.countErrs\)/);
   assert.match(js, /click: learned \|\| click|click \}\);/);
-  assert.match(js, /if \(onClick && which\.string === null\) return;/);
+  assert.match(js, /if \(onClick && which\.string === null\) \{/);   // 5.26.0: and counts it
   assert.match(js, /const pickTrim = Boolean\(prPickKind\(\)\);/);
   assert.match(js, /finger\.textContent = note && !note\.hidden && note\.rh \? note\.rh : '';/);
   assert.match(read('web/pr_css.css'), /\.practice\.pr-picking \.pr-finger-now \{ display: none !important; \}\n/);
@@ -85,10 +85,7 @@ test('the click setting, the finger in words, the trimmed board, in both apps', 
 
 test('5.25.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.25.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.25.0');
-  assert.equal(lock.packages[''].version, '5.25.0');
+  assert.ok(pkg.version.localeCompare('5.25.0', undefined, { numeric: true }) >= 0);
   assert.match(read('CHANGELOG.md'), /^## v5\.25\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.25\.0 \| 2026-12-08 \|.*test\/v5250\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5250\.test\.js/);

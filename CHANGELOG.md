@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.26.0 · Picking: a live score, and "lost your place"
+*8 Dec 2026*
+
+- As you play, a line under the count shows **Right: 86% · Score: 7/10**. Right is the share of notes on the right string so far. The score counts the notes that were right and even too.
+- When a whole bar is on the string from the bar before (or after), the app says **A bar behind** (or ahead) instead of marking every note a wrong string. The summary says "lost your place", and the tip points you to the count.
+- During the app's own round (**Hear it, then you**), the line says it's the app's round, so the timing chart standing still isn't a puzzle.
+- The copied report adds the app's version and a **Diagnostics** section: when the count-in clicks were heard, how loud the click was against your notes, and how many sounds were heard, used, or taken out as clicks. Each bar also shows any extra sounds.
+
 ## v5.25.0 · Picking: the click isn't a note, and the fingers are named
 *8 Dec 2026*
 

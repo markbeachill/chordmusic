@@ -2966,12 +2966,20 @@
         }
         function prPickSay(state) {
           const say = $p('prPcSay');
-          if (!state || $p('prPickCount').hidden) { say.textContent = ''; say.dataset.tone = ''; return; }
+          const stats = $p('prPcStats');
+          if (!state || $p('prPickCount').hidden) { say.textContent = ''; say.dataset.tone = ''; stats.textContent = ''; return; }
           const band = (Number($p('prBand').value) || 60) / 1000;
+          // 5.26.0: in the app's own round (Hear it, then you) there's nothing to hear: say so, so a still chart isn't a mystery
+          state.listenIdx = state.listenIdx || new Set(state.expected.map((n) => n.index));
+          const at = Number.isFinite(state.lastTime) ? Math.floor((state.lastTime - state.countIn) / state.step) : -1;
+          const appsRound = at >= 0 && at < (pr.ex?.notes?.length || 0) - (pr.from || 0) && !state.listenIdx.has(at);
           const last = Math.max(-1, ...state.barsDone);
           const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
-          say.textContent = words ? words.text : 'Listening…';
-          say.dataset.tone = words ? words.tone : '';
+          say.textContent = appsRound ? 'The app’s round: listen. You play the next one' : words ? words.text : 'Listening…';
+          say.dataset.tone = appsRound ? '' : words ? words.tone : '';
+          // 5.26.0 (Mark): as you go, the share right and a score out of 10 (right and even)
+          const live = PE.liveScore(state.graded, { band });
+          stats.textContent = live ? `Right: ${live.right}% · Score: ${live.score}/10 · ${live.notes} notes` : '';
         }
         function prPickSchedule(schedule, ex) {
           const sound = $p('prSound').value;
@@ -3082,7 +3090,7 @@
             const click = inWindow ? { windows: state.clickWins, sampleRate: stroke.rate } : null;
             const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click });
             // on a click with nothing left once the click's own sound is taken out: the click, not you
-            if (onClick && which.string === null) return;
+            if (onClick && which.string === null) { state.ignoredClicks = (state.ignoredClicks || 0) + 1; return; }
             if (!learned && state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
             const clickFlux = onClick ? [...state.clickFluxes].sort((a, b) => a - b)[Math.floor(state.clickFluxes.length / 2)] || 0 : 0;
             const flux = Math.max((stroke.flux || 0) - clickFlux, (stroke.flux || 0) * 0.25);   // a note on a click counts as the note, not the click
@@ -3114,6 +3122,18 @@
           prDrawPick(state, { done });
           prPickSay(state);
         }
+        /** 5.26.0: what the microphone did, for the report: to tell the app's faults from the player's */
+        function prPickDiag(state) {
+          const mid = (xs) => { const a = xs.filter(Number.isFinite).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+          const r = (x, d = 1) => (x === null ? '–' : x.toFixed(d));
+          const lines = [];
+          lines.push(`Count-in clicks heard at (raw, ms after each played): ${(state.countErrs || []).map((e) => Math.round(e * 1000)).join(', ') || 'none heard'}`);
+          lines.push(`Click strength (flux), middle of the count-in: ${r(mid(state.clickFluxes || []))} · your notes, middle: ${r(mid((state.heard || []).map((h) => h.flux)))}`);
+          const used = (state.graded || []).filter((n) => n.result === 'hit').length;
+          lines.push(`Sounds heard in your rounds: ${(state.heard || []).length} · used as notes: ${used} · clicks taken out and ignored: ${state.ignoredClicks || 0} · on a click, kept as a note: ${(state.heard || []).filter((h) => h.onClick).length}`);
+          lines.push(`Listening: ${state.ear?.node ? 'AudioWorklet' : 'ScriptProcessor'} · sample rate ${state.ear?.ctx?.sampleRate || '?'} Hz · notes ${Math.round(state.step * 1000)} ms apart`);
+          return lines;
+        }
         /** 5.22.2: the run as plain text (src/pick-ear.js pickReport) */
         function prPickReport(state) {
           const inst = window.ukemusic.instrument(prInstrument());
@@ -3129,6 +3149,8 @@
             chords: kind === 'picking' ? $p('prPickChords').value : '',
             delayMs: delay ? delay.ms : null,
             runDelayMs: Number.isFinite(state.runDelay) ? Math.round(state.runDelay * 1000) : null,
+            version: window.ukemusic.appVersion || '',
+            diag: prPickDiag(state),
             clickLearned: state.clickWins?.length || 0,
             clickLevel: $p('prPickClick').options[$p('prPickClick').selectedIndex]?.text || '',
             delayDate: delay?.date || '',
