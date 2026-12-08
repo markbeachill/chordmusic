@@ -62,24 +62,26 @@ test('liveScore: right % and a score out of 10', () => {
     { result: 'hit', pick: 'right', even: 0.01 }, { result: 'hit', pick: 'right', even: 0.09 },
     { result: 'hit', pick: 'wrong', even: 0 }, { result: 'missed' }, { result: 'hit', pick: 'right', even: -0.02 }
   ];
-  assert.deepEqual(PE.liveScore(graded, { band: 0.06 }), { notes: 5, right: 60, score: 4 });
+  const live = PE.liveScore(graded, { band: 0.06 });
+  assert.deepEqual({ notes: live.notes, right: live.right, score: live.score }, { notes: 5, right: 60, score: 4 });   // 5.27.0 adds even and good
 });
 
 test('the live line, the app\'s round and the diagnostics, in both apps', () => {
   for (const f of ['web/pr_markup.html', 'index.html']) assert.match(read(f), /id="prPcStats"/);
   const js = read('web/pr_js.js');
-  assert.match(js, /`Right: \$\{live\.right\}% · Score: \$\{live\.score\}\/10/);
-  assert.match(js, /'The app’s round: listen\. You play the next one'/);
+  assert.match(js, /Score \$\{live\.score\}\/10/);   // 5.27.0 words it 'Right string n% · Even n% → Score n/10'
+  assert.match(js, /My turn: listen/);   // 5.27.0: a banner says whose turn it is
   assert.match(js, /function prPickDiag\(state\)/);
   assert.match(js, /diag: prPickDiag\(state\)/);
 });
 
 test('5.26.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.26.0');
+  const atLeast = (v) => assert.ok(v.localeCompare('5.26.0', undefined, { numeric: true }) >= 0, v);
+  atLeast(pkg.version);
   const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.26.0');
-  assert.equal(lock.packages[''].version, '5.26.0');
+  atLeast(lock.version);
+  atLeast(lock.packages[''].version);
   assert.match(read('CHANGELOG.md'), /^## v5\.26\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.26\.0 \| 2026-12-08 \|.*test\/v5260\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5260\.test\.js/);

@@ -972,3 +972,20 @@
 .practice[data-mode="notes"].pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 200px); }
 /* 5.26.0: as you play: right %, a score out of 10 */
 .practice .pr-pc-stats { min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--muted, #475569); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* 5.27.0: whose turn, unmistakable: the app's round (listen) or yours (play); the score explained */
+.practice .pr-pc-turn { min-height: 34px; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 18px; font-weight: 800; letter-spacing: 0.02em; padding: 3px 10px; }
+.practice .pr-pc-turn:empty { visibility: hidden; }
+.practice .pr-pc-turn[data-turn="app"] { background: #e2e8f0; color: #334155; }
+.practice .pr-pc-turn[data-turn="you"] { background: #16a34a; color: #fff; }
+.practice .pr-pc-turn[data-turn="count"] { background: #fef3c7; color: #92400e; }
+.practice .pr-pick-count.apps-turn .pr-pc-cells span { border-style: dashed; }
+.practice .pr-pick-count.apps-turn .pr-pc-cells span.on { background: #94a3b8; border-color: #94a3b8; }
+.practice .pr-pc-stats { display: flex; flex-direction: column; align-items: center; min-height: 48px; }
+.practice .pr-pc-stats small { font-size: 12px; font-weight: 500; }
+@media (max-width: 600px) { .practice .pr-pc-turn { font-size: 15px; min-height: 28px; } }
+/* 5.27.0: the count keeps one width whatever its lines say (it narrowed with shorter words, so the band jumped) */
+.practice.pr-picking .pr-area-beat { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+.practice.pr-picking .pr-pick-count { width: 560px; max-width: 100%; }
+.practice .pr-pc-turn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .practice .pr-pc-turn { display: block; line-height: 22px; text-align: center; } }

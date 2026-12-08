@@ -2341,6 +2341,7 @@
           prBeatEarStop();
           prRhythmStop();
           prPickStop();   // 5.22
+          { const turn = $p('prPcTurn'); if (turn) { turn.textContent = ''; turn.dataset.turn = ''; } $p('prPickCount')?.classList.remove('apps-turn'); }   // 5.27
           if (!pr.userStopped && !pr.ex?.demo && pr.schedule && pr.schedule.duration >= pr.cleanAfter) {
             pr.cleanReady = true;
             $p('prClean').disabled = false;
@@ -2449,7 +2450,7 @@
                 where = `Phrase ${note.phrase + 1} · ${{ listen: 'listen', you: 'your turn: play it back', answer: 'the answer' }[note.phase]}`;
               } else {
                 where = ex.demo ? 'Demo: watch and listen' : `Round ${note.round + 1}${ex.endless ? '' : ` of ${rounds}`}`;
-                if (!ex.demo && sound === 'demo') where += note.round % 2 === 0 ? ' · listen and play along' : ' · your turn: you play the notes';
+                if (!ex.demo && sound === 'demo') where += note.round % 2 === 0 ? (pr.pick ? ' · my turn: listen (not marked)' : ' · listen and play along') : ' · your turn: you play the notes';   // 5.27.0: with the microphone, the app's round isn't marked
                 if (!ex.demo && sound === 'click') where += ' · you play the notes';
                 if (note.back) where += ' · coming back';
               }
@@ -2941,6 +2942,7 @@
           }
           const local = i >= start ? i - start : -1;
           [...cells.children].forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
+          prDrawTurn(ex, i, { countIn, start, perBar });
           const cue = PE.chordCue(ex.notes, i >= 0 ? i : start, perBar, perBeat);
           $p('prPcNow').textContent = countIn ? `Count-in… ${countIn}` : (cue?.chord || '');
           // 5.25.0: which finger and which string, in words, for the note now (the first while waiting)
@@ -2955,6 +2957,34 @@
             prSayChord(cue.next);
           }
         }
+        /** 5.27.0 (Mark): whose turn it is, in a band over the count: in Hear it, then you, the app's
+         * rounds are only for listening (nothing is heard or marked), so say so, and when yours comes */
+        function prPickAppPlays(n) {
+          if (pr.ex?.demo) return true;   // Show me: the app plays it all
+          const sound = $p('prSound').value;
+          return typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0);
+        }
+        function prDrawTurn(ex, i, { countIn = 0, start = 0, perBar = 8 } = {}) {
+          const turn = $p('prPcTurn');
+          const box = $p('prPickCount');
+          const sound = ex.demo ? 'demo' : $p('prSound').value;
+          const playing = Boolean(player?.playing);
+          const note = i >= 0 ? ex.notes[i] : null;
+          let who = '', text = '';
+          if (!playing) { who = ''; text = ''; }
+          else if (countIn) { who = 'count'; text = `Count-in ${countIn}: ${sound === 'demo' && ex.notes[pr.from || 0] && prPickAppPlays(ex.notes[pr.from || 0]) ? 'my turn first, then yours' : 'get ready'}`; }
+          else if (sound === 'off') { who = 'app'; text = 'Watch only: no sound'; }
+          else if (sound === 'demo' && note) {
+            const mine = prPickAppPlays(note);
+            const next = ex.notes[start + perBar];
+            const soon = next && prPickAppPlays(next) !== mine && i - start >= perBar - Math.max(2, perBar / 4);
+            who = mine ? 'app' : 'you';
+            text = mine ? `🔊 My turn: listen${soon ? ' · yours next' : pr.pick ? ' (not marked)' : ''}` : `🎸 Your turn: play${pr.pick ? ' · I’m listening' : ''}${soon ? ' · my turn next' : ''}`;
+          } else if (note) { who = 'you'; text = `🎸 Your turn: play${pr.pick ? ' · I’m listening' : ''}`; }
+          if (turn.textContent !== text) turn.textContent = text;
+          turn.dataset.turn = who;
+          box.classList.toggle('apps-turn', who === 'app');
+        }
         function prSayChord(name) {
           try {
             if (!('speechSynthesis' in window)) return;
@@ -2967,7 +2997,8 @@
         function prPickSay(state) {
           const say = $p('prPcSay');
           const stats = $p('prPcStats');
-          if (!state || $p('prPickCount').hidden) { say.textContent = ''; say.dataset.tone = ''; stats.textContent = ''; return; }
+          const score = $p('prPcScore'), why = $p('prPcWhy');
+          if (!state || $p('prPickCount').hidden) { say.textContent = ''; say.dataset.tone = ''; score.textContent = ''; why.textContent = ''; return; }
           const band = (Number($p('prBand').value) || 60) / 1000;
           // 5.26.0: in the app's own round (Hear it, then you) there's nothing to hear: say so, so a still chart isn't a mystery
           state.listenIdx = state.listenIdx || new Set(state.expected.map((n) => n.index));
@@ -2975,11 +3006,15 @@
           const appsRound = at >= 0 && at < (pr.ex?.notes?.length || 0) - (pr.from || 0) && !state.listenIdx.has(at);
           const last = Math.max(-1, ...state.barsDone);
           const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
-          say.textContent = appsRound ? 'The app’s round: listen. You play the next one' : words ? words.text : 'Listening…';
+          const lastWords = words ? `Last bar: ${words.text.charAt(0).toLowerCase()}${words.text.slice(1)}` : '';
+          say.textContent = appsRound ? (lastWords || 'Listen to this round. You play the next one') : words ? words.text : 'Listening…';
           say.dataset.tone = appsRound ? '' : words ? words.tone : '';
           // 5.26.0 (Mark): as you go, the share right and a score out of 10 (right and even)
+          // 5.27.0 (Mark: "why 5/10?"): what it's made of, under it
           const live = PE.liveScore(state.graded, { band });
-          stats.textContent = live ? `Right: ${live.right}% · Score: ${live.score}/10 · ${live.notes} notes` : '';
+          score.textContent = live ? `Right string ${live.right}% · Even ${live.even}% → Score ${live.score}/10` : '';
+          why.textContent = live ? `Score = notes on the right string and within ${Math.round(band * 1000)} ms of your steady beat, out of 10 (${live.good} of ${live.notes})` : '';
+          stats.title = why.textContent;
         }
         function prPickSchedule(schedule, ex) {
           const sound = $p('prSound').value;
@@ -3044,7 +3079,7 @@
         }
         async function prPickListen() {
           const keep = pr.pick;
-          const state = { expected: pr.pickExpected || [], clicks: pr.pickClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, step: pr.schedule.step || 0.5, ear: keep?.ear || null, timer: null, row: 0, moves: keep ? keep.moves : 0, note: keep ? keep.note : '', barsDone: new Set(), countErrs: [], clickWins: keep ? keep.clickWins : [], clickFluxes: keep ? keep.clickFluxes : [], runDelay: keep ? keep.runDelay : null, tempo: pr.schedule.tempo || prTempo(), segments: keep ? [...keep.segments, { tempo: keep.tempo, notes: keep.graded || [], result: keep.result }].filter((g) => g.notes.length) : [] };   // 5.22.2: segments: earlier tempos, for the report
+          const state = { expected: pr.pickExpected || [], clicks: pr.pickClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, step: pr.schedule.step || 0.5, ear: keep?.ear || null, timer: null, row: 0, moves: keep ? keep.moves : 0, note: keep ? keep.note : '', barsDone: new Set(), countErrs: [], clickWins: keep ? keep.clickWins : [], clickFluxes: keep ? keep.clickFluxes : [], runDelay: keep ? keep.runDelay : null, tempo: pr.schedule.tempo || prTempo(), segments: keep ? [...keep.segments, { tempo: keep.tempo, notes: keep.graded || [], result: keep.result, heard: keep.heard || [] }].filter((g) => g.notes.length) : [] };   // 5.22.2: segments: earlier tempos, for the report
           if (keep) { clearInterval(keep.timer); keep.ear = null; }
           pr.pick = state;
           prDrawPick(state);
@@ -3062,6 +3097,7 @@
           const tuning = pr.ex?.tuning || prTuning();
           const shift = prSoundShift();
           const half = state.step / 2;
+          const clickLevel = $p('prPickClick').value;
           state.ear.onStroke = (stroke) => {
             if (pr.pick !== state || !player?.playing) return;
             const raw = prSongTimeAt(stroke.perf);
@@ -3069,8 +3105,12 @@
             // is this run's own delay (the timing check is only a fallback), and its sound is learned, to be
             // taken out of the notes that fall on a click
             if (raw - delay < state.countIn - 0.1) {
-              const c = state.clicks.find((t) => t < state.countIn && raw - t > -0.1 && raw - t < 0.6);
+              // 5.27.0: only a sound that is the click (its own pitch, not a string's), heard a likely
+              // delay after it: a string touched in the count-in isn't the click, and mustn't be learned as it
+              const c = state.clicks.find((t) => t < state.countIn && raw - t > -0.08 && raw - t < 0.35);
               if (c === undefined) return;
+              const like = stroke.after ? PE.clickLike({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, midis: PE.stringNotes(tuning, shift) }) : 3;
+              if (like < 2) { state.countOthers = (state.countOthers || 0) + 1; return; }
               state.countErrs.push(raw - c);
               state.clickLevel = Math.max(state.clickLevel, stroke.peak);
               if (stroke.after) { state.clickWins = [...state.clickWins, stroke.after].slice(-4); state.clickFluxes = [...state.clickFluxes, stroke.flux || 0].slice(-4); }
@@ -3091,10 +3131,17 @@
             const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click });
             // on a click with nothing left once the click's own sound is taken out: the click, not you
             if (onClick && which.string === null) { state.ignoredClicks = (state.ignoredClicks || 0) + 1; return; }
+            // 5.27.0: near a click (the microphone hears a click up to ~100 ms either way) and sounding like
+            // one: its own pitch grew far more than any string's note. The click, not you
+            const nearClick = clickLevel !== 'off' && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.1);
+            if (nearClick && stroke.after) {
+              const like = PE.clickLike({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, midis: PE.candidates(due, tuning, shift).filter(Boolean).map((c) => c.midi) });
+              if (like >= 2.5) { state.ignoredClicks = (state.ignoredClicks || 0) + 1; state.clickBySound = (state.clickBySound || 0) + 1; return; }
+            }
             if (!learned && state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
             const clickFlux = onClick ? [...state.clickFluxes].sort((a, b) => a - b)[Math.floor(state.clickFluxes.length / 2)] || 0 : 0;
             const flux = Math.max((stroke.flux || 0) - clickFlux, (stroke.flux || 0) * 0.25);   // a note on a click counts as the note, not the click
-            state.heard.push({ time, peak: stroke.peak, flux, onClick, forIndex: due.index, pick: which.verdict, heardString: which.string, scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
+            state.heard.push({ time, peak: stroke.peak, flux, onClick, forIndex: due.index, pick: which.verdict, heardString: which.string, top: Math.max(0, ...which.scores), scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
           };
           state.timer = setInterval(() => prPickGrade(state), 250);
         }
@@ -3131,6 +3178,7 @@
           lines.push(`Click strength (flux), middle of the count-in: ${r(mid(state.clickFluxes || []))} · your notes, middle: ${r(mid((state.heard || []).map((h) => h.flux)))}`);
           const used = (state.graded || []).filter((n) => n.result === 'hit').length;
           lines.push(`Sounds heard in your rounds: ${(state.heard || []).length} · used as notes: ${used} · clicks taken out and ignored: ${state.ignoredClicks || 0} · on a click, kept as a note: ${(state.heard || []).filter((h) => h.onClick).length}`);
+          lines.push(`Told apart by sound (5.27): clicks recognised by their own pitch: ${state.clickBySound || 0} · count-in sounds that weren't the click (left out): ${state.countOthers || 0}`);
           lines.push(`Listening: ${state.ear?.node ? 'AudioWorklet' : 'ScriptProcessor'} · sample rate ${state.ear?.ctx?.sampleRate || '?'} Hz · notes ${Math.round(state.step * 1000)} ms apart`);
           return lines;
         }
@@ -3159,7 +3207,7 @@
             bandMs: Number($p('prBand').value) || 60,
             when: new Date().toLocaleString()
           };
-          return PE.pickReport({ head, segments: [...state.segments, { tempo: state.tempo, notes: state.graded || [], result: state.result }].filter((g) => g.notes.length), names: pr.ex?.names || null });
+          return PE.pickReport({ head, segments: [...state.segments, { tempo: state.tempo, notes: state.graded || [], result: state.result, heard: state.heard || [] }].filter((g) => g.notes.length), names: pr.ex?.names || null });
         }
         async function prCopyPickReport(button) {
           const text = pr.pickReportText;

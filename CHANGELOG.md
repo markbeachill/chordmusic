@@ -2,6 +2,16 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.27.0 · Picking: whose turn it is, a fairer "even", and the click told by its sound
+*8 Dec 2026*
+
+- A band over the count says whose turn it is: **🔊 My turn: listen** (grey, the count dashed) in the app's own rounds of **Hear it, then you**, and **🎸 Your turn: play · I'm listening** (green) in yours. Near the end of a round it says whose turn is next. Nothing is marked in the app's rounds, which is why the chart stands still then.
+- The score line now shows what it's made of: **Right string 89% · Even 56% → Score 5/10**, with a line under it: of every 10 notes, how many were on the right string and within 60 ms of your own steady beat.
+- Even now means steady at your own pace. A bar played a little fast (or slow), with every note the same distance apart, was marked uneven because it drifted from the click. Now each bar is judged against a steady line through its own notes. How far you drift from the click is shown separately, and the word after the bar says "even, but rushing" (or slowing).
+- The click is told apart by its sound, not only its time. The microphone hears the click up to about 100 ms either side, so some clicks slipped past and were marked as a wrong string (E or B). A sound near a click whose own pitch grew far more than any string's note is now left out. In the count-in, a string touched by mistake is no longer learned as the click.
+- A "wrong string" that hardly sounded (a tenth of a normal note or less) now counts as unsure, not wrong.
+- The report adds the score's parts, each bar's pace, and, for the untidiest bars, every sound the microphone heard there.
+
 ## v5.26.0 · Picking: a live score, and "lost your place"
 *8 Dec 2026*
 
