@@ -2629,6 +2629,27 @@
 /* 5.11: a song's page and its editor never wider than the screen (a long + Add step choice made
    the select, and so the page, wider than a phone) */
 .practice .pr-song-page, .practice .pr-song-edit, .practice .pr-plan-host { min-width: 0; }
+
+/* 5.24.0: picking: when to play. The bar counted out with the note now lit and its string under it,
+   the chord now and the chord coming (lit from the bar's last beat), a word after each bar. Fixed heights: nothing moves. */
+.practice .pr-pick-count { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(100%, 560px); }
+.practice .pr-pc-chords { display: flex; gap: 14px; align-items: baseline; justify-content: center; min-height: 34px; }
+.practice .pr-pc-now { font-size: 26px; font-weight: 800; }
+.practice .pr-pc-next { font-size: 17px; font-weight: 700; color: var(--muted, #64748b); padding: 2px 10px; border-radius: 999px; border: 2px solid transparent; }
+.practice .pr-pc-next.soon { color: var(--pr-cat, #4f46e5); border-color: var(--pr-cat, #4f46e5); }
+.practice .pr-pc-cells { display: flex; gap: 4px; justify-content: center; flex-wrap: nowrap; max-width: 100%; }
+.practice .pr-pc-cells span { display: flex; flex-direction: column; align-items: center; width: 38px; padding: 4px 0; border-radius: 8px; border: 2px solid var(--border, #cbd5e1); line-height: 1.15; }
+.practice .pr-pc-cells span b { font-size: 15px; }
+.practice .pr-pc-cells span:not(.beat) b { font-weight: 500; opacity: 0.7; }
+.practice .pr-pc-cells span i { font-style: normal; font-size: 13px; opacity: 0.75; min-height: 1.15em; }
+.practice .pr-pc-cells span.done { opacity: 0.45; }
+.practice .pr-pc-cells span.on { background: var(--pr-cat, #4f46e5); border-color: var(--pr-cat, #4f46e5); color: #fff; opacity: 1; }
+.practice .pr-pc-cells span.on b, .practice .pr-pc-cells span.on i { opacity: 1; }
+.practice .pr-pc-say { min-height: 1.4em; font-weight: 700; text-align: center; }
+.practice .pr-pc-say[data-tone="good"] { color: #15803d; }
+.practice .pr-pc-say[data-tone="timing"] { color: #b45309; }
+.practice .pr-pc-say[data-tone="miss"] { color: #b91c1c; }
+@media (max-width: 600px) { .practice .pr-pc-cells span { width: 30px; } .practice .pr-pc-cells { gap: 2px; } .practice.pr-picking .pr-finger-now { display: none !important; } }
       /* ── Karaoke view ─────────────────────────────────── */
       .karaoke {
         position: fixed;
@@ -5318,6 +5339,7 @@
             <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
             <label class="pr-check pr-rhythm-extra" hidden><input id="prStrumToo" type="checkbox" /> Play the strum too while it listens (use headphones, or the microphone hears the app)</label>
             <label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" /> Play the notes too while it listens (use headphones, or the microphone hears the app)</label>
+            <label class="pr-check pr-pick-extra" hidden><input id="prSayChord" type="checkbox" /> Say the next chord, a beat before it comes</label>
             <!-- 5.4: with the microphone, clean is heard: the chord due, in time, every string sounding (5.22: picking too: every note, in time, on the right string) -->
             <label class="pr-field pr-beat-extra pr-timing-extra" hidden>Clean in a row to move the tempo
               <select id="prInRow"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="0">Don't move it</option></select>
@@ -5381,6 +5403,12 @@
             <div class="pr-area-beat">
               <div id="prSteps" class="k-steps pr-steps" aria-hidden="true"></div>
               <div id="prBeats" class="pr-beats" aria-hidden="true"></div>
+              <!-- 5.24.0: picking: when to play: the bar's count with the note now lit and the string under it, the chord coming, a word after each bar -->
+              <div id="prPickCount" class="pr-pick-count" hidden>
+                <div class="pr-pc-chords" aria-hidden="true"><span id="prPcNow" class="pr-pc-now"></span><span id="prPcNext" class="pr-pc-next"></span></div>
+                <div id="prPcCells" class="pr-pc-cells" aria-hidden="true"></div>
+                <div id="prPcSay" class="pr-pc-say" aria-live="polite"></div>
+              </div>
             </div>
             <div id="prDelayExercise" class="pr-area-heard">
               <div id="prBeatHeard" class="pr-heard pr-beat-heard" hidden aria-live="polite"></div><!-- 5.3: Changes on the beat: the chord heard at each strum -->
@@ -5412,6 +5440,9 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
 
 
 
@@ -12019,6 +12050,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             pr.lastNote = null;
             pr.tabRound = null;
             if (ex.notes.length) prDrawSpider(ex, -1);
+            if (ex.notes.length) prDrawCount(ex, -1);
             prDrawBeats(4, -1);
             $p('prWhere').textContent = ex.notes.length ? 'Press Start, or Show me to watch and hear one slow round first.' : 'Nothing to play: check the chords.';
             prTips(ex);
@@ -12474,6 +12506,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         async function prStart({ fromBar = 0, fromNote = 0, demo = false, countIn = $p('prCountIn').checked } = {}) {
           if (!player) return;
           if (pr.mode === 'oneminute') return;
+          $p('prPcSay').textContent = '';   // 5.24.0: a fresh run, no word yet
+          pr.saidFor = null;
           // 5.4: Changes on the beat with the microphone: the timing check comes first, once a device
           if (!demo && prNeedsTiming() && $p('prListen').checked && !prDelay() && !pr.delaySkipped) { prDelayShow(true); return; }
           if (pr.mode === 'notes' && $p('prNotesKind').value === 'ear' && !pr.earRepeat) pr.earCache = null;
@@ -12694,6 +12728,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               prDrawBeats(4, Math.floor(t / beat));
               $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) + 1}`;
               prDrawSpider(ex, pr.from - 1);
+              prDrawCount(ex, pr.from - 1, { countIn: Math.floor(t / beat) + 1 });
             } else {
               const local = Math.min(schedule.noteCount - 1, Math.floor((t - schedule.countInDuration) / schedule.step + 1e-6));
               const i = pr.from + local;
@@ -12701,6 +12736,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const sound = ex.demo ? 'notes' : $p('prSound').value;
               const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0));
               prDrawSpider(ex, i, { sounding: audible, handAway: true });
+              prDrawCount(ex, i);
               prDrawBeats(4, Math.floor(((t - schedule.countInDuration) % barLen) / beat));
               const rounds = ex.notes[ex.notes.length - 1].round + 1;
               let where;
@@ -13157,9 +13193,72 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (listenRow) listenRow.hidden = !on;
           for (const row of practiceEl.querySelectorAll('.pr-pick-extra')) row.hidden = !on;
           for (const row of practiceEl.querySelectorAll('.pr-timing-extra')) row.hidden = !on;
+          // 5.24.0: picking counts the bar out, in place of the four beat dots
+          $p('prPickCount').hidden = !on;
+          practiceEl.classList.toggle('pr-picking', on);   // a phone drops the long sentence for it
+          $p('prBeats').hidden = on || !(STAGE[pr.mode] || []).includes('beats');
           pr.cleanHeard = on;   // heard, with the microphone on and this device's delay known (prShowClean)
           if (!on) $p('prClean').hidden = false;
           prShowClean();
+        }
+        // ── 5.24.0: picking: when to play ──
+        // The bar counted out (1 & 2 & 3 & 4 &), the note now lit with its string under it, the chord now
+        // and, from the bar's last beat, the chord coming; with the microphone, a word after each bar.
+        function prPickPerBar() {
+          return (Number($p('prPerBeat').value) || 2) * 4;
+        }
+        function prDrawCount(ex, i, { countIn = 0 } = {}) {
+          if ($p('prPickCount').hidden || !ex?.notes?.length) return;
+          const perBeat = Number($p('prPerBeat').value) || 2;
+          const perBar = perBeat * 4;
+          const at = Math.max(i, pr.from || 0);
+          const start = at - (at % perBar);
+          const key = `${ex.key}|${start}|${perBar}`;
+          const cells = $p('prPcCells');
+          if (cells.dataset.key !== key) {
+            cells.dataset.key = key;
+            const labels = PE.countLabels(perBeat, 4);
+            cells.replaceChildren(...labels.map((label, k) => {
+              const note = ex.notes[start + k];
+              const cell = document.createElement('span');
+              cell.className = k % perBeat === 0 ? 'beat' : '';
+              const count = document.createElement('b');
+              count.textContent = label;
+              const string = document.createElement('i');
+              string.textContent = note && !note.hidden ? ex.names[note.string] : '';
+              cell.append(count, string);
+              return cell;
+            }));
+          }
+          const local = i >= start ? i - start : -1;
+          [...cells.children].forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
+          const cue = PE.chordCue(ex.notes, i >= 0 ? i : start, perBar, perBeat);
+          $p('prPcNow').textContent = countIn ? `Count-in… ${countIn}` : (cue?.chord || '');
+          const next = $p('prPcNext');
+          next.textContent = !countIn && cue?.next ? `Next: ${cue.next}` : '';
+          next.classList.toggle('soon', Boolean(cue?.soon) && !countIn);
+          if (cue?.soon && pr.saidFor !== `${start}:${cue.next}` && player?.playing && $p('prSayChord').checked) {
+            pr.saidFor = `${start}:${cue.next}`;
+            prSayChord(cue.next);
+          }
+        }
+        function prSayChord(name) {
+          try {
+            if (!('speechSynthesis' in window)) return;
+            const say = new SpeechSynthesisUtterance(window.ukemusic.spokenChord ? window.ukemusic.spokenChord(name) : name);
+            say.rate = 1.15;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(say);
+          } catch (_e) { /* no voice on this device */ }
+        }
+        function prPickSay(state) {
+          const say = $p('prPcSay');
+          if (!state || $p('prPickCount').hidden) { say.textContent = ''; say.dataset.tone = ''; return; }
+          const band = (Number($p('prBand').value) || 60) / 1000;
+          const last = Math.max(-1, ...state.barsDone);
+          const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
+          say.textContent = words ? words.text : 'Listening…';
+          say.dataset.tone = words ? words.tone : '';
         }
         function prPickSchedule(schedule, ex) {
           const sound = $p('prSound').value;
@@ -13275,6 +13374,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (row.done && !done) prPickInRow(state, need);
           }
           prDrawPick(state, { done });
+          prPickSay(state);
         }
         /** 5.22.2: the run as plain text (src/pick-ear.js pickReport) */
         function prPickReport(state) {

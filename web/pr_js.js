@@ -1744,6 +1744,7 @@
             pr.lastNote = null;
             pr.tabRound = null;
             if (ex.notes.length) prDrawSpider(ex, -1);
+            if (ex.notes.length) prDrawCount(ex, -1);
             prDrawBeats(4, -1);
             $p('prWhere').textContent = ex.notes.length ? 'Press Start, or Show me to watch and hear one slow round first.' : 'Nothing to play: check the chords.';
             prTips(ex);
@@ -2199,6 +2200,8 @@
         async function prStart({ fromBar = 0, fromNote = 0, demo = false, countIn = $p('prCountIn').checked } = {}) {
           if (!player) return;
           if (pr.mode === 'oneminute') return;
+          $p('prPcSay').textContent = '';   // 5.24.0: a fresh run, no word yet
+          pr.saidFor = null;
           // 5.4: Changes on the beat with the microphone: the timing check comes first, once a device
           if (!demo && prNeedsTiming() && $p('prListen').checked && !prDelay() && !pr.delaySkipped) { prDelayShow(true); return; }
           if (pr.mode === 'notes' && $p('prNotesKind').value === 'ear' && !pr.earRepeat) pr.earCache = null;
@@ -2419,6 +2422,7 @@
               prDrawBeats(4, Math.floor(t / beat));
               $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) + 1}`;
               prDrawSpider(ex, pr.from - 1);
+              prDrawCount(ex, pr.from - 1, { countIn: Math.floor(t / beat) + 1 });
             } else {
               const local = Math.min(schedule.noteCount - 1, Math.floor((t - schedule.countInDuration) / schedule.step + 1e-6));
               const i = pr.from + local;
@@ -2426,6 +2430,7 @@
               const sound = ex.demo ? 'notes' : $p('prSound').value;
               const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0));
               prDrawSpider(ex, i, { sounding: audible, handAway: true });
+              prDrawCount(ex, i);
               prDrawBeats(4, Math.floor(((t - schedule.countInDuration) % barLen) / beat));
               const rounds = ex.notes[ex.notes.length - 1].round + 1;
               let where;
@@ -2882,9 +2887,72 @@
           if (listenRow) listenRow.hidden = !on;
           for (const row of practiceEl.querySelectorAll('.pr-pick-extra')) row.hidden = !on;
           for (const row of practiceEl.querySelectorAll('.pr-timing-extra')) row.hidden = !on;
+          // 5.24.0: picking counts the bar out, in place of the four beat dots
+          $p('prPickCount').hidden = !on;
+          practiceEl.classList.toggle('pr-picking', on);   // a phone drops the long sentence for it
+          $p('prBeats').hidden = on || !(STAGE[pr.mode] || []).includes('beats');
           pr.cleanHeard = on;   // heard, with the microphone on and this device's delay known (prShowClean)
           if (!on) $p('prClean').hidden = false;
           prShowClean();
+        }
+        // ── 5.24.0: picking: when to play ──
+        // The bar counted out (1 & 2 & 3 & 4 &), the note now lit with its string under it, the chord now
+        // and, from the bar's last beat, the chord coming; with the microphone, a word after each bar.
+        function prPickPerBar() {
+          return (Number($p('prPerBeat').value) || 2) * 4;
+        }
+        function prDrawCount(ex, i, { countIn = 0 } = {}) {
+          if ($p('prPickCount').hidden || !ex?.notes?.length) return;
+          const perBeat = Number($p('prPerBeat').value) || 2;
+          const perBar = perBeat * 4;
+          const at = Math.max(i, pr.from || 0);
+          const start = at - (at % perBar);
+          const key = `${ex.key}|${start}|${perBar}`;
+          const cells = $p('prPcCells');
+          if (cells.dataset.key !== key) {
+            cells.dataset.key = key;
+            const labels = PE.countLabels(perBeat, 4);
+            cells.replaceChildren(...labels.map((label, k) => {
+              const note = ex.notes[start + k];
+              const cell = document.createElement('span');
+              cell.className = k % perBeat === 0 ? 'beat' : '';
+              const count = document.createElement('b');
+              count.textContent = label;
+              const string = document.createElement('i');
+              string.textContent = note && !note.hidden ? ex.names[note.string] : '';
+              cell.append(count, string);
+              return cell;
+            }));
+          }
+          const local = i >= start ? i - start : -1;
+          [...cells.children].forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
+          const cue = PE.chordCue(ex.notes, i >= 0 ? i : start, perBar, perBeat);
+          $p('prPcNow').textContent = countIn ? `Count-in… ${countIn}` : (cue?.chord || '');
+          const next = $p('prPcNext');
+          next.textContent = !countIn && cue?.next ? `Next: ${cue.next}` : '';
+          next.classList.toggle('soon', Boolean(cue?.soon) && !countIn);
+          if (cue?.soon && pr.saidFor !== `${start}:${cue.next}` && player?.playing && $p('prSayChord').checked) {
+            pr.saidFor = `${start}:${cue.next}`;
+            prSayChord(cue.next);
+          }
+        }
+        function prSayChord(name) {
+          try {
+            if (!('speechSynthesis' in window)) return;
+            const say = new SpeechSynthesisUtterance(window.ukemusic.spokenChord ? window.ukemusic.spokenChord(name) : name);
+            say.rate = 1.15;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(say);
+          } catch (_e) { /* no voice on this device */ }
+        }
+        function prPickSay(state) {
+          const say = $p('prPcSay');
+          if (!state || $p('prPickCount').hidden) { say.textContent = ''; say.dataset.tone = ''; return; }
+          const band = (Number($p('prBand').value) || 60) / 1000;
+          const last = Math.max(-1, ...state.barsDone);
+          const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
+          say.textContent = words ? words.text : 'Listening…';
+          say.dataset.tone = words ? words.tone : '';
         }
         function prPickSchedule(schedule, ex) {
           const sound = $p('prSound').value;
@@ -3000,6 +3068,7 @@
             if (row.done && !done) prPickInRow(state, need);
           }
           prDrawPick(state, { done });
+          prPickSay(state);
         }
         /** 5.22.2: the run as plain text (src/pick-ear.js pickReport) */
         function prPickReport(state) {

@@ -478,4 +478,40 @@ function pickReport({ head = {}, segments = [], names = null }) {
   return lines.join('\n');
 }
 
-module.exports = { pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+// ── 5.24.0: when to play: the count of a bar, the chord coming, a word after each bar ──
+const COUNTS = { 1: [''], 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'] };
+/** The count of a bar, one label a note: two a beat in 4 is 1 & 2 & 3 & 4 & */
+function countLabels(perBeat = 2, beats = 4) {
+  const sub = COUNTS[perBeat] || Array.from({ length: perBeat }, (_, k) => (k ? '·' : ''));
+  const out = [];
+  for (let b = 1; b <= beats; b += 1) for (const s of sub) out.push(s || String(b));
+  return out;
+}
+
+/** The chord coming, once the bar's last beat has begun: { chord, next, soon } (next null when it stays) */
+function chordCue(notes, index, perBar, perBeat = 2) {
+  const note = notes[Math.max(0, index)];
+  if (!note || !note.chord) return null;
+  const start = index - (index % perBar);
+  const following = notes[start + perBar];
+  const next = following && following.chord && following.chord !== note.chord ? following.chord : null;
+  return { chord: note.chord, next, soon: Boolean(next) && index >= 0 && index % perBar >= perBar - perBeat };
+}
+
+/** A word after each bar, as you play (gradePicking's bar): what to do next, or that it was even */
+function barPrompt(bar, { band = 0.06 } = {}) {
+  if (!bar || !bar.done) return null;
+  if (!bar.hits) return { text: 'Nothing heard in that bar: pick a little firmer', tone: 'miss' };
+  const parts = [];
+  const off = bar.offset || 0;
+  const far = Math.max(0.08, band * 1.5);
+  if (off > far) parts.push('behind the click: push on a little');
+  else if (off < -far) parts.push('ahead of the click: hold back a little');
+  if (bar.spread > band) parts.push('uneven: keep the notes steady');
+  if (bar.missed) parts.push(`${bar.missed} missed`);
+  if (bar.wrong) parts.push(`${bar.wrong} on the wrong string`);
+  if (!parts.length) return { text: 'Even and in time ✓', tone: 'good' };
+  return { text: parts.join(' · ').replace(/^./, (c) => c.toUpperCase()), tone: off > far || off < -far || bar.spread > band ? 'timing' : 'miss' };
+}
+
+module.exports = { countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

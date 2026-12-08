@@ -927,3 +927,24 @@
 /* 5.11: a song's page and its editor never wider than the screen (a long + Add step choice made
    the select, and so the page, wider than a phone) */
 .practice .pr-song-page, .practice .pr-song-edit, .practice .pr-plan-host { min-width: 0; }
+
+/* 5.24.0: picking: when to play. The bar counted out with the note now lit and its string under it,
+   the chord now and the chord coming (lit from the bar's last beat), a word after each bar. Fixed heights: nothing moves. */
+.practice .pr-pick-count { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(100%, 560px); }
+.practice .pr-pc-chords { display: flex; gap: 14px; align-items: baseline; justify-content: center; min-height: 34px; }
+.practice .pr-pc-now { font-size: 26px; font-weight: 800; }
+.practice .pr-pc-next { font-size: 17px; font-weight: 700; color: var(--muted, #64748b); padding: 2px 10px; border-radius: 999px; border: 2px solid transparent; }
+.practice .pr-pc-next.soon { color: var(--pr-cat, #4f46e5); border-color: var(--pr-cat, #4f46e5); }
+.practice .pr-pc-cells { display: flex; gap: 4px; justify-content: center; flex-wrap: nowrap; max-width: 100%; }
+.practice .pr-pc-cells span { display: flex; flex-direction: column; align-items: center; width: 38px; padding: 4px 0; border-radius: 8px; border: 2px solid var(--border, #cbd5e1); line-height: 1.15; }
+.practice .pr-pc-cells span b { font-size: 15px; }
+.practice .pr-pc-cells span:not(.beat) b { font-weight: 500; opacity: 0.7; }
+.practice .pr-pc-cells span i { font-style: normal; font-size: 13px; opacity: 0.75; min-height: 1.15em; }
+.practice .pr-pc-cells span.done { opacity: 0.45; }
+.practice .pr-pc-cells span.on { background: var(--pr-cat, #4f46e5); border-color: var(--pr-cat, #4f46e5); color: #fff; opacity: 1; }
+.practice .pr-pc-cells span.on b, .practice .pr-pc-cells span.on i { opacity: 1; }
+.practice .pr-pc-say { min-height: 1.4em; font-weight: 700; text-align: center; }
+.practice .pr-pc-say[data-tone="good"] { color: #15803d; }
+.practice .pr-pc-say[data-tone="timing"] { color: #b45309; }
+.practice .pr-pc-say[data-tone="miss"] { color: #b91c1c; }
+@media (max-width: 600px) { .practice .pr-pc-cells span { width: 30px; } .practice .pr-pc-cells { gap: 2px; } .practice.pr-picking .pr-finger-now { display: none !important; } }

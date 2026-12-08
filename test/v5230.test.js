@@ -62,10 +62,7 @@ test('the check plays clicks first; play along for headphones, in both apps', ()
 
 test('5.23.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.23.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.23.0');
-  assert.equal(lock.packages[''].version, '5.23.0');
+  assert.ok(pkg.version.localeCompare('5.23.0', undefined, { numeric: true }) >= 0);
   assert.match(read('CHANGELOG.md'), /^## v5\.23\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.23\.0 \| 2026-12-08 \|.*test\/v5230\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5230\.test\.js/);
