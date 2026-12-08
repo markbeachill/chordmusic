@@ -447,6 +447,9 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
 #sessionView[hidden] { display: none; }
 .toast-action { margin-left: 10px; background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
 .bin { padding: 4px 0 8px; }
+.backup-nudge { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+#publicSongActions { display: none; flex-direction: column; gap: 4px; }
+#publicSongActions:popover-open { display: flex; }
 .bin-list { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
 .bin-list li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .bin-list li:last-child { border-bottom: 0; }
@@ -600,6 +603,8 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
         <div id="instrumentAskButtons" class="add-row" style="margin-top:8px"></div><label class="check-row" style="margin-top:6px"><input id="askAllFeatures" type="checkbox"> Show all features: for running a club, Stage copies, the Session screen and more. You can change it any time in Settings.</label></div>
       <div id="editionOffer" class="banner" data-feature="edition" hidden><strong id="editionOfferLabel"></strong> <span id="editionOfferDetail"></span> <button id="editionUse" class="btn" type="button">Switch setup</button> <button id="editionKeep" class="btn ghost" type="button">Keep my setup</button></div>
       <div id="storeBanner" class="banner" hidden></div>
+      <!-- 5.21: a gentle reminder to back up (songs changed, and a month or more since the last backup) -->
+      <div id="backupNudge" class="banner backup-nudge" hidden><span id="backupNudgeText"></span> <span class="add-row"><button id="backupNudgeGo" class="btn primary" type="button">Back up now</button><button id="backupNudgeLater" class="btn ghost" type="button">Not now</button></span></div>
       <!-- 5.0 (UI review D5): what to do first, until a song has been played (as in the desktop app) -->
       <div id="firstHint" class="banner first-hint" hidden><span>New here? Open <button id="firstHintSong" class="link-button" type="button">Amazing Grace</button> and press <strong>Play</strong>.</span><button id="firstHintClose" class="btn ghost icon" type="button" title="Don't show this again" aria-label="Don't show this again">✕</button></div>
       <div class="add-row lib-add">
@@ -607,10 +612,11 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
         <details id="libMore" class="lib-more"><summary class="btn">More <span aria-hidden="true">▾</span></summary><div class="lib-more-items">
           <label class="btn" for="updateInput" title="Song files (ChordMusic, ChordPro, or chords above the words), a zipped songs folder, or a backup">Add songs from files…</label>
           <button id="cloudBtn" class="btn" type="button" hidden title="Keep your songs in Dropbox, in the desktop app's songs folder: changes here go there, and changes there come here">Dropbox…</button>
-          <button id="backupBtn" class="btn" type="button" title="Every song in one file, to keep somewhere safe (iCloud Drive, Google Drive, your computer) and to bring changes back into the desktop app">Back up all songs</button>
+          <button id="backupBtn" class="btn" type="button" title="Your songs, setlists, practice and settings in one file, to keep somewhere safe (iCloud Drive, Google Drive, your computer). The desktop app takes the songs from it too">Back up everything</button>
+          <p id="backupWhen" class="lib-more-note"></p>
           <p id="offlineNote" class="lib-more-note" hidden></p>
           <!-- 5.2.1: what an update keeps, and what can lose your songs (Mark asked) -->
-          <p id="keptNote" class="lib-more-note">Updates never change your songs, settings or practice. They're kept in this browser, on this device only: clearing its website data loses them, so back up or use Dropbox. <a href="https://markbeachill.github.io/chordmusic/user-guide-phone.html#guide-what-updates-keep" target="_blank" rel="noopener">More</a></p>
+          <p id="keptNote" class="lib-more-note">Updates never change your songs, settings or practice. They're kept in this browser, on this device only: clearing its website data loses them, so back up or use Dropbox: <strong>Back up everything</strong> keeps them all in one file. <a href="https://markbeachill.github.io/chordmusic/user-guide-phone.html#guide-what-updates-keep" target="_blank" rel="noopener">More</a></p>
         </div></details>
         <input id="updateInput" type="file" multiple hidden>
       </div>
@@ -619,6 +625,12 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
         <div id="updateList" class="import-list"></div>
         <label id="updateEditedRow" class="check-row" hidden><input id="updateEdited" type="checkbox"> <span id="updateEditedText"></span></label>
         <label id="updateRemoveRow" class="check-row" hidden><input id="updateRemove" type="checkbox"> <span id="updateRemoveText"></span></label>
+        <!-- 5.21: what else a Back up everything file holds -->
+        <div id="updateExtras" hidden>
+          <label id="updateSetlistsRow" class="check-row" hidden><input id="updateSetlists" type="checkbox" checked> <span id="updateSetlistsText"></span></label>
+          <label id="updatePracticeRow" class="check-row" hidden><input id="updatePractice" type="checkbox" checked> <span>Practice: its history is added to this device's; your routines and choices come from the backup only if you haven't practised here yet</span></label>
+          <label id="updateSettingsRow" class="check-row" hidden><input id="updateSettings" type="checkbox" checked> <span>Settings: the look, your instrument, and each song's key, capo and tempo on this device (ChordMusic reopens)</span></label>
+        </div>
         <div class="add-row"><button id="updateGo" class="btn primary" type="button">Bring them in</button><button id="updateCancel" class="btn" type="button">Cancel</button></div>
       </div>
       <!-- 4.90: setlists, as in the desktop app (and, with Dropbox, the same ones) -->
@@ -636,10 +648,12 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
         <ul id="binList" class="bin-list" hidden></ul>
         <p id="binNote" class="note" hidden>Kept on this device for 30 days after you delete them, then gone for good.</p>
       </div>
-      <div id="publicSongActions" popover aria-label="Public-domain song actions">
+      <div id="publicSongActions" popover aria-label="Song actions">
         <button id="publicSongCopy" class="btn" type="button">Copy to my library</button>
+        <button id="songMoreBackup" class="btn" type="button" title="Just this song, with its details, notes and practice plan, in one file">Back up this song</button>
+        <button id="songMoreDelete" class="btn danger" type="button">Remove from this device…</button>
       </div>
-      <p class="note">The songs here stay on this device: <strong>Back up all songs</strong> now and then, and keep the file somewhere safe. To take songs you've changed here back to the desktop app, open the backup there with <strong>Phone and tablet → Bring in songs from the web player</strong>.</p>
+      <p class="note">The songs here stay on this device: <strong>Back up everything</strong> (in More) now and then, and keep the file somewhere safe. It holds your songs, setlists, practice and settings. To take songs you've changed here back to the desktop app, open the backup there with <strong>Phone and tablet → Bring in songs from the web player</strong>.</p>
       <p class="note"><button id="aboutBtn" class="link-button" type="button">About ChordMusic and thanks</button></p>
       <p class="note">On iPhone and iPad, Safari's Share button → <strong>Add to Home Screen</strong> gives ChordMusic its own icon, and then it works without a connection. Its songs are separate from Safari's, so bring your songs in from the icon. On Android, Chrome's menu → <strong>Install app</strong>. Key, capo, instrument and tempo changes are kept on each device.<span id="phoneHelp" hidden> <a href="../phone.html">More about using ChordMusic on a phone or tablet</a>.</span></p>
     </main>
@@ -877,7 +891,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <p class="features-row"><label class="check-row"><input id="allFeatures" type="checkbox"> Show all features</label> <button id="featuresBtn" class="btn" type="button" title="Which features the simple view shows: change any of them">Features…</button></p>
   <p data-feature="edition" data-feature-grey><label>Starting setup <select id="webEditionSelect"><option value="ukulele">Ukulele Edition</option><option value="guitar">Guitar Edition</option><option value="both">Both instruments</option></select></label></p>
   <div id="appDisplaySlot"></div>
-  <p class="add-row"><button id="appTheme" class="btn" type="button">Light or dark</button><button id="appBackup" class="btn" type="button">Back up all songs</button><button id="appAbout" class="btn" type="button">About ChordMusic</button></p>
+  <p class="add-row"><button id="appTheme" class="btn" type="button">Light or dark</button><button id="appBackup" class="btn" type="button">Back up everything</button><button id="appAbout" class="btn" type="button">About ChordMusic</button></p>
   <div class="dialog-actions"><button id="appSettingsClose" class="btn" type="button">Close</button></div>
 </dialog>
 <dialog id="setlistDialog" class="setlist-dialog" aria-labelledby="setlistDialogTitle">
@@ -912,6 +926,7 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
   <p class="note">Files are saved to your device (on iPhone and iPad: Files or the share sheet).</p>
   <div class="choice-list">
     <button type="button" data-dl="song"><strong>Song file (.txt)</strong><span>The song as written, to open in the ChordMusic desktop app</span></button>
+    <button type="button" data-dl="backup"><strong>Back up this song (.zip)</strong><span>Just this song, with its details, notes and practice plan. Bring it back with Add songs from files</span></button>
     <button type="button" data-dl="html"><strong>Chord sheet web page</strong><span>As shown here, in the current key</span></button>
     <button type="button" data-dl="stage" data-feature="stage"><strong>Stage copy</strong><span>Big and easy to scan at a gig, in the Stage format chosen for this song</span></button>
     <button type="button" data-dl="lyrics" data-feature="downloadMore"><strong>Lyrics only (.txt)</strong><span>The words, without chords</span></button>
@@ -1386,9 +1401,9 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const origin = s.from === 'built-in' ? '<span class="badge mine" title="A built-in song you have changed. Delete it to go back to the built-in one.">Built-in, changed</span>' : '';
     return `<div class="song-line"><button class="song-row${s.builtIn ? ' built' : ''}" type="button" data-id="${esc(s.id)}">
           <span class="t">${esc(s.title)}${origin}</span>
-          <span class="a">${esc([s.settings?.song?.artist, s.settings?.song?.year].filter(Boolean).join(', ') || ' ')}${s.edited && !s.from ? '<span class="changed" title="Changed on this device since it last came from the desktop app (Back up all songs takes it there)"> · changed here</span>' : ''}${ownName ? `<span class="inst" title="This song has an instrument of its own"> · ${esc(ownName)}</span>` : ''}</span>
+          <span class="a">${esc([s.settings?.song?.artist, s.settings?.song?.year].filter(Boolean).join(', ') || ' ')}${s.edited && !s.from ? '<span class="changed" title="Changed on this device since it last came from the desktop app (Back up everything takes it there)"> · changed here</span>' : ''}${ownName ? `<span class="inst" title="This song has an instrument of its own"> · ${esc(ownName)}</span>` : ''}</span>
           <span class="k">${k ? esc(U.keys.describe(k)) : ''}</span>
-        </button><div class="song-actions"><button class="song-practise" type="button" data-id="${esc(s.id)}" title="Practise ${esc(s.title)} in My Practice: its shapes, its hardest changes, its strum, then the song" aria-label="Practise ${esc(s.title)}">Practise</button>${s.builtIn ? `<button class="song-more" data-feature="publicSongs" type="button" data-id="${esc(s.id)}" aria-controls="publicSongActions" aria-label="More actions for ${esc(s.title)}" title="More actions">&#8230;</button>` : ''}</div></div>`;
+        </button><div class="song-actions"><button class="song-practise" type="button" data-id="${esc(s.id)}" title="Practise ${esc(s.title)} in My Practice: its shapes, its hardest changes, its strum, then the song" aria-label="Practise ${esc(s.title)}">Practise</button><button class="song-more"${s.builtIn ? ' data-feature="publicSongs"' : ''} type="button" data-id="${esc(s.id)}" aria-controls="publicSongActions" aria-label="More actions for ${esc(s.title)}" title="More actions">&#8230;</button></div></div>`;
   }
   // 5.0 (UI review D5): "New here? Open Amazing Grace and press Play.", until a song has been played
   // or the ✕ is tapped (on this device)
@@ -1426,6 +1441,7 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const show = $('showBuiltIn'); if (show) show.addEventListener('click', () => setShowBuiltIn(true));
     try { renderSetlists(); } catch (_e) { /* not set up yet: it draws itself when it is */ }
     renderBin();
+    try { renderBackupState(); } catch (_e) { /* not set up yet */ }
   }
   const publicSongActions = $('publicSongActions');
   const publicSongCopy = $('publicSongCopy');
@@ -1436,12 +1452,30 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     if (!trigger) return;
     if (publicSongActions.matches(':popover-open')) publicSongActions.hidePopover();
     publicSongTrigger = trigger;
+    // 5.21: a built-in song can be copied; one of yours backed up or deleted
+    const song = getSong(trigger.dataset.id);
+    publicSongCopy.hidden = !song?.builtIn;
+    $('songMoreBackup').hidden = $('songMoreDelete').hidden = !song || Boolean(song.builtIn);
+    if (song && !song.builtIn) {
+      const back = song.from === 'built-in' && builtinFor(song);
+      $('songMoreDelete').textContent = back ? 'Go back to the built-in song…' : `${UkeSongUI.deletionInfo(song, cloudOn()).label}…`;
+    }
     publicSongActions.showPopover({ source: trigger });
     const anchor = trigger.getBoundingClientRect();
     const { width, height } = publicSongActions.getBoundingClientRect();
     publicSongActions.style.left = `${Math.max(8, anchor.right - width)}px`;
     publicSongActions.style.top = `${anchor.bottom + height + 12 <= window.innerHeight ? anchor.bottom + 4 : Math.max(8, anchor.top - height - 4)}px`;
-    publicSongCopy.focus();
+    (song?.builtIn ? publicSongCopy : $('songMoreBackup')).focus();
+  });
+  $('songMoreBackup').addEventListener('click', () => {
+    publicSongActions.hidePopover();
+    const song = getSong(publicSongTrigger?.dataset.id);
+    if (song) backUpSong(song);
+  });
+  $('songMoreDelete').addEventListener('click', () => {
+    publicSongActions.hidePopover();
+    const song = getSong(publicSongTrigger?.dataset.id);
+    if (song) deleteSong(song);
   });
   publicSongActions.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
@@ -1578,25 +1612,42 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     event.target.value = '';
     if (!files.length) return;
     let read;
+    const list = [];
     try {
-      const list = [];
       for (const f of files) list.push(/\.zip$/i.test(f.name) ? { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) } : { name: f.name, text: await f.text() });
       read = await U.songFiles.songsFromFiles(list);
     } catch (error) { toast(`Those files couldn’t be read (${error.message}).`); return; }
-    if (!read.songs.length) { toast(read.skipped.length ? `No songs in ${read.skipped.slice(0, 3).join(', ')}${read.skipped.length > 3 ? '…' : ''}.` : 'No songs found.'); return; }
+    const extras = backupExtras(list);
+    if (!read.songs.length && !extras) { toast(read.skipped.length ? `No songs in ${read.skipped.slice(0, 3).join(', ')}${read.skipped.length > 3 ? '…' : ''}.` : 'No songs found.'); return; }
     const plan = U.songFiles.planImport([...songs.values()], read.songs);
-    pendingUpdate = { plan, backups: read.backups, skipped: read.skipped };
+    pendingUpdate = { plan, backups: read.backups, skipped: read.skipped, extras };
     showImportPlan();
   });
+  // 5.21: the setlists, practice and settings in a Back up everything file (the newest file that has them)
+  function backupExtras(list) {
+    let found = null;
+    for (const f of list) {
+      if (typeof f.text !== 'string') continue;
+      let data; try { data = JSON.parse(f.text); } catch (_e) { continue; }
+      if (!data || data.format !== U.webSongs.FORMAT) continue;
+      const setlistsIn = Array.isArray(data.setlists) ? data.setlists.filter((sl) => sl && typeof sl.name === 'string' && sl.name.trim() && typeof sl.text === 'string') : [];
+      const practice = data.practice && typeof data.practice === 'object' ? data.practice : null;
+      const settings = data.settings && typeof data.settings === 'object' ? data.settings : null;
+      if (!setlistsIn.length && !practice && !settings) continue;
+      if (!found || String(data.exported || '') > String(found.exported || '')) found = { setlists: setlistsIn, practice, settings, exported: data.exported || '' };
+    }
+    return found;
+  }
   const count = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`;
   function showImportPlan() {
-    const { plan, backups, skipped } = pendingUpdate;
+    const { plan, backups, skipped, extras } = pendingUpdate;
     const parts = [];
     if (plan.add.length) parts.push(count(plan.add.length, 'new song'));
     if (plan.update.length) parts.push(`${plan.update.length} changed`);
     if (plan.same.length) parts.push(`${plan.same.length} the same as here`);
-    let text = `${parts.join(', ')}.`.replace(/^./, (c) => c.toUpperCase());
-    if (!plan.add.length && !plan.update.length) text += ' Nothing new to bring in.';
+    let text = parts.length ? `${parts.join(', ')}.`.replace(/^./, (c) => c.toUpperCase()) : 'No songs in it.';
+    if (!plan.add.length && !plan.update.length && parts.length) text += ' Nothing new to bring in.';
+    if (extras) text += ` It's a Back up everything file: choose what else to bring back below.`;
     if (skipped.length) text += ` Left out (not songs): ${skipped.slice(0, 4).join(', ')}${skipped.length > 4 ? '…' : ''}.`;
     $('updateText').textContent = text;
     const items = [];
@@ -1610,19 +1661,28 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     const gone = backups ? plan.missing.length : 0;
     $('updateRemoveRow').hidden = !gone;
     $('updateRemove').checked = false;
-    $('updateRemoveText').textContent = `Remove the ${count(gone, 'song')} here that ${gone === 1 ? 'isn’t' : 'aren’t'} in the backup`;
+    $('updateRemoveText').textContent = `Remove the ${count(gone, 'song')} here that ${gone === 1 ? 'isn’t' : 'aren’t'} in the backup (to Recently deleted, for 30 days)`;
+    // 5.21: and what else the backup holds
+    $('updateExtras').hidden = !extras;
+    const slIn = extras ? extras.setlists : [];
+    const slSame = slIn.filter((sl) => setlists.some((m) => m.name.toLowerCase() === sl.name.toLowerCase())).length;
+    $('updateSetlistsRow').hidden = !slIn.length;
+    $('updateSetlistsText').textContent = `Setlists: ${count(slIn.length, 'setlist')}${slSame ? ` (${slSame} replace${slSame === 1 ? 's the one' : ' the ones'} here with the same name)` : ''}`;
+    $('updatePracticeRow').hidden = !(extras && extras.practice);
+    $('updateSettingsRow').hidden = !(extras && extras.settings);
+    for (const id of ['updateSetlists', 'updatePractice', 'updateSettings']) $(id).checked = true;
     $('updateGo').hidden = false;
     $('updateGo').textContent = 'Bring them in';
     // songs changed here that the file now has the same: brought in, they're no longer "changed here"
     const clears = plan.same.filter((x) => x.from === 'backup' && !x.edited && [...songs.values()].some((c) => c.edited && U.songFiles.titleKey(c.title) === U.songFiles.titleKey(x.title))).length;
     pendingUpdate.clears = clears;
-    $('updateGo').disabled = !plan.add.length && !plan.update.length && !gone && !clears;
+    $('updateGo').disabled = !plan.add.length && !plan.update.length && !gone && !clears && !extras;
     $('updatePanel').hidden = false;
     $('updatePanel').scrollIntoView({ block: 'center' });
   }
   $('updateRemove').addEventListener('change', () => {
     const p = pendingUpdate && pendingUpdate.plan;
-    if (p) $('updateGo').disabled = !p.add.length && !p.update.length && !$('updateRemove').checked && !pendingUpdate.clears;
+    if (p) $('updateGo').disabled = !p.add.length && !p.update.length && !$('updateRemove').checked && !pendingUpdate.clears && !pendingUpdate.extras;
   });
   $('updateCancel').addEventListener('click', () => { pendingUpdate = null; $('updatePanel').hidden = true; });
   const mergeSettings = (a, b) => {
@@ -1659,7 +1719,10 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
       if (cur && cur.edited && x.from === 'backup' && !x.edited) await store.save(cur, { edited: false });
     }
     let removed = 0;
-    if ($('updateRemove').checked) for (const x of plan.missing) { await store.remove(x.id); removed += 1; }
+    // 5.21: a song a backup leaves out goes to Recently deleted, not straight away
+    if ($('updateRemove').checked) for (const x of plan.missing) { binKeep(songs.get(x.id) || x, devicePrefs[x.id]); await store.remove(x.id); delete devicePrefs[x.id]; removed += 1; }
+    if (removed) saveSoon();
+    const extra = r.extras ? restoreExtras(r.extras, { setlists: $('updateSetlists').checked, practice: $('updatePractice').checked, settings: $('updateSettings').checked }) : { said: [], reopen: false };
     $('updateGo').disabled = false;
     $('updatePanel').hidden = true;
     renderLibrary();
@@ -1667,19 +1730,92 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     if (plan.add.length) said.push(`${count(plan.add.length, 'song')} added`);
     if (plan.update.length - kept) said.push(`${plan.update.length - kept} updated`);
     if (kept) said.push(`${kept} kept as you changed ${kept === 1 ? 'it' : 'them'} here`);
-    if (removed) said.push(`${removed} removed`);
-    toast(said.length ? `${said.join(', ')}.` : 'Nothing changed.');
+    if (removed) said.push(`${removed} removed (in Recently deleted)`);
+    said.push(...extra.said);
+    toast(said.length ? `${said.join(', ')}.`.replace(/^./, (c) => c.toUpperCase()) : 'Nothing changed.');
+    if (extra.reopen) setTimeout(() => location.reload(), 1800);   // the restored settings take effect
   });
+  // 5.21: put back the setlists, practice and settings from a Back up everything file
+  function restoreExtras(extras, want) {
+    const said = [];
+    let reopen = false;
+    if (want.setlists && extras.setlists.length) {
+      for (const sl of extras.setlists) {
+        const here = setlists.find((m) => m.name.toLowerCase() === sl.name.toLowerCase());
+        if (here) here.text = sl.text; else setlists.push({ name: sl.name, text: sl.text });
+      }
+      saveSetlists(); renderSetlists(); cloudSoon(4000);
+      said.push(`${count(extras.setlists.length, 'setlist')} brought back`);
+    }
+    if (want.practice && extras.practice && window.ukemusicPracticeData) {
+      try {
+        const mine = window.ukemusicPracticeData.data();
+        const PPx = U.practiceProgress;
+        const fresh = !(mine && Array.isArray(mine.log) && mine.log.length);
+        window.ukemusicPracticeData.restore(fresh ? extras.practice : PPx.merge(mine, extras.practice));
+        said.push('practice brought back');
+      } catch (_e) { said.push('practice could not be read'); }
+    }
+    if (want.settings && extras.settings) {
+      for (const k of SETTINGS_KEYS) {
+        if (k === 'prefs' || extras.settings[k] === undefined) continue;
+        local.set(k, extras.settings[k]);
+      }
+      if (extras.settings.prefs && typeof extras.settings.prefs === 'object') { Object.assign(devicePrefs, extras.settings.prefs); saveSoon(); }
+      said.push('settings brought back: ChordMusic reopens');
+      reopen = true;
+    }
+    return { said, reopen };
+  }
 
-  // Back up all songs: one file (the format the desktop's Songs for the web uses), to keep safe
-  // and to take changes back to the desktop app
-  $('backupBtn').addEventListener('click', async () => {
+  // 5.21: Back up everything: one file with your songs (the format the desktop's Songs for the web
+  // uses, so the desktop app still takes the songs from it), and beside them your setlists, practice
+  // and settings. Add songs from files brings back what it holds; My Practice's button makes it too.
+  const SETTINGS_KEYS = ['look', 'prefs', 'instrument', 'theme', 'showBuiltIn'];
+  function fullBackup() {
     const list = [...songs.values()];
-    if (!list.length) { toast('No songs to back up yet.'); return; }
-    const data = JSON.stringify(U.webSongs.build(list.map((x) => ({ title: x.title, text: x.text, settings: x.settings, notes: x.notes, practicePlan: x.practicePlan, edited: x.edited, updated: x.updated })), { appVersion: U.appVersion }));
-    const ok = await saveFile({ filename: `${appName} songs ${new Date().toISOString().slice(0, 10)}.json`, data, type: 'application/json' });
-    if (ok) toast(`${count(list.length, 'song')} backed up.`);
-  });
+    const data = U.webSongs.build(list.map((x) => ({ title: x.title, text: x.text, settings: x.settings, notes: x.notes, practicePlan: x.practicePlan, edited: x.edited, updated: x.updated })), { appVersion: U.appVersion });
+    data.setlists = setlists.map((sl) => ({ name: sl.name, text: sl.text }));
+    try { if (window.ukemusicPracticeData) data.practice = window.ukemusicPracticeData.data(); } catch (_e) { /* no practice yet */ }
+    const settings = {};
+    for (const k of SETTINGS_KEYS) { const v = local.get(k, undefined); if (v !== undefined) settings[k] = v; }
+    settings.prefs = devicePrefs;
+    data.settings = settings;
+    return data;
+  }
+  async function backUpEverything() {
+    const data = fullBackup();
+    const ok = await saveFile({ filename: `${appName} backup ${new Date().toISOString().slice(0, 10)}.json`, data: JSON.stringify(data), type: 'application/json' });
+    if (!ok) return false;
+    local.set('lastBackup', Date.now());
+    renderBackupState();
+    toast(`Backed up: ${UkeSongUI.backupContents(data)}.`);
+    return true;
+  }
+  window.ukemusicFullBackup = backUpEverything;
+  $('backupBtn').addEventListener('click', () => { backUpEverything(); });
+  // 5.21: Back up this song: its folder as a zip (the song, song.ini, notes, practice plan), which
+  // Add songs from files brings back
+  async function backUpSong(song) {
+    const t = song.title.replace(/[\\/:*?"<>|]+/g, '').trim() || 'song';
+    const data = U.aiBundle.zip({ title: song.title, text: song.text, settings: song.settings || {}, notes: song.notes || '', plan: song.practicePlan || '' });
+    const ok = await saveFile({ filename: `${t} (backup).zip`, data, type: 'application/zip' });
+    if (ok) toast(`Saved “${song.title}”. Add songs from files brings it back.`);
+    return ok;
+  }
+  // 5.21: when you last backed up, and a gentle reminder on the Songs screen
+  if (!local.get('firstSeen', 0)) local.set('firstSeen', Date.now());
+  function renderBackupState() {
+    const last = local.get('lastBackup', 0);
+    const ago = UkeSongUI.backupAgo(last);
+    $('backupWhen').textContent = last ? `Last backed up ${ago} on this device.` : 'Not backed up on this device yet.';
+    const lastChange = Math.max(0, ...[...songs.values()].map((x) => Date.parse(x.updated || '') || 0));
+    const due = store.mode === 'local' && !cloudOn() && UkeSongUI.backupDue({ last, firstSeen: local.get('firstSeen', 0), lastChange, putOff: local.get('backupPutOff', 0) });
+    $('backupNudge').hidden = !due;
+    if (due) $('backupNudgeText').textContent = last ? `You last backed up ${ago}, and you've changed songs since. Back up everything to keep them safe.` : 'Your songs are only on this device and haven\'t been backed up yet. Back up everything to keep them safe.';
+  }
+  $('backupNudgeGo').addEventListener('click', () => { backUpEverything(); });
+  $('backupNudgeLater').addEventListener('click', () => { local.set('backupPutOff', Date.now()); renderBackupState(); });
 
   // Saving a file: the share sheet on a phone or tablet (Save to Files, Drive, Mail…), a download
   // elsewhere (or claude.ai's own downloads, in the artifact)
@@ -2602,27 +2738,33 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     await openEditor();
     toast(`Made “${title}”.`);
   });
-  $('editDelete').addEventListener('click', async () => {
-    if (!view.song) return;
-    if (view.song.builtIn) { toast(`Built-in songs come with ${appName} and can’t be deleted. To hide them all, use Hide beside Public-domain songs.`); return; }
-    const back = view.song.from === 'built-in' && builtinFor(view.song);
-    if (!(await askConfirm(back ? `Delete your changes to “${view.song.title}” and go back to the built-in song?` : UkeSongUI.deletionInfo(view.song, cloudOn()).confirm, { ok: back ? 'Delete my changes' : 'Delete this song', danger: true }))) return;
-    if (!await flushEdit()) return;
-    clearTimeout(edit.saveTimer);
-    edit.dirty = false;
-    const id = view.song.id;
+  // Delete a song of yours: from Edit → Details, or from ⋯ in the song list (5.21)
+  async function deleteSong(song, { fromEditor = false } = {}) {
+    if (song.builtIn) { toast(`Built-in songs come with ${appName} and can’t be deleted. To hide them all, use Hide beside Public-domain songs.`); return false; }
+    const back = song.from === 'built-in' && builtinFor(song);
+    if (!(await askConfirm(back ? `Delete your changes to “${song.title}” and go back to the built-in song?` : UkeSongUI.deletionInfo(song, cloudOn()).confirm, { ok: back ? 'Delete my changes' : 'Delete this song', danger: true }))) return false;
+    if (fromEditor) {
+      if (!await flushEdit()) return false;
+      clearTimeout(edit.saveTimer);
+      edit.dirty = false;
+    }
+    const id = song.id;
     // 5.20: into Recently deleted first (with this device's key, capo… for it), so it can come back
-    const entry = binKeep(songs.get(id) || view.song, devicePrefs[id]);
+    const entry = binKeep(songs.get(id) || song, devicePrefs[id]);
     await store.remove(id);
     delete devicePrefs[id];
     saveSoon();
-    edit.open = false;
-    view.song = null;
-    $('editView').hidden = true;
-    $('libraryView').hidden = false;
+    if (fromEditor) {
+      edit.open = false;
+      $('editView').hidden = true;
+      $('libraryView').hidden = false;
+    }
+    if (view.song && view.song.id === id) view.song = null;
     renderLibrary();
     toast(back ? 'Your changes are deleted: the built-in song is back.' : 'Deleted. It\'s in Recently deleted, below the song list.', { action: 'Undo', onAction: () => binRestore(entry.key) });
-  });
+    return true;
+  }
+  $('editDelete').addEventListener('click', () => { if (view.song) deleteSong(view.song, { fromEditor: true }); });
   // leaving the page (or the app going to the background): save what's typed
   window.addEventListener('pagehide', () => { flushEdit(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushEdit(); });
@@ -3011,6 +3153,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
       const keyPart = k.shift ? ` (${k.name})` : '';
       let file;
       if (kind === 'song') file = { filename: `${t}-song.txt`, data: view.song.text };
+      if (kind === 'backup') { if (await backUpSong(view.song)) $('downloadDialog').close(); return; }
       if (kind === 'html') file = { filename: `${t}${keyPart}.html`, data: sheetDocument(false) };
       if (kind === 'stage') file = { filename: `${t}${keyPart} (stage).html`, data: sheetDocument(true) };
       if (kind === 'lyrics') file = { filename: `${t} (lyrics).txt`, data: U.renderLyricsText(U.parseSong(view.song.text, parserOptions), { title: view.song.title }) };
@@ -4081,7 +4224,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
     $('libTitle').textContent = 'Songs';
     $('libSub').innerHTML = 'Your songs, and the public-domain songs built into ' + appName + '. Play along, sing with karaoke, practise and print; change the key, capo, instrument or tempo as you like.';
     $('storeBanner').hidden = store.mode !== 'local';
-    $('storeBanner').innerHTML = 'Your songs are kept in this browser, on this device only. <strong>Back up all songs</strong> now and then, and keep the file somewhere safe. The built-in songs are always here.';
+    $('storeBanner').innerHTML = 'Your songs are kept in this browser, on this device only. <strong>Back up everything</strong> (in More) now and then, and keep the file somewhere safe. The built-in songs are always here.';
     setSync(store.mode === 'local' ? 'On this device only' : '', false);
   }
   // 4.69: the built-in songs, beside yours. An old copy of one that hasn't been changed (from when

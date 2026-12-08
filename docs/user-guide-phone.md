@@ -194,10 +194,11 @@ Tap **⤓** on a song.
 
 Your songs, and any you've added or changed, are kept in the browser on this device.
 
-- **More → Back up all songs** saves them all in one file. Keep it somewhere safe: iCloud Drive, Google Drive or your computer.
-- **More → Add songs from files** brings a backup back, on this device or another.
+- **More → Back up everything** saves your songs, setlists, My Practice and settings in one file. Keep it somewhere safe: iCloud Drive, Google Drive or your computer. Below the button it says when you last did it; if you've changed songs and it's been a month, a reminder shows above your songs.
+- **More → Add songs from files** brings a backup back, on this device or another. Before anything changes you see what's in it, and you choose whether to bring back the setlists, practice and settings too.
+- **One song:** **⤓ → Back up this song (.zip)**, or **…** beside the song → **Back up this song**, saves just that song with its details, notes and practice plan. Add songs from files brings it back.
 - Deleting the Home Screen icon, or clearing the browser's website data, deletes the songs on this device. Back up first.
-- A song you delete (Edit → Remove from this device) goes to **Recently deleted**, below the song list, for 30 days: **Bring back** puts it back. Straight after deleting, **Undo** does the same.
+- A song you delete (**…** beside it, or Edit → Details → Remove from this device) goes to **Recently deleted**, below the song list, for 30 days: **Bring back** puts it back. Straight after deleting, **Undo** does the same.
 
 ![The end of your songs: backing up, and adding ChordMusic to the Home Screen](../site/img/guide/iphone-L11.jpg)
 
@@ -224,13 +225,13 @@ Each browser and each device keeps its own copy: songs changed on your phone are
 ### Your safety net
 
 - **Dropbox** (**More → Dropbox…**) keeps your songs, set lists and My Practice (your routine, song plans and history) in Dropbox and the same on every device.
-- **More → Back up all songs** saves every song in one file. Do it now and then, and before you clear the browser's data.
-- Settings are kept only on this device, and so is My Practice without Dropbox: the backup holds songs only.
+- **More → Back up everything** saves your songs, setlists, My Practice and settings in one file. Do it now and then, and before you clear the browser's data. My Practice's **Keep your practice safe** makes the same file.
+- Settings are kept only on this device, and so is My Practice without Dropbox: Back up everything is how to keep them safe.
 
 ### With the desktop app
 
 - **Songs from the desktop app:** on the computer, the library's **Phone and tablet…** saves your songs in one file. Open it here with **More → Add songs from files**.
-- **Back to the desktop:** **Back up all songs** here, then on the computer **Phone and tablet… → Bring in songs from the web player**.
+- **Back to the desktop:** **Back up everything** here, then on the computer **Phone and tablet… → Bring in songs from the web player**.
 - **One set of songs everywhere:** keep the desktop app's songs folder in Dropbox and connect with **More → Dropbox…**. See [Sharing songs through Dropbox](https://markbeachill.github.io/chordmusic/dropbox.html).
 
 ![Songs in Dropbox: connect to the desktop app's songs folder](../site/img/guide/iphone-D1.jpg)

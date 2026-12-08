@@ -47,7 +47,7 @@ Repeat steps 1–5. New songs are added and changed ones updated. A song you've 
 
 ### iPad → PC
 
-1. On the iPad, press **Back up all songs**. The share sheet opens:
+1. On the iPad, press **Back up everything**. The share sheet opens:
    - **Route 1:** **Save to Files → iCloud Drive**, or **Mail** to yourself;
    - **Route 2:** **Save to Files → Dropbox**.
 
@@ -161,7 +161,7 @@ No. It names the app; it isn't a password. ukemusic never uses the App secret.
 No. That limit counts Dropbox's own apps (the PC app, the Dropbox iOS app), not apps that connect to Dropbox like ukemusic.
 
 **I deleted the Home Screen icon. Are my songs gone?**
-The iPad songbook is, but with Dropbox sync everything is still in Dropbox: add the icon again and connect. Without it, only what you saved with **Back up all songs**.
+The iPad songbook is, but with Dropbox sync everything is still in Dropbox: add the icon again and connect. Without it, only what you saved with **Back up everything**.
 
 **Can I use iCloud Drive instead of Dropbox for route 3?**
 No. Apple doesn't let web apps reach iCloud Drive. Routes 1 and 2 work with iCloud Drive.

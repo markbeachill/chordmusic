@@ -77,6 +77,33 @@
     const ago = days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
     return { ago, left: Math.max(0, BIN_DAYS - days) };
   }
+  // 5.21: Back up everything (the web player). When you last backed up, in words, and whether to
+  // remind you: songs changed since, and 30 days or more since the last backup (or since this
+  // device first opened ChordMusic), and not put off ("Not now") in the last 30 days.
+  function backupAgo(last, now = Date.now()) {
+    if (!last) return '';
+    const days = Math.floor((now - last) / DAY);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 14) return `${days} days ago`;
+    if (days < 60) return `${Math.floor(days / 7)} weeks ago`;
+    return `${Math.floor(days / 30)} months ago`;
+  }
+  function backupDue({ last = 0, firstSeen = 0, lastChange = 0, putOff = 0, now = Date.now() } = {}) {
+    if (!lastChange || lastChange <= last) return false;
+    const since = last || firstSeen || now;
+    if (now - since < BIN_DAYS * DAY) return false;
+    return !putOff || now - putOff >= BIN_DAYS * DAY;
+  }
+  /** What a Back up everything file holds, in words: "12 songs, 2 setlists, practice and settings" */
+  function backupContents(data = {}) {
+    const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    const parts = [n((data.songs || []).length, 'song')];
+    if ((data.setlists || []).length) parts.push(n(data.setlists.length, 'setlist'));
+    if (data.practice) parts.push('practice');
+    if (data.settings) parts.push('settings');
+    return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
+  }
   function enterOverlay(element) {
     const previous = document.activeElement;
     const changed = [];
@@ -129,7 +156,7 @@
       if (button) button.disabled = !player.playing;
     }
   }
-  const api = { createSaveQueue, settingsKey, deletionInfo, BIN_DAYS, binPurge, binAdd, binTake, binWhen, enterOverlay, updateTransport, memoryPlayLabel, setControlLabel };
+  const api = { createSaveQueue, settingsKey, deletionInfo, BIN_DAYS, binPurge, binAdd, binTake, binWhen, backupAgo, backupDue, backupContents, enterOverlay, updateTransport, memoryPlayLabel, setControlLabel };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.UkeSongUI = api;
 })(typeof window !== 'undefined' ? window : globalThis);
