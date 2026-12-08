@@ -238,9 +238,32 @@ function peakNear(samples, sampleRate, freq) {
 
 const HARMONICS = [1, 0.5, 0.33, 0.25];
 
+/** 5.25.0: the app's own click, as this microphone hears it, at one frequency: the middle of the
+ * count-in's clicks (click: { windows: [after-windows], sampleRate }), cached by frequency */
+function clickAt(click, freq) {
+  if (!click || !click.windows || !click.windows.length) return 0;
+  click.cache = click.cache || new Map();
+  const key = Math.round(freq * 10);
+  if (click.cache.has(key)) return click.cache.get(key);
+  const amps = click.windows.map((w) => peakNear(w, click.sampleRate, freq)).sort((x, y) => x - y);
+  const amp = amps[Math.floor(amps.length / 2)];
+  click.cache.set(key, amp);
+  return amp;
+}
+
+/** 5.25.0: how late this run hears, from the count-in's clicks (s, raw against when each played):
+ * their middle value, when at least two agree within 30 ms; else null (use the timing check) */
+function delayFromCountIn(errors) {
+  const ok = errors.filter((e) => Number.isFinite(e) && e > -0.1 && e < 0.6).sort((a, b) => a - b);
+  if (ok.length < 2) return null;
+  const mid = ok[Math.floor((ok.length - 1) / 2)];
+  const near = ok.filter((e) => Math.abs(e - mid) <= 0.03);
+  return near.length >= 2 ? near.reduce((a, b) => a + b, 0) / near.length : null;
+}
+
 /** How much a note grew from before to after: its first few harmonics, the lowest counting most.
  * What was ringing before fades, so only a note picked now grows. */
-function growth(before, after, sampleRate, midi, skip = []) {
+function growth(before, after, sampleRate, midi, skip = [], click = null) {
   const f = hz(midi);
   let score = 0;
   HARMONICS.forEach((weight, k) => {
@@ -248,7 +271,7 @@ function growth(before, after, sampleRate, midi, skip = []) {
     // 5.22.2: a harmonic that is another string's own note isn't counted (else the string an octave
     // below, ringing in sympathy, takes the note's own sound as its second harmonic: "D for E")
     if (k > 0 && skip.some((g) => Math.abs(at / g - 1) < 0.03)) return;
-    const a = peakNear(after, sampleRate, at);
+    const a = peakNear(after, sampleRate, at) - (click ? clickAt(click, at) : 0);
     const b = before ? peakNear(before, sampleRate, at) : 0;
     score += weight * Math.max(0, a - b);   // 5.22.1: a string ringing on doesn't grow (0.8 let a loud one look like a new note)
   });
@@ -261,11 +284,11 @@ function growth(before, after, sampleRate, midi, skip = []) {
  * -> { verdict: 'right' | 'wrong' | 'unsure', string (the one heard, for wrong), scores, clarity }
  * Strings that would sound the same note as the one due can't be told apart: that counts as right.
  */
-function whichString({ before, after, sampleRate, note, tuning, shift = 0, margin = 1.5, floor = 0.0004 }) {
+function whichString({ before, after, sampleRate, note, tuning, shift = 0, margin = 1.5, floor = 0.0004, click = null }) {
   if (!after) return { verdict: 'unsure', string: null, scores: [] };
   const list = candidates(note, tuning, shift);
   const fundamentals = list.map((c) => (c ? hz(c.midi) : null));
-  const scores = list.map((c, i) => (c ? growth(before, after, sampleRate, c.midi, fundamentals.filter((g, j) => g && j !== i)) : -1));
+  const scores = list.map((c, i) => (c ? growth(before, after, sampleRate, c.midi, fundamentals.filter((g, j) => g && j !== i), click) : -1));
   const due = list[note.string];
   const dueScore = scores[note.string];
   let best = -1;
@@ -438,6 +461,8 @@ function pickReport({ head = {}, segments = [], names = null }) {
     `When: ${head.when || ''}`,
     `Tempo: ${segments.map((g) => g.tempo).filter((t, i, a) => a.indexOf(t) === i).join(' → ') || head.tempo} bpm, ${head.perBeat === 2 ? 'two notes a beat' : 'one note a beat'}${head.chords ? ` · chords ${head.chords}` : ''}`,
     `This device's delay (timing check): ${head.delayMs !== undefined && head.delayMs !== null ? `${head.delayMs} ms${head.delayDate ? `, measured ${head.delayDate}` : ''}` : 'not measured'}`,
+    ...(head.runDelayMs !== undefined && head.runDelayMs !== null ? [`Delay heard from the count-in clicks, used for this run: ${head.runDelayMs} ms${head.clickLearned ? ` · the click's own sound learned from ${head.clickLearned} clicks and taken out` : ''}`] : []),
+    ...(head.clickLevel ? [`Click in your rounds: ${head.clickLevel}`] : []),
     `Sound: ${head.sound || ''}${head.notesToo ? ', with the notes played too' : ''} · on time is within ${head.bandMs || 60} ms`,
     '',
     `Result: ${pickSummary(all, { names, band: (head.bandMs || 60) / 1000 })}`
@@ -514,4 +539,4 @@ function barPrompt(bar, { band = 0.06 } = {}) {
   return { text: parts.join(' · ').replace(/^./, (c) => c.toUpperCase()), tone: off > far || off < -far || bar.spread > band ? 'timing' : 'miss' };
 }
 
-module.exports = { countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+module.exports = { clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

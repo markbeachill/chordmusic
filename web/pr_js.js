@@ -2047,7 +2047,11 @@
           if (!note) return;
           const withShape = Boolean(note.shape);
           const hidden = Boolean(note.hidden);
-          fb.hand.style.display = withShape || ex.noLeftHand || handAway ? 'none' : '';
+          // 5.25.0: picking: no hand picture, so no room kept for one above the board (same every frame: nothing moves)
+          const pickTrim = Boolean(prPickKind());
+          const top = pickTrim ? fb.Y0 - 34 : 0;
+          if ((fb.top || 0) !== top) { fb.top = top; fb.svg.setAttribute('viewBox', `0 ${top} ${fb.width} ${fb.height - top}`); }
+          fb.hand.style.display = pickTrim || withShape || ex.noLeftHand || handAway ? 'none' : '';
           // 5.1: after the count-in the hand picture goes; 5.10: its room above the board stays, so the board doesn't move
           fb.hand.style.transform = `translateX(${(Math.max(1, note.position) - 1) * fb.W}px)`;
           // what's held down: the chord shape (picking), or fingers still down on this string
@@ -2920,7 +2924,9 @@
               count.textContent = label;
               const string = document.createElement('i');
               string.textContent = note && !note.hidden ? ex.names[note.string] : '';
-              cell.append(count, string);
+              const finger = document.createElement('u');   // 5.25.0: the picking finger, p i m a
+              finger.textContent = note && !note.hidden && note.rh ? note.rh : '';
+              cell.append(count, string, finger);
               return cell;
             }));
           }
@@ -2928,6 +2934,10 @@
           [...cells.children].forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
           const cue = PE.chordCue(ex.notes, i >= 0 ? i : start, perBar, perBeat);
           $p('prPcNow').textContent = countIn ? `Count-in… ${countIn}` : (cue?.chord || '');
+          // 5.25.0: which finger and which string, in words, for the note now (the first while waiting)
+          const now = ex.notes[i >= 0 ? i : start];
+          const word = now && !now.hidden && now.rh ? NL.FINGER_WORDS[now.rh].replace(' finger', '') : '';   // Middle (m)
+          $p('prPcFinger').textContent = now && !now.hidden ? `${word ? `${word.charAt(0).toUpperCase()}${word.slice(1)} · ` : ''}${ex.names[now.string]} string` : '';
           const next = $p('prPcNext');
           next.textContent = !countIn && cue?.next ? `Next: ${cue.next}` : '';
           next.classList.toggle('soon', Boolean(cue?.soon) && !countIn);
@@ -2965,8 +2975,14 @@
           if (!hearIt && !$p('prNotesToo').checked) events = events.filter((e) => !(e.kind === 'strum' && e.tabNote));
           const countIn = schedule.countInDuration || 0;
           if (!events.some((e) => e.kind === 'click' && e.time >= countIn)) events = [...events, ...T.addClicks(schedule).filter((e) => e.time >= countIn)].sort((a, b) => a.time - b.time);
+          // 5.25.0: the click after the count-in: as it was, quieter, or none (watch the count instead).
+          // The count-in always clicks: it gives the beat and is how the run learns the click and its delay
+          const clickLevel = $p('prPickClick').value;
+          pr.pickClicks = events.filter((e) => e.kind === 'click').map((e) => e.time);   // where the clicks fall, heard or not
+          if (clickLevel === 'off') events = events.filter((e) => !(e.kind === 'click' && e.time >= countIn));
+          else if (clickLevel === 'quiet') events = events.map((e) => (e.kind === 'click' && e.time >= countIn ? { ...e, level: (e.level ?? 1) * 0.3 } : e));
           const out = { ...schedule, events };
-          pr.pickClicks = out.events.filter((e) => e.kind === 'click').map((e) => e.time);
+          if (clickLevel === 'off') pr.pickClicks = pr.pickClicks.filter((t) => t < countIn);
           return out;
         }
         /** The microphone, every note with the sound around it: an AudioWorklet where there is one */
@@ -3011,7 +3027,7 @@
         }
         async function prPickListen() {
           const keep = pr.pick;
-          const state = { expected: pr.pickExpected || [], clicks: pr.pickClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, step: pr.schedule.step || 0.5, ear: keep?.ear || null, timer: null, row: 0, moves: keep ? keep.moves : 0, note: keep ? keep.note : '', barsDone: new Set(), tempo: pr.schedule.tempo || prTempo(), segments: keep ? [...keep.segments, { tempo: keep.tempo, notes: keep.graded || [], result: keep.result }].filter((g) => g.notes.length) : [] };   // 5.22.2: segments: earlier tempos, for the report
+          const state = { expected: pr.pickExpected || [], clicks: pr.pickClicks || [], heard: [], graded: [], past: keep ? [...keep.past, ...(keep.graded || [])].slice(-200) : [], clickLevel: keep ? keep.clickLevel : 0, countIn: pr.schedule.countInDuration || 0, step: pr.schedule.step || 0.5, ear: keep?.ear || null, timer: null, row: 0, moves: keep ? keep.moves : 0, note: keep ? keep.note : '', barsDone: new Set(), countErrs: [], clickWins: keep ? keep.clickWins : [], clickFluxes: keep ? keep.clickFluxes : [], runDelay: keep ? keep.runDelay : null, tempo: pr.schedule.tempo || prTempo(), segments: keep ? [...keep.segments, { tempo: keep.tempo, notes: keep.graded || [], result: keep.result }].filter((g) => g.notes.length) : [] };   // 5.22.2: segments: earlier tempos, for the report
           if (keep) { clearInterval(keep.timer); keep.ear = null; }
           pr.pick = state;
           prDrawPick(state);
@@ -3031,18 +3047,37 @@
           const half = state.step / 2;
           state.ear.onStroke = (stroke) => {
             if (pr.pick !== state || !player?.playing) return;
-            const time = prSongTimeAt(stroke.perf) - delay;
-            // the count-in: the app's own click, as the microphone hears it
-            if (time < state.countIn - 0.1) { if (state.clicks.some((c) => Math.abs(c - time) < 0.05)) state.clickLevel = Math.max(state.clickLevel, stroke.peak); return; }
+            const raw = prSongTimeAt(stroke.perf);
+            // 5.25.0: the count-in: the app's own click, as the microphone hears it. How late each is heard
+            // is this run's own delay (the timing check is only a fallback), and its sound is learned, to be
+            // taken out of the notes that fall on a click
+            if (raw - delay < state.countIn - 0.1) {
+              const c = state.clicks.find((t) => t < state.countIn && raw - t > -0.1 && raw - t < 0.6);
+              if (c === undefined) return;
+              state.countErrs.push(raw - c);
+              state.clickLevel = Math.max(state.clickLevel, stroke.peak);
+              if (stroke.after) { state.clickWins = [...state.clickWins, stroke.after].slice(-4); state.clickFluxes = [...state.clickFluxes, stroke.flux || 0].slice(-4); }
+              const run = PE.delayFromCountIn(state.countErrs);
+              if (run !== null) state.runDelay = run;
+              return;
+            }
+            const time = raw - (state.runDelay ?? delay);
             // the note it's nearest, within half a note: none is the app's own round (Hear it, then you)
             let due = null;
             for (const n of state.expected) if (Math.abs(n.time - time) < half && (!due || Math.abs(n.time - time) < Math.abs(due.time - time))) due = n;
             if (!due) return;
-            const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift });
-            // 5.22.1: the click, as loud as in the count-in and with no note in it, isn't you (a soft note
-            // on the click is kept: its own pitch stands out)
-            if (state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
-            state.heard.push({ time, peak: stroke.peak, flux: stroke.flux, forIndex: due.index, pick: which.verdict, heardString: which.string, scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
+            // a click on this sound, or inside the 80 ms after it that the string check listens to
+            const learned = state.clickWins.length > 0;
+            const onClick = learned && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.035);
+            const inWindow = learned && state.clicks.some((c) => c >= state.countIn && c - time > -0.035 && c - time < 0.09);
+            const click = inWindow ? { windows: state.clickWins, sampleRate: stroke.rate } : null;
+            const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click });
+            // on a click with nothing left once the click's own sound is taken out: the click, not you
+            if (onClick && which.string === null) return;
+            if (!learned && state.clickLevel && stroke.peak < state.clickLevel * 1.5 && which.clarity < 2 && state.clicks.some((c) => Math.abs(c - time) < 0.04)) return;
+            const clickFlux = onClick ? [...state.clickFluxes].sort((a, b) => a - b)[Math.floor(state.clickFluxes.length / 2)] || 0 : 0;
+            const flux = Math.max((stroke.flux || 0) - clickFlux, (stroke.flux || 0) * 0.25);   // a note on a click counts as the note, not the click
+            state.heard.push({ time, peak: stroke.peak, flux, onClick, forIndex: due.index, pick: which.verdict, heardString: which.string, scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
           };
           state.timer = setInterval(() => prPickGrade(state), 250);
         }
@@ -3084,6 +3119,9 @@
             perBeat: Number($p('prPerBeat').value),
             chords: kind === 'picking' ? $p('prPickChords').value : '',
             delayMs: delay ? delay.ms : null,
+            runDelayMs: Number.isFinite(state.runDelay) ? Math.round(state.runDelay * 1000) : null,
+            clickLearned: state.clickWins?.length || 0,
+            clickLevel: $p('prPickClick').options[$p('prPickClick').selectedIndex]?.text || '',
             delayDate: delay?.date || '',
             sound: sound.options[sound.selectedIndex]?.text || sound.value,
             notesToo: $p('prNotesToo').checked,

@@ -948,3 +948,13 @@
 .practice .pr-pc-say[data-tone="timing"] { color: #b45309; }
 .practice .pr-pc-say[data-tone="miss"] { color: #b91c1c; }
 @media (max-width: 600px) { .practice .pr-pc-cells span { width: 30px; } .practice .pr-pc-cells { gap: 2px; } .practice.pr-picking .pr-finger-now { display: none !important; } }
+
+/* 5.25.0: the picking finger in words beside the chord, and under each count (p i m a);
+   the picking screen uses its space: no room kept above the board for a hand it never shows, and
+   the long sentence gives way to the count (it says the same) */
+.practice .pr-pc-finger { font-size: 20px; font-weight: 800; color: var(--pr-cat, #4f46e5); }
+.practice .pr-pc-now:empty, .practice .pr-pc-next:empty { display: none; }
+.practice .pr-pc-cells span u { text-decoration: none; font-size: 13px; font-weight: 700; min-height: 1.15em; }
+.practice.pr-picking .pr-finger-now { display: none !important; }
+.practice .pr-pc-chords > span { white-space: nowrap; }
+@media (max-width: 600px) { .practice .pr-pc-chords { gap: 8px; } .practice .pr-pc-now { font-size: 20px; } .practice .pr-pc-finger { font-size: 16px; } .practice .pr-pc-next { font-size: 14px; padding: 1px 6px; } }

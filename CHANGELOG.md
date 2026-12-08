@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.25.0 · Picking: the click isn't a note, and the fingers are named
+*8 Dec 2026*
+
+- The app's click was being heard as your note. Its pitch matches a harmonic of the E and B strings, so notes on the beat were marked "wrong string (E)", and the click's timing was taken as yours. Now the count-in teaches the app how its click sounds through your microphone, and that sound is taken out of every note it lands on. A click with no note in it is ignored.
+- The count-in also measures how late this run hears, so the timing no longer rests on the timing check alone.
+- **Click while it listens**: as it is, quieter, or off after the count-in (follow the lit count instead).
+- The count names the finger for each note (p i m a), and beside the chord it says, for example, **Middle (m) · E string**.
+- The picking screen is more compact: no empty space kept above the fretboard, and the long sentence gives way to the count, so the words after each bar are on screen.
+
 ## v5.24.0 · Picking: when to play
 *8 Dec 2026*
 
