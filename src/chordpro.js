@@ -464,6 +464,18 @@ function chordProToUkemusic(input) {
   while (out.length && out[0] === '') out.shift();
   while (out.length && out[out.length - 1] === '') out.pop();
   const collapsed = out.filter((l, i) => !(l === '' && out[i - 1] === ''));
+  // 5.18.1: an opening rest that isn't a whole bar is a pickup: bars count from the chord after it,
+  // which the app is told with {n/m} there (the songbook's files have it; ChordPro has no way to say it)
+  {
+    const beats = beatsPerBar();
+    const first = collapsed.findIndex((l) => /^\s*(?:\{[^}]*\}\s*)*\[N\.C\.:[\d.]+\]/.test(l));
+    const noChordBefore = first >= 0 && !collapsed.slice(0, first).some((l) => /\[[A-G][^\]]*\]/.test(l));
+    const m = first >= 0 && noChordBefore && collapsed[first].match(/^(\s*(?:\{[^}]*\}\s*)*\[N\.C\.:([\d.]+)\][^\[{]*)(?=\[)/);
+    if (m && Number(m[2]) % beats && !collapsed.some((l) => /\{\d{1,2}\/\d{1,2}\}/.test(l))) {
+      const bottom = Number((String(meta.time || '').match(/\/\s*(\d+)/) || [])[1]) || 4;
+      collapsed[first] = m[1] + `{${beats}/${bottom}}` + collapsed[first].slice(m[1].length);
+    }
+  }
   const kept = chordProFields.formatFields({ fields: keptFields, other: keptOther });
   // 4.67: the notes: the subtitle (unless it stands in for a missing {artist}), then the comments
   const subtitle = meta.subtitle && meta.artist ? String(meta.subtitle).trim() : '';
@@ -733,6 +745,8 @@ function ukemusicToChordPro(irNodes, info = {}) {
     }
     const strums = group.filter((n) => n.type === 'rhythm' && !n.inlineStop);
     for (const r of strums) {
+      if (/^\d{1,2}\s*\/\s*\d{1,2}$/.test(String(r.content).trim())) continue; // 5.18.1: {3/4} after a pickup: bar counting, not a strum; the header has {time:}
+      if (r.feel && !r.feelOnly && !r.stop && !r.recall) out.push(`{comment: Feel: ${FEEL_NAMES[r.feel] || r.feel}}`); // 5.18.1: {swing D-DU-UDU} keeps its feel
       if (r.feelOnly) out.push(`{comment: Feel: ${FEEL_NAMES[r.feel] || r.feel}}`); // 4.36: {swing} came back as a heading
       else if (r.stop) out.push('{comment: Stop: one strum, let it ring}');
       else if (r.recall) out.push(`{comment: Strum ${r.strumName}}`);

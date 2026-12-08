@@ -419,6 +419,12 @@
       .home-tab svg { width: 18px; height: 18px; }
       .practice.pr-under-home { top: var(--home-bar-h, 60px); }
       .new-song-dialog { width: min(560px, 94vw); }
+      .songbook-dialog { width: min(560px, 94vw); }
+      .songbook-dialog input[type=search] { width: 100%; box-sizing: border-box; }
+      .songbook-list { list-style: none; margin: 8px 0; padding: 0; max-height: 50vh; overflow: auto; }
+      .songbook-list li { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--border); }
+      .songbook-hit { flex: 1 1 14em; }
+      .songbook-none { color: var(--muted, #666); }
       .new-song-ways { display: grid; gap: 10px; margin: 12px 0 16px; }
       .new-way { display: grid; grid-template-columns: 28px 1fr; gap: 2px 12px; align-items: center; text-align: left; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); color: var(--text); font: inherit; cursor: pointer; }
       .new-way:hover, .new-way:focus-visible { border-color: var(--accent); background: var(--accent-soft); outline: none; }
@@ -4948,8 +4954,17 @@
         <button id="libPaste" class="new-way" type="button"><span data-icon="paste" aria-hidden="true"></span><strong>Paste from a website</strong><span>Copy a chord sheet from any website, then paste it here: the chords go into the words for you.</span></button>
         <button id="libWrite" class="new-way" type="button"><span data-icon="plus" aria-hidden="true"></span><strong>Write your own</strong><span>Type the words, with the chords in square brackets.</span></button>
         <button id="libImport" class="new-way" type="button"><span data-icon="import" aria-hidden="true"></span><strong>Import a file</strong><span>A text or ChordPro (.cho) file from your computer.</span></button>
+        <button id="libSongbook" class="new-way" type="button"><span data-icon="import" aria-hidden="true"></span><strong>Add from the Songbook</strong><span>Search the free ChordMusic Songbook of public-domain songs and add one, with its timing and strum.</span></button>
       </div>
       <div class="dialog-actions"><span></span><div class="right"><button id="newSongCancel" type="button">Cancel</button></div></div>
+    </dialog>
+    <dialog id="songbookDialog" class="songbook-dialog" aria-labelledby="songbookHeading">
+      <h2 id="songbookHeading">Add from the Songbook</h2>
+      <p class="dialog-note">Public-domain songs from the ChordMusic Songbook (needs the internet). Choose one to open it as a new song.</p>
+      <input id="songbookSearch" type="search" placeholder="Song title or writer" autocomplete="off" spellcheck="false" aria-label="Search the Songbook" />
+      <p id="songbookStatus" class="dialog-note" role="status"></p>
+      <ul id="songbookList" class="songbook-list"></ul>
+      <div class="dialog-actions"><span></span><div class="right"><button id="songbookClose" type="button">Cancel</button></div></div>
     </dialog>
     <dialog id="titleDialog">
       <form id="titleForm" method="dialog">
@@ -16755,6 +16770,43 @@ function showTab(tab) {
             : `Chord sheet converted.${reportEstimated(result.report.estimated, wrapped.offset)} Try AI Helper on Write, or save the song.`);
         }
 
+        // 5.19.0: Add from the Songbook: the song's ChordMusic ZIP comes in as a new, unsaved song
+        // (the same way a pasted ChordPro song does), ready to play and to save under its title.
+        async function addFromSongbook(url) {
+          try {
+            const okay = await confirmLoseChanges();
+            if (!okay) return;
+            const read = await window.ukemusic.songFiles.songsFromFiles([await window.ukemusic.songbook.loadSongZip(url)]);
+            const incoming = read.songs[0];
+            if (!incoming) throw new Error('no song in the file');
+            useScratchDocument(incoming.text, { suggestedTitle: incoming.title, markSaved: false });
+            const writer = incoming.settings && incoming.settings.song && incoming.settings.song.writer;
+            await applyImportedMeta(writer ? { artist: writer } : {}, '', incoming.notes || '');
+            setNotice(`${incoming.title} brought in from the Songbook. Press play to hear it, or save the song.`);
+          } catch (error) { setNotice(`That song couldn’t be brought in from the Songbook (${error.message}).`); }
+        }
+        async function openSongbookDialog() {
+          const dialog = document.getElementById('songbookDialog');
+          const status = document.getElementById('songbookStatus');
+          const list = document.getElementById('songbookList');
+          const search = document.getElementById('songbookSearch');
+          const show = async () => {
+            try {
+              const catalogue = await window.ukemusic.songbook.loadCatalogue();
+              status.textContent = '';
+              window.ukemusic.songbook.renderResults(list, window.ukemusic.songbook.searchCatalogue(catalogue, search.value, 30), (url) => { dialog.close(); fromLibrary(() => addFromSongbook(url)); });
+            } catch (error) { status.textContent = `The Songbook couldn’t be reached (${error.message}). Check your internet and try again.`; list.textContent = ''; }
+          };
+          search.value = '';
+          status.textContent = 'Loading the Songbook…';
+          list.textContent = '';
+          search.oninput = show;
+          document.getElementById('songbookClose').onclick = () => dialog.close();
+          dialog.showModal();
+          search.focus();
+          show();
+        }
+
         // File → Close: put the song away and go back to the library
         async function closeSong() {
           const okay = await confirmLoseChanges();
@@ -16810,6 +16862,7 @@ function showTab(tab) {
         document.getElementById('libExportAll').addEventListener('click', () => { libraryScreen.close(); openExportDialog({ everySong: true }); });
         document.getElementById('libPaste')?.addEventListener('click', () => { newSongDialog.close(); fromLibrary(pasteNewSong); });
         document.getElementById('libImport')?.addEventListener('click', () => { newSongDialog.close(); fromLibrary(() => importTextFile()); });
+        document.getElementById('libSongbook')?.addEventListener('click', () => { newSongDialog.close(); openSongbookDialog(); });
         // 4.45: Phone and tablet: songs to the web player in one file, and back from it
         const phoneDialog = document.getElementById('phoneDialog');
         document.getElementById('libPhone').addEventListener('click', async () => {

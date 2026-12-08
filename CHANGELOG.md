@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.19.0 · Add songs from the Songbook inside the app
+*8 Dec 2026*
+
+- **New song → Add from the Songbook** (on the website and in the desktop app): search the free public-domain Songbook by title or writer and add a song with its beats, tempo and strum already in the chart. A song with a simplified Strummer version offers it first. On the website a song you already have is brought up to date, and a copy you changed is kept. The desktop app opens it as a new song to play and save.
+- It needs the internet and only ever reads the Songbook's own site. The other ways in (Paste, Write, files, ZIP) are unchanged. See docs/how-to/add-songs-from-the-songbook.md.
+- Bringing a Songbook song in as **ChordPro** is now more faithful: a swing feel is kept, a "Strum 3/4" line no longer appears (a bar-count marker is not a strum), and an opening pickup that is not a whole bar keeps its bar counting.
+
 ## v5.18.0 · The Songbook can open a song in the web player
 *7 Dec 2026*
 

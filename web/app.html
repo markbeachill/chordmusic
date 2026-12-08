@@ -95,6 +95,12 @@ button { cursor: pointer; }
 .home-tab { white-space: nowrap; }
 #practice.pr-under-home { top: var(--home-bar-h, 56px); }
 .new-way-dialog { width: min(520px, 94vw); }
+.songbook-dialog { width: min(560px, 94vw); }
+.songbook-dialog input[type=search] { width: 100%; box-sizing: border-box; }
+.songbook-list { list-style: none; margin: 8px 0; padding: 0; max-height: 50vh; overflow: auto; }
+.songbook-list li { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 6px 2px; border-bottom: 1px solid var(--line, #ccc); }
+.songbook-hit { flex: 1 1 14em; }
+.songbook-none { color: var(--muted, #666); }
 .new-ways { display: grid; gap: 10px; margin: 10px 0 14px; }
 .new-way { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
 .new-way:hover, .new-way:focus-visible { border-color: var(--accent); }
@@ -831,8 +837,17 @@ dialog h2 { margin: 0 0 8px; font-size: 20px; }
     <button id="pasteSongBtn" class="new-way" type="button"><strong>Paste from a website</strong><span>Copy a chord sheet from any website, then paste it here: the chords go into the words for you.</span></button>
     <button id="writeSongBtn" class="new-way" type="button"><strong>Write your own</strong><span>Type the words, with the chords in square brackets.</span></button>
     <label class="new-way" for="updateInput" id="filesSongBtn"><strong>Add songs from files</strong><span>Song files (ChordMusic, ChordPro, or chords above the words), a zipped songs folder, or a backup.</span></label>
+    <button id="songbookSongBtn" class="new-way" type="button"><strong>Add from the Songbook</strong><span>Search the free ChordMusic Songbook of public-domain songs and add one, with its timing and strum.</span></button>
   </div>
   <div class="dialog-actions"><button id="newWayCancel" class="btn" type="button">Cancel</button></div>
+</dialog>
+<dialog id="songbookDialog" class="songbook-dialog" aria-labelledby="songbookHeading">
+  <h2 id="songbookHeading">Add from the Songbook</h2>
+  <p class="note">Public-domain songs from the ChordMusic Songbook (needs the internet). Choose one to add it to your songs.</p>
+  <input id="songbookSearch" type="search" placeholder="Song title or writer" autocomplete="off" aria-label="Search the Songbook">
+  <p id="songbookStatus" class="note" role="status"></p>
+  <ul id="songbookList" class="songbook-list"></ul>
+  <div class="dialog-actions"><button id="songbookClose" class="btn" type="button">Cancel</button></div>
 </dialog>
 <dialog id="newSongDialog">
   <h2>New song</h2>
@@ -1407,6 +1422,26 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   window.ukemusicNewSong = (title, text) => createSong(title || 'My melody', text);
   $('newSongBtn').addEventListener('click', () => $('newWayDialog').showModal());
   $('newWayCancel').addEventListener('click', () => $('newWayDialog').close());
+  // 5.19.0: Add from the Songbook: search the Songbook's list and bring a song in (openFromSongbook)
+  $('songbookSongBtn').addEventListener('click', async () => {
+    $('newWayDialog').close();
+    const dialog = $('songbookDialog'), status = $('songbookStatus'), list = $('songbookList');
+    const show = async () => {
+      try {
+        const catalogue = await U.songbook.loadCatalogue();
+        status.textContent = '';
+        U.songbook.renderResults(list, U.songbook.searchCatalogue(catalogue, $('songbookSearch').value, 30), (url) => { dialog.close(); openFromSongbook(url); });
+      } catch (error) { status.textContent = `The Songbook couldn’t be reached (${error.message}). Check your internet and try again.`; list.textContent = ''; }
+    };
+    $('songbookSearch').value = '';
+    status.textContent = 'Loading the Songbook…';
+    list.textContent = '';
+    dialog.showModal();
+    $('songbookSearch').oninput = show;
+    $('songbookSearch').focus();
+    show();
+  });
+  $('songbookClose').addEventListener('click', () => $('songbookDialog').close());
   $('filesSongBtn').addEventListener('click', () => $('newWayDialog').close());
   $('newWayDialog').addEventListener('click', (event) => { if (event.target === $('newWayDialog')) $('newWayDialog').close(); });
   $('writeSongBtn').addEventListener('click', () => {

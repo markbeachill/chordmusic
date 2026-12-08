@@ -44,10 +44,6 @@ test('the web player opens the link, then clears it from the address', () => {
 
 test('5.18.0: version, release notes and handover', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.18.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.18.0');
-  assert.equal(lock.packages[''].version, '5.18.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.18\.0 · .+\n\*7 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.18\.0 \| 2026-12-07 \|.*test\/v5180\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5180\.test\.js/);
