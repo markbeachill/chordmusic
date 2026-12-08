@@ -16,6 +16,7 @@
 //   cleanBar        a bar is clean when every note was heard, even and on the right string
 //   pickAdvice      a tip from the notes so far
 //   pickSummary     the line at the end; soundsLine: what the microphone heard, for when it's off
+//   pickReport      5.22.2: the whole run as plain text to copy (for you, or an AI chat)
 //
 // It can't hear which finger picked a note (thumb, index and middle sound the same).
 // Pure: no audio here. Unit tested (test/v5220.test.js, test/v5221.test.js).
@@ -193,7 +194,7 @@ function expectedNotes(notes, schedule, { heard = () => true } = {}) {
   const out = [];
   notes.forEach((note, i) => {
     if (!heard(note, i)) return;
-    out.push({ time: countIn + i * step, index: i, string: note.string, fret: note.fret, shape: note.shape || null, round: note.round, bar: Math.floor(i / perBar), slot: i % perBar, slots: perBar, stroke: 'N', accent: false });
+    out.push({ time: countIn + i * step, index: i, string: note.string, fret: note.fret, shape: note.shape || null, chord: note.chord || null, round: note.round, bar: Math.floor(i / perBar), slot: i % perBar, slots: perBar, stroke: 'N', accent: false });
   });
   return out;
 }
@@ -239,12 +240,16 @@ const HARMONICS = [1, 0.5, 0.33, 0.25];
 
 /** How much a note grew from before to after: its first few harmonics, the lowest counting most.
  * What was ringing before fades, so only a note picked now grows. */
-function growth(before, after, sampleRate, midi) {
+function growth(before, after, sampleRate, midi, skip = []) {
   const f = hz(midi);
   let score = 0;
   HARMONICS.forEach((weight, k) => {
-    const a = peakNear(after, sampleRate, f * (k + 1));
-    const b = before ? peakNear(before, sampleRate, f * (k + 1)) : 0;
+    const at = f * (k + 1);
+    // 5.22.2: a harmonic that is another string's own note isn't counted (else the string an octave
+    // below, ringing in sympathy, takes the note's own sound as its second harmonic: "D for E")
+    if (k > 0 && skip.some((g) => Math.abs(at / g - 1) < 0.03)) return;
+    const a = peakNear(after, sampleRate, at);
+    const b = before ? peakNear(before, sampleRate, at) : 0;
     score += weight * Math.max(0, a - b);   // 5.22.1: a string ringing on doesn't grow (0.8 let a loud one look like a new note)
   });
   return score;
@@ -259,7 +264,8 @@ function growth(before, after, sampleRate, midi) {
 function whichString({ before, after, sampleRate, note, tuning, shift = 0, margin = 1.5, floor = 0.0004 }) {
   if (!after) return { verdict: 'unsure', string: null, scores: [] };
   const list = candidates(note, tuning, shift);
-  const scores = list.map((c) => (c ? growth(before, after, sampleRate, c.midi) : -1));
+  const fundamentals = list.map((c) => (c ? hz(c.midi) : null));
+  const scores = list.map((c, i) => (c ? growth(before, after, sampleRate, c.midi, fundamentals.filter((g, j) => g && j !== i)) : -1));
   const due = list[note.string];
   const dueScore = scores[note.string];
   let best = -1;
@@ -415,4 +421,61 @@ function soundsLine({ missedNone = 0, missedFaint = 0 } = {}) {
   return `Of the ${missed} missed notes, the microphone heard nothing at ${missedNone} and only something faint at ${missedFaint}.`;
 }
 
-module.exports = { fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+/**
+ * 5.22.2: the whole run as plain text, to copy: for you, or to paste into an AI chat to ask what went wrong.
+ *   head: { exercise, instrument, tuning (names), tempo, perBeat, chords, delayMs, delayDate, sound, notesToo, bandMs, when }
+ *   segments: [{ tempo, notes (gradePicking's notes), result }] (a new one each time the tempo moved)
+ * Each bar on one line: what was asked, then each note: ✓ heard, ✗X on the wrong string (X heard),
+ * – missed (· nothing there, ~ only something faint), and ms against the bar's own beat.
+ */
+function pickReport({ head = {}, segments = [], names = null }) {
+  const name = (s) => (names && names[s]) || String(s + 1);
+  const ms = (x) => `${x >= 0 ? '+' : '−'}${Math.round(Math.abs(x) * 1000)}`;
+  const all = segments.flatMap((g) => g.notes);
+  const lines = [
+    'ChordMusic: picking heard by the microphone',
+    `${head.exercise || 'Picking'} · ${head.instrument || ''}${head.tuning ? ` (${head.tuning})` : ''}`.trim(),
+    `When: ${head.when || ''}`,
+    `Tempo: ${segments.map((g) => g.tempo).filter((t, i, a) => a.indexOf(t) === i).join(' → ') || head.tempo} bpm, ${head.perBeat === 2 ? 'two notes a beat' : 'one note a beat'}${head.chords ? ` · chords ${head.chords}` : ''}`,
+    `This device's delay (timing check): ${head.delayMs !== undefined && head.delayMs !== null ? `${head.delayMs} ms${head.delayDate ? `, measured ${head.delayDate}` : ''}` : 'not measured'}`,
+    `Sound: ${head.sound || ''}${head.notesToo ? ', with the notes played too' : ''} · on time is within ${head.bandMs || 60} ms`,
+    '',
+    `Result: ${pickSummary(all, { names, band: (head.bandMs || 60) / 1000 })}`
+  ];
+  const missedNone = all.filter((n) => n.near === 'none').length;
+  const missedFaint = all.filter((n) => n.near === 'faint').length;
+  const heardLine = soundsLine({ missedNone, missedFaint });
+  if (heardLine) lines.push(heardLine);
+  const tip = pickAdvice(all.slice(-64), { names });
+  if (tip) lines.push(`Tip: ${tip}`);
+  lines.push('', 'Bar by bar (✓ heard, ✗ wrong string with the one heard, – missed: · nothing heard there, ~ only something faint; ms against the bar\'s own beat):');
+  segments.forEach((g, k) => {
+    if (segments.length > 1) lines.push(`At ${g.tempo} bpm:`);
+    const bars = [...new Set(g.notes.map((n) => n.bar))];
+    for (const b of bars) {
+      const list = g.notes.filter((n) => n.bar === b);
+      const info = g.result?.bars?.[b];
+      const chord = list.find((n) => n.chord)?.chord;
+      const cells = list.map((n) => {
+        if (n.result !== 'hit') return `${name(n.string)}–${n.near === 'faint' ? '~' : '·'}`;
+        const mark = n.pick === 'wrong' ? `✗${name(n.heardString)}` : n.pick === 'unsure' ? '?' : '✓';
+        return `${name(n.string)}${n.fret ? n.fret : ''}${mark}${ms(n.even ?? n.error)}`;
+      });
+      const parts = [`${info ? info.hits : list.filter((n) => n.result === 'hit').length}/${list.length}`];
+      if (info?.offset !== null && info?.offset !== undefined) parts.push(`${ms(info.offset)} ms against the click`, `spread ${Math.round(info.spread * 1000)} ms`);
+      lines.push(`Bar ${b + 1}${chord ? ` (${chord})` : ''}: ${parts.join(' · ')}: ${cells.join(' ')}`);
+    }
+    if (k < segments.length - 1) lines.push('');
+  });
+  const wrong = all.filter((n) => n.pick === 'wrong');
+  if (wrong.length) {
+    lines.push('', 'Wrong strings: how much each string\'s note grew when it was picked (the strongest is the one heard):');
+    for (const n of wrong.slice(0, 24)) {
+      const sc = n.heard?.scores || [];
+      lines.push(`Bar ${n.bar + 1} note ${n.slot + 1}: ${name(n.string)} string${n.fret ? ` fret ${n.fret}` : ''} due, heard ${name(n.heardString)}${sc.length ? ` · ${sc.map((x, i) => `${name(i)} ${x < 0 ? '–' : (x * 1000).toFixed(1)}`).join(', ')}` : ''}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+module.exports = { pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
