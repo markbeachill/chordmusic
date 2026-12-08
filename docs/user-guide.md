@@ -32,7 +32,7 @@ On the desktop:
 
 - **Tiles** or **List** (above the songs) shows the songs as tiles, or as a list with the artist, key, instrument, tags and when each was last changed. Tiles have a menu to sort them; in the list, click a column's heading.
 - **Find** searches titles, artists, tags and keys. Click a tag on a song to see every song with it.
-- **⋯** on a song: add it to a setlist, copy or move it to another library, or archive it (put it away; **Archived songs**, at the end of the list, brings it back).
+- **⋯** on a song: add it to a setlist, copy or move it to another library, or archive it (put it away; **Archived songs**, at the end of the list, brings it back: the "· 3 archived" link beside **All songs**, or **Library → Archived songs…**, opens it).
 - **Songs** and **Setlists** under the library's name switch between the songs and your setlists.
 - **Library** (beside Settings, at the top) shows this library's folder, with **Open library folder**. With all features on, it also lists your other libraries to switch to, and has New library, library packs, Import ChordPro files and **Export every song**.
 

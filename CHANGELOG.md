@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.20.0 · Deleted songs are easy to get back
+*8 Dec 2026*
+
+- **On the website and phones:** a song you delete now goes to **Recently deleted**, below the song list, for 30 days. **Bring back** puts it back with its key, capo and other settings for that song; **Delete for good…** removes it. Straight after deleting, the message has an **Undo** button.
+- With Dropbox, a song brought back before the next sync stays where it was in Dropbox; after the sync it comes back as a new song, and the Dropbox copy stays in Archived songs there.
+- **In the desktop app:** archived songs are easier to find. **All songs** shows how many are archived (for example "· 3 archived"); click it to open the list. The Library button has **Archived songs…** too, and the message after archiving says where to find the song later.
+- A public-domain song you archive (or delete) stays away: updating ChordMusic no longer puts it back.
+
 ## v5.19.0 · Add songs from the Songbook inside the app
 *8 Dec 2026*
 

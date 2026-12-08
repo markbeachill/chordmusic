@@ -93,10 +93,6 @@ test('a ChordPro copy of a swing song keeps the feel and the pickup beat when br
 test('5.19.0: version, release notes, handover and how-to', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.19.0');
-  const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.19.0');
-  assert.equal(lock.packages[''].version, '5.19.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.19\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.19\.0 \| 2026-12-08 \|.*test\/v5190\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5190\.test\.js/);

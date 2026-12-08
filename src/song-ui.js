@@ -51,7 +51,31 @@
       note: 'This archives the song in the shared Dropbox folder at the next sync. Other devices and folder members are affected. Restore it from Archived songs in Dropbox or the desktop library.',
       confirm: `Archive “${title}” in the shared Dropbox folder? It will leave this device and move to Archived songs when synced. This affects other devices and folder members.`
     };
-    return { label: 'Remove from this device', note: 'Removes this local copy. Export a copy first if you need to keep it; this app has no local trash.', confirm: `Remove “${title}” from this device? Export a copy first if you need to keep it.` };
+    return { label: 'Remove from this device', note: 'It goes to Recently deleted, below the song list, for 30 days: bring it back from there.', confirm: `Remove “${title}” from this device? It stays in Recently deleted, below the song list, for 30 days.` };
+  }
+  // 5.20: Recently deleted (the web player): a song you delete is kept on this device for 30 days,
+  // newest first, so it can come back. Pure helpers; the list itself is kept by the page.
+  const BIN_DAYS = 30;
+  const DAY = 24 * 60 * 60 * 1000;
+  /** The list without entries older than 30 days (or broken ones) */
+  function binPurge(list, now = Date.now()) {
+    return (Array.isArray(list) ? list : []).filter((e) => e && e.song && typeof e.song.title === 'string' && typeof e.deletedAt === 'number' && now - e.deletedAt < BIN_DAYS * DAY);
+  }
+  /** Add a deleted song (a copy); one entry per song id, the newest kept */
+  function binAdd(list, song, extra = {}, now = Date.now()) {
+    const entry = { key: `${song.id}-${now}`, song: JSON.parse(JSON.stringify(song)), deletedAt: now, ...extra };
+    return [entry, ...binPurge(list, now).filter((e) => e.song.id !== song.id)];
+  }
+  /** Take one entry out by its key: { entry, list } */
+  function binTake(list, key) {
+    const all = Array.isArray(list) ? list : [];
+    return { entry: all.find((e) => e && e.key === key) || null, list: all.filter((e) => !e || e.key !== key) };
+  }
+  /** "today", "yesterday", "3 days ago"; and how many days are left */
+  function binWhen(entry, now = Date.now()) {
+    const days = Math.floor((now - entry.deletedAt) / DAY);
+    const ago = days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+    return { ago, left: Math.max(0, BIN_DAYS - days) };
   }
   function enterOverlay(element) {
     const previous = document.activeElement;
@@ -105,7 +129,7 @@
       if (button) button.disabled = !player.playing;
     }
   }
-  const api = { createSaveQueue, settingsKey, deletionInfo, enterOverlay, updateTransport, memoryPlayLabel, setControlLabel };
+  const api = { createSaveQueue, settingsKey, deletionInfo, BIN_DAYS, binPurge, binAdd, binTake, binWhen, enterOverlay, updateTransport, memoryPlayLabel, setControlLabel };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.UkeSongUI = api;
 })(typeof window !== 'undefined' ? window : globalThis);

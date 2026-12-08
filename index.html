@@ -526,6 +526,7 @@
       .pt-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
       .pt-tips { font-size: 13px; color: var(--muted); margin: 0; }
       .lib-archive { margin-top: 4px; }
+      .lib-archived-count { font-size: 14px; font-weight: 500; }
       .lib-archive-list { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-bg); }
       .lib-archive-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 12px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--splitter); }
       .lib-archive-list li:last-child { border-bottom: 0; }
@@ -543,9 +544,6 @@
       .lib-practise { height: 30px; border-radius: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent-dark, var(--accent)); cursor: pointer; padding: 0 9px; font: inherit; font-size: 13px; font-weight: 700; }
       .lib-practise:hover { background: var(--accent-soft); }
       [data-theme="dark"] .lib-practise { background: transparent; }
-      .lib-delete { width: 30px; height: 30px; border-radius: 50%; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; padding: 0; font-size: 15px; opacity: 0.35; }
-      .library-row:hover .lib-delete, .lib-delete:focus-visible { opacity: 1; }
-      .lib-delete:hover { border-color: #fca5a5; background: #fee2e2; color: #b91c1c; }
       .library-action {
         display: flex;
         flex-direction: column;
@@ -4254,7 +4252,7 @@
         </div>
         <section id="libSongsView" class="library-songs">
           <div class="library-songs-head">
-            <h2>All songs <span id="libCount" class="muted"></span></h2>
+            <h2>All songs <span id="libCount" class="muted"></span> <button id="libArchivedCount" type="button" class="link-button lib-archived-count" hidden title="Songs you've put away: bring one back, or delete it for good"></button></h2>
             <button id="libPhone" data-feature="phone" class="lib-folder-button" type="button" title="Your songs on a phone or tablet (the web player): send them there in one file, and bring back the songs you write or change there"><span data-icon="screen" aria-hidden="true"></span>Phone and tablet…</button>
             <span class="appbar-spacer"></span>
             <span class="lib-head-right">
@@ -4377,6 +4375,7 @@
           <div class="ls-actions">
             <button id="libOpenFolder" type="button" data-icon="folder" title="See your song folders and exports in Explorer">Open library folder</button>
             <button id="libScreenInfo" data-feature="libraries" type="button" title="Its name, what it is, who made it, its licence">About this library…</button>
+            <button id="libScreenArchived" type="button" title="Songs you've put away: bring one back, or delete it for good">Archived songs…</button>
           </div>
         </section>
         <section class="ls-group" data-feature="libraries">
@@ -16353,20 +16352,6 @@ function showTab(tab) {
           button.addEventListener('keydown', (event) => event.stopPropagation());
           return button;
         }
-        function deleteSongButton(song) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'lib-delete';
-          button.textContent = '🗑';
-          button.title = `Archive "${song.title}": put it away (Archived songs, below the list); it can come back`;
-          button.setAttribute('aria-label', button.title);
-          button.addEventListener('click', (event) => {
-            event.stopPropagation();
-            deleteSong(song.folder, song.title);
-          });
-          button.addEventListener('keydown', (event) => event.stopPropagation());
-          return button;
-        }
         // 4.21: deleting a song archives it (Archived songs, in the songs folder); from there it
         // can come back, or be deleted for good (to the Recycle Bin)
         async function deleteSong(folder, title) {
@@ -16382,7 +16367,7 @@ function showTab(tab) {
               persistConfig().catch(() => {});
             }
             showToast(`Archived "${title}"`, {
-              detail: 'It\'s in Archived songs, below the song list. Setlists show it as missing until it\'s back.',
+              detail: 'Find it later in Archived songs: the "archived" link beside All songs, or Library → Archived songs. Setlists show it as missing until it\'s back.',
               action: 'Undo',
               onAction: async () => { await window.ukemusic.restoreSong({ folder: result.folder }); await refreshLibrary(); }
             });
@@ -16401,6 +16386,13 @@ function showTab(tab) {
           try { archived = folder ? await window.ukemusic.listArchived(folder) : []; } catch (_e) { archived = []; }
           toggle.textContent = `${list.hidden ? '▸' : '▾'} Archived songs (${archived.length})`;
           toggle.hidden = archived.length === 0 && list.hidden;
+          // 5.20: the archive is found from the top too: "· 3 archived" beside All songs, and Library → Archived songs
+          const top = document.getElementById('libArchivedCount');
+          top.textContent = `· ${archived.length} archived`;
+          top.hidden = archived.length === 0;
+          const fromScreen = document.getElementById('libScreenArchived');
+          fromScreen.textContent = archived.length ? `Archived songs (${archived.length})…` : 'Archived songs…';
+          fromScreen.disabled = !archived.length;
           list.replaceChildren(...(archived.length ? archived.map((song) => {
             const li = document.createElement('li');
             const name = document.createElement('strong');
@@ -16432,6 +16424,17 @@ function showTab(tab) {
             return li;
           }) : [Object.assign(document.createElement('li'), { className: 'empty', textContent: 'Nothing archived.' })]));
         }
+        // 5.20: open the archive list and bring it into view
+        async function showArchive() {
+          const list = document.getElementById('libArchiveList');
+          list.hidden = false;
+          await renderArchive();
+          const toggle = document.getElementById('libArchiveToggle');
+          toggle.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          toggle.focus({ preventScroll: true });
+        }
+        document.getElementById('libArchivedCount').addEventListener('click', () => { showArchive(); });
+        document.getElementById('libScreenArchived').addEventListener('click', () => { libraryScreen.close(); showArchive(); });
         document.getElementById('libArchiveToggle').addEventListener('click', () => {
           const list = document.getElementById('libArchiveList');
           list.hidden = !list.hidden;
