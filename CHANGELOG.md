@@ -2,6 +2,17 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.34.0 · Picking in four parts
+*9 Dec 2026*
+
+- Every picking exercise (Fingerpicking, Chord arpeggios, scales, tunes and the spider) now has the same four parts, top to bottom:
+  1. **Whose turn and which chord.** The band, then (when you pick a chord) the chords as a **karaoke strip**: the chord now fills up bar by bar towards the change, the next one waits beside it (dashed when a get-ready bar comes first), then the two after it, and the beat of the bar. In a get-ready bar the box turns amber: **fret it now · don't pick**.
+  2. **The fretboard** (where: the shape and the string to pick, with the arrow), and
+  3. **the tab** (when), side by side, each string on one shared row, so G on the board lines up with G in the tab.
+  4. **How it went**: the word after each bar and the score on the left, what was heard on the right (one column on a phone). It keeps its room from Open to Stop.
+- The board is only as long as the exercise needs, with no room kept above it for a hand. The finger is on the dot and under the tab. On a phone it's 3 frets beside the tab.
+- The legend under the board is gone in picking: the tab beside it says the same.
+
 ## v5.33.0 · Listen once, and time to change chord
 *9 Dec 2026*
 

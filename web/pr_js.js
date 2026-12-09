@@ -1978,15 +1978,20 @@
         function prFretboard(ex) {
           const strings = ex.tuning.length;
           const maxFret = ex.notes && ex.notes.length ? Math.max(...ex.notes.map((n) => n.fret)) : 7;
-          const frets = Math.max(8, maxFret + 1);
+          // 5.34.0: picking: a board only as long as the exercise needs, its strings the tab's rows beside it (on a phone, shorter still)
+          const four = !ex.noodle && Boolean(prPickKind());
+          const slips = four && prFretSlips();
+          const compact = four && window.innerWidth <= 600;
+          const shapeMax = four ? Math.max(0, ...ex.notes.flatMap((n) => (n.shape || []).filter((f) => typeof f === 'number'))) : 0;
+          const frets = four ? Math.max(compact ? 3 : 5, maxFret + (slips ? 1 : 0), shapeMax) : Math.max(8, maxFret + 1);
           const left = $p('prLeftHanded').checked;
-          const key = `${strings}:${frets}:${ex.names.join('')}:${ex.noodle ? 'n' : 'x'}:${left}`;
+          const key = `${strings}:${frets}:${ex.names.join('')}:${ex.noodle ? 'n' : 'x'}:${left}:${four ? (compact ? 'c' : 'f') : ''}`;
           if (pr.fret && pr.fret.key === key) return pr.fret;
-          const W = 70;
-          const X0 = 84;
+          const W = compact ? (frets > 4 ? 26 : 34) : (frets > 6 ? 52 : 70);   // a long board: narrower frets, so the tab still fits beside it
+          const X0 = compact ? 36 : 84;
           const Y0 = 132;   // room above the board for the hand
           const H = 34;
-          const width = X0 + frets * W + 130;   // room on the right for the plucking hand
+          const width = X0 + frets * W + (compact ? 50 : 130);   // room on the right for the plucking hand
           const height = Y0 + (strings - 1) * H + 40;
           const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': 'Fretboard' });
           svgEl('rect', { class: 'board', x: X0, y: Y0 - 14, width: frets * W, height: (strings - 1) * H + 28, rx: 4 }, svg);
@@ -2003,8 +2008,7 @@
           for (let s = 0; s < strings; s += 1) {
             svgEl('line', { class: 'string', x1: X0 - 36, y1: yOf(s), x2: X0 + frets * W, y2: yOf(s), 'stroke-width': 1.4 + s * 0.15 }, svg);
             plucks.push(svgEl('line', { class: 'pluck', x1: X0 - 36, y1: yOf(s), x2: X0 + frets * W, y2: yOf(s) }, svg));
-            const name = svgEl('text', { class: 'strname', x: X0 - 44, y: yOf(s) }, svg);
-            name.textContent = ex.names[s];
+            if (!compact) { const name = svgEl('text', { class: 'strname', x: X0 - 44, y: yOf(s) }, svg); name.textContent = ex.names[s]; }   // on a phone the tab's names, just beside, do
           }
           const safe = svgEl('g', { class: 'safe-layer' }, svg);
           // The fretting hand, seen from the front as in tab: the fingers come over the edge of
@@ -2025,10 +2029,10 @@
             fingerEls.push({ el: finger, x });
           }
           // The plucking hand, on the right: points at the string to pluck
-          const pluckX = X0 + frets * W + 14;
+          const pluckX = X0 + frets * W + (compact ? 10 : 14);
           const picker = svgEl('g', { class: 'picker' }, svg);
           svgEl('path', { class: 'pick-arrow', d: `M ${pluckX} 0 l 16 -10 l 0 6 l 26 0 l 0 8 l -26 0 l 0 6 z` }, picker);
-          const pickText = svgEl('text', { class: 'pick-text', x: pluckX + 48, y: 1 }, picker);
+          const pickText = svgEl('text', { class: 'pick-text', x: pluckX + 48, y: 1, ...(compact ? { visibility: 'hidden' } : {}) }, picker);
           pickText.textContent = 'pluck';
           const makeDot = (cls) => {
             const outer = svgEl('g', {}, svg);
@@ -2047,6 +2051,10 @@
               const x = Number(text.getAttribute('x')) || 0;
               text.setAttribute('transform', `translate(${2 * x} 0) scale(-1 1)`);
             }
+          }
+          if (four) {   // 5.34.0: drawn so each string is one row of the tab beside it (--pr-row a string): G lines up with G
+            svg.classList.add('four');
+            svg.style.setProperty('--rows', String((height - (Y0 - 34)) / H));
           }
           $p('prFret').replaceChildren(svg);
           pr.noodleKey = null;
@@ -2080,7 +2088,8 @@
           const hidden = Boolean(note.hidden);
           const resting = Boolean(note.rest) && i >= 0;   // 5.33.0: get ready: the shape to fret, nothing to pick
           // 5.25.0: picking: no hand picture, so no room kept for one above the board (same every frame: nothing moves)
-          const pickTrim = Boolean(prPickKind()) && !prFretSlips();   // 5.30.0: scales, tunes, the spider keep the hand: which finger matters there
+          // 5.30.0 kept the hand for scales, tunes and the spider; 5.34.0 (four sections): the finger is on the dot and under the tab
+          const pickTrim = Boolean(prPickKind());
           const top = pickTrim ? fb.Y0 - 34 : 0;
           if ((fb.top || 0) !== top) { fb.top = top; fb.svg.setAttribute('viewBox', `0 ${top} ${fb.width} ${fb.height - top}`); }
           fb.hand.style.display = pickTrim || withShape || ex.noLeftHand || handAway ? 'none' : '';
@@ -3016,6 +3025,7 @@
           if (pr.mode !== 'notes' && pr.mode !== 'spider') {   // 5.30.0: the spider too; any other exercise drops the picking layout
             practiceEl.classList.remove('pr-picking');
             $p('prPickCount').hidden = true;
+            $p('prFourTop').hidden = true;
             return;
           }
           const on = prPickKind();
@@ -3025,6 +3035,7 @@
           for (const row of practiceEl.querySelectorAll('.pr-timing-extra')) row.hidden = !on;
           // 5.24.0: picking counts the bar out, in place of the four beat dots
           $p('prPickCount').hidden = !on;
+          $p('prFourTop').hidden = !on;   // 5.34.0: section 1, whose turn and which chord
           practiceEl.classList.toggle('pr-picking', on);   // a phone drops the long sentence for it
           $p('prBeats').hidden = on || !(STAGE[pr.mode] || []).includes('beats');
           $p('prTab').hidden = on || !(STAGE[pr.mode] || []).includes('tab');   // 5.25.0: the count says the same, with room for what was heard
@@ -3096,6 +3107,7 @@
           const local = i >= start && !preview ? i - start : -1;
           [...cells.children].slice(1).forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
           prDrawTurn(ex, i, { countIn, start, perBar });
+          prDrawStrip(ex, i, { countIn, start, perBar, perBeat });
           const cue = PE.chordCue(ex.notes, i >= 0 ? i : start, perBar, perBeat);
           $p('prPcNow').textContent = countIn ? `Count-in… ${countIn}` : (cue?.chord || '');
           // 5.25.0: which finger and which string, in words, for the note now (the first while waiting)
@@ -3115,6 +3127,73 @@
             pr.saidFor = `${start}:${cue.next}`;
             prSayChord(cue.next);
           }
+        }
+        /** 5.34.0 (Mark: the mockup's "end bit"): the chords as a karaoke strip. The chord now fills up to
+         * the change, bar by bar; the one coming waits beside it (dashed when a get-ready bar comes first),
+         * then the two after, and the beat of the bar. A get-ready bar belongs to the chord it gets ready for */
+        function prStripRuns(ex, perBar) {
+          if (pr.stripRuns && pr.stripRuns.notes === ex.notes && pr.stripRuns.perBar === perBar) return pr.stripRuns.list;
+          const list = [];
+          for (let b = 0; b * perBar < ex.notes.length; b += 1) {
+            const bar = ex.notes.slice(b * perBar, (b + 1) * perBar);
+            const ready = bar.every((n) => n.rest);
+            const listen = Boolean(bar[0].listen);
+            const chord = (bar.find((n) => !n.rest) || bar[0]).chord || '';
+            const last = list[list.length - 1];
+            if (!last || listen || last.listen) list.push({ chord, listen, from: b, to: b, onlyReady: ready });
+            else if (ready) {
+              if (last.onlyReady && last.chord === chord) last.to = b;
+              else list.push({ chord, listen: false, from: b, to: b, onlyReady: true });
+            } else if (last.onlyReady || last.chord === chord) { last.to = b; last.chord = chord; last.onlyReady = false; }
+            else list.push({ chord, listen: false, from: b, to: b, onlyReady: false });
+          }
+          // a get-ready bar and the bars on its chord make one run: count its get-ready bars
+          for (const r of list) {
+            r.readyBars = 0;
+            for (let b = r.from; b <= r.to && ex.notes.slice(b * perBar, (b + 1) * perBar).every((n) => n.rest); b += 1) r.readyBars += 1;
+          }
+          pr.stripRuns = { notes: ex.notes, perBar, list };
+          return list;
+        }
+        function prDrawStrip(ex, i, { countIn = 0, start = 0, perBar = 8, perBeat = 2 } = {}) {
+          const strip = $p('prPcStrip');
+          const chorded = ex.notes.some((n) => n.chord && n.shape);   // picking a chord's shapes (Fingerpicking, Chord arpeggios)
+          if (strip.hidden === chorded) strip.hidden = !chorded;
+          $p('prFourTop').classList.toggle('has-strip', chorded);
+          if (!chorded) return;
+          const runs = prStripRuns(ex, perBar);
+          const bar = Math.floor(Math.max(0, start) / perBar);
+          const r = Math.max(0, runs.findIndex((run) => bar >= run.from && bar <= run.to));
+          const run = runs[r];
+          const short = (name) => (name === 'Open strings' ? 'Open' : name || '–');
+          const inReady = bar < run.from + run.readyBars;
+          const playing = i >= start && !countIn;
+          const into = playing ? (i - start + 1) / perBar : 0;
+          let now, nowTag, barText, fill;
+          if (run.listen) { now = short(run.chord); nowTag = 'listen'; barText = 'my turn'; fill = into * 100; }
+          else if (inReady) {
+            const left = run.from + run.readyBars - bar;
+            now = short(run.chord); nowTag = 'fret it now'; barText = 'don’t pick'; fill = ((run.readyBars - left + into) / run.readyBars) * 100;
+          } else {
+            const bars = run.to - run.from + 1 - run.readyBars;
+            const k = bar - run.from - run.readyBars;
+            now = short(run.chord); nowTag = 'now'; barText = `bar ${k + 1} of ${bars}`; fill = ((k + into) / bars) * 100;
+          }
+          const set = (id, text) => { const el = $p(id); if (el.textContent !== text) el.textContent = text; };
+          set('prStripNow', now); set('prStripNowTag', nowTag); set('prStripBar', barText);
+          $p('prStripFill').style.width = `${Math.max(0, Math.min(100, fill))}%`;
+          $p('prStripNowBox').dataset.state = run.listen ? 'listen' : inReady ? 'ready' : 'now';
+          const after = runs[r + 1];
+          set('prStripNext', after ? short(after.chord) : '');
+          set('prStripNextTag', after ? (after.readyBars ? 'get-ready bar' : 'next') : '');
+          $p('prStripNextBox').classList.toggle('soon', Boolean(after) && !inReady && bar === run.to && playing);
+          [...$p('prStripLater').children].forEach((el, k) => { const later = runs[r + 2 + k]; const text = later ? short(later.chord) : ''; if (el.textContent !== text) el.textContent = text; });
+          // the beat of the bar, lit up to now
+          const beats = Math.max(1, Math.round(perBar / perBeat));
+          const dots = $p('prStripBeats');
+          if (dots.children.length !== beats) dots.replaceChildren(...Array.from({ length: beats }, () => document.createElement('i')));
+          const beat = playing ? Math.floor((i - start) / perBeat) : -1;
+          [...dots.children].forEach((d, k) => d.classList.toggle('on', k <= beat));
         }
         /** 5.32.0 (Mark: the early/late picture didn't always move): under each note of the tab, what the
          * microphone made of it: ✓ even, how many ms early (−) or late (+), the string it heard instead,
@@ -3197,6 +3276,7 @@
           if (turn.textContent !== text) turn.textContent = text;
           turn.dataset.turn = who;
           box.classList.toggle('apps-turn', who === 'app');
+          practiceEl.classList.toggle('pr-apps-turn', who === 'app');   // 5.34.0: the tab sits beside the fretboard now, outside the box
         }
         function prSayChord(name) {
           try {

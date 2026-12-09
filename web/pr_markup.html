@@ -351,6 +351,19 @@
             <!-- 5.4: one tick box for the microphone (it was a setting and an on/off button), on unless you untick it -->
             <label class="pr-check pr-mic pr-listen-row" hidden title="The microphone hears which chord you strum: it counts your changes and says whether each strum was in time"><input id="prListen" type="checkbox" checked> 🎤 Use the microphone <span class="muted">(it hears what you play)</span></label>
           </div>
+          <!-- 5.34.0 (Mark: "four sections"): picking is four parts, top to bottom: 1 whose turn and which chord
+               (the band, then the chord now filling up to the change with the next one coming in, karaoke style),
+               2 the fretboard (where) and 3 the tab (when) side by side on the same string rows, 4 how it went -->
+          <div id="prFourTop" class="pr-area pr-area-top" hidden>
+            <div id="prPcTurn" class="pr-pc-turn" aria-live="polite"></div><!-- 5.27: whose turn: the app's (listen) or yours (play) -->
+            <div id="prPcStrip" class="pr-pc-strip" aria-hidden="true" hidden>
+              <span id="prStripNowBox" class="pr-strip-now"><b id="prStripNow"></b><small id="prStripNowTag">now</small><i class="pr-strip-fill"><i id="prStripFill"></i></i><small id="prStripBar"></small></span>
+              <span id="prStripNextBox" class="pr-strip-next"><b id="prStripNext"></b><small id="prStripNextTag"></small></span>
+              <span id="prStripLater" class="pr-strip-later"><span></span><span></span></span>
+              <span id="prStripBeats" class="pr-strip-beats"></span>
+            </div>
+            <div class="pr-pc-chords" aria-hidden="true"><span id="prPcNow" class="pr-pc-now"></span><span id="prPcFinger" class="pr-pc-finger"></span><span id="prPcNext" class="pr-pc-next"></span></div>
+          </div>
           <div class="pr-area pr-area-pic">
             <div class="pr-duo"><!-- 5.1: One-minute changes puts the chords and the count side by side -->
             <div class="pr-shapes">
@@ -369,7 +382,10 @@
             </div>
             </div>
             <div id="prGrid" class="pr-grid" hidden></div>
-            <div id="prFret" class="pr-fret" hidden></div>
+            <div class="pr-fret-row">
+              <div id="prFret" class="pr-fret" hidden></div>
+              <div id="prPcCells" class="pr-pc-cells" aria-hidden="true"></div>
+            </div>
             <div id="prLegend" class="pr-legend" hidden>
               <span data-legend="notes"><i class="lg-now">1</i> play this now</span>
               <span data-legend="notes"><i class="lg-next">2</i> next</span>
@@ -388,9 +404,6 @@
               <div id="prBeats" class="pr-beats" aria-hidden="true"></div>
               <!-- 5.24.0: picking: when to play: the bar's count with the note now lit and the string under it, the chord coming, a word after each bar -->
               <div id="prPickCount" class="pr-pick-count" hidden>
-                <div id="prPcTurn" class="pr-pc-turn" aria-live="polite"></div><!-- 5.27: whose turn: the app's (listen) or yours (play) -->
-                <div class="pr-pc-chords" aria-hidden="true"><span id="prPcNow" class="pr-pc-now"></span><span id="prPcFinger" class="pr-pc-finger"></span><span id="prPcNext" class="pr-pc-next"></span></div>
-                <div id="prPcCells" class="pr-pc-cells" aria-hidden="true"></div>
                 <div id="prPcSay" class="pr-pc-say" aria-live="polite"></div>
                 <div id="prPcStats" class="pr-pc-stats"><span id="prPcScore"></span><small id="prPcWhy"></small></div>
               </div>
