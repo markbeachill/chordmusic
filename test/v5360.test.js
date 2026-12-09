@@ -10,7 +10,7 @@ const css = read('web/pr_css.css');
 const js = read('web/pr_js.js');
 
 test('the chord changes share the strumming layout', () => {
-  assert.match(js, /const STRUM4 = \['strum', 'change', 'drill'\];/);
+  assert.match(js, /const STRUM4 = \['strum', 'change', 'drill'(, 'blues')?\];/);
   assert.match(js, /const strum4 = STRUM4\.includes\(pr\.mode\);/);
   assert.match(js, /change: \['shapes', 'steps'\],\n\s*drill: \['shapes', 'steps'\],/, 'the beat is in the strip');
 });

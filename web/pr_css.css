@@ -856,10 +856,10 @@
 @media (min-width: 1000px) {
   /* a narrow picture: the chords on the left, the panel on the right; the columns don't change
      width with what's in them, so a longer note or result can't move the chords */
-  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
-  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .pr-area-pic { align-items: flex-end; }
-  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .pr-area-panel { align-items: flex-start; }
-  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"]) .pr-area-mic { align-items: center; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"], [data-mode="blues"]) .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"], [data-mode="blues"]) .pr-area-pic { align-items: flex-end; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"], [data-mode="blues"]) .pr-area-panel { align-items: flex-start; }
+  .practice:is([data-mode="change"], [data-mode="strum"], [data-mode="drill"], [data-mode="blues"]) .pr-area-mic { align-items: center; }
 }
 /* the 12 bars beside the chords, in the picture */
 .practice[data-mode="blues"] .pr-area-pic { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 40px; }
@@ -1073,7 +1073,7 @@
 .practice .pr-strip-now > small:first-of-type { align-self: center; }
 .practice .pr-strip-fill { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: #e0e7ff; overflow: hidden; }
 .practice .pr-strip-fill > i { display: block; height: 100%; width: 0; background: var(--pr-cat, #4f46e5); transition: width 0.12s linear; }
-.practice .pr-strip-now > small:last-child { grid-column: 1 / -1; }
+.practice .pr-strip-now > small:last-child { grid-column: 1 / -1; min-height: 1.3em; }   /* 5.37.0: an empty "bar 2 of 4" keeps its line, so the chord name doesn't drop */
 .practice .pr-strip-now[data-state="ready"] { background: #fffbeb; border: 2px dashed #f59e0b; }
 .practice .pr-strip-now[data-state="ready"] b, .practice .pr-strip-now[data-state="ready"] small { color: #92400e; }
 .practice .pr-strip-now[data-state="ready"] .pr-strip-fill { background: #fde68a; }
@@ -1150,7 +1150,7 @@
 .practice.pr-strum4 #prStrumHeard .k-step[data-tone="weak"] { border-style: solid; border-color: #f59e0b; background: #fef3c7; color: #92400e; }
 .practice.pr-strum4 #prStrumHeard .k-step[data-tone="miss"] { border: 2px dashed #dc2626; color: #b91c1c; background: transparent; }
 .practice.pr-strum4 #prStrumHeard .k-step[data-tone="extra"] { border: 2px solid #f97316; color: #c2410c; background: transparent; }
-.practice.pr-strum4:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-strum-heard-h, 96px); }
+.practice.pr-strum4:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-strum-heard-h, 132px); }   /* 5.37.0: room for a wrapped tip (the blues on a 1280 PC) */
 @media (max-width: 600px) {
   .practice.pr-strum4 .pr-area-beat #prStrumHeard .k-step { height: 28px; font-size: 11px; }
 }

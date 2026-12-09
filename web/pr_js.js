@@ -1519,11 +1519,11 @@
 
         // 5.35.0/5.36.0 (the UI checklist): the exercises laid out in the four sections with strum boxes:
         // strumming, and the chord changes (Chord switching, Barre chords, Changes on the beat, the shape drill)
-        const STRUM4 = ['strum', 'change', 'drill'];
+        const STRUM4 = ['strum', 'change', 'drill', 'blues'];   // 5.37.0: the blues too (its 12 bars are the strip)
         // the ones the strum ear scores stroke by stroke (Changes on the beat has its own ear: the chord at each change)
         const prRhythmMode = () => STRUM4.includes(pr.mode) && pr.exId !== 'change-beat';
         const STAGE = {
-          strum: ['shapes', 'steps'], blues: ['shapes', 'steps', 'beats', 'grid'], change: ['shapes', 'steps'],
+          strum: ['shapes', 'steps'], blues: ['shapes', 'steps'], change: ['shapes', 'steps'],
           drill: ['shapes', 'steps'], spider: ['fret', 'legend', 'finger', 'tab', 'beats'], notes: ['fret', 'legend', 'finger', 'tab', 'beats'],
           noodle: ['fret', 'legend', 'finger', 'steps', 'beats'], metronome: ['big', 'beats'], oneminute: ['shapes', 'big']
         };
@@ -1814,7 +1814,7 @@
             prDrawNoodle(ex, first.chords[0], null);
             $p('prFingerNow').textContent = `Backing: ${ex.chords.join(' ')} · play any of the dots`;
           } else {
-            prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? (ex.barList[2]?.target || '') : (first.chords[1] || ex.barList[1]?.chords[0] || ''));
+            prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? (ex.barList[2]?.target || '') : prNextChange(ex, 0));
           }
           pr.stepsKey = null;
           prDrawSteps(first.pattern, ex.beats, 1, -1);
@@ -1895,6 +1895,17 @@
           $p('prProgKey').value = pick[1];
           $p('prChords').value = PL.progressionChords(pick[0], pick[1]).join(' ');
         }
+        /** 5.37.0: the blues' place, short enough for the band on a phone */
+        const prBluesShort = (ex, n) => `Bar ${(n % 12) + 1} of 12 · round ${Math.floor(n / 12) + 1}${ex.endless ? '' : `/${ex.barList.length / 12}`}`;
+        /** 5.37.0: the next chord that differs from the one at bar i (the strip's "next"); the old rule (the next bar) outside the four-part screens */
+        function prNextChange(ex, i) {
+          const list = ex.barList || [];
+          const b = list[i] || { chords: [] };
+          if (!STRUM4.includes(pr.mode)) return b.chords[1] || list[i + 1]?.chords[0] || '';
+          const now = b.chords[0];
+          for (const c of [...b.chords.slice(1), ...list.slice(i + 1).flatMap((x) => x.chords || [])]) if (c && c !== now) return c;
+          return '';
+        }
         function prShowChords(ex, nowName, nextName, { caption = null } = {}) {
           const memo = pr.exDef?.memory && pr.memoryHide !== false ? pr.memo : null;
           if (memo) {
@@ -1973,7 +1984,7 @@
         }
         function prGrid(ex, lit) {
           const grid = $p('prGrid');
-          grid.hidden = pr.mode !== 'blues';
+          grid.hidden = pr.mode !== 'blues' || STRUM4.includes(pr.mode);   // 5.37.0: the strip shows the 12 bars
           if (grid.hidden) return;
           if (grid.dataset.key !== ex.chart.join(' ')) {
             grid.dataset.key = ex.chart.join(' ');
@@ -2534,7 +2545,7 @@
             if (STRUM4.includes(pr.mode)) prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) + 1, beat: Math.floor(t / beat) % (ex.beats || 4) });
             const b = ex.barList[pr.from];
             if (ex.noodle) prDrawNoodle(ex, b.chords[0], null);
-            else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? (ex.barList[pr.from + 2]?.target || '') : (b.chords[1] || ex.barList[pr.from + 1]?.chords[0] || ''), ex.drill ? { caption: 'Get ready' } : {});
+            else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? (ex.barList[pr.from + 2]?.target || '') : prNextChange(ex, pr.from), ex.drill ? { caption: 'Get ready' } : {});
           } else {
             const music = t - schedule.countInDuration;
             const barNo = Math.floor(music / barLen);
@@ -2559,7 +2570,7 @@
                 prShowChords(ex, planBar.target, ex.barList[pr.from + barNo + (forming ? 2 : 1)]?.target || '', { caption: forming ? 'Form it now' : 'Strum it' });   // 5.36.0: the next chord shows in the form bar too
               } else {
                 if (pr.memo) pr.memoryHide = pr.from + barNo < pr.memo.hideBars;
-                prShowChords(ex, slot.chord, next ? next.chord : '');
+                prShowChords(ex, slot.chord, STRUM4.includes(pr.mode) ? (schedule.bars.slice(index + 1).find((b) => b.chord !== slot.chord)?.chord || '') : next ? next.chord : '');   // 5.37.0: the next CHANGE, as the strip shows it
               }
               const stepLen = barLen / stripSteps(slot.pattern, ex.beats).length;
               prDrawSteps(slot.pattern, ex.beats, slot.share || 1, Math.floor((t - slot.time) / stepLen));
@@ -2587,7 +2598,7 @@
               pr.lastWhere = where;
               $p('prWhere').textContent = where;
               if (STRUM4.includes(pr.mode)) {
-                prStrumTop(ex, pr.from + barNo, { into: (music % barLen) / barLen, beat: beatNo, where });
+                prStrumTop(ex, pr.from + barNo, { into: (music % barLen) / barLen, beat: beatNo, where: pr.mode === 'blues' ? prBluesShort(ex, pr.from + barNo) : where });
                 if (pr.rhythm) prStrumHeardDraw(pr.rhythm);
                 else if (pr.beatEar && pr.barShown !== barNo) { pr.barShown = barNo; prBeatHeardRow(pr.beatEar); }
               }

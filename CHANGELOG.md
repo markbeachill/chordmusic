@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.37.0 · The 12-bar blues in four parts
+*9 Dec 2026*
+
+- **12-bar blues** now has the same four parts as strumming and the chord changes: whose turn and where you are in the 12 bars (**Bar 5 of 12 · round 1/2**), the chords as a karaoke strip (C7 for 4 bars, then F7…), the chord shapes beside the strum boxes, and how it went. The old grid of 12 boxes and the beat dots below it are gone: the strip and the band say the same.
+- **The microphone works on the blues**, as on strumming: a mark under every stroke, a score and a tip.
+- **The next chord shape is the next change**, as the strip shows it, on every strumming and chord screen. It used to show the next bar, so on the blues NEXT said C7 while the strip said F7.
+- The chord now no longer drops a few pixels in the strip when a chord lasts one bar.
+
 ## v5.36.0 · Chord changes in four parts
 *9 Dec 2026*
 
