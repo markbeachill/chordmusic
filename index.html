@@ -2866,6 +2866,15 @@
   .practice.pr-strum4 .pr-area-panel .pr-where { display: none; }
   .practice.pr-strum4 .practice-stage { row-gap: 8px; }
 }
+/* 5.36.0: the chord changes (Chord switching, Barre chords, Changes on the beat, the shape drill) use the same
+   four sections; Changes on the beat writes the chord heard and its timing in the box under the strum */
+@media (min-width: 1000px) {
+  .practice.pr-strum4 .practice-stage { grid-template-areas: "aim aim" "mic mic" "top top" "pic panel" "tips tips"; }
+}
+.practice.pr-strum4[data-mode="change"] .pr-area-beat #prStrumHeard .k-step { font-size: 12px; line-height: 1.1; text-align: center; height: 38px; }   /* "Am +120" may take two lines in a narrow box */
+/* the chord now keeps its place whatever its caption says ("Now", "Get ready", "In C major: vi – IV – I – V") */
+.practice.pr-strum4 .pr-shapes figure.pr-now { width: 240px; }
+.practice.pr-strum4 .pr-shapes figure.pr-now figcaption { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       /* ── Karaoke view ─────────────────────────────────── */
       .karaoke {
         position: fixed;
@@ -5688,6 +5697,10 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
+
 
 
 
@@ -11341,15 +11354,15 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prTimer').textContent = '⏱ 0:00';
           pr.finishedSeconds = 0;
           $p('prClean').hidden = ['oneminute', 'metronome', 'noodle'].includes(e.mode);
-          pr.cleanHeard = e.id === 'change-beat' || e.mode === 'strum';   // 5.35.0: strumming too (the score marks each round)   // 5.4: heard there, when the microphone and the timing are on (prShowClean)
+          pr.cleanHeard = e.id === 'change-beat' || STRUM4.includes(e.mode);   // 5.35.0: strumming too (the score marks each round)   // 5.4: heard there, when the microphone and the timing are on (prShowClean)
           prShowMode(e.mode, { quiet: true });
           for (const row of practiceEl.querySelectorAll('.pr-memory-row')) row.hidden = !e.memory; // 4.61
           for (const row of practiceEl.querySelectorAll('.pr-strum-extra')) row.hidden = !['learn-strum', 'strum-switch', 'metronome-strum'].includes(e.id); // 4.99.5
           // 5.3: Changes on the beat: the click on 1 (off by default), and listening, as in One-minute changes
           for (const row of practiceEl.querySelectorAll('.pr-beat-extra')) row.hidden = e.id !== 'change-beat';
           const listenRow = practiceEl.querySelector('.pr-listen-row');
-          if (listenRow) listenRow.hidden = !(e.mode === 'oneminute' || e.id === 'change-beat' || e.mode === 'strum');   // 5.5: strumming too
-          for (const row of practiceEl.querySelectorAll('.pr-rhythm-extra')) row.hidden = e.mode !== 'strum';
+          if (listenRow) listenRow.hidden = !(e.mode === 'oneminute' || STRUM4.includes(e.mode));   // 5.5: strumming too; 5.36.0: every chord exercise
+          for (const row of practiceEl.querySelectorAll('.pr-rhythm-extra')) row.hidden = !STRUM4.includes(e.mode) || e.id === 'change-beat';   // 5.36.0: the chord changes listen stroke by stroke too
           if ($p('prBeatHeard')) $p('prBeatHeard').hidden = true;
           if ($p('prRhythm')) $p('prRhythm').hidden = true;   // 5.10: the last strum exercise's result doesn't stay on another one
           prDelayShow(false);   // 5.10: nor its timing check (in a routine, one step opens the next)
@@ -12122,9 +12135,14 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
         }
 
+        // 5.35.0/5.36.0 (the UI checklist): the exercises laid out in the four sections with strum boxes:
+        // strumming, and the chord changes (Chord switching, Barre chords, Changes on the beat, the shape drill)
+        const STRUM4 = ['strum', 'change', 'drill'];
+        // the ones the strum ear scores stroke by stroke (Changes on the beat has its own ear: the chord at each change)
+        const prRhythmMode = () => STRUM4.includes(pr.mode) && pr.exId !== 'change-beat';
         const STAGE = {
-          strum: ['shapes', 'steps'], blues: ['shapes', 'steps', 'beats', 'grid'], change: ['shapes', 'steps', 'beats'],
-          drill: ['shapes', 'steps', 'beats'], spider: ['fret', 'legend', 'finger', 'tab', 'beats'], notes: ['fret', 'legend', 'finger', 'tab', 'beats'],
+          strum: ['shapes', 'steps'], blues: ['shapes', 'steps', 'beats', 'grid'], change: ['shapes', 'steps'],
+          drill: ['shapes', 'steps'], spider: ['fret', 'legend', 'finger', 'tab', 'beats'], notes: ['fret', 'legend', 'finger', 'tab', 'beats'],
           noodle: ['fret', 'legend', 'finger', 'steps', 'beats'], metronome: ['big', 'beats'], oneminute: ['shapes', 'big']
         };
         function prShowMode(mode, { quiet = false } = {}) {
@@ -12414,13 +12432,13 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             prDrawNoodle(ex, first.chords[0], null);
             $p('prFingerNow').textContent = `Backing: ${ex.chords.join(' ')} · play any of the dots`;
           } else {
-            prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? '' : (first.chords[1] || ex.barList[1]?.chords[0] || ''));
+            prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? (ex.barList[2]?.target || '') : (first.chords[1] || ex.barList[1]?.chords[0] || ''));
           }
           pr.stepsKey = null;
           prDrawSteps(first.pattern, ex.beats, 1, -1);
           prDrawBeats(ex.beats, -1);
           prStrumHeardClear();
-          if (pr.mode === 'strum') prStrumTop(ex, -1);   // 5.35.0
+          if (STRUM4.includes(pr.mode)) prStrumTop(ex, -1);   // 5.35.0; 5.36.0 the chord changes too
           $p('prWhere').textContent = 'Press Start.';
           prGrid(ex, -1);
           prTips(ex);
@@ -12949,7 +12967,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (pr.rhythmOn) prRhythmListen(); else prRhythmStop();   // 5.5
           if (pr.pickOn) prPickListen(); else prPickStop();   // 5.22
           // 5.25.0: the microphone ticked but not listening: say so, rather than play on in silence
-          if (!pr.rhythmOn && !demo && pr.mode === 'strum' && $p('prListen').checked) {   // 5.29.0: strumming too
+          if (!pr.rhythmOn && !demo && prRhythmMode() && $p('prListen').checked) {   // 5.29.0: strumming too
             $p('prRhythm').hidden = false;
             $p('prRhythm').textContent = !prDelay() && !$p('prCountIn').checked
               ? 'Not listening: tick Count in one bar (it measures the microphone’s timing), or check the timing.'
@@ -13131,10 +13149,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (t < schedule.countInDuration) {
             prDrawBeats(ex.beats, Math.floor(t / beat));
             $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) + 1}`;
-            if (pr.mode === 'strum') prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) + 1, beat: Math.floor(t / beat) % (ex.beats || 4) });
+            if (STRUM4.includes(pr.mode)) prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) + 1, beat: Math.floor(t / beat) % (ex.beats || 4) });
             const b = ex.barList[pr.from];
             if (ex.noodle) prDrawNoodle(ex, b.chords[0], null);
-            else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? '' : (b.chords[1] || ex.barList[pr.from + 1]?.chords[0] || ''), ex.drill ? { caption: 'Get ready' } : {});
+            else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? (ex.barList[pr.from + 2]?.target || '') : (b.chords[1] || ex.barList[pr.from + 1]?.chords[0] || ''), ex.drill ? { caption: 'Get ready' } : {});
           } else {
             const music = t - schedule.countInDuration;
             const barNo = Math.floor(music / barLen);
@@ -13156,7 +13174,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
                 $p('prFingerNow').textContent = parts.join(' · ');
               } else if (ex.drill) {
                 const forming = planBar.label === 'form';
-                prShowChords(ex, planBar.target, forming ? '' : (ex.barList[pr.from + barNo + 1]?.target || ''), { caption: forming ? 'Form it now' : 'Strum it' });
+                prShowChords(ex, planBar.target, ex.barList[pr.from + barNo + (forming ? 2 : 1)]?.target || '', { caption: forming ? 'Form it now' : 'Strum it' });   // 5.36.0: the next chord shows in the form bar too
               } else {
                 if (pr.memo) pr.memoryHide = pr.from + barNo < pr.memo.hideBars;
                 prShowChords(ex, slot.chord, next ? next.chord : '');
@@ -13186,9 +13204,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               if (planBar.level && !planBar.step) where += ` · ${planBar.level === 'loud' ? 'LOUD' : 'soft'}`;
               pr.lastWhere = where;
               $p('prWhere').textContent = where;
-              if (pr.mode === 'strum') {
+              if (STRUM4.includes(pr.mode)) {
                 prStrumTop(ex, pr.from + barNo, { into: (music % barLen) / barLen, beat: beatNo, where });
                 if (pr.rhythm) prStrumHeardDraw(pr.rhythm);
+                else if (pr.beatEar && pr.barShown !== barNo) { pr.barShown = barNo; prBeatHeardRow(pr.beatEar); }
               }
             }
           }
@@ -13325,7 +13344,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (!delay) {   // no timing yet: the chord only (5.3)
               const due = T.expectedChange({ position, countIn, tempo, beats: state.beats, from: state.from, to: state.to, offset: state.offset });
               if (!due) return;   // the count-in
-              state.list.push({ name, due: due.chord, right: name === due.chord });
+              state.list.push({ name, due: due.chord, right: name === due.chord, at: position });
               prDrawBeatHeard(state);
               return;
             }
@@ -13342,7 +13361,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const need = Number($p('prInRow').value);
             const row = T.inRow(state.row, clean, need || 5);
             state.row = row.count;
-            state.list.push({ name, due, right: name === due, error: timing.error, verdict: timing.verdict, clean, strings });
+            state.list.push({ name, due, right: name === due, error: timing.error, verdict: timing.verdict, clean, strings, at: position - delay.ms / 1000 });
             if (row.done) prBeatInRow(state, need);
             prDrawBeatHeard(state);
           };
@@ -13384,12 +13403,12 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               ? `${done ? 'Heard' : 'Hearing'}: ${clean} of ${timed.length} clean${unsure ? ` · not sure ${unsure}` : ''}`
               : `${done ? 'Heard' : 'Hearing'}: ${right} of ${n} strum${n === 1 ? '' : 's'} the chord due${unsure ? ` · not sure ${unsure}` : ''}`;
           const list = done ? state.list.slice(-48) : state.list.slice(-16);
-          let html = `<span class="pr-heard-title">${escapeHtmlText(title)}</span>${list.map((h) => `<i class="${h.name === null ? 'unsure' : (h.name === state.from ? 'from' : 'to')}${h.name !== null && !h.right ? ' wrong' : ''}" title="${h.name === null ? 'Not sure which chord' : h.right ? `${escapeHtmlText(h.name)}, as due` : `${escapeHtmlText(h.name)}: ${escapeHtmlText(h.due)} was due`}">${escapeHtmlText(h.name ?? '?')}</i>`).join('')}`;
+          let html = `<span class="pr-heard-title">${escapeHtmlText(title)}</span>${(STRUM4.includes(pr.mode) ? [] : list).map((h) => `<i class="${h.name === null ? 'unsure' : (h.name === state.from ? 'from' : 'to')}${h.name !== null && !h.right ? ' wrong' : ''}" title="${h.name === null ? 'Not sure which chord' : h.right ? `${escapeHtmlText(h.name)}, as due` : `${escapeHtmlText(h.name)}: ${escapeHtmlText(h.due)} was due`}">${escapeHtmlText(h.name ?? '?')}</i>`).join('')}`;
           if (prDelay()) {
             const band = (Number($p('prBand').value) || 60) / 1000;
             const place = (e) => 50 + Math.max(-1, Math.min(1, e / 0.25)) * 46;
             const last = timed[timed.length - 1];
-            html += `<div class="pr-lane" role="img" aria-label="Your last strums: left of the middle is early, right is late"><span class="pr-lane-band" style="left:${place(-band)}%;right:${100 - place(band)}%"></span><span class="pr-lane-mid"></span>${timed.slice(-8).map((x, i, arr) => `<i class="${x.clean === true ? 'clean' : x.clean === null ? 'unsure' : 'miss'}${i === arr.length - 1 ? ' last' : ''}" style="left:${place(x.error)}%"></i>`).join('')}<b class="early">early</b><b class="late">late</b></div>`;
+            if (!STRUM4.includes(pr.mode)) html += `<div class="pr-lane" role="img" aria-label="Your last strums: left of the middle is early, right is late"><span class="pr-lane-band" style="left:${place(-band)}%;right:${100 - place(band)}%"></span><span class="pr-lane-mid"></span>${timed.slice(-8).map((x, i, arr) => `<i class="${x.clean === true ? 'clean' : x.clean === null ? 'unsure' : 'miss'}${i === arr.length - 1 ? ' last' : ''}" style="left:${place(x.error)}%"></i>`).join('')}<b class="early">early</b><b class="late">late</b></div>`;
             if (last) {
               const when = last.verdict === 'on' ? `on time (${prMs(last.error)} ${last.error < 0 ? 'early' : 'late'})` : `${prMs(last.error)} ${last.verdict}`;
               const what = last.name === null ? 'not sure which chord' : last.name !== last.due ? `${last.name}: ${last.due} was due` : last.strings.length ? last.strings.join(', ') : last.name;
@@ -13403,15 +13422,41 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             html += `<p class="pr-lane-tip">To hear whether you're in time, the app needs this device's delay: <button type="button" class="link-button" data-delay-check>Check the timing (20 seconds)</button></p>`;
           }
           box.innerHTML = html;
+          prBeatHeardRow(state);
+        }
+        /** 5.36.0 (the UI checklist: related things line up): Changes on the beat: under each strum box of the
+         * bar now playing, the chord heard there and its timing (✓ on time, ± ms), in place of the early/late lane */
+        function prBeatHeardRow(state) {
+          const cells = [...$p('prStrumHeard').children];
+          if (!cells.length || !pr.schedule) return;
+          const countIn = pr.schedule.countInDuration || 0;
+          const barLen = (60 / (pr.schedule.tempo || prTempo())) * (pr.ex?.beats || 4);
+          const stepLen = barLen / cells.length;
+          const barOf = (t) => Math.floor((t - countIn + stepLen / 2) / barLen);
+          const now = barOf(prSongTimeAt(performance.now()));
+          const marks = cells.map(() => ({ text: '', tone: '' }));
+          for (const h of state.list) {
+            if (!Number.isFinite(h.at) || barOf(h.at) !== now) continue;
+            const c = Math.max(0, Math.min(cells.length - 1, Math.round((((h.at - countIn) % barLen) + barLen) % barLen / stepLen) % cells.length));
+            const chord = h.name ?? '?';
+            if (h.name !== null && !h.right) marks[c] = { text: chord, tone: 'miss' };
+            else if (!h.verdict) marks[c] = { text: chord, tone: h.name === null ? 'weak' : 'ok' };
+            else if (h.verdict === 'on') marks[c] = { text: `${chord} ✓`, tone: h.clean ? 'ok' : 'weak' };
+            else marks[c] = { text: `${chord} ${h.error < 0 ? '−' : '+'}${Math.round(Math.abs(h.error) * 100) * 10}`, tone: 'off' };
+          }
+          cells.forEach((cell, k) => {
+            if (cell.textContent !== marks[k].text) cell.textContent = marks[k].text;
+            if (cell.dataset.tone !== marks[k].tone) cell.dataset.tone = marks[k].tone;
+          });
         }
 
         // ── 5.5: hearing your strum (steps 4 and 5 of docs/explanation/my-practice-plan.md) ──
         // Every stroke, down to about 70 ms apart (src/strum-ear.js, in an AudioWorklet), against the
         // strokes the exercise asks for: played, missed or added, early or late, accents and chucks.
-        const prNeedsTiming = () => pr.exId === 'change-beat' || (pr.mode === 'strum' && !$p('prCountIn').checked) || (prPickKind() && !$p('prCountIn').checked);   // 5.29.0: strumming measures it from the count-in too   // 5.22: picking too; 5.25.0: not with a count-in, which measures it
+        const prNeedsTiming = () => pr.exId === 'change-beat' || (prRhythmMode() && !$p('prCountIn').checked) || (prPickKind() && !$p('prCountIn').checked);   // 5.29.0: strumming measures it from the count-in too   // 5.22: picking too; 5.25.0: not with a count-in, which measures it
         function prHearsRhythm() {
           // 5.29.0: as picking (5.25.0): the count-in measures the delay, so it listens without the timing check
-          return pr.mode === 'strum' && $p('prListen').checked && (Boolean(prDelay()) || $p('prCountIn').checked || Number.isFinite(pr.rhythm?.runDelay)) && Boolean(SE);
+          return prRhythmMode() && $p('prListen').checked && (Boolean(prDelay()) || $p('prCountIn').checked || Number.isFinite(pr.rhythm?.runDelay)) && Boolean(SE);
         }
         function prRhythmSchedule(schedule, ex, fromBar) {
           const listenBar = (i) => ex.barList?.[fromBar + i]?.step === 'listen';   // Learn a strum: hear it first
@@ -13586,7 +13631,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             pr.pickReportText = prStrumReport(state);
             report = `<p class="pr-lane-tip"><button type="button" class="link-button" data-copy-report>Copy a detailed report</button></p>`;
           }
-          box.innerHTML = `${turn}<span class="pr-heard-title">${escapeHtmlText(title)}</span>${pr.mode === 'strum' ? '' : rows.join('')}${said ? `<p class="pr-lane-say" data-tone="${said.tone}">${escapeHtmlText(said.text)}</p>` : line ? `<p class="pr-lane-last">${escapeHtmlText(line)}</p>` : ''}${scoreLine}${tip ? `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>` : ''}${report}`;
+          box.innerHTML = `${turn}<span class="pr-heard-title">${escapeHtmlText(title)}</span>${STRUM4.includes(pr.mode) ? '' : rows.join('')}${said ? `<p class="pr-lane-say" data-tone="${said.tone}">${escapeHtmlText(said.text)}</p>` : line ? `<p class="pr-lane-last">${escapeHtmlText(line)}</p>` : ''}${scoreLine}${tip ? `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>` : ''}${report}`;
           if (done) state.past = all.slice(-200);
         }
 
@@ -13646,7 +13691,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (!pr.strumRuns || pr.strumRuns.list !== list) {
             const runs = [];
             list.forEach((b, i) => {
-              const chord = b.chords?.[0] || '';
+              const chord = b.target || b.chords?.[0] || '';   // the shape drill: the chord being formed and strummed
               const listen = b.step === 'listen';
               const last = runs[runs.length - 1];
               if (last && last.chord === chord && last.listen === listen) last.to = i;   // Learn a strum's steps are in the band, not the strip
@@ -13689,6 +13734,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const next = list[at + 1];
             const soon = next && (next.step === 'listen') !== mine && into > 0.75;
             if (mine) { who = 'app'; text = `My turn: listen (not marked)${soon ? ' · yours next' : ''}`; }
+            else if (list[at]?.label === 'form') { who = 'ready'; text = `Form it now: ${name(list[at].target)} · don’t strum`; }   // 5.36.0: the shape drill's silent bar
             else { who = 'you'; text = `${pr.rhythm ? 'Your turn · I’m listening · ' : ''}${where}`; }
           }
           if (turn.textContent !== text) turn.textContent = text;
@@ -13755,7 +13801,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             // 5.35.0 (the UI checklist): strumming in the same four sections: 1 whose turn and the chords
             // (karaoke strip, the beat), 2 the chord shapes, 3 the strum with what was heard under each
             // stroke, 4 how it went
-            const strum4 = pr.mode === 'strum';
+            const strum4 = STRUM4.includes(pr.mode);   // 5.36.0: and the chord changes
             practiceEl.classList.toggle('pr-strum4', strum4);
             $p('prFourTop').hidden = !strum4;
             $p('prPcStrip').hidden = !strum4;
@@ -14580,7 +14626,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (!pr.cleanHeard) return;
           // 5.35.0 (the UI checklist: one clear flow): strumming with the microphone is scored by it (the
           // count-in measures the delay), so no second way to mark a round
-          const timed = Boolean(prDelay()) || (pr.mode === 'strum' && $p('prCountIn').checked);
+          const timed = Boolean(prDelay()) || (prRhythmMode() && $p('prCountIn').checked);
           $p('prClean').hidden = $p('prListen').checked && timed;
           prUpdateMobile();
         }

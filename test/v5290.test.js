@@ -55,15 +55,15 @@ test('strumReport: head, score, bar by bar against your own beat, pace, diagnost
 
 test('in the app: strumming listens from the count-in, and shows the turn, the word, the score, the report', () => {
   const js = read('web/pr_js.js');
-  assert.match(js, /\(pr\.mode === 'strum' && !\$p\('prCountIn'\)\.checked\)/);
-  assert.match(js, /return pr\.mode === 'strum' && \$p\('prListen'\)\.checked && \(Boolean\(prDelay\(\)\) \|\| \$p\('prCountIn'\)\.checked/);
+  assert.match(js, /\((?:pr\.mode === 'strum'|prRhythmMode\(\)) && !\$p\('prCountIn'\)\.checked\)/);
+  assert.match(js, /return (?:pr\.mode === 'strum'|prRhythmMode\(\)) && \$p\('prListen'\)\.checked && \(Boolean\(prDelay\(\)\) \|\| \$p\('prCountIn'\)\.checked/);
   assert.match(js, /state\.countErrs\.push\(raw - c\);/);
   assert.match(js, /const time = raw - \(state\.runDelay \?\? delay\);\n {12}\/\/ a sound near a click/);
   assert.match(js, /window: Math\.min\(0\.18, eighth \* 0\.45\)/);
   assert.match(js, /function prStrumTurn\(state/);
   assert.match(js, /SE\.strumBarPrompt\(info, \{ band \}\)/);
   assert.match(js, /pr\.pickReportText = prStrumReport\(state\);/);
-  assert.match(js, /if \(!pr\.rhythmOn && !demo && pr\.mode === 'strum' && \$p\('prListen'\)\.checked\)/);
+  assert.match(js, /if \(!pr\.rhythmOn && !demo && (?:pr\.mode === 'strum'|prRhythmMode\(\)) && \$p\('prListen'\)\.checked\)/);
   assert.match(read('src/preload.js'), /strumEar: require\('\.\/strum-ear'\),/);
 });
 

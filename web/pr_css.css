@@ -1164,3 +1164,12 @@
   .practice.pr-strum4 .pr-area-panel .pr-where { display: none; }
   .practice.pr-strum4 .practice-stage { row-gap: 8px; }
 }
+/* 5.36.0: the chord changes (Chord switching, Barre chords, Changes on the beat, the shape drill) use the same
+   four sections; Changes on the beat writes the chord heard and its timing in the box under the strum */
+@media (min-width: 1000px) {
+  .practice.pr-strum4 .practice-stage { grid-template-areas: "aim aim" "mic mic" "top top" "pic panel" "tips tips"; }
+}
+.practice.pr-strum4[data-mode="change"] .pr-area-beat #prStrumHeard .k-step { font-size: 12px; line-height: 1.1; text-align: center; height: 38px; }   /* "Am +120" may take two lines in a narrow box */
+/* the chord now keeps its place whatever its caption says ("Now", "Get ready", "In C major: vi – IV – I – V") */
+.practice.pr-strum4 .pr-shapes figure.pr-now { width: 240px; }
+.practice.pr-strum4 .pr-shapes figure.pr-now figcaption { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

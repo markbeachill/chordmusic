@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.36.0 · Chord changes in four parts
+*9 Dec 2026*
+
+- **Chord switching, Barre chords, Changes on the beat and the Chord shapes drill** now have the same four parts as strumming and picking: whose turn with the chords as a karaoke strip, the chord shapes beside the strum boxes, what was heard under each strum, and how it went.
+- **The microphone works on all four.** Chord switching, Barre chords and the shape drill hear every stroke, as strumming does, and give a score. Changes on the beat still hears which chord you strummed. It now writes the chord and its timing in the box under the strum (**F ✓**, or **F +90** for 90 ms late), in place of the early/late lane.
+- **Chord shapes drill:** the band says **Form it now: F · don't strum** in the silent bar, and the next chord shows there too (it said "Next: –").
+- **Progressions from memory:** the chord now no longer moves when its caption changes.
+
 ## v5.35.0 · Strumming in four parts
 *9 Dec 2026*
 
