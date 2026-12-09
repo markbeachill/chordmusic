@@ -1827,7 +1827,7 @@
           const first = ex.barList[0];
           if (ex.noodle) {
             prDrawNoodle(ex, first.chords[0], null);
-            $p('prFingerNow').textContent = `Backing: ${ex.chords.join(' ')} · play any of the dots`;
+            $p('prFingerNow').dataset.turn = ''; $p('prFingerNow').textContent = `Backing: ${ex.chords.join(' ')} · play any of the dots`;
           } else {
             prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? (ex.barList[2]?.target || '') : prNextChange(ex, 0));
           }
@@ -2542,7 +2542,7 @@
               if (ex.ear) {
                 where = `Phrase ${note.phrase + 1} · ${{ listen: 'listen', you: 'your turn: play it back', answer: 'the answer' }[note.phase]}`;
               } else {
-                where = ex.demo ? 'Demo: watch and listen' : note.listen ? 'Listen: my turn, then round 1 is yours' : `Round ${note.round + 1}${ex.endless ? '' : ` of ${rounds}`}`;   // 5.33.0
+                where = ex.demo ? 'Demo: watch and listen' : note.listen ? 'Listen bar (not counted)' : `Round ${note.round + 1}${ex.endless ? '' : ` of ${rounds}`}`;   // 5.33.0
                 if (!ex.demo && note.rest) where += ` · get ready: fret ${note.chord}`;
                 if (!ex.demo && sound === 'demo') where += (sound === 'once' ? prFirstBar(note) : note.round % 2 === 0) ? (pr.pick ? ' · my turn: listen (not marked)' : ' · listen and play along') : ' · your turn: you play the notes';   // 5.27.0: with the microphone, the app's round isn't marked
                 if (!ex.demo && sound === 'click') where += ' · you play the notes';
@@ -2576,8 +2576,9 @@
                 const playing = (pr.qaNotes || []).find((q) => q.time <= t && t < q.until) || null;
                 prDrawNoodle(ex, slot.chord, playing);
                 const parts = [`${slot.chord}${next && next.chord !== slot.chord ? ` → ${next.chord}` : ''}`];
-                if (planBar.label === 'question') parts.push('Question: listen');
-                if (planBar.label === 'answer') parts.push('Your answer');
+                if (planBar.label === 'question') parts.push('🔊 Question: listen');
+                if (planBar.label === 'answer') parts.push('🎸 Your answer');
+                { const who = planBar.label === 'question' ? 'app' : planBar.label === 'answer' ? 'you' : ''; if ($p('prFingerNow').dataset.turn !== who) $p('prFingerNow').dataset.turn = who; }   // 5.39.0: whose turn, coloured as the bands are
                 if (planBar.idea) parts.push(`Rhythm: ${planBar.idea}`);
                 $p('prFingerNow').textContent = parts.join(' · ');
               } else if (ex.drill) {
@@ -3507,7 +3508,8 @@
           const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
           const lastWords = words ? `Last bar: ${words.text.charAt(0).toLowerCase()}${words.text.slice(1)}` : '';
           const restNow = at >= 0 && pr.ex?.notes?.[(pr.from || 0) + at]?.rest;
-          say.textContent = restNow ? (lastWords || (pr.ex.notes[(pr.from || 0) + at].gap ? '' : 'Fret the next chord')) : appsRound ? (lastWords || ($p('prSound').value === 'once' ? 'Listen to this, then it’s all yours' : 'Listen to this round. You play the next one')) : words ? words.text : 'Listening…';
+          say.textContent = restNow ? (lastWords || (pr.ex.notes[(pr.from || 0) + at].gap ? '' : 'Fret the next chord')) : appsRound ? (lastWords || '')   // 5.39.0: the band says whose turn; once is enough
+            : words ? words.text : 'Listening…';
           say.dataset.tone = appsRound || restNow ? '' : words ? words.tone : '';
           // 5.26.0 (Mark): as you go, the share right and a score out of 10 (right and even)
           // 5.27.0 (Mark: "why 5/10?"): what it's made of, under it
@@ -4149,7 +4151,7 @@
           const box = $p('prHeard');
           box.hidden = !om?.ear;
           if (box.hidden) return;
-          const list = done ? om.heard : om.heard.slice(-24);
+          const list = om.heard.slice(-8);   // 5.39.0 (the UI checklist: fixed sections): one row, the last 8, so the count beside it never moves; the title has the totals
           const title = om.heard.length ? `Heard: ${CE.heardSummary(om.heard)}` : (done ? 'It didn’t hear any strums: is the microphone near the instrument?' : 'Chords heard come here as you strum');
           box.innerHTML = `<span class="pr-heard-title">${escapeHtmlText(title)}</span>${list.map((h) => `<i class="${h === null ? 'unsure' : (h === om.from ? 'from' : 'to')}" title="${h === null ? 'Not sure which chord' : escapeHtmlText(h)}">${escapeHtmlText(h ?? '?')}</i>`).join('')}`;
         }

@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.39.0 · A small tidy (the UI checklist, last step)
+*9 Dec 2026*
+
+- **Finger exercises, scales and tunes:** whose turn is said once, in the band at the top. The line under the fretboard no longer repeats "Listen to this, then it's all yours", and the line under the tab says **Listen bar (not counted)**.
+- **One-minute changes:** the chords heard stay in one row (the last 8; the line above has the totals), so the row no longer grows down the screen during the minute.
+- **Question and answer** (noodling): the line over the strum says whose turn in the band's colours: grey **🔊 Question: listen**, green **🎸 Your answer**.
+
 ## v5.38.0 · Ear training in four parts, with the microphone
 *9 Dec 2026*
 

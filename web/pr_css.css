@@ -1173,3 +1173,10 @@
 /* the chord now keeps its place whatever its caption says ("Now", "Get ready", "In C major: vi – IV – I – V") */
 .practice.pr-strum4 .pr-shapes figure.pr-now { width: 240px; }
 .practice.pr-strum4 .pr-shapes figure.pr-now figcaption { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 5.39.0 (the UI checklist, step 5: a small tidy)
+   One-minute changes: the chords heard are one row (the last 8; the title has the totals) in the room kept for them.
+   Question and answer (noodling): the line says whose turn in the band's colours */
+.practice[data-mode="noodle"] #prFingerNow[data-turn="app"], .practice[data-mode="noodle"] #prFingerNow[data-turn="you"] { border-radius: 8px; padding: 2px 14px; }
+.practice[data-mode="noodle"] #prFingerNow[data-turn="app"] { background: #e2e8f0; color: #334155; }
+.practice[data-mode="noodle"] #prFingerNow[data-turn="you"] { background: #16a34a; color: #fff; }
