@@ -366,19 +366,22 @@ function mutedPattern(pattern) {
   return String(pattern || '').replace(/[DUMBb]/g, 'X');
 }
 /**
- * Learn a strum in steps: [{ chords, pattern, label, level, step }]. Listen (2 bars, the app
+ * Learn a strum in steps: [{ chords, pattern, label, level, step }]. Listen (1 bar, the app
  * louder), copy it muted (4 bars of chucks), on one chord (4), then with the changes (8).
+ * 5.35.0 (UI checklist: keep the wait short; one clear flow): one Listen bar, and only before the
+ * first round (listen: false leaves it out of the rounds after)
  */
 const STRUM_STEPS = [
-  { step: 'listen', label: 'Listen', bars: 2, level: 'loud' },
+  { step: 'listen', label: 'Listen', bars: 1, level: 'loud' },
   { step: 'muted', label: 'Muted: copy the hand', bars: 4, level: 'soft' },
   { step: 'one', label: 'On one chord', bars: 4, level: 'soft' },
   { step: 'changes', label: 'With the changes', bars: 8, level: 'soft' }
 ];
-function strumStepBars(pattern, chords = ['C']) {
+function strumStepBars(pattern, chords = ['C'], { listen = true } = {}) {
   const list = chords.length ? chords : ['C'];
   const bars = [];
   for (const st of STRUM_STEPS) {
+    if (st.step === 'listen' && !listen) continue;
     for (let i = 0; i < st.bars; i += 1) {
       bars.push({
         chords: [st.step === 'changes' ? list[i % list.length] : list[0]],

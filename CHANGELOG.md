@@ -2,6 +2,18 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.35.0 · Strumming in four parts
+*9 Dec 2026*
+
+- Every strumming exercise (Down-strums, Down-up, The island strum, Chucking, Soft and loud, Strum switch, Rhythm ladder, Strumming to the metronome, Learn a strum, Common progressions and Progressions from memory) now has the same four parts as picking, top to bottom:
+  1. **Whose turn and which chord.** A band says whose turn it is and which bar you're on, then the chords as a **karaoke strip**: the chord now fills up bar by bar towards the change, and the next one waits beside it, with the two after it and the beat of the bar. Progressions from memory shows the numbers there, not the chords.
+  2. **The chord shapes**, now and next, beside
+  3. **the strum boxes**, with what the microphone heard **in a row right under them**, one box under each stroke: ✓ in time, how many ms early (−) or late (+), – missed, + an extra stroke, ✓? for an accent or a chuck that didn't come out. It fills in as you play the bar.
+  4. **How it went**: the word on the last bar, the score and a tip, with its room kept from Open to Stop.
+- On a phone, the strip names the chords, so the shapes are smaller and have no names above them. The strum and what was heard now fit on the screen above Start.
+- With the microphone on, **That was clean** is hidden in strumming: the score marks each round, so there's one way to do it. Untick the microphone to mark rounds yourself.
+- **Learn a strum** listens for one bar, not two, and only before the first round. A round is 17 bars.
+
 ## v5.34.0 · Picking in four parts
 *9 Dec 2026*
 

@@ -1130,3 +1130,37 @@
 /* a board drawn the old way (none should be, in picking): the tab under it */
 .practice.pr-picking .pr-fret-row:not(:has(svg.four)) { flex-direction: column; align-items: center; gap: 8px; }
 .practice.pr-picking .pr-fret-row:not(:has(svg.four)) > .pr-fret { width: min(760px, 100%); }
+/* 5.35.0 (the UI checklist): strumming in the picking's four sections, top to bottom:
+   1 whose turn and the chords (band, karaoke strip, the beat), 2 the chord shapes | 3 the strum boxes with
+   what was heard in a row under them, a box under each stroke (the same widths, so they line up),
+   4 how it went (the word on the last bar, the score, a tip: room kept from Open to Stop) */
+.practice.pr-strum4 .practice-stage { grid-template-areas: "aim" "mic" "top" "pic" "panel" "tips"; }
+@media (min-width: 1000px) {
+  .practice.pr-strum4 .practice-stage { grid-template-areas: "aim aim" "mic mic" "top top" "pic panel" "tips tips"; }
+}
+.practice.pr-strum4 .pr-area-top { width: min(100%, 900px); justify-self: center; gap: 8px; }
+.practice.pr-strum4 .pr-pc-chords { display: none; }
+.practice .pr-strum-heard { display: none; }
+.practice.pr-strum4:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-strum-heard { display: flex; margin-top: -4px; }
+.practice.pr-strum4 .pr-area-beat #prStrumHeard .k-step { display: flex; height: 34px; padding: 0; border-style: dashed; justify-content: center; align-items: center; font-size: 14px; font-weight: 800; color: var(--muted, #64748b); background: transparent; }
+.practice.pr-strum4 #prStrumHeard .k-step.rest { border-color: transparent; }
+.practice.pr-strum4 #prStrumHeard.listen .k-step { opacity: 0.4; }
+.practice.pr-strum4 #prStrumHeard .k-step[data-tone="ok"] { border-style: solid; border-color: #16a34a; background: #dcfce7; color: #166534; }
+.practice.pr-strum4 #prStrumHeard .k-step[data-tone="off"] { border-style: solid; border-color: #f97316; background: #ffedd5; color: #9a3412; }
+.practice.pr-strum4 #prStrumHeard .k-step[data-tone="weak"] { border-style: solid; border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+.practice.pr-strum4 #prStrumHeard .k-step[data-tone="miss"] { border: 2px dashed #dc2626; color: #b91c1c; background: transparent; }
+.practice.pr-strum4 #prStrumHeard .k-step[data-tone="extra"] { border: 2px solid #f97316; color: #c2410c; background: transparent; }
+.practice.pr-strum4:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-strum-heard-h, 96px); }
+@media (max-width: 600px) {
+  .practice.pr-strum4 .pr-area-beat #prStrumHeard .k-step { height: 28px; font-size: 11px; }
+}
+/* a phone: the strip names the chords, so section 2 is just the shapes, smaller, and the band says where
+   you are; that keeps the strum and what was heard on the screen above Start */
+@media (max-width: 600px) {
+  .practice.pr-strum4 .pr-shapes figcaption, .practice.pr-strum4 .pr-shapes .pr-chord { display: none; }
+  .practice.practice.pr-strum4 .pr-now .pr-diagram .chord-diagram { --diagram-size: 84px; }
+  .practice.practice.pr-strum4 .pr-next .pr-diagram .chord-diagram { --diagram-size: 60px; }
+  .practice.pr-strum4 .pr-shapes { align-items: flex-end; }
+  .practice.pr-strum4 .pr-area-panel .pr-where { display: none; }
+  .practice.pr-strum4 .practice-stage { row-gap: 8px; }
+}
