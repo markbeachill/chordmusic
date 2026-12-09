@@ -142,12 +142,17 @@ function pickingNotes({ chords, patternId = 'up', rounds = 2, perBar = 8, string
       for (let k = 0; k < perBar; k += 1) {
         const step = pat.strings[k % pat.strings.length];
         const list = Array.isArray(step) ? step : [step];
-        list.forEach((s, j) => {
+        // 5.32.0: a pinch (strings picked together) is one note in time, with the others riding along
+        // (note.with): before, each took a time slot of its own, so a pinch pattern drifted off the bar
+        const placed = list.map((s) => {
           const string = Math.min(strings - 1, strings === 4 ? s : s + (strings - 4));
           const fret = typeof chord.frets[string] === 'number' && chord.frets[string] >= 0 ? chord.frets[string] : 0;
           const rh = pat.fingers ? pat.fingers[k % pat.fingers.length] : pickFinger(string, strings);
-          notes.push({ string, fret, finger: (chord.fingers && chord.fingers[string]) || 0, rh, round, position: 1, back: false, chord: chord.name, shape: chord.frets, shapeFingers: chord.fingers, together: j > 0 });
+          return { string, fret, finger: (chord.fingers && chord.fingers[string]) || 0, rh };
         });
+        const note = { ...placed[0], round, position: 1, back: false, chord: chord.name, shape: chord.frets, shapeFingers: chord.fingers };
+        if (placed.length > 1) note.with = placed.slice(1);
+        notes.push(note);
       }
     }
   }
@@ -165,14 +170,39 @@ function singleStringNotes({ strings = 4, rounds = 2, perString = 8 } = {}) {
   return notes;
 }
 
-/** Alternating fingers across strings: i on one string, m on the next, open strings */
-function alternatingNotes({ strings = 4, rounds = 2 } = {}) {
+/** Alternating fingers: 5.32.0 (Mark): one pair of neighbouring strings a bar, index on the lower and
+ * middle on the higher (D G D G…), across the strings and back (D–G, G–B, B–E, then E–B, B–G, G–D).
+ * Before, the pairs overlapped (D G G B B E E B): no pattern anyone plays, and it drifted across the bar. */
+function alternatingNotes({ strings = 4, rounds = 2, perBar = 8 } = {}) {
   const notes = [];
-  const order = [];
-  for (let s = 0; s < strings - 1; s += 1) order.push(s, s + 1);
-  for (let s = strings - 1; s > 0; s -= 1) order.push(s, s - 1);
+  const pairs = [];
+  for (let s = 0; s < strings - 1; s += 1) pairs.push({ low: s, high: s + 1, back: false });
+  for (let s = strings - 2; s >= 0; s -= 1) pairs.push({ low: s, high: s + 1, back: true });
+  const n = Math.max(2, perBar);
   for (let round = 0; round < Math.max(1, Math.min(16, rounds)); round += 1) {
-    order.forEach((s, k) => notes.push({ string: s, fret: 0, finger: 0, rh: k % 2 ? 'm' : 'i', round, position: 1, back: k >= order.length / 2 }));
+    for (const p of pairs) {
+      for (let k = 0; k < n; k += 1) {
+        // going up: the lower string first (i m i m); coming back: the higher first (m i m i)
+        const lowFirst = !p.back;
+        const low = (k % 2 === 0) === lowFirst;
+        notes.push({ string: low ? p.low : p.high, fret: 0, finger: 0, rh: low ? 'i' : 'm', round, position: 1, back: p.back });
+      }
+    }
+  }
+  return notes;
+}
+
+/** 5.32.0: up and down the strings: the top four, up then down (D G B E E B G D), index and middle
+ * taking turns: a one-bar pattern that fits the bar (two a beat), the step after Alternating fingers */
+function upDownNotes({ strings = 4, rounds = 2, perRound = 4 } = {}) {
+  const notes = [];
+  const top = [];
+  for (let s = Math.max(0, strings - 4); s < strings; s += 1) top.push(s);
+  const order = [...top, ...top.slice().reverse()];
+  for (let round = 0; round < Math.max(1, Math.min(16, rounds)); round += 1) {
+    for (let r = 0; r < perRound; r += 1) {
+      order.forEach((string, k) => notes.push({ string, fret: 0, finger: 0, rh: k % 2 ? 'm' : 'i', round, position: 1, back: k >= top.length }));
+    }
   }
   return notes;
 }
@@ -230,5 +260,5 @@ function noteName(pc) {
 module.exports = {
   SCALES, PICK_PATTERNS, FINGER_WORDS, MELODIES, ROOTS,
   placeNotes, scalePitches, sequence, scaleNotes, pickingNotes, pickFinger, singleStringNotes,
-  alternatingNotes, melodyNotes, callResponseNotes, noteName, pickPatternName
+  alternatingNotes, upDownNotes, melodyNotes, callResponseNotes, noteName, pickPatternName
 };

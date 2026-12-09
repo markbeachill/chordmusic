@@ -71,7 +71,7 @@ test('the click setting, the finger in words, the trimmed board, in both apps', 
   assert.match(js, /click: learned \|\| click|click(, nearFrets: prFretSlips\(\))? \}\);/);   // 5.30.0 adds nearFrets
   assert.match(js, /if \(onClick && which\.string === null\) \{/);   // 5.26.0: and counts it
   assert.match(js, /const pickTrim = Boolean\(prPickKind\(\)\)( && !prFretSlips\(\))?;/);
-  assert.match(js, /finger\.textContent = note && !note\.hidden (\? \(note\.rh \? note\.rh|&& note\.rh \? note\.rh)/);   // 5.30.0: or the fret
+  assert.match(js, /finger\.textContent = note && !note\.hidden (\? \(note\.rh \? (?:note\.rh|prRh\(note\))|&& note\.rh \? note\.rh)/);   // 5.30.0: or the fret
   assert.match(read('web/pr_css.css'), /\.practice\.pr-picking \.pr-finger-now \{ display: none !important; \}\n/);
   // Mark's run: no timing check on that device, so nothing listened and nothing said so. The count-in measures it now,
   // and a run that can't listen says why

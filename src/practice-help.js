@@ -68,7 +68,7 @@ function handSlides(e) {
   const picking = { title: 'The picking hand', text: 'The letters are the fingers of your picking hand: p is the thumb, i the index, m the middle and a the ring finger. Rest the little finger lightly on the body if it helps.', picture: pictures.named('picking') };
   const strumming = { title: 'The strumming hand', text: 'Strum from the wrist, over where the neck joins the body: down with the nail of the index finger, up with its pad. Keep the hand loose and moving, even when it misses the strings.', picture: pictures.named('thumbstrum') };
   if (e.mode === 'spider') return [fretting];
-  if (e.mode === 'notes') return ['picking', 'single', 'alternate'].includes(kind) ? [picking] : [fretting];
+  if (e.mode === 'notes') return ['picking', 'single', 'alternate', 'updown'].includes(kind) ? [picking] : [fretting];
   if (e.mode === 'strum' && e.level === 'Beginner') return [strumming];
   return [];
 }

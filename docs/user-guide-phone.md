@@ -149,7 +149,7 @@ Tap **✎ Edit**. Changes save on this device as you type: there's no Save butto
 
 On My Practice home, tap **Setup mic** and then **Start listening** to check what the microphone hears. Tap **Check timing** to measure this device’s delay for exercises that check your timing.
 
-Tap **My Practice** at the top. It has 43 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes.
+Tap **My Practice** at the top. It has 44 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes.
 
 ![My Practice on a phone: Today, Exercises, Songs and History](../site/img/guide/iphone-F1.jpg)
 

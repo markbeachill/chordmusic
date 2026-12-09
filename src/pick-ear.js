@@ -196,7 +196,7 @@ function expectedNotes(notes, schedule, { heard = () => true } = {}) {
     if (!heard(note, i)) return;
     // 5.26.0: the strings a bar before and a bar after, to tell a slip from losing your place
     const before = notes[i - perBar], after = notes[i + perBar];
-    out.push({ time: countIn + i * step, index: i, string: note.string, fret: note.fret, shape: note.shape || null, chord: note.chord || null, round: note.round, bar: Math.floor(i / perBar), slot: i % perBar, slots: perBar, stroke: 'N', accent: false, barBefore: before ? before.string : null, barAfter: after ? after.string : null });
+    out.push({ time: countIn + i * step, index: i, string: note.string, fret: note.fret, shape: note.shape || null, chord: note.chord || null, round: note.round, bar: Math.floor(i / perBar), slot: i % perBar, slots: perBar, stroke: 'N', accent: false, barBefore: before ? before.string : null, barAfter: after ? after.string : null, ...(note.with ? { with: note.with.map((w) => w.string) } : {}) });   // 5.32.0: a pinch's other strings
   });
   return out;
 }
