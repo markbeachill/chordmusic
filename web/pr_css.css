@@ -1180,3 +1180,10 @@
 .practice[data-mode="noodle"] #prFingerNow[data-turn="app"], .practice[data-mode="noodle"] #prFingerNow[data-turn="you"] { border-radius: 8px; padding: 2px 14px; }
 .practice[data-mode="noodle"] #prFingerNow[data-turn="app"] { background: #e2e8f0; color: #334155; }
 .practice[data-mode="noodle"] #prFingerNow[data-turn="you"] { background: #16a34a; color: #fff; }
+/* 5.40.0 (the settings review): More for this exercise, and My setup (the same for every exercise) */
+.pr-store { display: none; }
+.pr-more, .pr-setup { border-top: 1px solid var(--border); padding-top: 4px; }
+.pr-more > summary, .pr-setup > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--accent); min-height: 36px; display: flex; align-items: center; gap: 6px; }
+.pr-more[open] > summary, .pr-setup[open] > summary { margin-bottom: 6px; }
+.pr-more .pr-section h3 { display: none; }
+.pr-chips[hidden], .pr-more [hidden], .pr-setup [hidden] { display: none; }

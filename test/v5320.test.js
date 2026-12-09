@@ -62,7 +62,7 @@ test('in the app, both alike: the tab, the heard row, one bar, Show me, the puls
   for (const f of ['web/pr_markup.html', 'index.html']) {
     const html = read(f);
     assert.match(html, /<option value="updown">Up and down the strings<\/option>/);
-    assert.match(html, /<option value="once">Hear it once \(a bar\), then you<\/option>/);
+    assert.match(html, /<option value="once">Hear it once(?: \(a bar\))?, then you<\/option>/);   // 5.40.0: shorter
   }
   for (const src of [js, read('index.html')]) {
     assert.ok(src.includes('function prTabHeard()'), 'the heard row');

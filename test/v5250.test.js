@@ -63,7 +63,7 @@ test('the click setting, the finger in words, the trimmed board, in both apps', 
   for (const f of ['web/pr_markup.html', 'index.html']) {
     const html = read(f);
     assert.match(html, /id="prPickClick"/);
-    assert.match(html, /Off after the count-in \(watch the count\)/);
+    assert.match(html, /Off after the count-in \(watch the count\)|Count-in only \(watch the count\)/);   // 5.40.0: My setup's Click
     assert.match(html, /id="prPcFinger"/);
   }
   const js = read('web/pr_js.js');

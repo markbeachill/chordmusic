@@ -128,12 +128,12 @@ test('graded with the strum ear: clean bars, bars in a row, the summary and tips
 test('My Practice: the microphone row and Play the notes too for the picking kinds, both apps alike', () => {
   const markup = read('web/pr_markup.html');
   const js = read('web/pr_js.js');
-  assert.match(markup, /<label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" \/> Play the notes too while it listens/);
+  assert.match(markup, /<label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" \/> Play the notes too while it listens|<input id="prHeadphones" type="checkbox" \/> I use headphones/);   // 5.40.0: My setup's I use headphones
   for (const id of ['prInRow', 'prBand', 'prDelayRedo']) assert.match(markup, new RegExp(`pr-timing-extra"[^>]*hidden[^>]*>[^<]*(<select id="${id}"|Check the microphone)|id="${id}" class="[^"]*pr-timing-extra`));
   assert.match(js, /const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking'(, 'scale', 'melody'(, 'ear')?)?\];/);   // 5.30.0 adds scales and tunes
-  assert.match(js, /prPickListenShow\(\);   \/\/ 5\.22\n\s+\}/, 'prKindRows shows the row for the kind chosen');
+  assert.match(js, /prPickListenShow\(\);   \/\/ 5\.22\n\s+(?:prSpeedRows\(\);   \/\/ 5\.40\.0\n\s+)?\}/, 'prKindRows shows the row for the kind chosen');
   assert.match(js, /pr\.pickOn = !demo && ex\.kind === 'notes' && prHearsPicking\(\);/);
-  assert.match(js, /if \(!hearIt && !\$p\('prNotesToo'\)\.checked\) events = events\.filter\(\(e\) => !\(e\.kind === 'strum' && e\.tabNote\)\);/);
+  assert.match(js, /if \(!hearIt && !\$p\('(?:prNotesToo|prHeadphones)'\)\.checked\) events = events\.filter\(\(e\) => !\(e\.kind === 'strum' && e\.tabNote\)\);/);
   assert.match(js, /new AudioWorkletNode\(ctx, 'uke-notes'\)/);
   assert.match(js, /const prNeedsTiming = \(\) => pr\.exId === 'change-beat' \|\| \(?(?:pr\.mode === 'strum'|prRhythmMode\(\))[^|]*\|\| \(?prPickKind\(\)/);   // 5.25.0: only without a count-in
   assert.match(read('src/preload.js'), /pickEar: require\('\.\/pick-ear'\)/);
@@ -141,7 +141,7 @@ test('My Practice: the microphone row and Play the notes too for the picking kin
   // rule 4: the desktop app's copy is the same
   const html = read('index.html');
   assert.ok(/const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking'(, 'scale', 'melody'(, 'ear')?)?\];/.test(html));
-  assert.ok(html.includes('id="prNotesToo"'));
+  assert.ok(html.includes('id="prNotesToo"') || html.includes('id="prHeadphones"'));   // 5.40.0
 });
 
 test('5.22.0: version, release notes, handover and guide', () => {

@@ -2,6 +2,16 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.40.0 · Practice settings: the few you change, on show
+*9 Dec 2026*
+
+- **Fingerpicking, scales, tunes and finger exercises** (step 1 of making every exercise's settings alike): the Settings panel shows only what you change often, in two groups. **Sound** (Hear it once, Play along, Click only), the chords or key, and **Speed**: tempo, notes a beat, times round and Speed up.
+- **Speed up** is new: **After each round** (the default) adds 5 bpm every time round, clean or not, because speeding up is practice in itself. **When it's clean** keeps the old way (clean bars in a row with the microphone, or ✓ That was clean). **Off** keeps the tempo. The step (2, 5 or 10 bpm) is under More.
+- **More for this exercise** holds the rest: bars on each chord, time to change chord, start on open strings (now off), say the next chord, start fret, scale position, order. A finger exercise's two ticks for moving up or down a fret are one choice, **Each time round**.
+- **My setup** (the same for every exercise): instrument, left-handed, volume, **I use headphones**, **Click** (Normal, Quieter, Count-in only) and the microphone's strictness. Left-handed is no longer kept separately for each exercise. The count-in is always on for picking, since it measures the microphone's delay.
+- Picking exercises start at 2 times round (they had carried over 8 from a chord exercise), and settings you saved before are moved on to the new ones.
+- "No sound: just watch" is gone (Show me does it), and "Play the notes too" became "I use headphones".
+
 ## v5.39.0 · A small tidy (the UI checklist, last step)
 *9 Dec 2026*
 
