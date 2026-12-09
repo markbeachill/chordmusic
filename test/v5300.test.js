@@ -48,7 +48,7 @@ test('in the app: scales, tunes and the spider listen, show the fret and finger,
   assert.match(js, /const prFretSlips = \(\) => pr\.mode === 'spider' \|\| /);
   assert.match(js, /nearFrets: prFretSlips\(\)/);
   assert.match(js, /heardFret: which\.fret/);
-  assert.match(js, /const pickTrim = Boolean\(prPickKind\(\)\) && !prFretSlips\(\);/);
+  assert.match(js, /const pickTrim = Boolean\(prPickKind\(\)\)( && !prFretSlips\(\))?;/);   // 5.34.0: the hand goes in every picking exercise (the finger is on the dot and under the tab)
   assert.match(js, /\$\{prFretSlips\(\) \? 'Right note' : 'Right string'\}/);
   assert.match(js, /practiceEl\.classList\.remove\('pr-picking'\);/);   // other exercises drop the picking layout
   assert.match(read('web/pr_css.css'), /\.practice:is\(\[data-mode="notes"\], \[data-mode="spider"\]\)\.pr-picking \.practice-stage/);

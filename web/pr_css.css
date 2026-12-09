@@ -1051,3 +1051,82 @@
 .practice .pr-pc-cells > span.rest .pr-tab-lines { background-color: #fffbeb; }
 /* 5.33.0: with chord changes (get-ready bars), two bars of notes and a tip can come at once: room for both from the start */
 .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 232px); }
+
+/* 5.34.0 (Mark: "four sections"): picking, top to bottom, on every screen:
+   1 whose turn and which chord (band, karaoke chord strip, the beat), 2 the fretboard and 3 the tab side by side
+   on the same string rows (--pr-row a string, so G lines up with G), 4 how it went (fixed room from Open to Stop) */
+.practice .pr-area-top { grid-area: top; }
+.practice .pr-area-top[hidden] { display: none !important; }
+.practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .practice-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aim" "mic" "top" "pic" "panel" "tips"; }
+@media (min-width: 1200px) {
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .practice-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aim" "mic" "top" "pic" "panel" "tips"; }
+}
+.practice.pr-picking .pr-area-top { width: min(100%, 900px); justify-self: center; gap: 8px; }
+.practice.pr-picking .pr-pc-turn { width: 100%; }
+.practice .pr-pc-strip { display: flex; gap: 10px; align-items: stretch; width: 100%; height: 76px; }
+.practice .pr-pc-strip[hidden] { display: none; }
+.practice .pr-pc-strip > span { box-sizing: border-box; border-radius: 12px; padding: 6px 10px; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+.practice .pr-pc-strip b { font-size: 30px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.practice .pr-pc-strip small { font-size: 12px; font-weight: 600; line-height: 1.1; white-space: nowrap; color: var(--muted, #64748b); }
+.practice .pr-strip-now { flex: 0 0 170px; background: var(--card-bg, #fff); border: 2px solid var(--pr-cat, #4f46e5); display: grid !important; grid-template-columns: 1fr auto; grid-template-rows: auto 8px auto; column-gap: 6px; }
+.practice .pr-strip-now b { color: var(--pr-cat, #4f46e5); }
+.practice .pr-strip-now > small:first-of-type { align-self: center; }
+.practice .pr-strip-fill { grid-column: 1 / -1; display: block; height: 8px; border-radius: 4px; background: #e0e7ff; overflow: hidden; }
+.practice .pr-strip-fill > i { display: block; height: 100%; width: 0; background: var(--pr-cat, #4f46e5); transition: width 0.12s linear; }
+.practice .pr-strip-now > small:last-child { grid-column: 1 / -1; }
+.practice .pr-strip-now[data-state="ready"] { background: #fffbeb; border: 2px dashed #f59e0b; }
+.practice .pr-strip-now[data-state="ready"] b, .practice .pr-strip-now[data-state="ready"] small { color: #92400e; }
+.practice .pr-strip-now[data-state="ready"] .pr-strip-fill { background: #fde68a; }
+.practice .pr-strip-now[data-state="ready"] .pr-strip-fill > i { background: #f59e0b; }
+.practice .pr-strip-now[data-state="listen"] { border-color: #94a3b8; }
+.practice .pr-strip-now[data-state="listen"] b { color: #334155; }
+.practice .pr-strip-now[data-state="listen"] .pr-strip-fill > i { background: #94a3b8; }
+.practice .pr-strip-next { flex: 0 0 150px; background: #fffbeb; border: 2px dashed #f59e0b; }
+.practice .pr-strip-next b, .practice .pr-strip-next small { color: #92400e; }
+.practice .pr-strip-next.soon { box-shadow: 0 0 0 3px #fcd34d; }
+.practice .pr-strip-next:has(b:empty) { visibility: hidden; }
+.practice .pr-pc-strip > .pr-strip-later { flex: 0 0 auto; flex-direction: row; gap: 10px; padding: 0; }
+.practice .pr-strip-later > span { box-sizing: border-box; width: 80px; border-radius: 12px; background: var(--toolbar-bg, #f1f5f9); color: var(--muted, #94a3b8); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.practice .pr-strip-later > span:empty { visibility: hidden; }
+.practice .pr-pc-strip > .pr-strip-beats { flex: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; padding: 0; }
+.practice .pr-strip-beats > i { width: 16px; height: 16px; border-radius: 50%; background: var(--border, #cbd5e1); }
+.practice .pr-strip-beats > i.on { background: var(--pr-cat, #4f46e5); }
+.practice .pr-area-top.has-strip .pr-pc-now, .practice .pr-area-top.has-strip .pr-pc-next { display: none; }
+.practice.pr-picking .pr-pc-chords { height: 32px; min-height: 0; align-items: center; overflow: hidden; }   /* one line, the same with or without words in it */
+/* 2 + 3: the board and the tab on one row each a string */
+.practice { --pr-row: 30px; }
+.practice .pr-fret-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 4px; width: 100%; }   /* too long a board for the tab beside it (a scale up the neck): the tab goes under */
+.practice:not(.pr-picking) .pr-fret-row > .pr-pc-cells { display: none; }
+.practice.pr-picking .pr-fret-row > .pr-fret { flex: 0 0 auto; width: auto; }
+.practice .pr-fret svg.four { width: auto; height: calc(var(--pr-row) * var(--rows, 5.2)); margin-top: calc(23px - var(--pr-row) / 2); }   /* the count above the tab is 20 px + 3 px padding: the first string meets the tab's first line */
+.practice.pr-picking .pr-fret-row .pr-tab-lines em { height: var(--pr-row); }
+.practice.pr-picking .pr-legend { display: none !important; }   /* the tab beside the board says it; less to scroll */
+.practice.pr-apps-turn .pr-pc-cells > span.on var { background: #94a3b8; }
+@media (max-width: 600px) {
+  .practice { --pr-row: 24px; }
+  .practice .pr-pc-strip { height: 70px; gap: 6px; }
+  .practice .pr-strip-now { flex-basis: 120px; }
+  .practice .pr-strip-next { flex-basis: 104px; }
+  .practice .pr-pc-strip b { font-size: 24px; }
+  .practice .pr-pc-strip > .pr-strip-later { display: none; }
+  .practice .pr-strip-beats { gap: 5px; }
+  .practice .pr-strip-beats > i { width: 11px; height: 11px; }
+  .practice.pr-picking .pr-fret-row { gap: 0; }
+  .practice.pr-picking .pr-fret-row .pr-pc-cells > span { width: 26px; }
+  .practice.pr-picking .pr-fret-row .pr-pc-cells > span.pr-tab-names { width: 24px; }
+  .practice.pr-picking .pr-fret-row .pr-pc-cells > span.pr-tab-names > u, .practice.pr-picking .pr-fret-row .pr-pc-cells > span.pr-tab-names > s { font-size: 0; }
+  .practice.pr-picking .pr-fret-row .pr-pc-cells > span > s { font-size: 10px; }
+  .practice.pr-picking .pr-fret-row .pr-tab-lines var { min-width: 18px; height: 18px; font-size: 14px; }
+}
+/* 4: how it went, on a wide screen in two columns (the word and the score | what was heard), so the run fits without scrolling */
+@media (min-width: 900px) {
+  .practice.pr-picking .pr-area-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; width: min(100%, 900px); justify-self: center; }
+  .practice.pr-picking .pr-area-panel > .pr-area-beat { grid-column: 1; grid-row: 1; order: 0; }
+  .practice.pr-picking .pr-area-panel > .pr-area-heard { grid-column: 2; grid-row: 1 / span 3; order: 0; }
+  .practice.pr-picking .pr-area-panel > .pr-where { grid-column: 1; grid-row: 2; order: 0; }
+  .practice.pr-picking .pr-area-panel > .pr-plan-note { grid-column: 1; grid-row: 3; order: 0; }
+  .practice.pr-picking .pr-pick-count { width: 100%; }
+}
+/* a board drawn the old way (none should be, in picking): the tab under it */
+.practice.pr-picking .pr-fret-row:not(:has(svg.four)) { flex-direction: column; align-items: center; gap: 8px; }
+.practice.pr-picking .pr-fret-row:not(:has(svg.four)) > .pr-fret { width: min(760px, 100%); }
