@@ -158,6 +158,13 @@ async function measureExercise(page, id, title) {
     put(order, order && order.options[0].value);
     put(document.getElementById('prTempo'), 200);
   }, DRILL_CHORDS);
+  // 5.33.0: picking a chord: fast enough that the six seconds reach a get-ready bar and the chord after it
+  await page.evaluate(() => {
+    const ready = document.getElementById('prPickReady');
+    if (!ready || ready.offsetParent === null) return;
+    const t = document.getElementById('prTempo');
+    t.value = 200; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   // Start, then six seconds of playing, sampled in the page ten times a second
   const samples = await page.evaluate(async ({ keys, placesSrc }) => {
     const places = new Function(`return (${placesSrc})`)();

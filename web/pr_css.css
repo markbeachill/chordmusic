@@ -1043,3 +1043,11 @@
 .practice .pr-pc-cells > span > s[data-tone="wrong"], .practice .pr-pc-cells > span > s[data-tone="miss"] { color: #b91c1c; }
 @media (max-width: 600px) { .practice .pr-pc-cells > span { width: 34px; } .practice .pr-pc-cells > span.pr-tab-names { width: 38px; } .practice .pr-pc-cells > span > s { font-size: 11px; } }
 @media (max-width: 380px) { .practice .pr-pc-cells > span { width: 31px; } .practice .pr-pc-cells > span.pr-tab-names { width: 34px; } }
+
+/* 5.33.0: a get-ready rest (fret the next chord, don't pick), in the same places as playing: only colours change */
+.practice .pr-pc-turn[data-turn="ready"] { background: #fef3c7; color: #92400e; }
+.practice .pr-pc-cells > span.preview var { background: transparent; color: var(--muted, #94a3b8); box-shadow: inset 0 0 0 1.5px var(--border, #cbd5e1); }
+.practice .pr-pc-cells > span.preview > u, .practice .pr-pc-cells > span.preview > b { opacity: 0.55; }
+.practice .pr-pc-cells > span.rest .pr-tab-lines { background-color: #fffbeb; }
+/* 5.33.0: with chord changes (get-ready bars), two bars of notes and a tip can come at once: room for both from the start */
+.practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 232px); }

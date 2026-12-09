@@ -132,30 +132,61 @@ function pickFinger(string, strings = 4) {
 
 /**
  * Picking a chord shape: the left hand holds the chord, the right hand picks the pattern.
- *   chords: [{ name, frets (absolute), fingers }] one per bar; patternId; perBar: notes a bar
+ *   chords: [{ name, frets (absolute), fingers }]; patternId; perBar: notes a bar
+ *   5.33.0 (Mark: no time to fret the next chord): each: bars on each chord; openFirst: bars of the
+ *   pattern on open strings before the first chord (the first round only); ready: time to change before
+ *   a new chord: 'bar' (a whole bar, nothing picked), 'half' (the last half of the bar before), or
+ *   'none' (as before: change on the move). A rest is { rest: true, audible: false } with the chord to
+ *   fret coming (chord, shape) and the string the next note is on: nothing sounds and nothing is marked.
  */
-function pickingNotes({ chords, patternId = 'up', rounds = 2, perBar = 8, strings = 4 } = {}) {
+function pickingNotes({ chords, patternId = 'up', rounds = 2, perBar = 8, strings = 4, each = 1, openFirst = 0, ready = 'none' } = {}) {
   const pat = PICK_PATTERNS.find((p) => p.id === patternId) || PICK_PATTERNS[0];
-  const notes = [];
+  const bar = (chord, round) => {
+    const out = [];
+    for (let k = 0; k < perBar; k += 1) {
+      const step = pat.strings[k % pat.strings.length];
+      const list = Array.isArray(step) ? step : [step];
+      // 5.32.0: a pinch (strings picked together) is one note in time, with the others riding along
+      // (note.with): before, each took a time slot of its own, so a pinch pattern drifted off the bar
+      const placed = list.map((s) => {
+        const string = Math.min(strings - 1, strings === 4 ? s : s + (strings - 4));
+        const fret = typeof chord.frets[string] === 'number' && chord.frets[string] >= 0 ? chord.frets[string] : 0;
+        const rh = pat.fingers ? pat.fingers[k % pat.fingers.length] : pickFinger(string, strings);
+        return { string, fret, finger: (chord.fingers && chord.fingers[string]) || 0, rh };
+      });
+      const note = { ...placed[0], round, position: 1, back: false, chord: chord.name, shape: chord.frets, shapeFingers: chord.fingers };
+      if (chord.open) note.open = true;
+      if (placed.length > 1) note.with = placed.slice(1);
+      out.push(note);
+    }
+    return out;
+  };
+  const rest = (target, round) => ({ rest: true, audible: false, string: target.string, fret: target.fret, finger: target.finger, rh: '', round, position: 1, back: false, chord: target.chord, shape: target.shape, shapeFingers: target.shapeFingers });
+  const sections = [];   // runs of bars on one chord: { chord, notes }
+  const open = { name: 'Open strings', frets: new Array(strings).fill(0), fingers: new Array(strings).fill(0), open: true };
   for (let round = 0; round < Math.max(1, Math.min(16, rounds)); round += 1) {
+    if (round === 0 && openFirst > 0) sections.push({ chord: open.name, notes: [].concat(...Array.from({ length: openFirst }, () => bar(open, 0))) });
     for (const chord of chords) {
-      for (let k = 0; k < perBar; k += 1) {
-        const step = pat.strings[k % pat.strings.length];
-        const list = Array.isArray(step) ? step : [step];
-        // 5.32.0: a pinch (strings picked together) is one note in time, with the others riding along
-        // (note.with): before, each took a time slot of its own, so a pinch pattern drifted off the bar
-        const placed = list.map((s) => {
-          const string = Math.min(strings - 1, strings === 4 ? s : s + (strings - 4));
-          const fret = typeof chord.frets[string] === 'number' && chord.frets[string] >= 0 ? chord.frets[string] : 0;
-          const rh = pat.fingers ? pat.fingers[k % pat.fingers.length] : pickFinger(string, strings);
-          return { string, fret, finger: (chord.fingers && chord.fingers[string]) || 0, rh };
-        });
-        const note = { ...placed[0], round, position: 1, back: false, chord: chord.name, shape: chord.frets, shapeFingers: chord.fingers };
-        if (placed.length > 1) note.with = placed.slice(1);
-        notes.push(note);
-      }
+      const notes = [].concat(...Array.from({ length: Math.max(1, each) }, () => bar(chord, round)));
+      const last = sections[sections.length - 1];
+      if (last && last.chord === chord.name) last.notes.push(...notes);
+      else sections.push({ chord: chord.name, notes });
     }
   }
+  const notes = [];
+  sections.forEach((sec, n) => {
+    const prev = sections[n - 1];
+    const target = sec.notes[0];
+    const changes = n > 0 || openFirst === 0;   // a new chord to fret (the first: after the count-in)
+    if (changes && !sec.notes[0].open) {
+      if (ready === 'bar') for (let k = 0; k < perBar; k += 1) notes.push(rest(target, target.round));
+      else if (ready === 'half' && prev) {
+        const half = Math.max(1, Math.floor(perBar / 2));
+        for (let k = notes.length - half; k < notes.length; k += 1) if (k >= 0) notes[k] = rest(target, notes[k].round);
+      }
+    }
+    notes.push(...sec.notes);
+  });
   return notes;
 }
 

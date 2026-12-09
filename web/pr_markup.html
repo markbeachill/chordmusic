@@ -242,9 +242,16 @@
             <label class="pr-field" data-kind="picking">Pattern
               <select id="prPickPattern"></select>
             </label>
-            <label class="pr-field" data-kind="picking">Chords, one a bar
+            <label class="pr-field" data-kind="picking">Chords
               <input id="prPickChords" type="text" value="C Am F G" spellcheck="false" />
             </label>
+            <label class="pr-field" data-kind="picking">Bars on each chord
+              <select id="prPickEach"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select>
+            </label>
+            <label class="pr-field" data-kind="picking" title="Before each new chord: a bar (or 2 beats) with nothing to pick, to fret it. None: change on the move">Time to change chord
+              <select id="prPickReady"><option value="bar" selected>A bar: get ready, then play</option><option value="half">2 beats</option><option value="none">None: change on the move</option></select>
+            </label>
+            <label class="pr-check" data-kind="picking"><input id="prPickOpen" type="checkbox" checked /> Start on open strings</label>
             <label class="pr-field" data-kind="melody">Tune
               <select id="prMelody"></select>
             </label>
@@ -256,7 +263,6 @@
             <label class="pr-field" data-not-kind="ear">Sound
               <select id="prSound">
                 <option value="once">Hear it once (a bar), then you</option>
-                <option value="demo">Hear it, then you (every other round)</option>
                 <option value="notes">Notes on</option>
                 <option value="click">Click only: you play the notes</option>
                 <option value="off">No sound: just watch</option>
