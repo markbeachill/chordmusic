@@ -18,7 +18,7 @@ test('Hear it once, then you: the app plays the first round only', () => {
 test('in the app: the choice, first in the list; the shorter check; the kept delay', () => {
   for (const f of ['web/pr_markup.html', 'index.html']) assert.match(read(f), /<select id="prSound">\n\s*<option value="once">Hear it once(?: \(a bar\))?, then you<\/option>/);
   const js = read('web/pr_js.js');
-  assert.match(js, /const hearIt = sound === 'demo' \|\| sound === 'once';/);
+  assert.match(js, /const hearIt = sound === 'demo' \|\| sound === 'once'( \|\| Boolean\(ex\.ear\))?;/);
   assert.match(js, /\(sound === 'once' && (?:n\.round === 0|prFirstBar\(n\))\)/);
   assert.match(js, /const tempo = along \? 96 : 120, beats = 4, bars = along \? 8 : 2;/);
   assert.match(js, /function prKeepRunDelay\(state\)/);

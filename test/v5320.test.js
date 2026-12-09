@@ -68,10 +68,10 @@ test('in the app, both alike: the tab, the heard row, one bar, Show me, the puls
     assert.ok(src.includes('function prTabHeard()'), 'the heard row');
     assert.ok(src.includes("head.className = 'pr-tab-names'"), 'the string names column');
   }
-  assert.match(js, /const PICK_KINDS = \['single', 'alternate', 'updown', 'picking', 'scale', 'melody'\];/);
+  assert.match(js, /const PICK_KINDS = \['single', 'alternate', 'updown', 'picking', 'scale', 'melody'(, 'ear')?\];/);
   assert.match(js, /function prMarkFirst\(ex\)/);
   assert.match(js, /ex\.notes\.forEach\(\(n, i\) => \{ n\.first = tune \? n\.round === 0 : i < perBar; \}\);|const listen = model\.map\(\(n\) => \(\{ \.\.\.n, round: 0, first: true, listen: true \}\)\);/);   // 5.33.0: a Listen bar of its own
-  assert.match(js, /\$p\('prShowMe'\)\.hidden = on && \['once', 'demo'\]\.includes\(\$p\('prSound'\)\.value\);/);
+  assert.match(js, /\$p\('prShowMe'\)\.hidden = on && \(?\['once', 'demo'\]\.includes\(\$p\('prSound'\)\.value\)/);
   assert.match(js, /if \(!hidden(?: && !resting)?\) prFlash\(fb, note\.string\);/);
   assert.match(js, /if \(which\.verdict === 'wrong' && \(due\.with \|\| \[\]\)\.includes\(which\.string\)\)/);
   assert.match(js, /prDrawPick\(state, \{ done \}\);\n\s*prPickSay\(state\);\n\s*prTabHeard\(\);/);
