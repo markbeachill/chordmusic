@@ -798,6 +798,7 @@
               }
             } else el.value = String(value);
           }
+          if (!(e.set && e.set.prSpeedUp)) $p('prSpeedUp').value = STRUM4.includes(e.mode) ? 'off' : 'each';   // 5.42.1 (Mark): picking speeds up after each round; strumming and the chord exercises start with it off
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];

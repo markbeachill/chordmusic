@@ -15,7 +15,7 @@ Dates come from Git tags where available, or from when the entry first appears i
 *9 Dec 2026*
 
 - **Strumming, chord changes, the shape drill and the 12-bar blues** (step 2 of making every exercise's settings alike): the same four places as picking. The chords and pattern first, then **Speed** (tempo, bars, **Speed up**), then **More for this exercise** (soft and loud bars, learn it in steps, switch with, order, count-in), then **My setup**.
-- **Speed up** works the same way here: after each round (the default; a round is a run of the bars you chose, or each time round on Keep going), when it's clean, or off.
+- **Speed up** works the same way here, but starts **Off** for strumming and the chord exercises (picking starts on After each round). Choose After each round (a run of the bars you chose, or each time round on Keep going) or When it's clean.
 - **My setup's Click** (Normal, Quieter, Count-in only) replaces the "Metronome click" tick, and **I use headphones** replaces "Play the strum too while it listens".
 - Changes on the beat moves the tempo for clean bars only when Speed up is **When it's clean**.
 
