@@ -20,7 +20,7 @@ test('two new exercises in Strumming & rhythm', () => {
 test('in steps: listen, muted (chucks), one chord, the changes', () => {
   assert.strictEqual(PL.mutedPattern('B-D-b-D>U'), 'X-X-X-X>X');
   const bars = PL.strumStepBars('D-DU-UDU', ['C', 'Am', 'F', 'G']);
-  assert.strictEqual(bars.length, 18);
+  assert.strictEqual(bars.length, 17);   // 5.35.0: one Listen bar (was 2)
   assert.deepStrictEqual([...new Set(bars.map((b) => b.step))], ['listen', 'muted', 'one', 'changes']);
   assert.ok(bars.filter((b) => b.step === 'muted').every((b) => b.pattern === 'X-XX-XXX'));
   assert.ok(bars.filter((b) => b.step !== 'changes').every((b) => b.chords[0] === 'C'));
@@ -40,9 +40,9 @@ test('My Practice: the controls, both apps', () => {
   assert.match(markup, /<input id="prStrumSteps" type="checkbox" \/> Learn it in steps/);
   assert.match(markup, /<select id="prStrumB"/);
   const js = read('web/pr_js.js');
-  assert.ok(js.includes("barList.push(...PL.strumStepBars(pattern, chords));"));
+  assert.ok(js.includes("barList.push(...PL.strumStepBars(pattern, chords"));
   assert.ok(js.includes("barList.push(...PL.switchBars(pattern, patternB, chords, n));"));
   const desk = read('index.html');
-  assert.ok(desk.includes('id="prStrumSteps"') && desk.includes("PL.strumStepBars(pattern, chords)"), 'synced to the desktop');
+  assert.ok(desk.includes('id="prStrumSteps"') && desk.includes("PL.strumStepBars(pattern, chords"), 'synced to the desktop');
   assert.ok(PL.EXERCISES.length >= 43);   // 5.32.0 adds Up and down the strings
 });
