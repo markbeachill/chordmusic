@@ -2,6 +2,17 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.33.0 · Listen once, and time to change chord
+*9 Dec 2026*
+
+- **Hear it once (a bar), then you** plays an extra **Listen** bar before round 1. It isn't a round and isn't marked, so every round after it is all yours ("Round 1 of 8" means your first). When the exercise goes round again (Keep going, or a routine), it doesn't play the Listen bar again. **Hear it, then you (every other round)** is gone; an exercise saved with it now uses Hear it once.
+- Picking a chord (Four-string pattern, Picking patterns, Flowing arpeggios, Chord arpeggios) gives you time to fret the next chord:
+  - **Start on open strings**: a bar of the pattern on open strings first, so the right hand settles.
+  - **Time to change chord**: before each new chord, **a bar** with nothing to pick (the band says **Get ready: fret G · don't pick** and counts down), or **2 beats**, or **none** (change on the move, as before).
+  - **Bars on each chord**: 1, 2 or 4.
+  - In a get-ready bar the tab shows the bar coming, greyed, so you see which strings you'll pick; the fretboard shows the new shape and points, waiting, at the first string; the line beside the chord says **Then: Thumb (p) · G string**. Only words and colours change, so nothing on the screen moves.
+- The microphone doesn't mark get-ready beats or the Listen bar.
+
 ## v5.32.0 · Picking as a tab
 *9 Dec 2026*
 
