@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.31.0 · Less waiting before you play
+*9 Dec 2026*
+
+- **Hear it once, then you** is the new first choice for Sound: the app plays the exercise once so you hear it, then every round is yours. **Hear it, then you (every other round)** is still there.
+- The timing check is 8 clicks in 4 seconds (was 12 in about 7).
+- A delay the count-in measures is kept on this device, so a later run without a count-in, or Changes on the beat, doesn't ask for the timing check.
+
 ## v5.30.0 · The microphone for scales, tunes and the finger exercises
 *8 Dec 2026*
 

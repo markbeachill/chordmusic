@@ -57,10 +57,11 @@ test('in the app: scales, tunes and the spider listen, show the fret and finger,
 
 test('5.30.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.30.0');
+  const atLeast = (v) => assert.ok(v.localeCompare('5.30.0', undefined, { numeric: true }) >= 0, v);
+  atLeast(pkg.version);
   const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.30.0');
-  assert.equal(lock.packages[''].version, '5.30.0');
+  atLeast(lock.version);
+  atLeast(lock.packages[''].version);
   assert.match(read('CHANGELOG.md'), /^## v5\.30\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.30\.0 \| 2026-12-08 \|.*test\/v5300\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5300\.test\.js/);

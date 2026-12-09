@@ -1808,6 +1808,7 @@
           if (ex.kind === 'notes') {
             if (ex.tip) tips.push(ex.tip);
             if (!ex.ear && $p('prSound').value === 'demo') tips.push('Sound: the notes play on the first round so you can hear it; on the next you play them yourself to the click, and so on.');
+            if (!ex.ear && $p('prSound').value === 'once') tips.push('Sound: the notes play on the first round so you can hear it; after that every round is yours, to the click.');   // 5.31.0
           }
           if (mode === 'strum') {
             tips.push('Keep your hand moving down and up all the time, like the arrows: only touch the strings on the strokes shown. A dot is a miss.');
@@ -2446,7 +2447,7 @@
               const i = pr.from + local;
               const note = ex.notes[i];
               const sound = ex.demo ? 'notes' : $p('prSound').value;
-              const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0));
+              const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0) || (sound === 'once' && note.round === 0));
               prDrawSpider(ex, i, { sounding: audible, handAway: true });
               prDrawCount(ex, i);
               prDrawBeats(4, Math.floor(((t - schedule.countInDuration) % barLen) / beat));
@@ -2456,7 +2457,7 @@
                 where = `Phrase ${note.phrase + 1} · ${{ listen: 'listen', you: 'your turn: play it back', answer: 'the answer' }[note.phase]}`;
               } else {
                 where = ex.demo ? 'Demo: watch and listen' : `Round ${note.round + 1}${ex.endless ? '' : ` of ${rounds}`}`;
-                if (!ex.demo && sound === 'demo') where += note.round % 2 === 0 ? (pr.pick ? ' · my turn: listen (not marked)' : ' · listen and play along') : ' · your turn: you play the notes';   // 5.27.0: with the microphone, the app's round isn't marked
+                if (!ex.demo && (sound === 'demo' || sound === 'once')) where += (sound === 'once' ? note.round === 0 : note.round % 2 === 0) ? (pr.pick ? ' · my turn: listen (not marked)' : ' · listen and play along') : ' · your turn: you play the notes';   // 5.27.0: with the microphone, the app's round isn't marked
                 if (!ex.demo && sound === 'click') where += ' · you play the notes';
                 if (note.back) where += ' · coming back';
               }
@@ -2855,6 +2856,7 @@
         function prRhythmStop({ done = true } = {}) {
           const state = pr.rhythm;
           if (!state) return;
+          prKeepRunDelay(state);   // 5.31.0
           clearInterval(state.timer);
           if (done) prRhythmGrade(state, { done: true });
           pr.rhythm = null;
@@ -3051,7 +3053,7 @@
         function prPickAppPlays(n) {
           if (pr.ex?.demo) return true;   // Show me: the app plays it all
           const sound = $p('prSound').value;
-          return typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0);
+          return typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && n.round === 0);
         }
         function prDrawTurn(ex, i, { countIn = 0, start = 0, perBar = 8 } = {}) {
           const turn = $p('prPcTurn');
@@ -3063,7 +3065,7 @@
           if (!playing) { who = ''; text = ''; }
           else if (countIn) {
             who = 'count';
-            text = `Count-in ${countIn}: ${sound === 'demo' && ex.notes[pr.from || 0] && prPickAppPlays(ex.notes[pr.from || 0]) ? 'my turn first, then yours' : 'get ready'}`;
+            text = `Count-in ${countIn}: ${(sound === 'demo' || sound === 'once') && ex.notes[pr.from || 0] && prPickAppPlays(ex.notes[pr.from || 0]) ? 'my turn first, then yours' : 'get ready'}`;
             // 5.28.0: the count-in's clicks as the microphone hears them (how the run learns its delay)
             if (pr.pick) {
               const heard = (pr.pick.countErrs || []).length;
@@ -3072,7 +3074,7 @@
             }
           }
           else if (sound === 'off') { who = 'app'; text = 'Watch only: no sound'; }
-          else if (sound === 'demo' && note) {
+          else if ((sound === 'demo' || sound === 'once') && note) {
             const mine = prPickAppPlays(note);
             const next = ex.notes[start + perBar];
             const soon = next && prPickAppPlays(next) !== mine && i - start >= perBar - Math.max(2, perBar / 4);
@@ -3118,8 +3120,8 @@
           const sound = $p('prSound').value;
           const notes = ex.notes.slice(pr.from);
           // Hear it, then you: the app plays its rounds as before, and listens in yours
-          const appPlays = (n) => (typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0));
-          const hearIt = sound === 'demo';
+          const appPlays = (n) => (typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && n.round === 0));
+          const hearIt = sound === 'demo' || sound === 'once';   // 5.31.0: Hear it once, then you
           pr.pickExpected = PE.expectedNotes(notes, schedule, { heard: (n) => !(hearIt && appPlays(n)) });
           let events = schedule.events;
           if (!hearIt && !$p('prNotesToo').checked) events = events.filter((e) => !(e.kind === 'strum' && e.tabNote));
@@ -3328,9 +3330,17 @@
           $p('prTempo').value = String(next);
           setTimeout(() => { if (pr.pick === state) prChanged(); }, 0);
         }
+        /** 5.31.0 (Mark: no long lead-in): a delay the count-in measured is kept on this device, so a later
+         * run without a count-in, or Changes on the beat, needs no timing check */
+        function prKeepRunDelay(state) {
+          if (!state || !Number.isFinite(state.runDelay)) return;
+          const agree = (state.countErrs || []).filter((e) => Math.abs(e - state.runDelay) <= 0.03).length;
+          if (agree >= 3) prDelaySave({ ms: Math.round(state.runDelay * 1000), date: todayKey(), how: 'count-in' });
+        }
         function prPickStop({ done = true } = {}) {
           const state = pr.pick;
           if (!state) return;
+          prKeepRunDelay(state);
           clearInterval(state.timer);
           if (done) prPickGrade(state, { done: true });
           pr.pick = null;
@@ -3435,7 +3445,7 @@
           if (!player || pr.delayCheck) return;
           if (player.playing) { pr.userStopped = true; player.stop(); }
           prBeatEarStop();
-          const tempo = along ? 96 : 100, beats = 4, bars = along ? 8 : 3;   // along: two bars to get ready, then six chucks
+          const tempo = along ? 96 : 120, beats = 4, bars = along ? 8 : 2;   // 5.31.0 (Mark: no long lead-in): 8 clicks in 4 seconds, was 12 in 7   // along: two bars to get ready, then six chucks
           const beatLen = 60 / tempo;
           const barLen = beats * beatLen;
           const schedule = PL.metronomeSchedule({ tempo, beats, bars, accent: along });
@@ -3539,7 +3549,7 @@
           pr.delayCheck = null;
           prEarStop();
           prSound();
-          const result = T.delayFromStrums(check.errors, { min: check.along ? 5 : 6 });
+          const result = T.delayFromStrums(check.errors, { min: 5 });
           prDelayVizDone(result);
           $p('prDelayStart').disabled = false;
           if (!result) {
@@ -3551,8 +3561,8 @@
             } else {
               $p('prDelayStart').textContent = '▶ Try again';
               $p('prDelayAlong').hidden = false;
-              $p('prDelayStatus').textContent = check.errors.length < 6
-                ? `The microphone heard ${check.errors.length} of the 12 clicks. Turn the sound up and try again, or, with headphones on, play along instead.`
+              $p('prDelayStatus').textContent = check.errors.length < 5
+                ? `The microphone heard ${check.errors.length} of the 8 clicks. Turn the sound up and try again, or, with headphones on, play along instead.`
                 : 'The clicks came back at different times (a noisy room?). Try again in a quiet moment, or play along instead.';
             }
             return;
