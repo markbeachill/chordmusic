@@ -43,7 +43,7 @@ test('a fret out is its own line and tip, not "the wrong string"', () => {
 
 test('in the app: scales, tunes and the spider listen, show the fret and finger, keep the hand', () => {
   const js = read('web/pr_js.js');
-  assert.match(js, /const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking', 'scale', 'melody'\];/);
+  assert.match(js, /const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking', 'scale', 'melody'(, 'ear')?\];/);
   assert.match(js, /const prPickKind = \(\) => pr\.mode === 'spider' \|\| /);
   assert.match(js, /const prFretSlips = \(\) => pr\.mode === 'spider' \|\| /);
   assert.match(js, /nearFrets: prFretSlips\(\)/);

@@ -2,6 +2,14 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.38.0 · Ear training in four parts, with the microphone
+*9 Dec 2026*
+
+- **Ear training: call and response** now has the same four parts as picking: whose turn, the fretboard beside the tab, what was heard under each note, and how it went.
+- **The band says each part in turn:** **Listen: the phrase (hidden)**, **Your turn: play it back**, then **The answer: compare**. Each part fills whole bars, so the tab's bar is one part.
+- **The microphone hears your play-back.** It marks each note you played back, right or wrong (it names the string or says a fret out), and leaves the phrase and the answer unmarked. **Under the answer it shows what you played**, note for note, so you can compare them.
+- The old text tab and **Show me** are gone from ear training (it plays the phrase and the answer itself). Its goal now reads: play the phrase back note for note, then check it against the answer.
+
 ## v5.37.0 · The 12-bar blues in four parts
 *9 Dec 2026*
 

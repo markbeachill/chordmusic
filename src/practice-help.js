@@ -31,11 +31,13 @@ const EXTRA = {
   'noodle-rhythm': 'Try the suggested rhythm with just one note before adding more pitches.',
   'noodle-create': 'Create song template makes backing chords and an empty tab block for you to write in. It does not record your playing.'
 };
+// 5.38.0: an exercise whose aim isn't its mode's (ear training is about the notes, not even timing)
+const GOAL = { ear: 'Play the phrase back note for note, then check it against the answer.' };
 function forExercise(id) {
   const e = exercise(id);
   if (!e) return { title: 'My Practice', steps: ['Tick what to play in My routine (Today), then press Play my routine. Or try any exercise from Exercises.', 'Getting started suggests an order for a beginner. How it works is always optional.'], goal: 'Practise slowly enough to stay relaxed and in time.' };
   const base = MODES[e.mode];
-  return { title: e.title, aim: e.aim, steps: [...base.steps, ...(EXTRA[id] ? [EXTRA[id]] : [])], goal: base.goal };
+  return { title: e.title, aim: e.aim, steps: [...base.steps, ...(EXTRA[id] ? [EXTRA[id]] : [])], goal: GOAL[id] || base.goal };
 }
 // ── 4.87: the same instructions as slides with pictures, a first-visit tour, and a guide to print ──
 const pictures = require('./practice-pictures');
@@ -82,7 +84,7 @@ function slides(id, instrumentId = 'soprano') {
     { title: e.title, text: e.aim + (EXTRA[id] ? ' ' + EXTRA[id] : ''), picture: pictures.forExercise(e, instrumentFamily(instrumentId)) },
     ...handSlides(e),
     ...base.steps.map((text, i) => ({ title: look.steps[i][0], text, picture: pictures.named(look.steps[i][1], ...(look.steps[i][1] === 'strum' && e.set?.prStrum && e.set.prStrum !== 'ladder' ? [e.set.prStrum] : [])) })),
-    { title: 'The goal', text: base.goal, picture: pictures.named(look.goal) }
+    { title: 'The goal', text: GOAL[id] || base.goal, picture: pictures.named(look.goal) }
   ];
 }
 const escape = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

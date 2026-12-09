@@ -130,7 +130,7 @@ test('My Practice: the microphone row and Play the notes too for the picking kin
   const js = read('web/pr_js.js');
   assert.match(markup, /<label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" \/> Play the notes too while it listens/);
   for (const id of ['prInRow', 'prBand', 'prDelayRedo']) assert.match(markup, new RegExp(`pr-timing-extra"[^>]*hidden[^>]*>[^<]*(<select id="${id}"|Check the microphone)|id="${id}" class="[^"]*pr-timing-extra`));
-  assert.match(js, /const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking'(, 'scale', 'melody')?\];/);   // 5.30.0 adds scales and tunes
+  assert.match(js, /const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking'(, 'scale', 'melody'(, 'ear')?)?\];/);   // 5.30.0 adds scales and tunes
   assert.match(js, /prPickListenShow\(\);   \/\/ 5\.22\n\s+\}/, 'prKindRows shows the row for the kind chosen');
   assert.match(js, /pr\.pickOn = !demo && ex\.kind === 'notes' && prHearsPicking\(\);/);
   assert.match(js, /if \(!hearIt && !\$p\('prNotesToo'\)\.checked\) events = events\.filter\(\(e\) => !\(e\.kind === 'strum' && e\.tabNote\)\);/);
@@ -140,7 +140,7 @@ test('My Practice: the microphone row and Play the notes too for the picking kin
   assert.match(read('web/pr_css.css'), /\.practice(\[data-mode="notes"\]|:is\(\[data-mode="notes"\], \[data-mode="spider"\]\)):has\(\.pr-listen-row:not\(\[hidden\]\) #prListen:checked\) \.pr-area-heard \{ min-height:/);
   // rule 4: the desktop app's copy is the same
   const html = read('index.html');
-  assert.ok(/const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking'(, 'scale', 'melody')?\];/.test(html));
+  assert.ok(/const PICK_KINDS = \['single', 'alternate', (?:'updown', )?'picking'(, 'scale', 'melody'(, 'ear')?)?\];/.test(html));
   assert.ok(html.includes('id="prNotesToo"'));
 });
 

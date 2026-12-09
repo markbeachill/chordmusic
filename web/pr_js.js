@@ -1705,6 +1705,21 @@
         /** 5.32.0: the picking finger(s): a pinch is p+a */
         const prRh = (n) => (n.with ? [n.rh, ...n.with.map((w) => w.rh)].join('+') : n.rh);
         const prFirstBar = (n) => (typeof n.first === 'boolean' ? n.first : n.round === 0);
+        /** 5.38.0: ear training: each phase (listen, you, the answer) padded with silent gap notes to whole bars,
+         * so a bar of the tab is one phase and the band changes with the bar (the UI checklist: one clear flow) */
+        function prEarBars(notes, perBar) {
+          const out = [];
+          let k = 0;
+          while (k < notes.length) {
+            const group = [];
+            const r = notes[k].round;
+            while (k < notes.length && notes[k].round === r) { group.push(notes[k]); k += 1; }
+            out.push(...group);
+            const last = group[group.length - 1];
+            for (let g = group.length; g % perBar; g += 1) out.push({ ...last, rest: true, gap: true, audible: false, with: undefined });
+          }
+          return out;
+        }
         function prNotesExercise(rounds) {
           const tuning = prTuning();
           const names = F.stringNames(tuning);
@@ -1739,7 +1754,7 @@
           } else if (kind === 'ear') {
             const earKey = [$p('prScaleRoot').value, $p('prEarLength').value, tuning.join(',')].join('|');
             if (!pr.earCache || pr.earCache.key !== earKey) pr.earCache = { key: earKey, notes: NL.callResponseNotes({ root: $p('prScaleRoot').value, scale: 'majorPent', tuning, phrases: 1, length: Number($p('prEarLength').value) }) };
-            notes = pr.earCache.notes;
+            notes = prEarBars(pr.earCache.notes, 4);   // 5.38.0: each phase fills whole bars, so the tab's bar is one phase
             tip = 'Listen to the phrase (the fretboard hides it), play it back in the gap, then see and hear the answer. It always starts on the key note.';
           }
           const key = [kind, $p('prScaleRoot').value, $p('prScale').value, $p('prScalePos').value, $p('prSeq').value, $p('prPickPattern').value, $p('prPickChords').value, $p('prMelody').value, $p('prPerBeat').value, $p('prPickEach').value, $p('prPickOpen').checked, $p('prPickReady').value, rounds, tuning.join(',')].join('|');
@@ -3178,10 +3193,10 @@
         // sound around it: played, missed, early or late, and which string. Clean bars in a row move the
         // tempo, as in Changes on the beat. It can't hear which finger picked a note.
         // 5.30.0: scales, tunes and the spider too: one note at a time, each with its string and fret
-        const PICK_KINDS = ['single', 'alternate', 'updown', 'picking', 'scale', 'melody'];
+        const PICK_KINDS = ['single', 'alternate', 'updown', 'picking', 'scale', 'melody', 'ear'];   // 5.38.0: ear training too (the UI checklist, step 4)
         const prPickKind = () => pr.mode === 'spider' || (pr.mode === 'notes' && PICK_KINDS.includes($p('prNotesKind').value));
         /** 5.30.0: a note can be a fret out (not with a chord shape held, as in picking a chord) */
-        const prFretSlips = () => pr.mode === 'spider' || (pr.mode === 'notes' && ['scale', 'melody'].includes($p('prNotesKind').value));
+        const prFretSlips = () => pr.mode === 'spider' || (pr.mode === 'notes' && ['scale', 'melody', 'ear'].includes($p('prNotesKind').value));
         function prHearsPicking() {
           // 5.25.0: the count-in measures the delay, so picking listens without the timing check
           return Boolean(prPickKind()) && $p('prListen').checked && (Boolean(prDelay()) || $p('prCountIn').checked) && Boolean(PE) && Boolean(SE);
@@ -3215,7 +3230,7 @@
           $p('prBeats').hidden = on || !(STAGE[pr.mode] || []).includes('beats');
           $p('prTab').hidden = on || !(STAGE[pr.mode] || []).includes('tab');   // 5.25.0: the count says the same, with room for what was heard
           // 5.32.0 (Mark: watch, practise, score?): Show me repeats what Hear it once (or every other round) already plays
-          $p('prShowMe').hidden = on && ['once', 'demo'].includes($p('prSound').value);
+          $p('prShowMe').hidden = on && (['once', 'demo'].includes($p('prSound').value) || $p('prNotesKind').value === 'ear');   // 5.38.0: ear training plays the phrase and the answer itself
           pr.cleanHeard = on;   // heard, with the microphone on and this device's delay known (prShowClean)
           if (!on) $p('prClean').hidden = false;
           prShowClean();
@@ -3373,6 +3388,15 @@
         /** 5.32.0 (Mark: the early/late picture didn't always move): under each note of the tab, what the
          * microphone made of it: ✓ even, how many ms early (−) or late (+), the string it heard instead,
          * or – missed. As soon as it hears a sound (against the click), then as graded (against your own beat) */
+        /** 5.38.0: ear training: under the answer's notes, what was heard in your turn (the same place in
+         * the phrase), so the two can be compared note for note; any other note: itself */
+        function prEarYours(i) {
+          const notes = pr.ex?.notes || [];
+          const n = notes[i];
+          if (!pr.ex?.ear || n?.phase !== 'answer') return i;
+          const len = notes.filter((m) => m.round === n.round).length;
+          return notes[i - len]?.phase === 'you' ? i - len : i;
+        }
         function prTabHeard() {
           const cells = $p('prPcCells');
           const state = pr.pick;
@@ -3390,7 +3414,7 @@
           for (const cell of [...cells.children].slice(1)) {
             const mark = cell.querySelector('s');
             if (!mark) continue;
-            const at = Number(cell.dataset.i);
+            const at = prEarYours(Number(cell.dataset.i));   // 5.38.0: under the answer, what you played back
             const g = graded.get(at);
             const h = heard.get(at);
             const want = expected.get(at);
@@ -3432,6 +3456,13 @@
               const d = Number.isFinite(pr.pick.runDelay) ? ` · ${Math.round(pr.pick.runDelay * 1000)} ms` : '';
               text += ` · 🎤 ${'●'.repeat(Math.min(heard, countIn))}${'○'.repeat(Math.max(0, countIn - heard))}${d}`;
             }
+          }
+          else if (ex.ear && note) {   // 5.38.0: ear training: whose turn by phase (a gap note belongs to its phase)
+            const nextBar = ex.notes[start + perBar];
+            const soon = nextBar && nextBar.phase !== note.phase && i - start >= perBar - 1;
+            const after = { listen: 'your turn next', you: 'the answer next', answer: '' }[note.phase];
+            who = note.phase === 'you' ? 'you' : 'app';
+            text = { listen: '🔊 Listen: the phrase (hidden)', you: `🎸 Your turn: play it back${pr.pick ? ' · I’m listening' : ''}`, answer: '🔊 The answer: compare' }[note.phase] + (soon && after ? ` · ${after}` : '');
           }
           else if (note?.rest) {   // 5.33.0: a get-ready rest: fret the next chord, don't pick (nothing is marked)
             let left = 0;
@@ -3476,7 +3507,7 @@
           const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
           const lastWords = words ? `Last bar: ${words.text.charAt(0).toLowerCase()}${words.text.slice(1)}` : '';
           const restNow = at >= 0 && pr.ex?.notes?.[(pr.from || 0) + at]?.rest;
-          say.textContent = restNow ? (lastWords || 'Fret the next chord') : appsRound ? (lastWords || ($p('prSound').value === 'once' ? 'Listen to this, then it’s all yours' : 'Listen to this round. You play the next one')) : words ? words.text : 'Listening…';
+          say.textContent = restNow ? (lastWords || (pr.ex.notes[(pr.from || 0) + at].gap ? '' : 'Fret the next chord')) : appsRound ? (lastWords || ($p('prSound').value === 'once' ? 'Listen to this, then it’s all yours' : 'Listen to this round. You play the next one')) : words ? words.text : 'Listening…';
           say.dataset.tone = appsRound || restNow ? '' : words ? words.tone : '';
           // 5.26.0 (Mark): as you go, the share right and a score out of 10 (right and even)
           // 5.27.0 (Mark: "why 5/10?"): what it's made of, under it
@@ -3490,7 +3521,7 @@
           const notes = ex.notes.slice(pr.from);
           // Hear it, then you: the app plays its rounds as before, and listens in yours
           const appPlays = (n) => (typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && prFirstBar(n)));
-          const hearIt = sound === 'demo' || sound === 'once';   // 5.31.0: Hear it once, then you
+          const hearIt = sound === 'demo' || sound === 'once' || Boolean(ex.ear);   // 5.31.0: Hear it once, then you; 5.38.0: ear training's phrase and answer are the app's
           pr.pickExpected = PE.expectedNotes(notes, schedule, { heard: (n) => !n.rest && !(hearIt && appPlays(n)) });   // 5.33.0: a get-ready rest isn't marked
           let events = schedule.events;
           if (!hearIt && !$p('prNotesToo').checked) events = events.filter((e) => !(e.kind === 'strum' && e.tabNote));
