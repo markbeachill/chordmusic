@@ -839,7 +839,7 @@
 /* the beat: its row of strum boxes stays one height, the beat dots under it */
 .practice .pr-area-beat .pr-steps { max-width: 100%; overflow-x: auto; }
 /* what was heard: its room is kept while the microphone is ticked, before Start too */
-.practice[data-mode="strum"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
+.practice[data-mode="strum"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-strum-heard-h, 142px); }   /* 5.29.0: + the score line */
 .practice:is([data-mode="notes"], [data-mode="spider"]):has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }   /* 5.22: picking, heard */
 .practice[data-mode="change"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
 .practice .pr-area-heard > .pr-heard { margin: 0; }
@@ -1024,3 +1024,4 @@
 .practice .pr-lane-say[data-tone="miss"] { color: #b91c1c; }
 .practice .pr-lane-score { margin: 2px 0 0; font-weight: 700; text-align: center; color: var(--muted, #475569); font-variant-numeric: tabular-nums; }
 .practice .pr-lane-score small { font-weight: 500; }
+@media (max-width: 600px) { .practice .pr-lane-score small { display: none; } }   /* 5.29.0: one line on a phone */
