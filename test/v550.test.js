@@ -112,11 +112,11 @@ test('the screens: strumming listens with the same tick box; the app plays the c
   const js = read('web/pr_js.js');
   const markup = read('web/pr_markup.html');
   assert.match(markup, /<div id="prRhythm" class="pr-heard pr-rhythm" hidden aria-live="polite"><\/div>/);
-  assert.match(markup, /<input id="prStrumToo" type="checkbox" \/> Play the strum too while it listens/);
+  assert.match(markup, /<input id="prHeadphones" type="checkbox" \/> I use headphones/);   // 5.41.0: was Play the strum too
   assert.match(markup, /🎤 Use the microphone <span class="muted">\(it hears what you play\)<\/span>/);
   assert.match(js, /listenRow\.hidden = !\(e\.mode === 'oneminute' \|\| STRUM4\.includes\(e\.mode\)\)/);   // 5.36.0: strumming, Changes on the beat and the other chord changes
   assert.match(js, /return (?:pr\.mode === 'strum'|prRhythmMode\(\)) && \$p\('prListen'\)\.checked && \(Boolean\(prDelay\(\)\)[^;]*&& Boolean\(SE\);/);
-  assert.match(js, /if \(!\$p\('prStrumToo'\)\.checked\) events = events\.filter\(\(e\) => !\(\(e\.kind === 'strum' \|\| e\.kind === 'chuck'\) && e\.barIndex >= 0 && !listenBar\(e\.barIndex\)\)\);/);
+  assert.match(js, /if \(!\$p\('prHeadphones'\)\.checked\) events = events\.filter\(\(e\) => !\(\(e\.kind === 'strum' \|\| e\.kind === 'chuck'\) && e\.barIndex >= 0 && !listenBar\(e\.barIndex\)\)\);/);
   assert.match(js, /new AudioWorkletNode\(ctx, 'uke-strokes'\)/);
   assert.match(js, /ctx\.createScriptProcessor\(1024, 1, 1\)/, 'a fallback without AudioWorklet');
   assert.match(js, /state\.clickLevel = Math\.max\(state\.clickLevel, stroke\.peak\)/, 'the click, heard in the count-in, is left out');

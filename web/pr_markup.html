@@ -135,12 +135,6 @@
               <input id="prChords" type="text" value="C Am F G" spellcheck="false" title="Chord names with spaces between: C Am F G" />
             </label>
             <div class="pr-chips" id="prChordSets"></div>
-            <label class="pr-check" title="Two bars soft, two bars loud"><input id="prDynamics" type="checkbox" /> Soft and loud bars</label>
-            <!-- 4.99.5: Learn a strum, and Strum switch -->
-            <label class="pr-check pr-strum-extra" hidden title="Hear it (1 bar), copy it on muted strings (4), on one chord (4), then with the chords (8)"><input id="prStrumSteps" type="checkbox" /> Learn it in steps</label>
-            <label class="pr-field pr-strum-extra" hidden>Switch with
-              <select id="prStrumB" title="A second strum: two bars of each in turn"></select>
-            </label>
           </section>
           <section class="pr-section" data-for="blues" hidden>
             <h3>12-bar blues</h3>
@@ -181,12 +175,6 @@
               <input id="prDrillSet" type="text" value="C Am F G" spellcheck="false" title="Chord names with spaces between" />
             </label>
             <div class="pr-chips" id="prDrillSets"></div>
-            <label class="pr-field">Order
-              <select id="prDrillOrder" title="In turn: the chords as you typed them, round and round (a song's changes). Mixed up: in any order, never the same one twice running">
-                <option value="order">In turn, as typed</option>
-                <option value="mix">Mixed up</option>
-              </select>
-            </label>
           </section>
           <section class="pr-section" data-for="spider" hidden>
             <h3>Finger exercises</h3>
@@ -301,6 +289,22 @@
                 <label class="pr-check"><input id="prUpBack" type="checkbox" checked /> Up the strings and back down</label>
                 <label class="pr-check" title="Two strings that aren't next to each other, a note on each in turn"><input id="prHop" type="checkbox" /> String hopping (G and E, C and A)</label>
               </div>
+              <div class="pr-section" data-for="strum" hidden>
+              <label class="pr-check" title="Two bars soft, two bars loud"><input id="prDynamics" type="checkbox" /> Soft and loud bars</label>
+              <!-- 4.99.5: Learn a strum, and Strum switch -->
+              <label class="pr-check pr-strum-extra" hidden title="Hear it (1 bar), copy it on muted strings (4), on one chord (4), then with the chords (8)"><input id="prStrumSteps" type="checkbox" /> Learn it in steps</label>
+              <label class="pr-field pr-strum-extra" hidden>Switch with
+                <select id="prStrumB" title="A second strum: two bars of each in turn"></select>
+              </label>
+              </div>
+              <div class="pr-section" data-for="drill" hidden>
+              <label class="pr-field">Order
+                <select id="prDrillOrder" title="In turn: the chords as you typed them, round and round (a song's changes). Mixed up: in any order, never the same one twice running">
+                  <option value="order">In turn, as typed</option>
+                  <option value="mix">Mixed up</option>
+                </select>
+              </label>
+              </div>
               <div class="pr-section" data-for="notes" hidden>
                 <label class="pr-field" data-kind="scale">Where
                   <select id="prScalePos">
@@ -331,9 +335,8 @@
                 <select id="prSpeedStep"><option value="2">2 bpm</option><option value="5" selected>5 bpm</option><option value="10">10 bpm</option></select>
               </label>
               <label class="pr-check" data-not="oneminute metronome"><input id="prCountIn" type="checkbox" checked /> Count in one bar</label>
-              <label class="pr-check" data-not="oneminute metronome"><input id="prClick" type="checkbox" checked /> Metronome click</label>
+              <label class="pr-check pr-store" data-not="oneminute metronome"><input id="prClick" type="checkbox" checked /> Metronome click</label>
               <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
-              <label class="pr-check pr-rhythm-extra" hidden><input id="prStrumToo" type="checkbox" /> Play the strum too while it listens (use headphones, or the microphone hears the app)</label>
             </details>
           </section>
           <!-- 5.40.0: your own setup, the same in every exercise (kept once, not with each exercise) -->
@@ -344,8 +347,8 @@
             <label class="pr-field" data-not="oneminute">Volume <span id="prVolumeText" class="muted">100%</span>
               <input id="prVolume" type="range" min="0" max="150" step="5" value="100" />
             </label>
-            <label class="pr-check pr-mic-only" hidden title="With headphones the app can play along while the microphone listens: it won't hear the app"><input id="prHeadphones" type="checkbox" /> I use headphones</label>
-            <label class="pr-field pr-pick-extra" hidden title="After the count-in (which always clicks: it gives the beat)">Click<select id="prPickClick"><option value="normal">Normal</option><option value="quiet">Quieter</option><option value="off">Count-in only (watch the count)</option></select></label>
+            <label class="pr-check pr-mic-only" hidden title="With headphones the app can play along (the notes, or the strum) while the microphone listens: it won't hear the app"><input id="prHeadphones" type="checkbox" /> I use headphones</label>
+            <label class="pr-field pr-click-row" hidden title="After the count-in (which always clicks: it gives the beat)">Click<select id="prPickClick"><option value="normal">Normal</option><option value="quiet">Quieter</option><option value="off">Count-in only (watch the count)</option></select></label>
             <!-- 5.4: with the microphone, clean is heard: the chord due, in time, every string sounding (5.22: picking too: every note, in time, on the right string) -->
             <label class="pr-field pr-beat-extra pr-timing-extra" hidden>Clean bars in a row to count it clean
               <select id="prInRow"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select>
