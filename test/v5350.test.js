@@ -13,7 +13,7 @@ const css = read('web/pr_css.css');
 const js = read('web/pr_js.js');
 
 test('strumming shows section 1 and lays the stage out in four parts', () => {
-  assert.match(js, /const strum4 = pr\.mode === 'strum';/);
+  assert.match(js, /const strum4 = (?:pr\.mode === 'strum'|STRUM4\.includes\(pr\.mode\));/);
   assert.match(js, /\$p\('prFourTop'\)\.hidden = !strum4;/);
   assert.match(css, /\.practice\.pr-strum4 \.practice-stage \{ grid-template-areas: "aim" "mic" "top" "pic" "panel" "tips"; \}/);
   assert.match(css, /\.practice\.pr-strum4 \.practice-stage \{ grid-template-areas: "aim aim" "mic mic" "top top" "pic panel" "tips tips"; \}/);
@@ -25,7 +25,7 @@ test('what was heard sits under the strum boxes, one box a stroke', () => {
   const draw = js.slice(js.indexOf('function prDrawSteps'), js.indexOf('function prDrawBeats'));
   assert.match(draw, /\$p\('prStrumHeard'\)\.replaceChildren\(\.\.\.shown\.map/, 'a heard box for each stroke box shown');
   assert.match(js, /function prStrumHeardDraw\(state\)/);
-  assert.ok(!/rows\.join\(''\)\}\$\{said/.test(js) || /pr\.mode === 'strum' \? '' : rows\.join\(''\)/.test(js), 'the two-bar rows are not drawn again in section 4 for strumming');
+  assert.ok(!/rows\.join\(''\)\}\$\{said/.test(js) || /(?:pr\.mode === 'strum'|STRUM4\.includes\(pr\.mode\)) \? '' : rows\.join\(''\)/.test(js), 'the two-bar rows are not drawn again in section 4 for strumming');
 });
 
 test('the heard row marks each stroke of the bar now playing', () => {
@@ -47,8 +47,8 @@ test('the heard row marks each stroke of the bar now playing', () => {
 });
 
 test('the clean button gives way to the score when the microphone listens', () => {
-  assert.match(js, /pr\.cleanHeard = e\.id === 'change-beat' \|\| e\.mode === 'strum';/);
-  assert.match(js, /const timed = Boolean\(prDelay\(\)\) \|\| \(pr\.mode === 'strum' && \$p\('prCountIn'\)\.checked\);/);
+  assert.match(js, /pr\.cleanHeard = e\.id === 'change-beat' \|\| STRUM4\.includes\(e\.mode\);/);   // 5.36.0: the chord changes too
+  assert.match(js, /const timed = Boolean\(prDelay\(\)\) \|\| \((?:pr\.mode === 'strum'|prRhythmMode\(\)) && \$p\('prCountIn'\)\.checked\);/);
 });
 
 test('Learn a strum: one Listen bar, before the first round only', () => {

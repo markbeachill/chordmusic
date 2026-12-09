@@ -81,7 +81,7 @@ test('the screens: one microphone tick box, the timing check, the lane; desktop 
   assert.match(js, /const DELAY_KEY = \(window\.ukemusic\?\.project\?\.appId \|\| 'chordmusic'\) \+ '\.micDelay';/, 'the delay is kept on the device, not in practice.json');
   // (5.5: and the strumming exercises: prNeedsTiming)
   assert.match(js, /prNeedsTiming\(\) && \$p\('prListen'\)\.checked && !prDelay\(\) && !pr\.delaySkipped\) \{ prDelayShow\(true\); return; \}/);
-  assert.match(js, /const prNeedsTiming = \(\) => pr\.exId === 'change-beat' \|\| \(?pr\.mode === 'strum'[^;]*;/);
+  assert.match(js, /const prNeedsTiming = \(\) => pr\.exId === 'change-beat' \|\| \(?(pr\.mode === 'strum'|prRhythmMode\(\))[^;]*;/);   // 5.36.0: every exercise the strum ear scores
   assert.match(js, /T\.strumTiming\(/);
   assert.match(js, /T\.tempoStep\(tempo, state\.moves\)/);
   assert.match(js, /class="pr-lane"/);
