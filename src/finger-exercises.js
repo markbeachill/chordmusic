@@ -119,7 +119,7 @@ function spiderTab(notes, names) {
  * A schedule for the player (the same shape as buildSchedule's).
  *   tuning: MIDI of each open string (diagram order); tempo; notesPerBeat (1 or 2);
  *   sound: 'notes' | 'click' (notes silent) | 'off' (nothing) | 'demo' (odd rounds with notes,
- *          even rounds silent: watch, then you) | 'once' (the first round with notes, then all yours);
+ *          even rounds silent: watch, then you) | 'once' (the first round with notes, or the notes marked first, then all yours);
  *          click: metronome clicks; countIn
  * Each note gets an event { kind: 'strum' (a single picked note) or 'cue' (silent), noteIndex }.
  */
@@ -136,13 +136,14 @@ function spiderSchedule(notes, { tuning = [67, 60, 64, 69], tempo = 60, notesPer
   const countInDuration = time;
   const barLength = beat * beatsPerBar;
   const audible = (note) => (typeof note.audible === 'boolean' ? note.audible && sound !== 'off' && sound !== 'click'
-    : sound === 'notes' || (sound === 'demo' && note.round % 2 === 0) || (sound === 'once' && note.round === 0));   // 5.31.0: once: the first round only
+    : sound === 'notes' || (sound === 'demo' && note.round % 2 === 0) || (sound === 'once' && (typeof note.first === 'boolean' ? note.first : note.round === 0)));   // 5.31.0: once: the first round only; 5.32.0: or as marked (the first bar)
   notes.forEach((note, i) => {
     const at = countInDuration + i * step;
     const barIndex = Math.floor((i * step) / barLength + 1e-9);
     if (audible(note)) {
       const sounding = new Array(tuning.length);
       sounding[note.string] = tuning[note.string] + note.fret;
+      for (const w of note.with || []) sounding[w.string] = tuning[w.string] + w.fret;   // 5.32.0: a pinch
       events.push({ time: at, kind: 'strum', direction: 'down', notes: sounding, velocity: i % per === 0 ? 0.9 : 0.75, barIndex, tabNote: true, noteIndex: i });
     } else {
       events.push({ time: at, kind: 'cue', barIndex, noteIndex: i });

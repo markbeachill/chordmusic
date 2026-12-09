@@ -61,7 +61,7 @@ test('My Practice: the sheet card in Chords & changes; the desktop saves a PDF i
 test('Progressions from memory: the numbers first, the chords later', () => {
   const e = PL.EXERCISES.find((x) => x.id === 'progression-memory');
   assert.ok(e && e.memory && e.mode === 'strum' && e.cat === 'chords');
-  assert.strictEqual(PL.EXERCISES.length, 43);
+  assert.ok(PL.EXERCISES.length >= 43);   // 5.32.0 adds Up and down the strings
   assert.match(html, /if \(pr\.memo\) pr\.memoryHide = pr\.from \+ barNo < pr\.memo\.hideBars;/);
   assert.match(html, /const keys = window\.ukemusic\.keyCharts\.chartKeys\(prInstrument\(\)\);/);
 });

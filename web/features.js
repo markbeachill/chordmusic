@@ -50,9 +50,9 @@ const SECTIONS = [
   },
   {
     title: 'My Practice', link: 'practice/',
-    tone: 'blue', icon: 'metronome', card: { h: 'My Practice', p: '43 exercises: warm-ups, chord switching, strumming, picking, scales and improvising, with routines.' },
+    tone: 'blue', icon: 'metronome', card: { h: 'My Practice', p: '44 exercises: warm-ups, chord switching, strumming, picking, scales and improvising, with routines.' },
     rows: [
-      { f: '43 exercises: warm-ups, chords, strumming, picking, scales, improvising', web: true, desktop: true, home: true },
+      { f: '44 exercises: warm-ups, chords, strumming, picking, scales, improvising', web: true, desktop: true, home: true },
       { f: 'My routine: your own list of exercises and songs, ticked to play in order, with your history', web: true, desktop: true },   // 5.3
       { f: 'Four tabs (Today, Exercises, Songs, History); + Add an exercise as often as you like, each with its own chords and tempo', web: true, desktop: true },   // 5.6
       { f: 'The microphone hears your chords, whether each change is on the beat, and every stroke of your strum', web: true, desktop: true },   // 5.1, 5.4, 5.5
@@ -168,8 +168,8 @@ function tableHtml({ prefix = '' } = {}) {
 const ROUTES = [
   { tone: 'coral', h: 'Play along', p: 'Pick a song and press Play: the chords and the strum play while the words light up, at any speed and in any key.',
     go: [['Open the web player', 'app/'], ['Playing along', 'practise.html']] },
-  { tone: 'amber', h: 'Practise', p: 'Learn a song by heart a step at a time, or warm up with 43 exercises: chord changes, strumming, picking and scales.',
-    go: [['The 43 exercises', 'practice/'], ['Learning a song', 'learn.html']] },
+  { tone: 'amber', h: 'Practise', p: 'Learn a song by heart a step at a time, or warm up with 44 exercises: chord changes, strumming, picking and scales.',
+    go: [['The 44 exercises', 'practice/'], ['Learning a song', 'learn.html']] },
   { tone: 'blue', h: 'Run a club night', p: 'The night\'s songs in a setlist, on the TV for the whole room with the Session screen, or on a tablet on your stand.',
     go: [['Playing together', 'perform.html'], ['Teaching a group', 'teach.html']] },
   { tone: 'teal', h: 'Print a chord sheet', p: 'Paste a song from any website: the chords go into the words with their shapes, in any key, ready to print or play from.',

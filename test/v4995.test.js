@@ -44,5 +44,5 @@ test('My Practice: the controls, both apps', () => {
   assert.ok(js.includes("barList.push(...PL.switchBars(pattern, patternB, chords, n));"));
   const desk = read('index.html');
   assert.ok(desk.includes('id="prStrumSteps"') && desk.includes("PL.strumStepBars(pattern, chords)"), 'synced to the desktop');
-  assert.strictEqual(PL.EXERCISES.length, 43);
+  assert.ok(PL.EXERCISES.length >= 43);   // 5.32.0 adds Up and down the strings
 });

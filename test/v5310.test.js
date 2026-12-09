@@ -16,10 +16,10 @@ test('Hear it once, then you: the app plays the first round only', () => {
 });
 
 test('in the app: the choice, first in the list; the shorter check; the kept delay', () => {
-  for (const f of ['web/pr_markup.html', 'index.html']) assert.match(read(f), /<select id="prSound">\n\s*<option value="once">Hear it once, then you<\/option>/);
+  for (const f of ['web/pr_markup.html', 'index.html']) assert.match(read(f), /<select id="prSound">\n\s*<option value="once">Hear it once(?: \(a bar\))?, then you<\/option>/);
   const js = read('web/pr_js.js');
   assert.match(js, /const hearIt = sound === 'demo' \|\| sound === 'once';/);
-  assert.match(js, /\(sound === 'once' && n\.round === 0\)/);
+  assert.match(js, /\(sound === 'once' && (?:n\.round === 0|prFirstBar\(n\))\)/);
   assert.match(js, /const tempo = along \? 96 : 120, beats = 4, bars = along \? 8 : 2;/);
   assert.match(js, /function prKeepRunDelay\(state\)/);
   assert.match(js, /prDelaySave\(\{ ms: Math\.round\(state\.runDelay \* 1000\), date: todayKey\(\), how: 'count-in' \}\)/);
@@ -28,12 +28,12 @@ test('in the app: the choice, first in the list; the shorter check; the kept del
 
 test('5.31.0: version, release notes, handover and guide', () => {
   const pkg = require('../package.json');
-  assert.equal(pkg.version, '5.31.0');
+  assert.ok(pkg.version.localeCompare('5.31.0', undefined, { numeric: true }) >= 0);
   const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '5.31.0');
-  assert.equal(lock.packages[''].version, '5.31.0');
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[''].version, pkg.version);
   assert.match(read('CHANGELOG.md'), /^## v5\.31\.0 · .+\n\*9 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.31\.0 \| 2026-12-09 \|.*test\/v5310\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5310\.test\.js/);
-  assert.match(read('docs/user-guide.md'), /Hear it once, then you/);
+  assert.match(read('docs/user-guide.md'), /Hear it once(?: \(a bar\))?, then you/);
 });

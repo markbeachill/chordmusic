@@ -2,6 +2,17 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.32.0 · Picking as a tab
+*9 Dec 2026*
+
+- The count line in every fingerpicking exercise (and the scales, tunes and finger exercises) is now a **tab**: a line per string with the highest on top, the fret on the string you pick (0 open; both strings of a pinch), the beat count above, the picking finger under each note (the fretting finger in scales and tunes), and a **heard** row under that.
+- The heard row marks every note as you play it: **✓** even, how many ms early (−) or late (+), the string heard instead, or **–** missed. Nothing sits still while you play.
+- **Hear it once (a bar), then you**: the app now plays the first bar, not a whole round (a tune still plays once through). With it, **Show me** is hidden, since it would play the same thing again.
+- The fretboard flashes the string for every note, in your rounds too.
+- **Alternating fingers** is one pair of strings a bar: index on the lower, middle on the higher (D G D G…), then the next pair up, and back down. Before, the pairs overlapped (D G G B B E E B) and drifted across the bar.
+- New: **Up and down the strings**, the next step: across the top four strings and back (D G B E E B G D), index and middle taking turns, one bar over and over.
+- Picking patterns with a pinch (**Pinch then roll**) play the pinched strings together. Before, each took its own place in time, so the pattern drifted off the bar. The microphone counts either string of a pinch as right.
+
 ## v5.31.0 · Less waiting before you play
 *9 Dec 2026*
 

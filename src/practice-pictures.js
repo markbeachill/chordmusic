@@ -179,7 +179,7 @@ function forExercise(e, family = 'uke') {
       if (set.prNotesKind === 'scale') return Number(set.prSeq) > 0 ? PICTURES.sequence() : PICTURES.scale();
       if (set.prNotesKind === 'melody') return PICTURES.melody();
       if (set.prNotesKind === 'ear') return PICTURES.ear();
-      if (set.prNotesKind === 'single' || set.prNotesKind === 'alternate') return PICTURES.single();
+      if (['single', 'alternate', 'updown'].includes(set.prNotesKind)) return PICTURES.single();
       return PICTURES.pick(set.prPickPattern === 'gecea' ? 'pmia' : 'pima');
     case 'noodle':
       if (e.create) return PICTURES.write();

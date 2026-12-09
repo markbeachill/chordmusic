@@ -2637,26 +2637,18 @@
 .practice .pr-pc-now { font-size: 26px; font-weight: 800; }
 .practice .pr-pc-next { font-size: 17px; font-weight: 700; color: var(--muted, #64748b); padding: 2px 10px; border-radius: 999px; border: 2px solid transparent; }
 .practice .pr-pc-next.soon { color: var(--pr-cat, #4f46e5); border-color: var(--pr-cat, #4f46e5); }
-.practice .pr-pc-cells { display: flex; gap: 4px; justify-content: center; flex-wrap: nowrap; max-width: 100%; }
-.practice .pr-pc-cells span { display: flex; flex-direction: column; align-items: center; width: 38px; padding: 4px 0; border-radius: 8px; border: 2px solid var(--border, #cbd5e1); line-height: 1.15; }
-.practice .pr-pc-cells span b { font-size: 15px; }
-.practice .pr-pc-cells span:not(.beat) b { font-weight: 500; opacity: 0.7; }
-.practice .pr-pc-cells span i { font-style: normal; font-size: 13px; opacity: 0.75; min-height: 1.15em; }
-.practice .pr-pc-cells span.done { opacity: 0.45; }
-.practice .pr-pc-cells span.on { background: var(--pr-cat, #4f46e5); border-color: var(--pr-cat, #4f46e5); color: #fff; opacity: 1; }
-.practice .pr-pc-cells span.on b, .practice .pr-pc-cells span.on i { opacity: 1; }
+.practice .pr-pc-cells { display: flex; gap: 0; justify-content: center; flex-wrap: nowrap; max-width: 100%; }
 .practice .pr-pc-say { min-height: 1.4em; font-weight: 700; text-align: center; }
 .practice .pr-pc-say[data-tone="good"] { color: #15803d; }
 .practice .pr-pc-say[data-tone="timing"] { color: #b45309; }
 .practice .pr-pc-say[data-tone="miss"] { color: #b91c1c; }
-@media (max-width: 600px) { .practice .pr-pc-cells span { width: 30px; } .practice .pr-pc-cells { gap: 2px; } .practice.pr-picking .pr-finger-now { display: none !important; } }
+@media (max-width: 600px) { .practice.pr-picking .pr-finger-now { display: none !important; } }
 
 /* 5.25.0: the picking finger in words beside the chord, and under each count (p i m a);
    the picking screen uses its space: no room kept above the board for a hand it never shows, and
    the long sentence gives way to the count (it says the same) */
 .practice .pr-pc-finger { font-size: 20px; font-weight: 800; color: var(--pr-cat, #4f46e5); }
 .practice .pr-pc-now:empty, .practice .pr-pc-next:empty { display: none; }
-.practice .pr-pc-cells span u { text-decoration: none; font-size: 13px; font-weight: 700; min-height: 1.15em; }
 .practice.pr-picking .pr-finger-now { display: none !important; }
 .practice .pr-pc-chords > span { white-space: nowrap; }
 @media (max-width: 600px) { .practice .pr-pc-chords { gap: 8px; } .practice .pr-pc-now { font-size: 20px; } .practice .pr-pc-finger { font-size: 16px; } .practice .pr-pc-next { font-size: 14px; padding: 1px 6px; } }
@@ -2681,8 +2673,6 @@
 .practice .pr-pc-turn[data-turn="app"] { background: #e2e8f0; color: #334155; }
 .practice .pr-pc-turn[data-turn="you"] { background: #16a34a; color: #fff; }
 .practice .pr-pc-turn[data-turn="count"] { background: #fef3c7; color: #92400e; }
-.practice .pr-pick-count.apps-turn .pr-pc-cells span { border-style: dashed; }
-.practice .pr-pick-count.apps-turn .pr-pc-cells span.on { background: #94a3b8; border-color: #94a3b8; }
 .practice .pr-pc-stats { display: flex; flex-direction: column; align-items: center; min-height: 48px; }
 .practice .pr-pc-stats small { font-size: 12px; font-weight: 500; }
 @media (max-width: 600px) { .practice .pr-pc-turn { font-size: 15px; min-height: 28px; } }
@@ -2727,6 +2717,34 @@
 .practice .pr-lane-score { margin: 2px 0 0; font-weight: 700; text-align: center; color: var(--muted, #475569); font-variant-numeric: tabular-nums; }
 .practice .pr-lane-score small { font-weight: 500; }
 @media (max-width: 600px) { .practice .pr-lane-score small { display: none; } }   /* 5.29.0: one line on a phone */
+
+/* 5.32.0 (Mark): the count line is a tab: a line per string, the fret on the string picked, the picking
+   finger under it, what the microphone heard under that. Columns a fixed width, so nothing moves */
+.practice .pr-pc-cells > span { display: flex; flex-direction: column; align-items: stretch; width: 40px; line-height: 1.15; text-align: center; }
+.practice .pr-pc-cells > span.pr-tab-names { width: 46px; }
+.practice .pr-pc-cells > span > b { font-size: 15px; height: 20px; color: var(--muted, #64748b); }
+.practice .pr-pc-cells > span.beat > b { color: inherit; }
+.practice .pr-pc-cells > span:not(.beat) > b { font-weight: 500; }
+.practice .pr-tab-lines { display: flex; flex-direction: column; background: var(--toolbar-bg, #f1f5f9); padding: 3px 0; }
+.practice .pr-pc-cells > span.beat .pr-tab-lines { box-shadow: inset 1px 0 0 var(--border, #cbd5e1); }
+.practice .pr-tab-lines em { position: relative; display: flex; align-items: center; justify-content: center; height: 22px; font-style: normal; background: linear-gradient(var(--muted, #94a3b8), var(--muted, #94a3b8)) center / 100% 1.5px no-repeat; }
+.practice .pr-tab-names .pr-tab-lines { border-radius: 8px 0 0 8px; }
+.practice .pr-tab-names .pr-tab-lines em { background: none; justify-content: flex-end; padding-right: 6px; font: 700 13px/1 Consolas, "Courier New", monospace; color: var(--muted, #475569); }
+.practice .pr-pc-cells > span:last-child .pr-tab-lines { border-radius: 0 8px 8px 0; }
+.practice .pr-tab-lines var { font: 700 16px/1 Consolas, "Courier New", monospace; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; background: var(--toolbar-bg, #f1f5f9); color: var(--text, #0f172a); }
+.practice .pr-pc-cells > span.done var { color: var(--muted, #64748b); }
+.practice .pr-pc-cells > span.on var { background: var(--pr-cat, #4f46e5); color: #fff; }
+.practice .pr-pc-cells > span.on > b { color: var(--pr-cat, #4f46e5); font-weight: 800; }
+.practice .pr-pick-count.apps-turn .pr-pc-cells > span.on var { background: #94a3b8; }
+.practice .pr-pc-cells > span > u { text-decoration: none; font-size: 13px; font-weight: 700; height: 19px; padding-top: 3px; }
+.practice .pr-pc-cells > span.on > u { color: var(--pr-cat, #4f46e5); }
+.practice .pr-pc-cells > span > s { text-decoration: none; font-size: 12px; font-weight: 700; height: 17px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.practice .pr-pc-cells > span.pr-tab-names > u, .practice .pr-pc-cells > span.pr-tab-names > s { font-size: 11px; font-weight: 600; color: var(--muted, #64748b); text-align: right; padding-right: 6px; }
+.practice .pr-pc-cells > span > s[data-tone="ok"] { color: #1d4ed8; }
+.practice .pr-pc-cells > span > s[data-tone="off"] { color: #c2410c; }
+.practice .pr-pc-cells > span > s[data-tone="wrong"], .practice .pr-pc-cells > span > s[data-tone="miss"] { color: #b91c1c; }
+@media (max-width: 600px) { .practice .pr-pc-cells > span { width: 34px; } .practice .pr-pc-cells > span.pr-tab-names { width: 38px; } .practice .pr-pc-cells > span > s { font-size: 11px; } }
+@media (max-width: 380px) { .practice .pr-pc-cells > span { width: 31px; } .practice .pr-pc-cells > span.pr-tab-names { width: 34px; } }
       /* ── Karaoke view ─────────────────────────────────── */
       .karaoke {
         position: fixed;
@@ -5315,6 +5333,7 @@
                 <option value="picking">Picking a chord (arpeggio)</option>
                 <option value="single">Single-string picking</option>
                 <option value="alternate">Alternating fingers</option>
+                <option value="updown">Up and down the strings</option>
                 <option value="melody">A tune</option>
                 <option value="ear">Call and response (ear training)</option>
               </select>
@@ -5357,7 +5376,7 @@
             </label>
             <label class="pr-field" data-not-kind="ear">Sound
               <select id="prSound">
-                <option value="once">Hear it once, then you</option>
+                <option value="once">Hear it once (a bar), then you</option>
                 <option value="demo">Hear it, then you (every other round)</option>
                 <option value="notes">Notes on</option>
                 <option value="click">Click only: you play the notes</option>
@@ -5528,6 +5547,10 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
+
 
 
 
@@ -11765,6 +11788,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (window.ukemusicFullBackup) $p('prExport').textContent = 'Back up everything';
           pr.defaults = prCaptureSettings();
           $p('prShowMe').addEventListener('click', () => prStart({ demo: true }));
+          $p('prSound').addEventListener('change', () => prPickListenShow());   // 5.32.0: Show me only where it adds something
           $p('prProgression').addEventListener('change', prApplyProgression);
           $p('prProgKey').addEventListener('change', prApplyProgression);
           $p('prNotesKind').addEventListener('change', prKindRows);
@@ -12013,8 +12037,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const count = Number($p('prBars').value);
           const endless = count === 0;
           const mode = pr.mode;
-          if (mode === 'spider') return { ...prSpiderExercise(endless ? 16 : count), endless };
-          if (mode === 'notes') return { ...prNotesExercise(endless ? 16 : count), endless };
+          if (mode === 'spider') return prMarkFirst({ ...prSpiderExercise(endless ? 16 : count), endless });
+          if (mode === 'notes') return prMarkFirst({ ...prNotesExercise(endless ? 16 : count), endless });
           if (mode === 'metronome') return { kind: 'metro', beats: Number($p('prMetroBeats').value) || 4, endless: true };
           if (mode === 'oneminute') return { kind: 'oneminute', from: prChordOf($p('prFromRoot'), $p('prFromType')), to: prChordOf($p('prToRoot'), $p('prToType')), beats: 4 };
           if (mode === 'blues') {
@@ -12100,6 +12124,18 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (opts.moveDown) tip = 'Stretching: up the neck the frets are close together; each round comes a fret lower, so the stretch grows a little at a time. Never force it: if it hurts, stop at that fret.';
           return { kind: 'notes', notes, names, tuning, beats: 4, key: JSON.stringify(opts) + tuning.join(','), tip };
         }
+        /** 5.32.0 (Mark: the listening round was long): Hear it once is the first bar (a tune: once
+         * through), not a whole round; marked on each note as first, and read where the app plays */
+        function prMarkFirst(ex) {
+          if (!ex?.notes) return ex;
+          const perBar = (Number($p('prPerBeat').value) || 1) * 4;
+          const tune = pr.mode === 'notes' && $p('prNotesKind').value === 'melody';
+          ex.notes.forEach((n, i) => { n.first = tune ? n.round === 0 : i < perBar; });
+          return ex;
+        }
+        /** 5.32.0: the picking finger(s): a pinch is p+a */
+        const prRh = (n) => (n.with ? [n.rh, ...n.with.map((w) => w.rh)].join('+') : n.rh);
+        const prFirstBar = (n) => (typeof n.first === 'boolean' ? n.first : n.round === 0);
         function prNotesExercise(rounds) {
           const tuning = prTuning();
           const names = F.stringNames(tuning);
@@ -12122,8 +12158,11 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             notes = NL.singleStringNotes({ strings: tuning.length, rounds });
             tip = 'Index and middle take turns (i m i m), plucking up into the palm. Keep the other fingers resting lightly.';
           } else if (kind === 'alternate') {
-            notes = NL.alternatingNotes({ strings: tuning.length, rounds });
-            tip = 'Index on one string, middle on the next: walk across the strings and back without looking.';
+            notes = NL.alternatingNotes({ strings: tuning.length, rounds: Math.max(1, Math.ceil(rounds / 2)), perBar: prPickPerBar() });
+            tip = 'Two strings a bar: index on the lower, middle on the higher (i m i m). Then the next pair up, and back down: the right hand learns the jump between strings.';
+          } else if (kind === 'updown') {
+            notes = NL.upDownNotes({ strings: tuning.length, rounds });
+            tip = 'Up the four strings and back down, index and middle taking turns: the same every bar. Keep the hand still: only the fingers move.';
           } else if (kind === 'melody') {
             notes = NL.melodyNotes({ id: $p('prMelody').value, tuning, rounds });
             tip = 'One finger per fret: index on fret 1, middle on 2, ring on 3. Hum along: it helps your ear and your timing.';
@@ -12133,8 +12172,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             notes = pr.earCache.notes;
             tip = 'Listen to the phrase (the fretboard hides it), play it back in the gap, then see and hear the answer. It always starts on the key note.';
           }
-          const key = [kind, $p('prScaleRoot').value, $p('prScale').value, $p('prScalePos').value, $p('prSeq').value, $p('prPickPattern').value, $p('prPickChords').value, $p('prMelody').value, rounds, tuning.join(',')].join('|');
-          return { kind: 'notes', notes, names, tuning, beats: 4, key, tip, ear: kind === 'ear', noLeftHand: kind === 'single' || kind === 'alternate' };
+          const key = [kind, $p('prScaleRoot').value, $p('prScale').value, $p('prScalePos').value, $p('prSeq').value, $p('prPickPattern').value, $p('prPickChords').value, $p('prMelody').value, $p('prPerBeat').value, rounds, tuning.join(',')].join('|');
+          return { kind: 'notes', notes, names, tuning, beats: 4, key, tip, ear: kind === 'ear', noLeftHand: ['single', 'alternate', 'updown'].includes(kind) };
         }
 
         // Noodling: a backing (chord loop) with the notes that fit shown on the fretboard
@@ -12235,7 +12274,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (ex.kind === 'notes') {
             if (ex.tip) tips.push(ex.tip);
             if (!ex.ear && $p('prSound').value === 'demo') tips.push('Sound: the notes play on the first round so you can hear it; on the next you play them yourself to the click, and so on.');
-            if (!ex.ear && $p('prSound').value === 'once') tips.push('Sound: the notes play on the first round so you can hear it; after that every round is yours, to the click.');   // 5.31.0
+            if (!ex.ear && $p('prSound').value === 'once') tips.push(pr.mode === 'notes' && $p('prNotesKind').value === 'melody' ? 'Sound: the tune plays once so you can hear it; after that every round is yours, to the click.' : 'Sound: the first bar plays so you can hear it; after that it’s all yours, to the click.');   // 5.31.0; 5.32.0: one bar
           }
           if (mode === 'strum') {
             tips.push('Keep your hand moving down and up all the time, like the arrows: only touch the strings on the strokes shown. A dot is a miss.');
@@ -12511,7 +12550,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // the right hand points at the string to pluck
           const target = i >= 0 ? note : ex.notes[0];
           fb.picker.style.transform = `translateY(${fb.yOf(target.string)}px)`;
-          fb.pickText.textContent = hidden ? 'listen' : `${target.rh ? `${target.rh} · ` : 'pluck '}${ex.names[target.string]}`;
+          fb.pickText.textContent = hidden ? 'listen' : `${target.rh ? `${prRh(target)} · ` : 'pluck '}${ex.names[target.string]}${(target.with || []).map((w) => `+${ex.names[w.string]}`).join('')}`;
           fb.picker.classList.toggle('waiting', i < 0);
           fb.picker.style.display = hidden ? 'none' : '';
           prPlace(fb.next, hidden || (next && next.hidden) ? null : (i >= 0 ? next : ex.notes[0]), fb);
@@ -12521,7 +12560,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             fb.now.inner.classList.remove('now');
             void fb.now.inner.getBBox();
             fb.now.inner.classList.add('now');
-            if (sounding && !hidden) prFlash(fb, note.string);
+            if (!hidden) prFlash(fb, note.string);   // 5.32.0 (Mark): every note, yours too: a still board looked stuck
           }
           const first = ex.notes[0];
           const describe = (n) => {
@@ -12874,7 +12913,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               const i = pr.from + local;
               const note = ex.notes[i];
               const sound = ex.demo ? 'notes' : $p('prSound').value;
-              const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0) || (sound === 'once' && note.round === 0));
+              const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0) || (sound === 'once' && prFirstBar(note)));
               prDrawSpider(ex, i, { sounding: audible, handAway: true });
               prDrawCount(ex, i);
               prDrawBeats(4, Math.floor(((t - schedule.countInDuration) % barLen) / beat));
@@ -12884,7 +12923,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
                 where = `Phrase ${note.phrase + 1} · ${{ listen: 'listen', you: 'your turn: play it back', answer: 'the answer' }[note.phase]}`;
               } else {
                 where = ex.demo ? 'Demo: watch and listen' : `Round ${note.round + 1}${ex.endless ? '' : ` of ${rounds}`}`;
-                if (!ex.demo && (sound === 'demo' || sound === 'once')) where += (sound === 'once' ? note.round === 0 : note.round % 2 === 0) ? (pr.pick ? ' · my turn: listen (not marked)' : ' · listen and play along') : ' · your turn: you play the notes';   // 5.27.0: with the microphone, the app's round isn't marked
+                if (!ex.demo && (sound === 'demo' || sound === 'once')) where += (sound === 'once' ? prFirstBar(note) : note.round % 2 === 0) ? (pr.pick ? ' · my turn: listen (not marked)' : ' · listen and play along') : ' · your turn: you play the notes';   // 5.27.0: with the microphone, the app's round isn't marked
                 if (!ex.demo && sound === 'click') where += ' · you play the notes';
                 if (note.back) where += ' · coming back';
               }
@@ -13395,7 +13434,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         // sound around it: played, missed, early or late, and which string. Clean bars in a row move the
         // tempo, as in Changes on the beat. It can't hear which finger picked a note.
         // 5.30.0: scales, tunes and the spider too: one note at a time, each with its string and fret
-        const PICK_KINDS = ['single', 'alternate', 'picking', 'scale', 'melody'];
+        const PICK_KINDS = ['single', 'alternate', 'updown', 'picking', 'scale', 'melody'];
         const prPickKind = () => pr.mode === 'spider' || (pr.mode === 'notes' && PICK_KINDS.includes($p('prNotesKind').value));
         /** 5.30.0: a note can be a fret out (not with a chord shape held, as in picking a chord) */
         const prFretSlips = () => pr.mode === 'spider' || (pr.mode === 'notes' && ['scale', 'melody'].includes($p('prNotesKind').value));
@@ -13420,6 +13459,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           practiceEl.classList.toggle('pr-picking', on);   // a phone drops the long sentence for it
           $p('prBeats').hidden = on || !(STAGE[pr.mode] || []).includes('beats');
           $p('prTab').hidden = on || !(STAGE[pr.mode] || []).includes('tab');   // 5.25.0: the count says the same, with room for what was heard
+          // 5.32.0 (Mark: watch, practise, score?): Show me repeats what Hear it once (or every other round) already plays
+          $p('prShowMe').hidden = on && ['once', 'demo'].includes($p('prSound').value);
           pr.cleanHeard = on;   // heard, with the microphone on and this device's delay known (prShowClean)
           if (!on) $p('prClean').hidden = false;
           prShowClean();
@@ -13440,24 +13481,49 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const cells = $p('prPcCells');
           if (cells.dataset.key !== key) {
             cells.dataset.key = key;
+            // 5.32.0 (Mark): the count as a tab: a line per string (the highest on top), the fret on the
+            // string picked (0 open; a pinch, both), the picking finger under it (or, for scales, tunes and
+            // the spider, the fretting finger), and what the microphone heard under that
             const labels = PE.countLabels(perBeat, 4);
-            cells.replaceChildren(...labels.map((label, k) => {
+            const strings = ex.names.length;
+            const rows = [...Array(strings).keys()].reverse();
+            const fretting = prFretSlips();
+            const head = document.createElement('span');
+            head.className = 'pr-tab-names';
+            const tabHead = document.createElement('div');
+            tabHead.className = 'pr-tab-lines';
+            for (const r of rows) { const em = document.createElement('em'); em.textContent = ex.names[r]; tabHead.append(em); }
+            const fingerHead = document.createElement('u');
+            fingerHead.textContent = fretting ? 'finger' : 'pick';
+            const heardHead = document.createElement('s');
+            heardHead.textContent = 'heard';
+            head.append(document.createElement('b'), tabHead, fingerHead, heardHead);
+            cells.replaceChildren(head, ...labels.map((label, k) => {
               const note = ex.notes[start + k];
               const cell = document.createElement('span');
               cell.className = k % perBeat === 0 ? 'beat' : '';
+              cell.dataset.i = String(start + k);
               const count = document.createElement('b');
               count.textContent = label;
-              const string = document.createElement('i');
-              string.textContent = note && !note.hidden ? ex.names[note.string] : '';
-              const finger = document.createElement('u');   // 5.25.0: the picking finger, p i m a
-              // 5.30.0: scales, tunes, the spider: no picking finger, so the fret (0 open)
-              finger.textContent = note && !note.hidden ? (note.rh ? note.rh : (Number.isFinite(note.fret) && prFretSlips() ? String(note.fret) : '')) : '';
-              cell.append(count, string, finger);
+              const tab = document.createElement('div');
+              tab.className = 'pr-tab-lines';
+              const on = new Map();
+              if (note && !note.hidden) for (const n of [note, ...(note.with || [])]) on.set(n.string, Number.isFinite(n.fret) ? n.fret : 0);
+              for (const r of rows) {
+                const em = document.createElement('em');
+                if (on.has(r)) { const v = document.createElement('var'); v.textContent = String(on.get(r)); em.append(v); }
+                tab.append(em);
+              }
+              const finger = document.createElement('u');
+              finger.textContent = note && !note.hidden ? (note.rh ? prRh(note) : (fretting && note.fret > 0 && note.finger ? String(note.finger) : '')) : '';
+              const heard = document.createElement('s');
+              cell.append(count, tab, finger, heard);
               return cell;
             }));
+            prTabHeard();
           }
           const local = i >= start ? i - start : -1;
-          [...cells.children].forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
+          [...cells.children].slice(1).forEach((c, k) => { c.classList.toggle('on', k === local); c.classList.toggle('done', local >= 0 && k < local); });
           prDrawTurn(ex, i, { countIn, start, perBar });
           const cue = PE.chordCue(ex.notes, i >= 0 ? i : start, perBar, perBeat);
           $p('prPcNow').textContent = countIn ? `Count-in… ${countIn}` : (cue?.chord || '');
@@ -13466,7 +13532,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const word = now && !now.hidden && now.rh ? NL.FINGER_WORDS[now.rh].replace(' finger', '') : '';   // Middle (m)
           const LH = ['open', 'index', 'middle', 'ring', 'little'];
           const fretWords = now && !now.rh && prFretSlips() && Number.isFinite(now.fret) ? (now.fret ? ` · fret ${now.fret}${LH[now.finger] && now.finger ? `, ${LH[now.finger]} finger` : ''}` : ' · open') : '';   // 5.30.0
-          $p('prPcFinger').textContent = now && !now.hidden ? `${word ? `${word.charAt(0).toUpperCase()}${word.slice(1)} · ` : ''}${ex.names[now.string]} string${fretWords}` : '';
+          const pinch = now?.with?.length ? now.with : null;   // 5.32.0: Thumb + ring · G + A strings
+          const pinchWords = pinch && word ? pinch.map((w) => ` + ${(NL.FINGER_WORDS[w.rh] || w.rh).replace(/ finger| \(.\)/g, '')}`).join('') : '';
+          $p('prPcFinger').textContent = now && !now.hidden ? `${word ? `${word.charAt(0).toUpperCase()}${word.slice(1)}${pinchWords} · ` : ''}${ex.names[now.string]}${pinch ? pinch.map((w) => ` + ${ex.names[w.string]}`).join('') + ' strings' : ' string'}${fretWords}` : '';
           const next = $p('prPcNext');
           next.textContent = !countIn && cue?.next ? `Next: ${cue.next}` : '';
           next.classList.toggle('soon', Boolean(cue?.soon) && !countIn);
@@ -13475,12 +13543,50 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             prSayChord(cue.next);
           }
         }
+        /** 5.32.0 (Mark: the early/late picture didn't always move): under each note of the tab, what the
+         * microphone made of it: ✓ even, how many ms early (−) or late (+), the string it heard instead,
+         * or – missed. As soon as it hears a sound (against the click), then as graded (against your own beat) */
+        function prTabHeard() {
+          const cells = $p('prPcCells');
+          const state = pr.pick;
+          const band = (Number($p('prBand').value) || 60) / 1000;
+          const names = pr.ex?.names || [];
+          const from = pr.from || 0;
+          const graded = new Map((state?.graded || []).map((n) => [from + n.index, n]));
+          const expected = new Map((state?.expected || []).map((n) => [from + n.index, n]));
+          const heard = new Map();
+          for (const h of state?.heard || []) {
+            const at = from + h.forIndex;
+            if (!heard.has(at) || (h.flux || 0) > (heard.get(at).flux || 0)) heard.set(at, h);
+          }
+          const ms = (e) => `${e < 0 ? '−' : '+'}${Math.round(Math.abs(e) * 100) * 10}`;
+          for (const cell of [...cells.children].slice(1)) {
+            const mark = cell.querySelector('s');
+            if (!mark) continue;
+            const at = Number(cell.dataset.i);
+            const g = graded.get(at);
+            const h = heard.get(at);
+            const want = expected.get(at);
+            let text = '', tone = '';
+            if (g && g.result === 'missed') { text = '–'; tone = 'miss'; }
+            else if ((g && g.result === 'hit') || (h && want)) {
+              const pick = g ? g.pick : h.pick;
+              const err = g ? (g.even ?? g.error ?? 0) : h.time - want.time;
+              const heardString = g ? g.heardString : h.heardString;
+              if (pick === 'wrong') { text = Number.isFinite(heardString) ? (names[heardString] || '?') : '✗'; tone = 'wrong'; }
+              else if (Math.abs(err) <= band) { text = pick === 'unsure' ? '✓?' : '✓'; tone = 'ok'; }
+              else { text = ms(err); tone = 'off'; }
+            }
+            if (mark.textContent !== text) mark.textContent = text;
+            mark.dataset.tone = tone;
+          }
+        }
         /** 5.27.0 (Mark): whose turn it is, in a band over the count: in Hear it, then you, the app's
          * rounds are only for listening (nothing is heard or marked), so say so, and when yours comes */
         function prPickAppPlays(n) {
           if (pr.ex?.demo) return true;   // Show me: the app plays it all
           const sound = $p('prSound').value;
-          return typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && n.round === 0);
+          return typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && prFirstBar(n));
         }
         function prDrawTurn(ex, i, { countIn = 0, start = 0, perBar = 8 } = {}) {
           const turn = $p('prPcTurn');
@@ -13534,7 +13640,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const last = Math.max(-1, ...state.barsDone);
           const words = last >= 0 ? PE.barPrompt(state.result?.bars?.[last], { band }) : null;
           const lastWords = words ? `Last bar: ${words.text.charAt(0).toLowerCase()}${words.text.slice(1)}` : '';
-          say.textContent = appsRound ? (lastWords || 'Listen to this round. You play the next one') : words ? words.text : 'Listening…';
+          say.textContent = appsRound ? (lastWords || ($p('prSound').value === 'once' && !(pr.mode === 'notes' && $p('prNotesKind').value === 'melody') ? 'Listen to this bar. Then it’s yours' : 'Listen to this round. You play the next one')) : words ? words.text : 'Listening…';
           say.dataset.tone = appsRound ? '' : words ? words.tone : '';
           // 5.26.0 (Mark): as you go, the share right and a score out of 10 (right and even)
           // 5.27.0 (Mark: "why 5/10?"): what it's made of, under it
@@ -13547,7 +13653,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const sound = $p('prSound').value;
           const notes = ex.notes.slice(pr.from);
           // Hear it, then you: the app plays its rounds as before, and listens in yours
-          const appPlays = (n) => (typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && n.round === 0));
+          const appPlays = (n) => (typeof n.audible === 'boolean' ? n.audible : sound === 'notes' || (sound === 'demo' && n.round % 2 === 0) || (sound === 'once' && prFirstBar(n)));
           const hearIt = sound === 'demo' || sound === 'once';   // 5.31.0: Hear it once, then you
           pr.pickExpected = PE.expectedNotes(notes, schedule, { heard: (n) => !(hearIt && appPlays(n)) });
           let events = schedule.events;
@@ -13655,7 +13761,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const onClick = learned && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.035);
             const inWindow = learned && state.clicks.some((c) => c >= state.countIn && c - time > -0.035 && c - time < 0.09);
             const click = inWindow ? { windows: state.clickWins, sampleRate: stroke.rate } : null;
-            const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click, nearFrets: prFretSlips() });
+            let which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click, nearFrets: prFretSlips() });
+            // 5.32.0: a pinch sounds two strings at once: the other one heard is right too
+            if (which.verdict === 'wrong' && (due.with || []).includes(which.string)) which = { ...which, verdict: 'right', string: due.string };
             // on a click with nothing left once the click's own sound is taken out: the click, not you
             if (onClick && which.string === null) { state.ignoredClicks = (state.ignoredClicks || 0) + 1; return; }
             // 5.27.0: near a click (the microphone hears a click up to ~100 ms either way) and sounding like
@@ -13695,6 +13803,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
           prDrawPick(state, { done });
           prPickSay(state);
+          prTabHeard();
         }
         /** 5.26.0: what the microphone did, for the report: to tell the app's faults from the player's */
         function prPickDiag(state) {

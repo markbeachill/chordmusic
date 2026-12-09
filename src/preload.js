@@ -340,6 +340,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     pickingNotes: (o) => noteExercises.pickingNotes(o),
     singleStringNotes: (o) => noteExercises.singleStringNotes(o),
     alternatingNotes: (o) => noteExercises.alternatingNotes(o),
+    upDownNotes: (o) => noteExercises.upDownNotes(o),
     melodyNotes: (o) => noteExercises.melodyNotes(o),
     callResponseNotes: (o) => noteExercises.callResponseNotes(o),
     placeNotes: (pitches, tuning, o) => noteExercises.placeNotes(pitches, tuning, o)
