@@ -141,13 +141,6 @@
             <label class="pr-field">Key
               <select id="prBluesKey"></select>
             </label>
-            <label class="pr-check"><input id="prSevenths" type="checkbox" checked /> 7th chords (C7, F7, G7)</label>
-            <label class="pr-check"><input id="prQuick" type="checkbox" /> Quick change (IV in bar 2)</label>
-            <label class="pr-check"><input id="prTurn" type="checkbox" checked /> Turnaround (V in bar 12)</label>
-            <label class="pr-check" title="On beats 2 and 4, put down one more finger two frets up on the string shown: the chord's 5th becomes a 6th"><input id="prShuffle" type="checkbox" /> Shuffle: add a finger on beats 2 and 4</label>
-            <label class="pr-field">Strum
-              <select id="prBluesStrum"></select>
-            </label>
           </section>
           <section class="pr-section" data-for="change oneminute" hidden>
             <h3>Chords</h3>
@@ -158,16 +151,6 @@
               <span class="pr-pair"><select id="prFromRoot"></select><select id="prFromType" aria-label="Coming from: type"></select></span>
             </div>
             <div class="pr-chips" id="prPartners"></div>
-            <label class="pr-field" data-not="oneminute">Change
-              <select id="prEvery">
-                <option value="bar">every bar</option>
-                <option value="half">every 2 beats</option>
-                <option value="beat">every beat</option>
-              </select>
-            </label>
-            <label class="pr-field" data-not="oneminute">Strum
-              <select id="prChangeStrum"></select>
-            </label>
           </section>
           <section class="pr-section" data-for="drill" hidden>
             <h3>Chord shapes drill</h3>
@@ -232,11 +215,6 @@
             <label class="pr-field">Notes to use
               <select id="prNoodleNotes"></select>
             </label>
-            <label class="pr-field">Backing strum
-              <select id="prNoodleStrum"></select>
-            </label>
-            <label class="pr-check" title="Two bars: the app plays a short phrase. Two bars: you answer it"><input id="prNoodleQA" type="checkbox" /> Question and answer</label>
-            <label class="pr-check" title="A rhythm to use, new every two bars"><input id="prNoodleRhythm" type="checkbox" /> Rhythm ideas</label>
             <button id="prNoodleSave" type="button" class="pr-showme" title="Make a new song with this backing and an empty tab block, to write your melody down">Create song template…</button>
           </section>
           <section class="pr-section" data-for="metronome" hidden>
@@ -289,6 +267,34 @@
                 <label class="pr-check"><input id="prUpBack" type="checkbox" checked /> Up the strings and back down</label>
                 <label class="pr-check" title="Two strings that aren't next to each other, a note on each in turn"><input id="prHop" type="checkbox" /> String hopping (G and E, C and A)</label>
               </div>
+              <div class="pr-section" data-for="blues" hidden>
+                <label class="pr-check"><input id="prSevenths" type="checkbox" checked /> 7th chords (C7, F7, G7)</label>
+                <label class="pr-check"><input id="prQuick" type="checkbox" /> Quick change (IV in bar 2)</label>
+                <label class="pr-check"><input id="prTurn" type="checkbox" checked /> Turnaround (V in bar 12)</label>
+                <label class="pr-check" title="On beats 2 and 4, put down one more finger two frets up on the string shown: the chord's 5th becomes a 6th"><input id="prShuffle" type="checkbox" /> Shuffle: add a finger on beats 2 and 4</label>
+                <label class="pr-field">Strum
+                  <select id="prBluesStrum"></select>
+                </label>
+                </div>
+              <div class="pr-section" data-for="change" hidden>
+                <label class="pr-field" data-not="oneminute">Change
+                  <select id="prEvery">
+                  <option value="bar">every bar</option>
+                  <option value="half">every 2 beats</option>
+                  <option value="beat">every beat</option>
+                  </select>
+                </label>
+                <label class="pr-field" data-not="oneminute">Strum
+                  <select id="prChangeStrum"></select>
+                </label>
+                </div>
+              <div class="pr-section" data-for="noodle" hidden>
+                <label class="pr-field">Backing strum
+                  <select id="prNoodleStrum"></select>
+                </label>
+                <label class="pr-check" title="Two bars: the app plays a short phrase. Two bars: you answer it"><input id="prNoodleQA" type="checkbox" /> Question and answer</label>
+                <label class="pr-check" title="A rhythm to use, new every two bars"><input id="prNoodleRhythm" type="checkbox" /> Rhythm ideas</label>
+                </div>
               <div class="pr-section" data-for="strum" hidden>
               <label class="pr-check" title="Two bars soft, two bars loud"><input id="prDynamics" type="checkbox" /> Soft and loud bars</label>
               <!-- 4.99.5: Learn a strum, and Strum switch -->

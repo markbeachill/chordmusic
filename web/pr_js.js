@@ -1516,13 +1516,17 @@
           $p('prSpeedUpRow').hidden = !speeds;
           $p('prSpeedStepRow').hidden = !speeds || $p('prSpeedUp').value === 'off';
           const notFor = (el) => (el.dataset.not || '').split(' ').includes(pr.mode);
-          row('prAutoFaster').hidden = speeds || notFor(row('prAutoFaster'));
+          row('prAutoFaster').hidden = speeds || ear || notFor(row('prAutoFaster'));   // ear training: a phrase to hear, not a tempo to raise
           row('prCountIn').hidden = pick || notFor(row('prCountIn'));   // picking's count-in is always on: it times the microphone
           if (pick) $p('prCountIn').checked = true;
           if (speeds || ['noodle', 'oneminute'].includes(pr.mode)) $p('prClick').checked = true;   // the Click choice in My setup replaces the tick
           for (const el of practiceEl.querySelectorAll('.pr-mic-only')) el.hidden = !((pick || (chords && pr.exId !== 'change-beat')) && listen);
           for (const el of practiceEl.querySelectorAll('.pr-click-row')) el.hidden = !(pick || chords);
           for (const el of practiceEl.querySelectorAll('.pr-timing-extra')) el.hidden = !(((pick || chords) && listen) || pr.exId === 'change-beat');
+          // More for this exercise: not shown when nothing in it is
+          const more = $p('prMore');
+          const shown = (el) => { for (let n = el; n && n !== more; n = n.parentElement) if (n.hidden) return false; return true; };
+          more.hidden = ![...more.querySelectorAll('select, input')].some((el) => shown(el) && !el.closest('.pr-store'));
           if (listen) row('prInRow').hidden = !(pick || pr.exId === 'change-beat') || ($p('prSpeedUp').value !== 'clean' && pr.exId !== 'change-beat');   // strumming doesn't count clean bars
         }
         /** 5.40.0 (Mark: speeding up is practice in itself): a step faster, after a round */
