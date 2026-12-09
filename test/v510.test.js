@@ -182,7 +182,8 @@ test('every exercise fits a PC window and a phone: That was clean by Start, the 
   // the hand picture goes after the count-in
   assert.ok(pr.includes('prDrawSpider(ex, i, { sounding: audible, handAway: true });'));
   // 5.10: its room above the board stays after the count-in (taking it away moved everything under the board)
-  assert.ok(!pr.includes("fb.svg.setAttribute('viewBox', `0 ${top} ${fb.width} ${fb.height - top}`)"));
+  // (5.25.0: picking never shows the hand, so it keeps no room for it, the same from Open to Stop)
+  assert.ok(!pr.includes("fb.svg.setAttribute('viewBox', `0 ${top} ${fb.width} ${fb.height - top}`)") || pr.includes('const top = pickTrim ? fb.Y0 - 34 : 0;'));
   // the beat and where you are come before the tab
   assert.ok(markup.indexOf('id="prWhere"') < markup.indexOf('id="prTab"') && markup.indexOf('id="prBeats"') < markup.indexOf('id="prTab"'));
 });

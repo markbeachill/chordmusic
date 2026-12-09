@@ -839,8 +839,8 @@
 /* the beat: its row of strum boxes stays one height, the beat dots under it */
 .practice .pr-area-beat .pr-steps { max-width: 100%; overflow-x: auto; }
 /* what was heard: its room is kept while the microphone is ticked, before Start too */
-.practice[data-mode="strum"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
-.practice[data-mode="notes"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }   /* 5.22: picking, heard */
+.practice[data-mode="strum"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-strum-heard-h, 142px); }   /* 5.29.0: + the score line */
+.practice:is([data-mode="notes"], [data-mode="spider"]):has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }   /* 5.22: picking, heard */
 .practice[data-mode="change"]:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-heard-h, 118px); }
 .practice .pr-area-heard > .pr-heard { margin: 0; }
 /* where you are: one line on a PC, two on a phone, kept */
@@ -905,7 +905,7 @@
 .practice .pr-area-heard > .pr-delay { position: absolute; z-index: 6; left: 0; right: 0; margin: 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); }   /* no top: where it would have been */
 /* 5.22: picking's stage is taller (the fretboard and the tab), so the check would open below a PC's
    screen and scroll the page to it: there it's a sheet at the foot of the screen, as on a phone */
-.practice[data-mode="notes"] .pr-area-heard > .pr-delay { position: fixed; left: auto; right: 16px; bottom: 16px; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; }
+.practice:is([data-mode="notes"], [data-mode="spider"]) .pr-area-heard > .pr-delay { position: fixed; left: auto; right: 16px; bottom: 16px; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; }
 /* on a phone the panel is below the fold: the check is a sheet at the foot of the screen, so the
    page doesn't scroll to it */
 @media (max-width: 760px) {
@@ -948,3 +948,80 @@
 .practice .pr-pc-say[data-tone="timing"] { color: #b45309; }
 .practice .pr-pc-say[data-tone="miss"] { color: #b91c1c; }
 @media (max-width: 600px) { .practice .pr-pc-cells span { width: 30px; } .practice .pr-pc-cells { gap: 2px; } .practice.pr-picking .pr-finger-now { display: none !important; } }
+
+/* 5.25.0: the picking finger in words beside the chord, and under each count (p i m a);
+   the picking screen uses its space: no room kept above the board for a hand it never shows, and
+   the long sentence gives way to the count (it says the same) */
+.practice .pr-pc-finger { font-size: 20px; font-weight: 800; color: var(--pr-cat, #4f46e5); }
+.practice .pr-pc-now:empty, .practice .pr-pc-next:empty { display: none; }
+.practice .pr-pc-cells span u { text-decoration: none; font-size: 13px; font-weight: 700; min-height: 1.15em; }
+.practice.pr-picking .pr-finger-now { display: none !important; }
+.practice .pr-pc-chords > span { white-space: nowrap; }
+@media (max-width: 600px) { .practice .pr-pc-chords { gap: 8px; } .practice .pr-pc-now { font-size: 20px; } .practice .pr-pc-finger { font-size: 16px; } .practice .pr-pc-next { font-size: 14px; padding: 1px 6px; } }
+
+/* 5.25.0: picking on a wide screen: the fretboard on the left, the count and what was heard on the right,
+   so the whole run fits without scrolling (Mark: "parts still off screen", 1080p at 125%) */
+@media (min-width: 1200px) {
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .practice-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "aim aim" "mic mic" "pic panel" "tips tips"; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-area-pic { align-items: center; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-area-mic { align-items: center; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-area-panel { align-items: center; }
+  .practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking .pr-where { min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; }   /* "Press Start, or Show me…" takes two lines in the column */
+}
+/* 5.25.0: picking with the microphone: the heard area keeps the room a run needs from Open, so Start moves nothing */
+.practice:is([data-mode="notes"], [data-mode="spider"]).pr-picking:has(.pr-listen-row:not([hidden]) #prListen:checked) .pr-area-heard { min-height: var(--pr-pick-heard-h, 200px); }
+/* 5.26.0: as you play: right %, a score out of 10 */
+.practice .pr-pc-stats { min-height: 1.3em; font-size: 15px; font-weight: 700; color: var(--muted, #475569); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* 5.27.0: whose turn, unmistakable: the app's round (listen) or yours (play); the score explained */
+.practice .pr-pc-turn { min-height: 34px; box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 18px; font-weight: 800; letter-spacing: 0.02em; padding: 3px 10px; }
+.practice .pr-pc-turn:empty { visibility: hidden; }
+.practice .pr-pc-turn[data-turn="app"] { background: #e2e8f0; color: #334155; }
+.practice .pr-pc-turn[data-turn="you"] { background: #16a34a; color: #fff; }
+.practice .pr-pc-turn[data-turn="count"] { background: #fef3c7; color: #92400e; }
+.practice .pr-pick-count.apps-turn .pr-pc-cells span { border-style: dashed; }
+.practice .pr-pick-count.apps-turn .pr-pc-cells span.on { background: #94a3b8; border-color: #94a3b8; }
+.practice .pr-pc-stats { display: flex; flex-direction: column; align-items: center; min-height: 48px; }
+.practice .pr-pc-stats small { font-size: 12px; font-weight: 500; }
+@media (max-width: 600px) { .practice .pr-pc-turn { font-size: 15px; min-height: 28px; } }
+/* 5.27.0: the count keeps one width whatever its lines say (it narrowed with shorter words, so the band jumped) */
+.practice.pr-picking .pr-area-beat { align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+.practice.pr-picking .pr-pick-count { width: 560px; max-width: 100%; }
+.practice .pr-pc-turn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .practice .pr-pc-turn { display: block; line-height: 22px; text-align: center; } }
+
+/* 5.28.0: the timing check, drawn */
+.practice .pr-delay-viz { margin: 4px 0 8px; }
+.practice .pr-dv-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.practice .pr-dv-dots { display: flex; gap: 5px; }
+.practice .pr-dv-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border, #cbd5e1); background: transparent; box-sizing: border-box; transition: background 0.1s; }
+.practice .pr-dv-dots i.now { border-color: var(--pr-cat, #4f46e5); background: color-mix(in srgb, var(--pr-cat, #4f46e5) 25%, transparent); }
+.practice .pr-dv-dots i.heard { border-color: #16a34a; background: #16a34a; }
+.practice .pr-dv-meter { display: inline-flex; align-items: center; gap: 4px; }
+.practice .pr-dv-meter b { display: inline-block; width: 90px; height: 10px; border-radius: 5px; background: var(--border, #e2e8f0); overflow: hidden; }
+.practice .pr-dv-meter i { display: block; height: 100%; width: 0%; background: #16a34a; transition: width 0.05s linear; }
+.practice .pr-dv-beat { margin: 8px auto 0; width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; font-weight: 800; border: 4px solid var(--pr-cat, #4f46e5); color: var(--pr-cat, #4f46e5); }
+.practice .pr-dv-beat[hidden] { display: none; }
+.practice .pr-dv-beat.flash { background: var(--pr-cat, #4f46e5); color: #fff; }
+.practice .pr-dv-lane { position: relative; height: 34px; margin: 10px 4px 2px; border-radius: 6px; background: var(--border, #e2e8f0); }
+.practice .pr-dv-lane > span:not(.pr-dv-ticks) { position: absolute; bottom: -1px; transform: translateX(-50%); font-size: 11px; color: var(--muted, #64748b); }
+.practice .pr-dv-lane .pr-dv-zero::before, .practice .pr-dv-lane .pr-dv-mark::before { content: ''; position: absolute; left: 50%; bottom: 14px; height: 20px; border-left: 1px dashed var(--muted, #94a3b8); }
+.practice .pr-dv-ticks i { position: absolute; top: 4px; width: 3px; height: 16px; margin-left: -1px; background: #2563eb; border-radius: 2px; }
+.practice .pr-dv-line { position: absolute; top: -3px; bottom: -3px; width: 4px; margin-left: -2px; background: #15803d; border-radius: 2px; }
+.practice .pr-dv-line[hidden] { display: none; }
+.practice .pr-delay-viz[data-state="spread"] .pr-dv-line { background: #b45309; }
+.practice .pr-dv-result { margin: 6px 0 0; font-weight: 700; min-height: 1.3em; }
+.practice .pr-delay-viz[data-state="spread"] .pr-dv-result { color: #b45309; }
+
+/* 5.29.0: strumming: whose turn (Learn a strum), the word after a bar, the score */
+.practice .pr-strum-turn { display: block; margin: 0 auto 4px; padding: 3px 10px; border-radius: 10px; font-weight: 800; font-size: 16px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 560px; }
+.practice .pr-strum-turn[data-turn="app"] { background: #e2e8f0; color: #334155; }
+.practice .pr-strum-turn[data-turn="you"] { background: #16a34a; color: #fff; }
+.practice .pr-strum-turn[data-turn="count"] { background: #fef3c7; color: #92400e; }
+.practice .pr-lane-say { margin: 4px 0 0; font-weight: 700; text-align: center; }
+.practice .pr-lane-say[data-tone="good"] { color: #15803d; }
+.practice .pr-lane-say[data-tone="timing"] { color: #b45309; }
+.practice .pr-lane-say[data-tone="miss"] { color: #b91c1c; }
+.practice .pr-lane-score { margin: 2px 0 0; font-weight: 700; text-align: center; color: var(--muted, #475569); font-variant-numeric: tabular-nums; }
+.practice .pr-lane-score small { font-weight: 500; }
+@media (max-width: 600px) { .practice .pr-lane-score small { display: none; } }   /* 5.29.0: one line on a phone */

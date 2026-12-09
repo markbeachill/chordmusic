@@ -130,17 +130,17 @@ test('My Practice: the microphone row and Play the notes too for the picking kin
   const js = read('web/pr_js.js');
   assert.match(markup, /<label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" \/> Play the notes too while it listens/);
   for (const id of ['prInRow', 'prBand', 'prDelayRedo']) assert.match(markup, new RegExp(`pr-timing-extra"[^>]*hidden[^>]*>[^<]*(<select id="${id}"|Check the microphone)|id="${id}" class="[^"]*pr-timing-extra`));
-  assert.match(js, /const PICK_KINDS = \['single', 'alternate', 'picking'\];/);
+  assert.match(js, /const PICK_KINDS = \['single', 'alternate', 'picking'(, 'scale', 'melody')?\];/);   // 5.30.0 adds scales and tunes
   assert.match(js, /prPickListenShow\(\);   \/\/ 5\.22\n\s+\}/, 'prKindRows shows the row for the kind chosen');
   assert.match(js, /pr\.pickOn = !demo && ex\.kind === 'notes' && prHearsPicking\(\);/);
   assert.match(js, /if \(!hearIt && !\$p\('prNotesToo'\)\.checked\) events = events\.filter\(\(e\) => !\(e\.kind === 'strum' && e\.tabNote\)\);/);
   assert.match(js, /new AudioWorkletNode\(ctx, 'uke-notes'\)/);
-  assert.match(js, /const prNeedsTiming = \(\) => pr\.exId === 'change-beat' \|\| pr\.mode === 'strum' \|\| prPickKind\(\);/);
+  assert.match(js, /const prNeedsTiming = \(\) => pr\.exId === 'change-beat' \|\| \(?pr\.mode === 'strum'[^|]*\|\| \(?prPickKind\(\)/);   // 5.25.0: only without a count-in
   assert.match(read('src/preload.js'), /pickEar: require\('\.\/pick-ear'\)/);
-  assert.match(read('web/pr_css.css'), /\.practice\[data-mode="notes"\]:has\(\.pr-listen-row:not\(\[hidden\]\) #prListen:checked\) \.pr-area-heard \{ min-height:/);
+  assert.match(read('web/pr_css.css'), /\.practice(\[data-mode="notes"\]|:is\(\[data-mode="notes"\], \[data-mode="spider"\]\)):has\(\.pr-listen-row:not\(\[hidden\]\) #prListen:checked\) \.pr-area-heard \{ min-height:/);
   // rule 4: the desktop app's copy is the same
   const html = read('index.html');
-  assert.ok(html.includes("const PICK_KINDS = ['single', 'alternate', 'picking'];"));
+  assert.ok(/const PICK_KINDS = \['single', 'alternate', 'picking'(, 'scale', 'melody')?\];/.test(html));
   assert.ok(html.includes('id="prNotesToo"'));
 });
 

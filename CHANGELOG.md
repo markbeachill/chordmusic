@@ -2,6 +2,70 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.31.0 · Less waiting before you play
+*9 Dec 2026*
+
+- **Hear it once, then you** is the new first choice for Sound: the app plays the exercise once so you hear it, then every round is yours. **Hear it, then you (every other round)** is still there.
+- The timing check is 8 clicks in 4 seconds (was 12 in about 7).
+- A delay the count-in measures is kept on this device, so a later run without a count-in, or Changes on the beat, doesn't ask for the timing check.
+
+## v5.30.0 · The microphone for scales, tunes and the finger exercises
+*8 Dec 2026*
+
+- **🎤 Use the microphone** now works in the scales (C major, pentatonic, scales, sequences), A tune, and the Finger exercises (the spider walks, string hopping, stretch, fretboard walk), as it does for picking: the count with the string under each note, whose turn, a word after each bar, the live score, clean bars in a row and **Copy a detailed report**.
+- It also hears a note **a fret out**: the right string, the wrong note. The summary and tips name it separately from the wrong string, and the report shows the fret heard (E3✗E4).
+- The count shows the fret under each string, and the line beside the chord names the string, fret and fretting finger, such as **E string · fret 3, ring finger**. The score line says **Right note** here.
+- These exercises keep the left-hand picture (which finger matters there) and get the wide two-column layout on a big screen.
+
+## v5.29.0 · Strumming listens like picking
+*8 Dec 2026*
+
+- Strumming listens with **Count in one bar** ticked, even without the timing check: the count-in's clicks tell the app how late this device hears. If the microphone is ticked but can't listen, the screen now says why instead of staying silent.
+- A stroke counts as played within about half an eighth of its place. It used to be 70 ms from the click, so a steady player running a little fast lost the strokes at the end of each bar. How even you are is now judged against your own steady beat in the bar, as picking is.
+- After each bar, a word: Even and in time ✓, uneven, ahead of or behind the click, even but rushing, or strokes missed.
+- A live score line: **Played 100% · Even 90% → Score 9/10**, with the count it's made of.
+- Learn a strum: a band says **🔊 My turn: listen** in the Listen bars and **🎸 Your turn: play** in yours, and warns before it changes.
+- **Copy a detailed report** when you stop: the score, every bar stroke by stroke against your own beat, pace, extra sounds, and diagnostics.
+- A soft strum on the beat was sometimes dropped as the click. Now only a sound that dies away at once, like the click, is left out.
+- Stopping part way no longer counts the strokes after Stop as missed.
+
+## v5.28.0 · The timing check, drawn
+*8 Dec 2026*
+
+- The timing check shows a dot for each click: it lights as the click plays and turns green when the microphone hears it.
+- A small microphone meter beside the dots jumps with sound, so you can see straight away whether the microphone hears anything.
+- A lane from 0 to 300 ms shows where each click was heard, with a line at the result: "This device hears 74 ms late". Ticks close together are a solid result. Spread-out ticks get a warning, the check stays open, and **Check again** runs it once more.
+- Playing along with headphones: a big circle counts you in ("Get ready… 2"), then flashes **Chuck now** on each beat 1.
+- Picking: the count-in band shows the clicks the microphone heard (🎤 ●●○○) and the delay it found.
+
+## v5.27.0 · Picking: whose turn it is, a fairer "even", and the click told by its sound
+*8 Dec 2026*
+
+- A band over the count says whose turn it is: **🔊 My turn: listen** (grey, the count dashed) in the app's own rounds of **Hear it, then you**, and **🎸 Your turn: play · I'm listening** (green) in yours. Near the end of a round it says whose turn is next. Nothing is marked in the app's rounds, which is why the chart stands still then.
+- The score line now shows what it's made of: **Right string 89% · Even 56% → Score 5/10**, with a line under it: of every 10 notes, how many were on the right string and within 60 ms of your own steady beat.
+- Even now means steady at your own pace. A bar played a little fast (or slow), with every note the same distance apart, was marked uneven because it drifted from the click. Now each bar is judged against a steady line through its own notes. How far you drift from the click is shown separately, and the word after the bar says "even, but rushing" (or slowing).
+- The click is told apart by its sound, not only its time. The microphone hears the click up to about 100 ms either side, so some clicks slipped past and were marked as a wrong string (E or B). A sound near a click whose own pitch grew far more than any string's note is now left out. In the count-in, a string touched by mistake is no longer learned as the click.
+- A "wrong string" that hardly sounded (a tenth of a normal note or less) now counts as unsure, not wrong.
+- The report adds the score's parts, each bar's pace, and, for the untidiest bars, every sound the microphone heard there.
+
+## v5.26.0 · Picking: a live score, and "lost your place"
+*8 Dec 2026*
+
+- As you play, a line under the count shows **Right: 86% · Score: 7/10**. Right is the share of notes on the right string so far. The score counts the notes that were right and even too.
+- When a whole bar is on the string from the bar before (or after), the app says **A bar behind** (or ahead) instead of marking every note a wrong string. The summary says "lost your place", and the tip points you to the count.
+- During the app's own round (**Hear it, then you**), the line says it's the app's round, so the timing chart standing still isn't a puzzle.
+- The copied report adds the app's version and a **Diagnostics** section: when the count-in clicks were heard, how loud the click was against your notes, and how many sounds were heard, used, or taken out as clicks. Each bar also shows any extra sounds.
+
+## v5.25.0 · Picking: the click isn't a note, and the fingers are named
+*8 Dec 2026*
+
+- The app's click was being heard as your note. Its pitch matches a harmonic of the E and B strings, so notes on the beat were marked "wrong string (E)", and the click's timing was taken as yours. Now the count-in teaches the app how its click sounds through your microphone, and that sound is taken out of every note it lands on. A click with no note in it is ignored.
+- The count-in also measures how late this run hears, so the timing no longer rests on the timing check alone.
+- **Click while it listens**: as it is, quieter, or off after the count-in (follow the lit count instead).
+- The count names the finger for each note (p i m a), and beside the chord it says, for example, **Middle (m) · E string**.
+- The picking screen is more compact. No empty space is kept above the fretboard, and the long sentence and the tab give way to the count. On a wide screen, the fretboard sits beside the count and what was heard, so a whole run fits without scrolling.
+- The picking exercises listen even when the timing check hasn't been done on this device, because the count-in measures the delay. If the microphone is ticked but the app can't listen, it now says so instead of playing on silently.
+
 ## v5.24.0 · Picking: when to play
 *8 Dec 2026*
 

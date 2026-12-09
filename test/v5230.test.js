@@ -50,7 +50,7 @@ test('the check plays clicks first; play along for headphones, in both apps', ()
     const html = read(f);
     assert.match(html, /id="prDelayAlong"[^>]*>With headphones: play along</);
     assert.match(html, /id="prDelayAlongHow" hidden/);
-    assert.match(html, /The app plays 12 clicks and times how late the microphone hears them/);
+    assert.match(html, /The app plays (12|8) clicks and times how late the microphone hears them/);   // 5.31.0: 8
     assert.ok(!html.includes('20-second timing check'));
   }
   const js = read('web/pr_js.js');
