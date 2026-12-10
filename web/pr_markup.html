@@ -12,6 +12,8 @@
           <button id="prRoutineEnd" type="button" title="Stop the plan here and go back to the exercises">End plan</button>
         </div>
         <span class="k-spacer"></span>
+        <!-- 5.45.0: one instrument for all of My Practice (a song's practice shows the song's) -->
+        <select id="prInstrument" class="pr-instrument" aria-label="Instrument" title="Instrument"></select>
         <span id="prToday" class="pr-today" title="Practice today, and how many days in a row"></span>
         <span id="prTimer" class="pr-timer" title="Time on this exercise" hidden>⏱ 0:00</span>
         <button id="prHelpButton" type="button" class="pr-icon-button" title="How this works, in pictures" aria-label="How this works"><span aria-hidden="true">?</span><span class="pr-wide-label"> How it works</span></button>
@@ -348,7 +350,6 @@
           <!-- 5.40.0: your own setup, the same in every exercise (kept once, not with each exercise) -->
           <details id="prSetup" class="pr-setup">
             <summary>My setup <span class="muted">(every exercise)</span></summary>
-            <label class="pr-field">Instrument / tuning<select id="prInstrument"></select></label>
             <label class="pr-check"><input id="prLeftHanded" type="checkbox"> Left-handed diagrams and fretboard</label>
             <label class="pr-field" data-not="oneminute">Volume <span id="prVolumeText" class="muted">100%</span>
               <input id="prVolume" type="range" min="0" max="150" step="5" value="100" />

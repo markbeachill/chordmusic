@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.45.0 · One instrument for My Practice, on every device
+*10 Dec 2026*
+
+- **One instrument for all of My Practice.** It's chosen at the top of My Practice (just its name) and kept, so My Practice opens on it next time. On the desktop it no longer follows whichever song happens to be open.
+- **It goes with you.** The choice is kept in practice.json, so with Dropbox the desktop and the web player share it. In the web player it's the same choice as **Your instrument** on the song list.
+- **Each exercise keeps its settings for ukulele and for guitar.** All ukuleles (high G, low G, baritone) share one set; switching instrument stops the exercise and opens it with that instrument's settings. Settings kept for the baritone before are moved to the ukulele's (when it had none).
+- **A song's practice uses the song's instrument.** Its steps and drills show that instrument at the top, greyed, and don't change yours.
+- Practice history now notes the instrument each session was played on.
+
 ## v5.44.0 · Practice settings follow the exercise, from Today, songs and Exercises
 *10 Dec 2026*
 

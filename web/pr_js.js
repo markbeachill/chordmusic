@@ -62,15 +62,42 @@
         // 4.99.2: the shapes you know on another instrument (Bari, uke shapes) practise as the instrument
         // whose shapes they are: My Practice drills shapes, so it's the ukulele's
         const prShapesOf = (id) => window.ukemusic.instrument?.(id)?.shapesFrom || id;
-        function prInstrument() { return $p('prInstrument')?.value || prShapesOf(songInstrument(effectiveConfig()).id); }
-        // 4.60: My Practice is for your instrument: the open song's, else the default (Settings →
-        // All songs). The menu in an exercise changes it until you close My Practice; it isn't
-        // kept with the exercise (it used to be, so My Practice stayed on the first instrument).
+        function prInstrument() { return $p('prInstrument')?.value || prGlobalInstrument(); }
+        // 5.45.0 (the settings plan): one instrument, the one you play now, kept in practice.json (so it
+        // goes with your practice to the other devices) and chosen at the top of My Practice. Today,
+        // Exercises and songs open on it; a song's practice uses the song's instrument (pr.songInstrument).
+        // Before any choice: the app's own default (Settings, or the web player's Your instrument).
+        const prMainInstrument = (id) => (window.ukemusic.instruments || []).some((i) => i.id === id && !i.shapesFrom);
+        function prGlobalInstrument() {
+          const kept = pr.progress?.preferences?.instrument;
+          if (prMainInstrument(kept)) return kept;
+          const own = window.ukemusicDefaultInstrument ? window.ukemusicDefaultInstrument() : songInstrument(effectiveConfig()).id;
+          return prShapesOf(own);
+        }
         function prSyncInstrument() {
-          const id = pr.sessionInstrument || prShapesOf(songInstrument(effectiveConfig()).id);
-          if ($p('prInstrument') && $p('prInstrument').value !== id) $p('prInstrument').value = id;
+          const id = pr.songInstrument || prGlobalInstrument();
+          const sel = $p('prInstrument');
+          if (sel && sel.value !== id) sel.value = id;
+          if (sel) {
+            sel.disabled = Boolean(pr.songInstrument);
+            sel.title = pr.songInstrument ? 'The song’s instrument' : 'Instrument';
+          }
           prPickNames();
         }
+        // a choice: kept, and (the web player) its Your instrument too
+        function prChooseInstrument(id) {
+          if (!prMainInstrument(id) || !pr.progress) return;
+          pr.progress.preferences = pr.progress.preferences || {};
+          if (pr.progress.preferences.instrument === id) return;
+          pr.progress.preferences.instrument = id;
+          prSaveProgress();
+          if (window.ukemusicInstrumentChosen) window.ukemusicInstrumentChosen(id);
+        }
+        window.ukemusicPracticeInstrument = (id) => {   // the web player's Your instrument changed
+          if (!pr.progress) prLoadProgress();
+          prChooseInstrument(prShapesOf(id));
+          if (!practiceEl.hidden && !pr.songInstrument) prSyncInstrument();
+        };
         function prPickNames() {
           const options = [...($p('prPickPattern')?.options || [])];
           if (!options.length) return;
@@ -78,9 +105,26 @@
           for (const o of options) o.textContent = NL.pickPatternName(o.value, tuning) || o.textContent;
         }
         const prFamily = () => PL.instrumentFamily(prInstrument());
-        // Your own changes to an exercise, kept for each instrument family (ukulele as before); saved
-        // under the instrument the exercise was opened for (pr.prefFamily), even if it's since changed
-        const prPrefKey = (id, family = pr.prefFamily || prFamily()) => (family === 'uke' ? id : `${id}@${family}`);
+        // Your own changes to an exercise, kept for each instrument family; saved under the instrument
+        // the exercise was opened for (pr.prefFamily), even if it's since changed. 5.45.0 (Mark): every
+        // ukulele (baritone too) is one family for these; guitar is the other. The exercises' starting
+        // chords and a song's hardest changes still go by the instrument's own tuning (prFamily).
+        const prSaveFamily = (family = prFamily()) => (family === 'guitar' ? 'guitar' : 'uke');
+        const prPrefKey = (id, family = pr.prefFamily || prSaveFamily()) => (family === 'uke' ? id : `${id}@${family}`);
+        // 5.45.0: settings kept for the baritone before (id@baritone) are the ukulele's now, unless it has its own
+        function prMigrateFamilies(progress) {
+          const prefs = progress?.preferences;
+          if (!prefs) return false;
+          let moved = false;
+          for (const key of Object.keys(prefs)) {
+            const m = key.match(/^(.*)@baritone$/);
+            if (!m) continue;
+            if (!prefs[m[1]]) prefs[m[1]] = prefs[key];
+            delete prefs[key];
+            moved = true;
+          }
+          return moved;
+        }
         const prExerciseFor = (e) => PL.exerciseFor(e, prInstrument());
         function prLibrary() { return chordLibraryFor(prInstrument()); }
         function prTuning() { return window.ukemusic.instrument(prInstrument()).strings; }
@@ -105,6 +149,7 @@
           } catch (_err) {
             pr.progress = { version: 1, exercises: {}, days: {}, routines: PP.defaults() };
           }
+          if (prMigrateFamilies(pr.progress)) prSaveProgress();
           return pr.progress;
         }
         // 5.21: the web player's Back up everything keeps practice in the same file as the songs,
@@ -147,6 +192,7 @@
           pr.session = pr.session && pr.session.exId === pr.exId ? pr.session : { exId: pr.exId, seconds: 0, since: null };
           pr.session.since = performance.now();
           pr.session.tempo = pr.mode === 'oneminute' ? null : prTempo();
+          pr.session.instrument = prInstrument();
         }
         function prSessionPause() {
           if (pr.session && pr.session.since) {
@@ -163,7 +209,7 @@
           if (pr.session && pr.session.seconds >= 5 && pr.progress) {
             const step = pr.routine?.routine.steps[pr.routine.step];
             const song = step?.songTitle || pr.routine?.songTitle || '';   // 5.3: the history says which song a step was for
-            pr.progress = PP.logSession(pr.progress, pr.session.exId, { date: todayKey(), time: prNowTime(), seconds: pr.session.seconds, tempo: pr.session.tempo ? prTempo() : null, song });
+            pr.progress = PP.logSession(pr.progress, pr.session.exId, { date: todayKey(), time: prNowTime(), seconds: pr.session.seconds, tempo: pr.session.tempo ? prTempo() : null, song, instrument: pr.session.instrument });
             prSaveProgress();
           }
           pr.session = null;
@@ -181,9 +227,11 @@
 
         function prCaptureSettings({ withInstrument = false } = {}) {
           return Object.fromEntries([...practiceEl.querySelectorAll('.practice-controls select, .practice-controls input')]
-            .filter((el) => el.id && el.id !== 'prVolume' && (withInstrument || el.id !== 'prInstrument'))
-            .filter((el) => el.id === 'prInstrument' || !el.closest('#prSetup'))   // 5.40.0: My setup is kept once, not with each exercise
-            .map((el) => [el.id, el.type === 'checkbox' ? el.checked : el.value]).concat([['_v', SETTINGS_V]]));
+            .filter((el) => el.id && el.id !== 'prVolume' && el.id !== 'prInstrument')
+            .filter((el) => !el.closest('#prSetup'))   // 5.40.0: My setup is kept once, not with each exercise
+            .map((el) => [el.id, el.type === 'checkbox' ? el.checked : el.value])
+            .concat(withInstrument ? [['prInstrument', prInstrument()]] : [])   // 5.45.0: it's at the top now, not in the settings
+            .concat([['_v', SETTINGS_V]]));
         }
         // 5.40.0 (the settings review; UI checklist 10: old saved settings onto the new defaults): every
         // exercise saves every setting, so a default that changed, or a setting that moved to My setup,
@@ -452,7 +500,7 @@
         // changes for Am → F and again for C → G7, say): each copy keeps its own settings
         function prAddItem(id, minutes = 3) {
           const items = prMyItems();
-          const saved = pr.progress.preferences?.[prPrefKey(id, prFamily())];
+          const saved = pr.progress.preferences?.[prPrefKey(id, prSaveFamily())];
           const item = { key: PLN.newKey(id), id, minutes: id === 'one-minute' ? 1 : minutes, on: true, ...(saved ? { settings: prPick(saved, ITEM_IDS) } : {}) };
           items.push(item);
           prSaveProgress();
@@ -735,6 +783,8 @@
           pr.exId = null;
           pr.editItem = null;
           pr.ctx = null;
+          pr.songInstrument = null;   // 5.45.0: home: your instrument
+          prSyncInstrument();
           if (!pr.routine) $p('prPlanNote').hidden = true;   // 5.3: My Practice's note goes with the exercise
           $p('prHome').hidden = false;
           practiceEl.querySelector('.practice-body').hidden = true;
@@ -776,6 +826,8 @@
           const itemNow = item && pr.progress ? prMyItems().find((it) => it.key === item) : null;
           if (!song && (itemNow || settings)) { pr.ctx = { item: itemNow ? item : null, own: ITEM_IDS }; settings = prPick(itemNow ? itemNow.settings : settings, ITEM_IDS); }
           prSetup();
+          pr.openArgs = { exId, item, song, settings };   // 5.45.0: to open it again on another instrument
+          pr.songInstrument = song && prMainInstrument(prShapesOf(song.instrument)) ? prShapesOf(song.instrument) : null;
           prSyncInstrument();
           const e = prExerciseFor(PL.EXERCISES.find((x) => x.id === exId)); // its chords and keys for your instrument (4.60)
           pr.restoring = true;
@@ -827,7 +879,7 @@
           }
           if (!(e.set && e.set.prSpeedUp)) $p('prSpeedUp').value = STRUM4.includes(e.mode) ? 'off' : 'each';   // 5.42.1 (Mark): picking speeds up after each round; strumming and the chord exercises start with it off
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
-          pr.prefFamily = prFamily();
+          pr.prefFamily = prSaveFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
           if (!reset) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));
           if (pr.ctx && !song && !reset) prApplySettings(settings);
@@ -896,7 +948,7 @@
         function prSettingsDescription(id, settings) {
           const e = PL.EXERCISES.find((item) => item.id === id);
           if (!e) return '';
-          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prFamily())], e.mode) || {};
+          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prSaveFamily())], e.mode) || {};
           const values = { ...prExerciseFor(e).set, ...saved, ...prPick(settings, ITEM_IDS) };   // 5.44.0: the item's chords, with the exercise's settings as they are now
           const parts = []; // (the instrument is yours, not the routine's: 4.60)
           if (['change','oneminute'].includes(e.mode)) parts.push((values.prFromRoot || 'C') + (values.prFromType || '') + ' → ' + (values.prToRoot || 'F') + (values.prToType || ''));
@@ -1064,7 +1116,8 @@
           $p('prSongDrills').hidden = editing || !chords.length;
           const songTitle = pr.openSong;
           // 5.43.0: the song's chords are the song's: the Shape drill's own settings aren't overwritten
-          shapes.onclick = () => prOpen('shape-drill', { song: { title: songTitle, key: 'shape-drill', values: { prDrillSet: chords.join(' '), prDrillOrder: 'mix' } } });
+          const songInst = prSongEntry(songTitle)?.routine?.instrument;   // 5.45.0: the song's instrument
+          shapes.onclick = () => prOpen('shape-drill', { song: { title: songTitle, key: 'shape-drill', values: { prDrillSet: chords.join(' '), prDrillOrder: 'mix' }, instrument: songInst } });
           const changes = Array.isArray(drills?.changes) ? drills.changes : [];
           $p('prSongChanges').replaceChildren(...changes.map((change) => {
             const row = document.createElement('li');
@@ -1087,7 +1140,7 @@
               const button = Object.assign(document.createElement('button'), { type: 'button', textContent: label, disabled: Boolean(change.missing) });
               button.setAttribute('aria-label', `${label}: ${change.from} to ${change.to}`);
               button.addEventListener('click', () => {
-                prOpen(exercise, { song: { title: songTitle, key: `${exercise}:${change.from}>${change.to}`, from: change.from, to: change.to } });
+                prOpen(exercise, { song: { title: songTitle, key: `${exercise}:${change.from}>${change.to}`, from: change.from, to: change.to, instrument: songInst } });
                 prPreview();
               });
               actions.append(button);
@@ -1178,7 +1231,7 @@
           // 5.44.0: a song's step: the exercise's last-used settings with the song's values over them;
           // an item of My routine: its chords; an older routine's step: its chords
           const songTitle = step.songTitle || (!r.mine ? r.songTitle : null);
-          if (songTitle) prOpen(step.id, { keepGoing: true, song: { title: songTitle, key: prSongStepKey(step), values: step.settings || {}, from: step.from, to: step.to, strum: step.strum } });
+          if (songTitle) prOpen(step.id, { keepGoing: true, song: { title: songTitle, key: prSongStepKey(step), values: step.settings || {}, from: step.from, to: step.to, strum: step.strum, instrument: step.songInstrument || r.routine.instrument } });
           else prOpen(step.id, { keepGoing: true, item: step.item || null, settings: step.settings || {} });
           if (step.label) $p('prTitle').textContent = step.heading || step.label;   // 4.99.20: the step (G7 → C), not the exercise's name
           pr.passage = step.passage || null;   // 4.99.21: a passage of the song
@@ -1362,10 +1415,18 @@
           chips($p('prChordSets'), 'prChords', ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7']);
           chips($p('prDrillSets'), 'prDrillSet', ['C Am F G', 'G D Em C', 'C F G7', 'A D E7', 'Dm Bb C F', 'G7 C7 D7 A7']);
           chips($p('prPickSets'), 'prPickChords', ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7']);   // 5.40.0: as strumming has
-          $p('prInstrument').replaceChildren(...window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.label, i.id)));
-          $p('prInstrument').value = prShapesOf(songInstrument(effectiveConfig()).id);
+          $p('prInstrument').replaceChildren(...window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.name, i.id)));   // 5.45.0: the name only
+          $p('prInstrument').value = prGlobalInstrument();
           // another instrument for this session: the exercise starts again for it (its chords, your changes for it)
-          $p('prInstrument').addEventListener('change', () => { pr.sessionInstrument = $p('prInstrument').value; prPickNames(); if (pr.exId && pr.view === 'player') prOpen(pr.exId); });
+          // 5.45.0: one instrument for everything: a change is kept, stops what's playing and opens the
+          // exercise again with that instrument's settings (a song's own instrument isn't changed here)
+          $p('prInstrument').addEventListener('change', () => {
+            if (pr.songInstrument) return;
+            prChooseInstrument($p('prInstrument').value);
+            prPickNames();
+            if (pr.exId && pr.view === 'player') { const a = pr.openArgs || { exId: pr.exId }; prOpen(a.exId, { item: a.item, song: a.song, settings: a.settings, keepGoing: Boolean(pr.routine) }); }
+            else if (pr.view === 'home') prRenderHome();
+          });
           $p('prLeftHanded').checked = Boolean(effectiveConfig()?.diagrams?.left_handed);
           $p('prSettingsToggle').addEventListener('click', () => prSettingsOpen(!practiceEl.classList.contains('pr-settings-open')));
           $p('prSlideBack').addEventListener('click', () => prSlide(pr.slide - 1));
@@ -1588,7 +1649,7 @@
           if (!pr.exId || !pr.progress || !pr.cleanReady) return;
           const tempo = pr.playedTempo || prTempo();
           const context = pr.playedContext || prContext();
-          const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context, settings: prCaptureSettings() });
+          const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context, settings: prCaptureSettings(), instrument: prInstrument() });
           pr.progress = result.data;
           // 5.40.0: picking: Speed up When it's clean, by its step (After each round has already moved it)
           const stepped = prPickKind() || STRUM4.includes(pr.mode);
@@ -2919,7 +2980,7 @@
         function prBeatInRow(state, need) {
           const tempo = prTempo();
           if (pr.progress) {
-            const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context: prContext(), settings: prCaptureSettings() });
+            const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context: prContext(), settings: prCaptureSettings(), instrument: prInstrument() });
             pr.progress = result.data;
             prSaveProgress();
           }
@@ -3869,7 +3930,7 @@
         function prPickInRow(state, need) {
           const tempo = prTempo();
           if (pr.progress) {
-            const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context: prContext(), settings: prCaptureSettings() });
+            const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context: prContext(), settings: prCaptureSettings(), instrument: prInstrument() });
             pr.progress = result.data;
             prSaveProgress();
           }
@@ -4363,7 +4424,7 @@
           const count = Number(raw);
           if (!attempt || raw === '' || !Number.isInteger(count) || count < 0 || count > 999) { $p('prSaveStatus').textContent = 'Enter a whole number from 0 to 999.'; return; }
           const best = PP.bestScore(pr.progress, attempt.exId, attempt.label);
-          pr.progress = PP.logScore(pr.progress, attempt.exId, { date: todayKey(), time: prNowTime(), count, label: attempt.label });
+          pr.progress = PP.logScore(pr.progress, attempt.exId, { date: todayKey(), time: prNowTime(), count, label: attempt.label, instrument: prInstrument() });
           prSaveProgress(); pr.pendingScore = null; $p('prScoreEntry').hidden = true;
           $p('prBigMain').textContent = String(count);
           $p('prBigSub').textContent = best === null ? 'Your first score for this pair' : 'Clean changes (earlier best ' + best + ')';
@@ -4389,6 +4450,9 @@
           { const sel = $p('prStrum'); const was = sel.value; prStrumOptions(sel, was, { extra: [...sel.options].filter((o) => !o.parentElement || o.parentElement === sel).filter((o) => !window.ukemusic.strums.some((x) => x.pattern === o.value) && !(window.ukeMyStrums ? window.ukeMyStrums() : []).some((m) => m.pattern === o.value)).map((o) => [o.value, o.textContent]) }); if ([...sel.options].some((o) => o.value === was)) sel.value = was; }
           prStrumOptionsB();
           if (!pr.progress) prLoadProgress(); // opened straight into an exercise (from a song): Start needs it (4.60)
+          // 5.45.0: the instrument chosen on another device came with practice.json: the web player's Your instrument follows it
+          const kept = pr.progress?.preferences?.instrument;
+          if (prMainInstrument(kept) && window.ukemusicInstrumentChosen && window.ukemusicDefaultInstrument && prShapesOf(window.ukemusicDefaultInstrument()) !== kept) window.ukemusicInstrumentChosen(kept);
           prSyncInstrument();
           const tempo = Number(effectiveConfig()?.song?.tempo);
           if (!pr.opened && tempo) $p('prTempo').value = String(Math.max(50, Math.min(120, tempo)));
@@ -4411,7 +4475,7 @@
           prEarTestShow(false);
           prDelayShow(false);
           prSaveSettings();
-          pr.sessionInstrument = null; // next time: your instrument again
+          pr.songInstrument = null; // next time: your instrument again
           prCancelAttempt();
           if (player && player.playing) prStop();
           prSessionEnd();

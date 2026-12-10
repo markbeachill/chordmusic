@@ -42,14 +42,15 @@ test('picking patterns are named with your strings', () => {
 });
 
 test('Free Practice follows your instrument; it isn\'t kept with an exercise', () => {
-  assert.match(html, /\.filter\(\(el\) => el\.id && el\.id !== 'prVolume' && \(withInstrument \|\| el\.id !== 'prInstrument'\)\)/);
+  // 5.45.0: one instrument for all of My Practice, kept in practice.json (see v5450)
+  assert.match(html, /\.filter\(\(el\) => el\.id && el\.id !== 'prVolume' && el\.id !== 'prInstrument'\)/);
   assert.match(html, /if \(!el \|\| id === 'prInstrument' \|\|/, 'old saved settings with an instrument are ignored');
-  assert.match(html, /const id = pr\.sessionInstrument \|\| prShapesOf\(songInstrument\(effectiveConfig\(\)\)\.id\);/); // 4.99.2: as the instrument whose shapes it shows
-  assert.match(html, /pr\.sessionInstrument = null; \/\/ next time: your instrument again/);
+  assert.match(html, /return prShapesOf\(own\);/); // 4.99.2: as the instrument whose shapes it shows
+  assert.match(html, /pr\.songInstrument = null; \/\/ next time: your instrument again/);
 });
 
 test('your changes and one-minute scores are kept for each instrument', () => {
-  assert.match(html, /const prPrefKey = \(id, family = pr\.prefFamily \|\| prFamily\(\)\) => \(family === 'uke' \? id : `\$\{id\}@\$\{family\}`\);/);
+  assert.match(html, /const prPrefKey = \(id, family = pr\.prefFamily \|\| prSaveFamily\(\)\) => \(family === 'uke' \? id : `\$\{id\}@\$\{family\}`\);/);   // 5.45.0: every ukulele one family
   assert.match(html, /pr\.progress\.preferences\[prPrefKey\(pr\.exId\)\] = ctx \? \{ \.\.\.saved, \.\.\.prOmit\(all, ctx\.own\) \} : all;/);   // 5.43.0: a song's values apart
   assert.match(html, /label: `\$\{ex\.from\}>\$\{ex\.to\}\$\{prFamily\(\) === 'uke' \? '' : ` \(\$\{prFamily\(\)\}\)`\}`/);
 });

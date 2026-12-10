@@ -281,6 +281,8 @@
 .practice[data-view="home"] #prTimer, .practice[data-view="home"] #prToday { display: none; }
 .pr-routine-bar { min-width: 0; flex: 0 100 auto; }
 .practice-bar:has(.pr-routine-bar:not([hidden])) #prToday { display: none; }
+.practice-bar .pr-instrument { flex: none; min-width: 0; max-width: 12em; font-size: 15px; padding: 6px 8px; }   /* 5.45.0: one instrument, at the top */
+@media (max-width: 600px) { .practice-bar .pr-instrument { max-width: 7.5em; font-size: 14px; padding: 4px; } }
 .practice .practice-controls { padding-bottom: 0; }
 .practice .pr-go { padding: 10px 0 14px; margin-top: auto; }
 .pr-routine-bar #prRoutineText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

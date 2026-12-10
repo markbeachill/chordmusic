@@ -184,7 +184,7 @@ function runSteps(progress, items, { today = '', skipDone = false } = {}) {
     if (item.song) {
       const plan = songPlanOf(progress, item.song);
       if (!plan) continue;
-      plan.steps.forEach((st, i) => steps.push({ ...st, item: item.key, songTitle: item.song, last: i === plan.steps.length - 1 }));
+      plan.steps.forEach((st, i) => steps.push({ ...st, item: item.key, songTitle: item.song, ...(plan.instrument ? { songInstrument: plan.instrument } : {}), last: i === plan.steps.length - 1 }));   // 5.45.0: a song's own instrument
     } else if (exercise(item.id)) {
       steps.push({ id: item.id, minutes: item.minutes, ...(item.settings ? { settings: item.settings } : {}), item: item.key, last: true });
     }

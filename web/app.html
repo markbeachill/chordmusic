@@ -2234,7 +2234,10 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   }
   $('myInstrument').innerHTML = UMW.INSTRUMENTS.map(instrumentOption).join('');
   $('myInstrument').value = myInstrument();
-  $('myInstrument').addEventListener('change', () => setMyInstrument($('myInstrument').value));
+  // 5.45.0: one instrument: Your instrument and My Practice's are the same choice (kept in practice.json, so it travels)
+  $('myInstrument').addEventListener('change', () => { setMyInstrument($('myInstrument').value); if (window.ukemusicPracticeInstrument) window.ukemusicPracticeInstrument($('myInstrument').value); });
+  window.ukemusicDefaultInstrument = () => myInstrument();
+  window.ukemusicInstrumentChosen = (id) => { if (id !== myInstrument() && UMW.INSTRUMENTS.some((i) => i.id === id)) setMyInstrument(id); };
   const suggestedEdition = new URLSearchParams(location.search).get('edition');
   const startChoices = UMW.INSTRUMENTS.filter((item) => !item.shapesFrom);
   const firstInstrumentLabels = { soprano: 'Ukulele (high G)', lowg: 'Ukulele (low G)', baritone: 'Baritone ukulele', guitar: 'Guitar' };
@@ -3942,7 +3945,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
   // 4.99.17: the song's own plan (Edit → Practice) if it has one
   function songPlanFor(planText) {
     const L = learnSong();
-    return U.songPracticePlan({
+    return { ...U.songPracticePlan({
       planText: planText === undefined ? (view.song?.practicePlan || '') : planText,
       shift: L.p.transpose - L.p.capo,   // the plan's own chords are in the song's key
       // 4.99.21: the song itself, for steps that play a passage of it as it plays
@@ -3955,7 +3958,7 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
       strum: writtenStrum()?.pattern || '',
       tempo: L.p.tempo,
       song: view.song ? { id: view.song.id } : null   // 4.99.9: the plan ends back at this song (its key is kept with it here)
-    });
+    }), instrument: L.p.instrument };   // 5.45.0: its practice is on the song's instrument
   }
   function practiseSongPlan(planText, { preview = true } = {}) {
     const plan = songPlanFor(planText);

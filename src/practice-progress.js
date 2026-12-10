@@ -55,7 +55,7 @@ function logEntry(data, entry) {
   if (!entry || !entry.id || !entry.date) return data;
   data.log = Array.isArray(data.log) ? data.log : [];
   const line = { date: entry.date, time: entry.time || '', id: entry.id };
-  for (const k of ['seconds', 'tempo', 'score', 'label', 'clean', 'song', 'step']) if (entry[k] !== undefined && entry[k] !== null && entry[k] !== '') line[k] = entry[k];
+  for (const k of ['seconds', 'tempo', 'score', 'label', 'clean', 'song', 'step', 'instrument']) if (entry[k] !== undefined && entry[k] !== null && entry[k] !== '') line[k] = entry[k];
   if (line.seconds !== undefined) line.seconds = Math.round(line.seconds);
   data.log.push(line);
   if (data.log.length > LOG_MAX) data.log = data.log.slice(-LOG_MAX);
@@ -85,10 +85,10 @@ function entry(data, id) {
 }
 
 /** Time spent on an exercise (seconds), at a tempo, on a date ('2026-10-16') */
-function logSession(data, id, { date, seconds, tempo = null, time = '', song = '', step = '' }) {
+function logSession(data, id, { date, seconds, tempo = null, time = '', song = '', step = '', instrument = '' }) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));
   if (!s) return data;
-  logEntry(data, { date, time, id, seconds: s, tempo, song, step });
+  logEntry(data, { date, time, id, seconds: s, tempo, song, step, instrument });   // 5.45.0: and the instrument it was played on
   const e = entry(data, id);
   e.seconds += s;
   e.sessions += 1;
@@ -99,9 +99,9 @@ function logSession(data, id, { date, seconds, tempo = null, time = '', song = '
 }
 
 /** "That was clean" at a tempo: the best tempo goes up; returns the tempo to try next (+5) */
-function logClean(data, id, { date, tempo, context = '', settings = {}, time = '' }) {
+function logClean(data, id, { date, tempo, context = '', settings = {}, time = '', instrument = '' }) {
   const e = entry(data, id);
-  logEntry(data, { date, time, id, clean: tempo });
+  logEntry(data, { date, time, id, clean: tempo, instrument });
   e.clean += 1;
   e.last_date = date;
   e.last_tempo = tempo;
@@ -116,9 +116,9 @@ function logClean(data, id, { date, tempo, context = '', settings = {}, time = '
 }
 
 /** A one-minute-changes score; the last 30 are kept */
-function logScore(data, id, { date, count, label = '', time = '' }) {
+function logScore(data, id, { date, count, label = '', time = '', instrument = '' }) {
   const e = entry(data, id);
-  logEntry(data, { date, time, id, score: count, label });
+  logEntry(data, { date, time, id, score: count, label, instrument });
   e.scores.push({ date, count, label });
   if (e.scores.length > 30) e.scores = e.scores.slice(-30);
   e.last_date = date;
