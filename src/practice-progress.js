@@ -22,6 +22,8 @@ function normalise(data) {
   return { ...emptyProgress(), ...data, version: 2,
     recent: [...new Set((Array.isArray(data.recent) ? data.recent : []).filter((x) => typeof x === 'string'))].slice(0, 3),
     preferences: object(data.preferences) ? data.preferences : {},
+    // 5.43.0: a song's own values in its practice (its chords, its tempo), by song title then step
+    songSettings: object(data.songSettings) ? data.songSettings : {},
     // 4.99.6: Practise a song: the last six songs' plans (src/song-practice.js)
     // (5.3: Songs I'm working on: twelve; an entry's `off` lists the steps you've unticked)
     songPlans: (Array.isArray(data.songPlans) ? data.songPlans : []).filter((p) => p && typeof p.title === 'string' && p.routine && Array.isArray(p.routine.steps)).slice(0, SONG_PLANS),
@@ -163,7 +165,7 @@ function progressFile(songsFolder) {
 // between syncs, so a copy is never simply replaced: the two are merged. History (the log, time
 // per day, scores, best tempos) is the union of both; what you choose (the routine, song plans,
 // settings) comes from whichever side changed it last (`stamps`, set as it's saved).
-const CHOSEN = ['myRoutine', 'routines', 'songPlans', 'preferences', 'recent', 'dismissed'];
+const CHOSEN = ['myRoutine', 'routines', 'songPlans', 'preferences', 'songSettings', 'recent', 'dismissed'];
 const lineKey = (x) => JSON.stringify([x.date, x.time || '', x.id, x.seconds ?? null, x.tempo ?? null, x.score ?? null, x.label ?? null, x.clean ?? null, x.song ?? null, x.step ?? null]);
 
 /** Mark which of the chosen parts changed since `before` (the copy last read or saved) */

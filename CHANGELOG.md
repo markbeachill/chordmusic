@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.43.0 · Minor updates: a song's chords no longer replace your exercise settings
+*10 Dec 2026*
+
+- **A song's chords stay with the song.** On a song's page in My Practice, **Practise shapes**, **One-minute changes** and **To a beat** open with the song's chords, but they no longer replace the chords you chose for those exercises yourself. The song's chords, and any change you make to them there, are kept with that song for next time.
+- Everything else you change there (tempo, Speed up, the sound and so on) carries on as the exercise's own settings, the same as from Exercises.
+
 ## v5.42.0 · Practice settings: blues, chord changes and noodling tidied
 *9 Dec 2026*
 

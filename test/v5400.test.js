@@ -24,7 +24,7 @@ test('5.40.0: My setup is kept once, and old saved settings are moved on', () =>
   assert.match(js, /\.filter\(\(el\) => el\.id === 'prInstrument' \|\| !el\.closest\('#prSetup'\)\)/);
   assert.match(js, /const SETTINGS_V = 2;/);
   assert.match(js, /pr\.progress\.preferences\.setup = /);
-  assert.match(js, /prApplySettings\(prMigrate\(settings \|\| saved, e\.mode\)\)/);
+  assert.match(js, /prApplySettings\(prMigrate\(song \? saved : settings \|\| saved, e\.mode\)\)/);
   // the migration itself, run on its own
   const m = js.match(/const SETTINGS_V2_DROP = (\[.*?\]);/);
   assert.ok(m);

@@ -228,10 +228,26 @@
             else if (el.tagName !== 'SELECT' || [...el.options].some((o) => o.value === String(value))) el.value = String(value);
           }
         }
+        // 5.43.0 (the settings plan, rule 3): a song's own values (its chords, its tempo) are kept with
+        // the song, never in the exercise's saved settings. pr.ctx says where the exercise was opened
+        // from: null (the exercise's own), or { song, key, own } where `own` lists the song's values.
+        const prSongSaved = (title, key) => pr.progress?.songSettings?.[title]?.[key] || null;
+        const prPick = (settings, ids) => Object.fromEntries(Object.entries(settings || {}).filter(([id]) => ids.includes(id)));
+        const prOmit = (settings, ids) => Object.fromEntries(Object.entries(settings || {}).filter(([id]) => !ids.includes(id)));
+        const CHANGE_IDS = ['prFromRoot', 'prFromType', 'prToRoot', 'prToType'];
         function prSaveSettings() {
-          if (!pr.exId || !pr.progress || pr.restoring || pr.routine || pr.editItem) return;   // 5.3: an item's settings are its own (Save to my routine)
+          if (!pr.exId || !pr.progress || pr.restoring) return;
+          const ctx = pr.ctx;
+          if (!ctx && (pr.routine || pr.editItem)) return;   // 5.3: an item's settings are its own (Save to my routine)
+          const all = prCaptureSettings();
           pr.progress.preferences = pr.progress.preferences || {};
-          pr.progress.preferences[prPrefKey(pr.exId)] = prCaptureSettings();
+          if (ctx && ctx.song) {
+            const songs = pr.progress.songSettings = pr.progress.songSettings || {};
+            const kept = songs[ctx.song] = songs[ctx.song] || {};
+            kept[ctx.key] = prPick(all, ctx.own);
+          }
+          const saved = prMigrate(pr.progress.preferences[prPrefKey(pr.exId)], pr.mode) || {};
+          pr.progress.preferences[prPrefKey(pr.exId)] = ctx ? { ...saved, ...prOmit(all, ctx.own) } : all;
           prSaveProgress();
         }
         function prContext() {
@@ -713,6 +729,7 @@
           pr.view = 'home';
           pr.exId = null;
           pr.editItem = null;
+          pr.ctx = null;
           if (!pr.routine) $p('prPlanNote').hidden = true;   // 5.3: My Practice's note goes with the exercise
           $p('prHome').hidden = false;
           practiceEl.querySelector('.practice-body').hidden = true;
@@ -740,7 +757,7 @@
           btn.setAttribute?.('aria-label', `Back to ${to}`);
         }
         // Open an exercise: its trainer, with its preset (and your last tempo)
-        function prOpen(exId, { keepGoing = false, settings = null, reset = false, item = null } = {}) {
+        function prOpen(exId, { keepGoing = false, settings = null, reset = false, item = null, song = null } = {}) {
           if (!PL.EXERCISES.some((x) => x.id === exId)) return;
           pr.passage = null;   // 4.99.21: a song's passage is only for its plan step
           if (!reset) prSaveSettings();
@@ -748,6 +765,8 @@
           prCancelAttempt();
           prSessionEnd();
           pr.editItem = pr.routine ? null : item;   // 5.3: opened from My routine (its settings), or trying it out
+          // 5.43.0: from a song: the exercise's own settings, then the song's values over them
+          pr.ctx = song ? { song: song.title, key: song.key, own: [...new Set([...Object.keys(song.values || {}), ...(song.from ? CHANGE_IDS : [])])] } : null;
           prSetup();
           prSyncInstrument();
           const e = prExerciseFor(PL.EXERCISES.find((x) => x.id === exId)); // its chords and keys for your instrument (4.60)
@@ -802,13 +821,18 @@
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
-          if (!reset) prApplySettings(prMigrate(settings || saved, e.mode));
+          if (!reset) prApplySettings(prMigrate(song ? saved : settings || saved, e.mode));
+          if (song) {
+            prApplySettings(song.values);
+            if (song.from && song.to) prSetExerciseChange(song.from, song.to);
+            if (!reset) prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
+          }
           prSetupApply();   // 5.40.0
           prSpiderMoveFromTicks();
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
           if (typeof listen === 'boolean') $p('prListen').checked = listen;
-          if (!reset && !saved && !settings) {
+          if (!reset && !saved && !settings && !(song && pr.ctx.own.includes('prTempo'))) {
             const last = pr.progress?.exercises?.[e.id]?.last_tempo;
             if (last && e.mode !== 'oneminute') $p('prTempo').value = String(last);
           }
@@ -1018,7 +1042,9 @@
           const chords = Array.isArray(drills?.chords) ? drills.chords : [];
           const shapes = $p('prSongShapes');
           $p('prSongDrills').hidden = editing || !chords.length;
-          shapes.onclick = () => prOpen('shape-drill', { settings: { prDrillSet: chords.join(' '), prDrillOrder: 'mix' } });
+          const songTitle = pr.openSong;
+          // 5.43.0: the song's chords are the song's: the Shape drill's own settings aren't overwritten
+          shapes.onclick = () => prOpen('shape-drill', { song: { title: songTitle, key: 'shape-drill', values: { prDrillSet: chords.join(' '), prDrillOrder: 'mix' } } });
           const changes = Array.isArray(drills?.changes) ? drills.changes : [];
           $p('prSongChanges').replaceChildren(...changes.map((change) => {
             const row = document.createElement('li');
@@ -1041,8 +1067,7 @@
               const button = Object.assign(document.createElement('button'), { type: 'button', textContent: label, disabled: Boolean(change.missing) });
               button.setAttribute('aria-label', `${label}: ${change.from} to ${change.to}`);
               button.addEventListener('click', () => {
-                prOpen(exercise);
-                prSetExerciseChange(change.from, change.to);
+                prOpen(exercise, { song: { title: songTitle, key: `${exercise}:${change.from}>${change.to}`, from: change.from, to: change.to } });
                 prPreview();
               });
               actions.append(button);
