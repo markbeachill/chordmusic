@@ -23,13 +23,13 @@ test('the home page says what is different, mentions the Songbook and shows a ph
   assert.match(home, /<a href="#what-it-does">What do you want to do\?<\/a>/);
 });
 
-test('on a computer the hero offers the desktop app first; on a phone the web player', () => {
+test('the hero has two strong buttons: Download (first on a computer) and Play (first on a phone)', () => {
   const home = read('site/index.html');
   const cta = home.split('<div class="cta">')[1].split('</div>')[0];
-  assert.match(cta, /^\s*<a class="btn primary" id="getApp" href="#get">Download the desktop app<\/a>\s*<a class="btn" id="playSong" href="app\/#song=amazing-grace">/);
+  assert.match(cta, /^\s*<a class="btn primary" id="getApp" href="#get">Download the desktop app<\/a>\s*<a class="btn primary" id="playSong" href="app\/#song=amazing-grace">/);
   assert.match(home, /getApp\.href = releases/);   // the releases page until the file is known
   assert.match(home, /getApp\.href = file\[1\]\.browser_download_url/);
-  assert.match(home, /getApp\.hidden = true;[\s\S]*getElementById\('playSong'\)\.classList\.add\('primary'\)/);
+  assert.match(home, /getApp\.textContent = 'Download for your computer';\s*getApp\.before\(document\.getElementById\('playSong'\)\)/);
   assert.match(home, /\[hidden\] \{ display: none !important; \}/);
 });
 

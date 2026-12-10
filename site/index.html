@@ -308,7 +308,7 @@ table.features tr.section a:hover { text-decoration: underline; }
     <p class="pitch">Paste a song from any chord website: <a href="songs.html#ai">AI Helper</a> fills in the timing and strum most sheets leave out. Or add a ready-to-play song from the free <a href="songs.html#songbook">ChordMusic Songbook</a>.</p>
     <div class="cta">
       <a class="btn primary" id="getApp" href="#get">Download the desktop app</a>
-      <a class="btn" id="playSong" href="app/#song=amazing-grace">Play Amazing Grace</a>
+      <a class="btn primary" id="playSong" href="app/#song=amazing-grace">Play Amazing Grace</a>
       <a class="btn" href="app/#practice">Start My Practice</a>
       <a href="songs.html">Add your own song</a>
     </div>
@@ -542,13 +542,13 @@ npm run package      # make an installer for this computer, in dist/</pre>
     getApp.textContent = `Download for ${names[os]}`;
     if (os !== 'mac' || chip) getApp.href = releases;
   } else if (/iPhone|iPad|Android/.test(ua) || navigator.maxTouchPoints > 1) {
-    // a phone or tablet: the app can't go on it, so the browser button is the one to press
+    // a phone or tablet: the app can't go on it, so the browser button comes first and Download says it's for a computer
     const hero = document.getElementById('heroDownload');
     hero.textContent = 'For your computer';
     hero.href = '#get';
-    getApp.hidden = true;
+    getApp.textContent = 'Download for your computer';
+    getApp.before(document.getElementById('playSong'));
     document.getElementById('getAppNote').hidden = true;
-    document.getElementById('playSong').classList.add('primary');
   }
 
   // The latest release's files, straight from GitHub
