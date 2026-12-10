@@ -34,13 +34,13 @@ test('5.40.0: My setup is kept once, and old saved settings are moved on', () =>
 
 test('5.40.0: speeding up after each round', () => {
   const js = read('web/pr_js.js');
-  assert.match(js, /const prSpeedEach = \(ex\) => Boolean\(ex && ex\.kind === 'notes' && !ex\.demo && !ex\.ear && prPickKind\(\) && \$p\('prSpeedUp'\)\.value === 'each'\);/);
+  assert.match(js, /const prSpeedEach = \(ex\) => Boolean\(ex && !ex\.demo && !ex\.ear && !ex\.noodle && ex\.kind !== 'metro' && .*\$p\('prSpeedUp'\)\.value === 'each'\);/);
   assert.match(js, /else if \(note\.round !== pr\.tickRound\) \{ pr\.tickRound = note\.round; prSpeedStepUp\(\); \}/);
   assert.match(js, /\$p\('prSpeedUp'\)\.value !== 'clean'\) \{ state\.note/);
 });
 
 test('5.40.0: version, release notes, handover', () => {
-  assert.strictEqual(require('../package.json').version >= '5.40.0', true);
+  assert.ok(require('../package.json').version >= '5.40.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.40\.0 · .+\n\*9 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.40\.0 \| 2026-12-09 \|.*test\/v5400\.test\.js/m);
 });
