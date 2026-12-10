@@ -27,4 +27,4 @@ The music theory is standard: the numbers, what the chords do and the circle of 
 
 Some parts are rules of thumb we've written and checked by hand on a handful of songs. These are guessing the key, finding and naming the parts, and ranking the changes. They work well on most songs but can be fooled by unusual ones. If the key looks wrong, set it in **Info → Written in** and everything follows.
 
-For the full story, with where each idea comes from, see the longer explanation, [How ukemusic helps you learn a song](learning-a-song.md).
+For the full story, with where each idea comes from, see the longer explanation, [How ukemusic helps you learn a song](learning-a-song.md) (written for ukemusic 4.43, before it became ChordMusic).

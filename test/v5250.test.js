@@ -89,5 +89,5 @@ test('5.25.0: version, release notes, handover and guide', () => {
   assert.match(read('CHANGELOG.md'), /^## v5\.25\.0 · .+\n\*8 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.25\.0 \| 2026-12-08 \|.*test\/v5250\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5250\.test\.js/);
-  assert.match(read('docs/user-guide.md'), /Click while it listens/);
+  assert.match(read('docs/user-guide.md'), /\*\*Click\*\* \(Normal, Quieter, Count-in only\)/); // 5.49: the click setting moved to My setup
 });
