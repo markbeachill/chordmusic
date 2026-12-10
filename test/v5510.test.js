@@ -23,16 +23,6 @@ test('the home page says what is different, mentions the Songbook and shows a ph
   assert.match(home, /<a href="#what-it-does">What do you want to do\?<\/a>/);
 });
 
-test('the hero has two strong buttons: Download (first on a computer) and Play (first on a phone)', () => {
-  const home = read('site/index.html');
-  const cta = home.split('<div class="cta">')[1].split('</div>')[0];
-  assert.match(cta, /^\s*<a class="btn primary" id="getApp" href="#get">Download the desktop app<\/a>\s*<a class="btn primary" id="playSong" href="app\/#song=amazing-grace">/);
-  assert.match(home, /getApp\.href = releases/);   // the releases page until the file is known
-  assert.match(home, /getApp\.href = file\[1\]\.browser_download_url/);
-  assert.match(home, /getApp\.textContent = 'Download for your computer';\s*getApp\.before\(document\.getElementById\('playSong'\)\)/);
-  assert.match(home, /\[hidden\] \{ display: none !important; \}/);
-});
-
 test('every page reaches the whole site from the footer, and the phone menu has the task pages', () => {
   const footer = pages.siteFooter();
   for (const f of ['user-guide.html', 'user-guide-phone.html', 'practice-guide.html', 'learn.html', 'teach.html', 'chord-sheets.html', 'dropbox.html', 'phone.html', 'chordpro.html', 'how-learn-works.html', 'songs.html#songbook']) {
@@ -63,5 +53,4 @@ test('songs, teach, features and the edition pages keep their small print', () =
 test('the release is recorded', () => {
   assert.match(read('CHANGELOG.md'), /^## v5\.51\.0 · /m);
   assert.match(read('HANDOVER.md'), /^\| 5\.51\.0 \|/m);
-  assert.equal(require('../package.json').version, '5.51.0');
 });

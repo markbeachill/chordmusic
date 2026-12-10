@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://markbeachill.github.io/chordmusic/"><b>Website</b></a> ·
-  <a href="https://markbeachill.github.io/chordmusic/app/"><b>Try it in your browser</b></a> ·
+  <a href="https://markbeachill.github.io/chordmusic/app/"><b>Use it in your browser</b></a> ·
   <a href="https://markbeachill.github.io/chordmusic/practice/"><b>My Practice</b></a> ·
   <a href="https://github.com/markbeachill/chordmusic/releases/latest"><b>Download</b></a> ·
   <a href="https://markbeachill.github.io/chordmusic/gallery.html"><b>Gallery</b></a>
