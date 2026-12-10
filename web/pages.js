@@ -158,7 +158,7 @@ const PAGES = [
     file: 'learn.html', title: 'Learn a song by heart', blurb: 'Get a song into your head and your fingers, so you can play it without the sheet.',
     h1: 'Learning a song by heart',
     lede: "Follow the chords, then try playing without them.",
-    action: ["app/#song=amazing-grace","Try it with Amazing Grace"],
+    action: ["app/#song=amazing-grace","Try Amazing Grace in your browser"],
     firstSteps: `<p>Open a song and choose <strong>From memory</strong>. Play along as the chords disappear. Use <strong>Next chord?</strong> to test yourself on the changes.</p>
       <p><a href="how-learn-works.html">How Learn works</a></p>`,
     features: [
@@ -176,7 +176,7 @@ const PAGES = [
     file: 'practise.html', seoTitle: 'Ukulele practice: exercises, metronome, slowed-down songs · ChordMusic', title: 'Practise', blurb: 'My Practice with a moving fretboard and a metronome, and your songs slowed down, looped and sped up.',
     h1: 'Play along and practise a song',
     lede: "Slow down a song, repeat a tricky part, or work on chords and strumming in My Practice.",
-    action: ["app/#song=amazing-grace","Play Amazing Grace"],
+    action: ["app/#song=amazing-grace","Play Amazing Grace in your browser"],
     firstSteps: `<p><strong>With a song:</strong> press <strong>Play</strong>, lower the tempo and repeat the part you want to practise.</p>
       <p><strong>Without a song:</strong> open <a href="app/#practice">My Practice</a>, choose an exercise and press <strong>Start</strong>. <a href="practice/">Browse the exercises</a>.</p>
       <p><a href="learn.html">Learn a song by heart</a></p>`,
@@ -208,7 +208,7 @@ const PAGES = [
 </tbody></table></div>
 `,
     lede: 'Get the night’s songs in order. Read from paper, a tablet or a screen for the whole room.',
-    action: ["app/","Open the web player"],
+    action: ["app/","Use it in your browser"],
     firstSteps: `<p>Put the night's songs in a setlist. Read them on your tablet with <a href="#music-stand">Music stand</a>, show them to the room with the <a href="#session-screen">Session screen</a>, or print a <a href="#stage-copies">Stage copy</a>.</p>`,
     features: [
       { id: 'music-stand', h3: 'Music stand: reading on your own, from a tablet', p: ['Your own songs on an iPad (or a laptop) on your music stand, instead of paper: one steady size for every song, chords above the words, and pages rather than smaller text. From the songs list, or song after song through a setlist, in its order and its keys.', 'The song and the page are along the bottom, and at the end of a song it says which comes next. A Bluetooth page-turner pedal or the arrow keys turn the pages too. For the whole room, use the <a href="#session-screen">Session screen</a>; to print, a <a href="#stage-copies">Stage copy</a>.'], img: 'music-stand.webp', h: 1020, alt: 'The Music stand on an iPad on its side: Danny Boy, the first song of a setlist, both verses side by side with the chord shapes across the top' },
@@ -302,7 +302,7 @@ const SONGS_PAGE = {
   <h1>Adding songs</h1>
   <p class="lede">Paste a chord sheet, choose a ready-to-play song or import a file.</p>
   <p>Most chord sheets leave out the timing: how long each chord lasts, the strum and the tempo. <a href="#ai">AI Helper</a> fills it in, and then the song plays along, runs karaoke and makes a practice plan.</p>
-  <div class="cta"><a class="btn primary" href="app/">Open the web player</a></div>
+  <div class="cta"><a class="btn primary" href="app/">Use it in your browser</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>Paste from a website</h2>
@@ -354,7 +354,7 @@ const PHONE_PAGE = {
 <div class="page-hero"><div class="wrap">
   <h1>ChordMusic on a phone, tablet or Chromebook</h1>
   <p class="lede">Use ChordMusic in your browser or add it to your Home Screen. Once opened, it works offline.</p>
-  <div class="cta"><a class="btn primary" href="app/">Open the web player</a><span class="note">Free · Safari, Chrome, Edge, Firefox</span></div>
+  <div class="cta"><a class="btn primary" href="app/">Use it in your browser</a><span class="note">Free · Safari, Chrome, Edge, Firefox</span></div>
 </div></div>
 <section><div class="wrap">
   <h2>1. Put it on your Home Screen</h2>
@@ -457,7 +457,7 @@ const PHONE_PAGE = {
     <li>It works in Safari, Chrome, Edge and Firefox; installing works in Safari, Chrome and Edge, and Firefox on Android</li>
     <li>For big jobs (a whole club songbook, printing, PDFs, setlist songbooks) the <a href="./#get">desktop app</a> does more</li>
   </ul></div></div>
-  <div class="next-pages" style="margin-top:20px"><a class="btn primary" href="app/">Open the web player</a><a class="btn" href="songs.html">Add songs from the web</a><a class="btn" href="guide.html">How to write songs</a></div>
+  <div class="next-pages" style="margin-top:20px"><a class="btn primary" href="app/">Use it in your browser</a><a class="btn" href="songs.html">Add songs from the web</a><a class="btn" href="guide.html">How to write songs</a></div>
 </details></div>`
 };
 
@@ -598,7 +598,7 @@ const INSTRUMENTS_PAGE = {
 <div class="page-hero"><div class="wrap">
   <h1>Ukulele, baritone or guitar, left- or right-handed</h1>
   <p class="lede">For ukulele (high or low G), baritone ukulele and guitar. Your choice sets the chord diagrams, sound and exercises. Left-handed players can flip the diagrams.</p>
-  <div class="cta"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="./#get">Download the desktop app</a></div>
+  <div class="cta"><a class="btn primary" href="app/">Use it in your browser</a><a class="btn" href="./#get">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>The instruments</h2>
@@ -643,7 +643,7 @@ const INSTRUMENTS_PAGE = {
     <li><strong>Desktop</strong>Settings → All songs → Chord diagrams → <b>Left-handed</b>.</li>
     <li><strong>Web player</strong>Display → <b>Left-handed</b>, on that device.</li>
   </ul>
-  <div class="next-pages" style="margin-top:20px"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="practice/">My Practice</a><a class="btn" href="chord-sheets.html">Chord sheets</a><a class="btn" href="https://github.com/markbeachill/chordmusic/blob/main/INSTRUMENTS.md">The details, on GitHub</a></div>
+  <div class="next-pages" style="margin-top:20px"><a class="btn primary" href="app/">Use it in your browser</a><a class="btn" href="practice/">My Practice</a><a class="btn" href="chord-sheets.html">Chord sheets</a><a class="btn" href="https://github.com/markbeachill/chordmusic/blob/main/INSTRUMENTS.md">The details, on GitHub</a></div>
 </details></div>`
 };
 
@@ -659,7 +659,7 @@ const FEATURES_PAGE = {
 <div class="page-hero"><div class="wrap">
   <h1>Features: the web player and the desktop app</h1>
   <p class="lede">Use the web player on a phone, tablet or computer. Choose desktop for songbook PDFs, songs kept in folders or a second screen for a group. Both are free.</p>
-  <div class="cta"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="./#get">Download the desktop app</a></div>
+  <div class="cta"><a class="btn primary" href="app/">Use it in your browser</a><a class="btn" href="./#get">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>Feature comparison</h2>
@@ -788,7 +788,7 @@ ${catHtml}
   <h2>Then play some songs</h2>
   <p>${songs.length} public-domain songs come with ChordMusic, with their words, chords and strums, to play along with, slowed down or looped:</p>
   <ul class="songs-pd">${songs.map((x) => `<li>${esc(x.title)}${x.by ? ` <span class="muted">(${esc(x.by)})</span>` : ''}</li>`).join('')}</ul>
-  <p><a href="app/#song=amazing-grace">Try Amazing Grace</a> · <a href="songs.html">Add your own songs</a></p>
+  <p><a href="app/#song=amazing-grace">Try Amazing Grace in your browser</a> · <a href="songs.html">Add your own songs</a></p>
 </div></section>
 <section class="faq" id="questions"><div class="wrap">
   <h2>Questions</h2>
@@ -864,7 +864,7 @@ const PRACTICE_GUIDE_PAGE = {
 <div class="page-hero"><div class="wrap">
   <h1>The My Practice guide</h1>
   <p class="lede">See where to start and what each exercise shows. In the app, press <strong>How it works</strong> for the same pictures.</p>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start my practice</a><a class="btn" href="practice/">See all ${n} exercises</a></div>
+  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="practice/">See all ${n} exercises</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>How it works</h2>
@@ -894,7 +894,7 @@ const PRACTICE_GUIDE_PAGE = {
     <li><strong>A little, most days.</strong> Keep My routine short, eight or ten minutes; History shows your week.</li>
     <li><strong>To print.</strong> In the app, “My Practice guide, to print” makes this guide as pages, with every exercise listed.</li>
   </ul>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start my practice</a><a class="btn" href="practise.html">More about practising with ChordMusic</a></div>
+  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="practise.html">More about practising with ChordMusic</a></div>
 </div></section>`;
   }
 };
@@ -949,7 +949,7 @@ const EDITION_PAGES = [
 <div class="page-hero"><div class="wrap">
   <h1>ChordMusic · ${label} Edition</h1>
   <p class="lede">Start ChordMusic set up for ${instrument}. Change instruments at any time in Settings.</p>
-  <div class="cta"><a class="btn primary" href="app/?edition=${id}">Try ${label} Edition</a><a class="btn" href="./#download">Download the desktop app</a></div>
+  <div class="cta"><a class="btn primary" href="app/?edition=${id}">Try ${label} Edition in your browser</a><a class="btn" href="./#download">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>Play your first song</h2>

@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.52.0 · Minor updates: the website shows both ways to use ChordMusic
+*10 Dec 2026*
+
+- **The home page starts with two equal choices:** **Download the desktop app** (it names your computer, and links straight to the file) and **Use it in your browser**. Under each is what makes it different: the app works offline and keeps your songs in a folder; the browser needs nothing installed and works on a phone or tablet. On a phone, the browser comes first.
+- **Buttons that open the web player say "in your browser"** on every page, so it's clear there's nothing to install.
+
 ## v5.51.0 · Minor updates: the website says what ChordMusic does again
 *10 Dec 2026*
 

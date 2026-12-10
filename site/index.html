@@ -190,6 +190,11 @@ figure { margin: 0; }
 .shapes figure { text-align: center; font-weight: 700; font-size: 14px; color: var(--chord); }
 .legend { margin: 12px 0 0; padding-left: 20px; }
 .legend li { margin: 2px 0; }
+/* 5.52: the two ways to use it, equally strong: the desktop app and the web player */
+.two-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; max-width: 70ch; margin: 16px 0 0; }
+@media (max-width: 600px) { .two-ways { grid-template-columns: 1fr; } }
+.two-ways .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; width: 100%; min-height: 56px; padding: 6px 16px; line-height: 1.3; }
+.two-ways .way p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 figcaption, .caption { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
 
 /* Sections */
@@ -306,13 +311,20 @@ table.features tr.section a:hover { text-decoration: underline; }
     <p class="for-who"><a href="instruments.html">For ukulele, baritone ukulele and guitar, left- or right-handed</a></p>
     <p class="lede">Chord sheets that play along with you. Open a song and follow the chords as it plays. Slow it down to practise, or print it for your next session.</p>
     <p class="pitch">Paste a song from any chord website: <a href="songs.html#ai">AI Helper</a> fills in the timing and strum most sheets leave out. Or add a ready-to-play song from the free <a href="songs.html#songbook">ChordMusic Songbook</a>.</p>
+    <div class="two-ways">
+      <div class="way" id="wayApp">
+        <a class="btn primary" id="getApp" href="#get"><span>Download the desktop app</span><small id="getAppFor">Windows, Mac and Linux</small></a>
+        <p>Works offline and keeps your songs in a folder on your computer. <a href="#get">Other systems</a></p>
+      </div>
+      <div class="way" id="wayWeb">
+        <a class="btn primary" id="playSong" href="app/#song=amazing-grace"><span>Use it in your browser</span><small>Opens with Amazing Grace</small></a>
+        <p>Nothing to install. Works on a phone or tablet too.</p>
+      </div>
+    </div>
     <div class="cta">
-      <a class="btn primary" id="getApp" href="#get">Download the desktop app</a>
-      <a class="btn primary" id="playSong" href="app/#song=amazing-grace">Play Amazing Grace</a>
       <a class="btn" href="app/#practice">Start My Practice</a>
       <a href="songs.html">Add your own song</a>
     </div>
-    <p class="quick-note" id="getAppNote">The desktop app is free for Windows, Mac and Linux. <a href="#get">Other systems</a></p>
     <p class="quick-note">Free and open source. Works offline. No account and no adverts. <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a></p>
     <nav class="page-links" aria-label="On this page"><ul>
       <li><a href="#how">How it works</a></li><li><a href="#what-it-does">What do you want to do?</a></li><li><a id="heroDownload" href="#get">Download</a></li>
@@ -453,7 +465,7 @@ oh don't you cry for me</pre>
   </div></section>
   <section id="choose"><div class="wrap">
     <h2>Browser or desktop?</h2>
-    <p id="web"><a href="app/">Open the web player</a> on a phone, tablet or computer. There's nothing to install.</p>
+    <p id="web"><a href="app/">Use it in your browser</a> on a phone, tablet or computer. There's nothing to install.</p>
     <p><a href="#get">Get the desktop app</a> to keep songs in a folder, print setlists as songbooks or use a second screen for the group.</p>
   </div></section>
   <section id="get">
@@ -539,16 +551,15 @@ npm run package      # make an installer for this computer, in dist/</pre>
   if (os) {
     document.querySelector(`.dl .card[data-os="${os}"]`).classList.add('here');
     document.getElementById('heroDownload').textContent = `Download for ${names[os]}`;
-    getApp.textContent = `Download for ${names[os]}`;
+    document.getElementById('getAppFor').textContent = `for ${names[os]}`;
     if (os !== 'mac' || chip) getApp.href = releases;
   } else if (/iPhone|iPad|Android/.test(ua) || navigator.maxTouchPoints > 1) {
     // a phone or tablet: the app can't go on it, so the browser button comes first and Download says it's for a computer
     const hero = document.getElementById('heroDownload');
     hero.textContent = 'For your computer';
     hero.href = '#get';
-    getApp.textContent = 'Download for your computer';
-    getApp.before(document.getElementById('playSong'));
-    document.getElementById('getAppNote').hidden = true;
+    document.getElementById('getAppFor').textContent = 'for a Windows, Mac or Linux computer';
+    document.getElementById('wayApp').before(document.getElementById('wayWeb'));
   }
 
   // The latest release's files, straight from GitHub
@@ -585,9 +596,7 @@ npm run package      # make an installer for this computer, in dist/</pre>
         const file = os === 'mac' ? groups.mac.find(([label]) => (chip === 'arm' ? /Apple/ : /Intel/).test(label)) : os && groups[os][0];
         if (file && (os !== 'mac' || chip)) {
           getApp.href = file[1].browser_download_url;
-          getApp.innerHTML = '<span></span><small></small>';
-          getApp.firstChild.textContent = `Download for ${names[os]}`;
-          getApp.lastChild.textContent = size(file[1].size);
+          document.getElementById('getAppFor').textContent = `for ${names[os]} · ${size(file[1].size)}`;
         }
       })
       .catch(() => {});
