@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.47.0 · Minor updates: settings sync per exercise; a song's plan keeps up with the song
+*10 Dec 2026*
+
+- **Settings sync one exercise at a time.** When two devices change settings between syncs (the phone one exercise, the PC another), both changes are kept. Before, the later device's settings replaced all of the other's. A song's own values work the same way.
+- **A song's plan in My Practice keeps up with the song.** When its song is open, a song's page in My Practice is made again from the song, so changed plan lines or chords show without pressing Practise this song again. Your skipped steps and the plan's place in the list stay as they were.
+- **A step you switch off stays off when the song's key or chords change.** Steps are known by what they practise, not by their wording. Steps switched off before still read as off.
+
 ## v5.46.0 · Minor updates: reset an exercise, a song's step, or every exercise
 *10 Dec 2026*
 

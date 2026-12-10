@@ -2237,6 +2237,8 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
   // 5.45.0: one instrument: Your instrument and My Practice's are the same choice (kept in practice.json, so it travels)
   $('myInstrument').addEventListener('change', () => { setMyInstrument($('myInstrument').value); if (window.ukemusicPracticeInstrument) window.ukemusicPracticeInstrument($('myInstrument').value); });
   window.ukemusicDefaultInstrument = () => myInstrument();
+  // 5.47.0: a song's plan made again, for My Practice to keep its copy up to date (only the song that's open)
+  window.ukemusicFreshSongPlan = async (song) => (song && view.song && song.id === view.song.id ? songPlanFor() : null);
   window.ukemusicInstrumentChosen = (id) => { if (id !== myInstrument() && UMW.INSTRUMENTS.some((i) => i.id === id)) setMyInstrument(id); };
   const suggestedEdition = new URLSearchParams(location.search).get('edition');
   const startChoices = UMW.INSTRUMENTS.filter((item) => !item.shapesFrom);

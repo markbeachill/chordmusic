@@ -151,7 +151,16 @@ function startingRoutine(progress, today) {
 }
 
 /** A step of a song's plan, by name: its label (the change, the strum…), else the exercise and its place */
-const stepKey = (st, i) => st.label || `${st.id}#${i}`;
+// 5.47.0: a step by what it practises (its exercise, its change or chords, its passage), not by its
+// wording (which names the chords, so a change of key lost a step's switch); the same step twice in a
+// plan gets #2. oldStepKey is how 5.3–5.46 named them, still read for steps switched off then.
+const practisesKey = (st) => [st.id, st.from && st.to ? `${st.from}>${st.to}` : '', (st.settings && (st.settings.prDrillSet || st.settings.prChords)) || '', st.passage ? `${st.passage.from}-${st.passage.to}` : ''].filter(Boolean).join(':');
+const stepKey = (st, i, steps = null) => {
+  const key = practisesKey(st);
+  const before = steps ? steps.slice(0, i).filter((x) => practisesKey(x) === key).length : 0;
+  return before ? `${key}#${before + 1}` : key;
+};
+const oldStepKey = (st, i) => st.label || `${st.id}#${i}`;
 /**
  * A song's plan as kept (progress.songPlans), by title, with only the steps you've ticked (an entry's
  * `off` lists the ones you haven't); null when it's gone
@@ -160,7 +169,7 @@ function songPlanOf(progress, title, { all = false } = {}) {
   const p = ((progress && progress.songPlans) || []).find((x) => x.title === title);
   if (!p) return null;
   if (all || !Array.isArray(p.off) || !p.off.length) return p.routine;
-  return { ...p.routine, steps: p.routine.steps.filter((st, i) => !p.off.includes(stepKey(st, i))) };
+  return { ...p.routine, steps: p.routine.steps.filter((st, i, all) => !p.off.includes(stepKey(st, i, all)) && !p.off.includes(oldStepKey(st, i))) };
 }
 const planMinutes = (plan) => (plan && plan.steps ? plan.steps.reduce((n, st) => n + (Number(st.minutes) || 2), 0) : 0);
 
@@ -276,4 +285,4 @@ function trend(progress, id, { label = null, count = 20 } = {}) {
   return [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-count);
 }
 
-module.exports = { COLOURS, PATH, done, pathState, suggest, week, cardState, tried, newKey, startingRoutine, stepKey, songPlanOf, planMinutes, itemMinutes, runSteps, suggestions, historyDays, trend };
+module.exports = { COLOURS, PATH, done, pathState, suggest, week, cardState, tried, newKey, startingRoutine, stepKey, oldStepKey, practisesKey, songPlanOf, planMinutes, itemMinutes, runSteps, suggestions, historyDays, trend };

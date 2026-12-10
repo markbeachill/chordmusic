@@ -287,7 +287,7 @@
         // follows the exercise's last-used settings
         const ITEM_IDS = [...CHANGE_IDS, 'prChords', 'prProgression', 'prProgKey', 'prDrillSet', 'prPickChords', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
         // 5.44.0: a song's step, by what it practises (not its wording, which has the chords' names in it)
-        const prSongStepKey = (st) => [st.id, st.from && st.to ? `${st.from}>${st.to}` : '', st.settings?.prDrillSet || st.settings?.prChords || '', st.passage ? `${st.passage.from}-${st.passage.to}` : ''].filter(Boolean).join(':');
+        const prSongStepKey = (st) => PLN.practisesKey(st);   // 5.47.0: the same words as a step's switch (src/practice-plan.js)
         function prSaveSettings() {
           if (!pr.exId || !pr.progress || pr.restoring) return;
           const ctx = pr.ctx;
@@ -1088,12 +1088,27 @@
           if (pr.planEditing && pr.planEditing !== title) prSongEditDone();
           if (pr.openSong !== title) $p('prSongDrills').open = false;
           pr.openSong = title && prSongEntry(title) ? title : null;
+          if (pr.openSong) prRefreshSongPlan(pr.openSong);   // 5.47.0
           prMineTab('songs');
           prRenderSongPlans();
           if (pr.openSong) $p('prSongPlayAll').focus();
           else if (title) prFocusSong(title);
           const home = $p('prHome');
           if (home && home.scrollTop > $p('prMine').offsetTop) home.scrollTop = $p('prMine').offsetTop;
+        }
+        // 5.47.0: the copy of a song's plan kept in practice.json is brought up to date when its song is
+        // the one open (its plan lines or its chords may have changed since Practise this song)
+        async function prRefreshSongPlan(title) {
+          const entry = prSongEntry(title);
+          if (!entry || !window.ukemusicFreshSongPlan) return;
+          let fresh = null;
+          try { fresh = await window.ukemusicFreshSongPlan(entry.routine.song); } catch (_e) { return; }
+          const now = prSongEntry(title);   // (a save meanwhile may have replaced it)
+          if (!now || !fresh || !Array.isArray(fresh.steps) || !fresh.steps.length || fresh.title !== title) return;
+          if (JSON.stringify(fresh) === JSON.stringify(now.routine)) return;
+          now.routine = fresh;
+          prSaveProgress();
+          if (!practiceEl.hidden && pr.view === 'home' && !pr.planEditing) { prRenderSongPlans(); prRenderRoutine(); }
         }
         function prFocusSong(title) {
           const row = [...$p('prSongPlanCards').querySelectorAll('.pr-song-row')].find((c) => c.dataset.title === title);
@@ -1157,8 +1172,9 @@
           add.disabled = Boolean(inRoutine?.on);
           // its steps: a switch (off: skipped by Practise all, and next time) and ▶ (just this one)
           $p('prSongSteps').replaceChildren(...p.routine.steps.map((st, i) => {
-            const key = PLN.stepKey(st, i);
-            const on = !off.includes(key);
+            const key = PLN.stepKey(st, i, p.routine.steps);
+            const old = PLN.oldStepKey(st, i);   // 5.47.0: switched off before, by its wording
+            const on = !off.includes(key) && !off.includes(old);
             const name = st.label || prExTitle(st.id);
             const li = document.createElement('li');
             li.className = `pr-song-step${on ? '' : ' off'}`;
@@ -1167,6 +1183,7 @@
             sw.setAttribute('aria-label', `Play ${name} in Practise all`);
             sw.addEventListener('change', () => {
               const now = new Set(p.off || []);
+              now.delete(old);
               if (sw.checked) now.delete(key); else now.add(key);
               p.off = [...now];
               if (!p.off.length) delete p.off;

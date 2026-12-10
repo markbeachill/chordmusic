@@ -19,7 +19,7 @@ test('5.44.0: a routine item keeps its chords; the rest is the exercise\'s', () 
 test('5.44.0: song steps are the song\'s context; nothing is skipped in a run', () => {
   assert.match(js, /if \(songTitle\) prOpen\(step\.id, \{ keepGoing: true, song: \{ title: songTitle, key: prSongStepKey\(step\), values: step\.settings \|\| \{\}, from: step\.from, to: step\.to, strum: step\.strum/);
   assert.ok(!/pr\.restoring \|\| pr\.routine \|\| pr\.editItem\) return;/.test(js), 'a run saves too');
-  const key = eval(js.match(/const prSongStepKey = (\(st\) => .*?);\n/)[1]);
+  const key = require('../src/practice-plan').practisesKey;   // 5.47.0: shared with a step's switch
   assert.equal(key({ id: 'one-minute', label: 'G → D (3 times)', from: 'G', to: 'D' }), 'one-minute:G>D');
   assert.equal(key({ id: 'shape-drill', label: 'x', settings: { prDrillSet: 'G D' } }), 'shape-drill:G D');
 });

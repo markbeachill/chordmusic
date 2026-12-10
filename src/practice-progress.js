@@ -166,6 +166,9 @@ function progressFile(songsFolder) {
 // per day, scores, best tempos) is the union of both; what you choose (the routine, song plans,
 // settings) comes from whichever side changed it last (`stamps`, set as it's saved).
 const CHOSEN = ['myRoutine', 'routines', 'songPlans', 'preferences', 'songSettings', 'recent', 'dismissed'];
+// 5.47.0: settings are chosen one exercise (or one song) at a time, so a change on the phone to one
+// exercise doesn't undo a change on the PC to another made between syncs (stamps 'preferences/<key>')
+const BY_KEY = ['preferences', 'songSettings'];
 const lineKey = (x) => JSON.stringify([x.date, x.time || '', x.id, x.seconds ?? null, x.tempo ?? null, x.score ?? null, x.label ?? null, x.clean ?? null, x.song ?? null, x.step ?? null]);
 
 /** Mark which of the chosen parts changed since `before` (the copy last read or saved) */
@@ -175,6 +178,13 @@ function stampChanges(before, after, now = new Date().toISOString()) {
   for (const k of CHOSEN) {
     // made from nothing (the first routine on a new device) isn't a choice: it gives way to one
     if (before && before[k] !== undefined && JSON.stringify(before[k]) !== JSON.stringify(after[k] ?? null)) after.stamps[k] = now;
+  }
+  for (const k of BY_KEY) {
+    if (!before) continue;
+    const was = isObject(before[k]) ? before[k] : {}, is = isObject(after[k]) ? after[k] : {};
+    for (const sub of new Set([...Object.keys(was), ...Object.keys(is)])) {
+      if (JSON.stringify(was[sub] ?? null) !== JSON.stringify(is[sub] ?? null)) after.stamps[`${k}/${sub}`] = now;
+    }
   }
   return after;
 }
@@ -231,11 +241,28 @@ function mergeProgress(mine, theirs) {
   const sa = isObject(a.stamps) ? a.stamps : {}, sb = isObject(b.stamps) ? b.stamps : {};
   out.stamps = {};
   for (const k of CHOSEN) {
+    if (BY_KEY.includes(k)) continue;
     const fromB = String(sb[k] || '') > String(sa[k] || '');
     const pick = fromB ? b : a;
     if (pick[k] !== undefined) out[k] = JSON.parse(JSON.stringify(pick[k])); else delete out[k];
     const stamp = fromB ? sb[k] : sa[k];
     if (stamp) out.stamps[k] = stamp;
+  }
+  for (const k of BY_KEY) {
+    const xa = isObject(a[k]) ? a[k] : {}, xb = isObject(b[k]) ? b[k] : {};
+    out[k] = {};
+    // a copy from before 5.47.0 has only the whole block's stamp: that stands for each of its keys
+    const perA = Object.keys(sa).some((x) => x.startsWith(`${k}/`)), perB = Object.keys(sb).some((x) => x.startsWith(`${k}/`));
+    for (const sub of new Set([...Object.keys(xa), ...Object.keys(xb)])) {
+      const ta = String((perA ? sa[`${k}/${sub}`] : sa[k]) || ''), tb = String((perB ? sb[`${k}/${sub}`] : sb[k]) || '');
+      const fromB = tb > ta;
+      const pick = fromB ? xb : xa;
+      if (pick[sub] !== undefined) out[k][sub] = JSON.parse(JSON.stringify(pick[sub]));
+      const stamp = fromB ? sb[`${k}/${sub}`] : sa[`${k}/${sub}`];
+      if (stamp) out.stamps[`${k}/${sub}`] = stamp;
+    }
+    const whole = String(sb[k] || '') > String(sa[k] || '') ? sb[k] : sa[k];
+    if (whole) out.stamps[k] = whole;
   }
   // done today: the later day, or both lists on the same day
   const da = a.doneToday || { date: '', items: {} }, dbt = b.doneToday || { date: '', items: {} };
