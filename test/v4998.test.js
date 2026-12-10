@@ -19,6 +19,6 @@ test('the user guide has a picture of each, and they exist', () => {
   for (const name of ['strum-builder', 'shapes-sounds', 'song-practice', 'learn-strum']) {
     assert.ok(guide.includes(`../site/img/${name}.webp`), name);
     assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'img', `${name}.webp`)), `${name}.webp`);
-    assert.ok(read('tools/site-pictures.js').includes(`scene('${name}'`), `site-pictures takes ${name}`);
+    assert.ok(read('tools/site-pictures.js').includes(`scene('${name}'`) || read('tools/practice-pictures.js').includes(`['${name}', `), `site-pictures (or 5.48.0's practice-pictures) takes ${name}`);
   }
 });

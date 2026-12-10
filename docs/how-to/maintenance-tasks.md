@@ -14,6 +14,7 @@ All commands are run in the project folder (`C:\Users\markb\Desktop\cowork\ukemu
 | `npx serve web/out`                      | Serves the built web player so you can try it in a browser                                                           | until Ctrl+C       | http://localhost:3000                      |
 | `npm run site-check`                     | Checks every website page as search engines do (titles, descriptions, addresses, headings, alt text, links, sitemap) | seconds            | `all 19 pages pass`, or a list of problems |
 | `npm run site-pictures`                  | Retakes every website picture and the gallery from the app as it is now                                              | \~10 min           | `site/img/`, `site/gallery/`               |
+| `npm run practice-pictures`              | Retakes My Practice's pictures from the web player, with picture mode for what the microphone heard                  | \~3 min            | those files in `site/img/`                 |
 | `npm run site-pictures -- img editor`    | Retakes just those pictures (names without `.webp`)                                                                  | 1–2 min            | those files in `site/img/`                 |
 | `npm run ui-review`                      | Pictures of every screen (desktop, iPad, iPhone) in one review page                                                  | 20–30 min          | `UI review/index.html`                     |
 | `npm run ui-review -- desktop R`         | Just one app and section of the UI review                                                                            | a few min          | the same page, those screens retaken       |
@@ -163,6 +164,19 @@ npm run site-pictures -- img editor playing
 (the last one retakes only `editor.webp` and `playing.webp`: picture names without `.webp`).
 
 **Never changed:** `site/img/session.webp` (a real photo), so it's left out on purpose.
+
+### My Practice pictures
+
+```
+npm run practice-pictures
+npm run practice-pictures -- strum-heard blues
+```
+
+**When:** after changing a My Practice screen. About 3 minutes, in a browser (no desktop app, no windows to leave alone), so it runs anywhere with Playwright and Chrome or Edge.
+
+It takes My Practice's pictures in `site/img/` from the web player (the practice screens are the same markup in both apps): the four tabs, an exercise mid-round, its settings, Reset, and what the microphone heard for strumming, picking, Changes on the beat, One-minute changes and the blues, and three phone pictures. `npm run site-pictures` leaves these alone. Each picture is listed, with what it shows, in `tools/practice-pictures.js`.
+
+Nothing listens while it runs. **Picture mode** (`window.ukemusicPracticePicture()`, `src/practice-picture.js`), which only this script turns on, feeds a made-up player into the same marking and drawing the microphone uses: mostly in time, with a miss, a late stroke and a wrong string now and then. It isn't proof that the microphone works: that needs a real instrument.
 
 Afterwards, look at the pictures (git shows which changed), then build the website (`npm run build:web`) and run the website check. Each picture is described in `tools/site-pictures.js`; the pages that use them are `site/index.html`, `web/pages.js` and `README.md`.
 

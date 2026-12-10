@@ -76,7 +76,7 @@ test('"New here? Open Amazing Grace and press Play." in both apps until a song i
 
 test('the website says how to open the Mac app on macOS 15 and later', () => {
   const home = read('site/index.html');
-  assert.ok(home.includes('<em>Open Anyway</em>') && home.includes('xattr -cr /Applications/ukemusic.app'));
+  assert.ok(home.includes('<em>Open Anyway</em>') && home.includes('xattr -cr /Applications/ChordMusic.app')); // 5.49: the app's name
 });
 
 test('the iPhone UI review opens ⋯ before the buttons kept there', () => {

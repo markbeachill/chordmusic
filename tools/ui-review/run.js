@@ -53,7 +53,7 @@ function serve(root) {
 (async () => {
   fs.mkdirSync(WORK, { recursive: true });
   if (!pageOnly) {
-    if (!need('playwright', 'Install it once with:  npm install --no-save playwright   then:  npx playwright install chromium')) process.exit(1);
+    if (!need('playwright', 'Install it once with:  npm install --no-save playwright pdfjs-dist@4.10.38   then:  npx playwright install chromium   (one npm install for both: a second --no-save install removes the first)')) process.exit(1);
     if (apps.includes('desktop') && !process.env.UKEMUSIC_ELECTRON && !need('electron', 'Run  npm install  in the project folder first.')) process.exit(1);
     // Playwright's own Chromium (for the iPad and iPhone, and the learn and pick sheet pictures):
     // after Playwright is installed or updated, it has to be downloaded once

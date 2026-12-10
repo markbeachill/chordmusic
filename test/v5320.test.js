@@ -89,5 +89,5 @@ test('5.32.0: version, release notes, handover and guide', () => {
   assert.match(read('CHANGELOG.md'), /^## v5\.32\.0 · .+\n\*9 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.32\.0 \| 2026-12-09 \|.*test\/v5320\.test\.js/m);
   assert.match(pkg.scripts.test, /node test\/v5320\.test\.js/);
-  assert.match(read('docs/user-guide.md'), /each bar is shown as a tab \(since 5\.32\)/);
+  assert.match(read('docs/user-guide.md'), /The tab says when \(a line per string/); // 5.49: guide rewritten
 });

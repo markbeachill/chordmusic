@@ -65,8 +65,8 @@ module.exports = async function practiceShots(p, shot, log, { phone = false } = 
   await exercise('Warm-ups', 'Spider walk (1-2-3-4)', 'F4', 'Spider walk, playing: the fretboard, the finger and the tab');
   await exercise('Chords', 'Chord switching', 'F5', 'Chord switching, playing: now and next chord');
   await exercise('Chords', 'One-minute changes', 'F6', 'One-minute changes, before starting', { play: 0 });
-  await exercise('Chords', '12-bar blues', 'F7', '12-bar blues, playing: the grid of bars');
-  await exercise('Strumming', 'The island strum', 'F8', 'The island strum, playing: the strum boxes lit');
+  await exercise('Chords', '12-bar blues', 'F7', '12-bar blues, playing: the chords as a strip, Bar n of 12');
+  await exercise('Strumming', 'The island strum', 'F8', 'The island strum, playing: whose turn, the chord strip, the shapes beside the strum boxes');
   await exercise('Strumming', 'Metronome', 'F9', 'Metronome');
   await exercise('Fingerpicking', 'Picking patterns', 'F10', 'Picking patterns, playing');
   await exercise('Scales', 'C major scale', 'F11', 'C major scale, playing');
@@ -80,7 +80,7 @@ module.exports = async function practiceShots(p, shot, log, { phone = false } = 
     await p.evaluate(() => document.getElementById('prHelpDialog')?.close());
     await p.waitForTimeout(300);
     await p.evaluate(() => { if (!document.getElementById('practice').classList.contains('pr-settings-open')) document.getElementById('prSettingsToggle').click(); }); await p.waitForTimeout(600);
-    await shot('F15', phone ? 'An exercise\'s settings (on a phone they take the screen)' : 'An exercise\'s settings (a panel beside the exercise)');
+    await shot('F15', phone ? 'An exercise\'s settings (on a phone they take the screen)' : 'An exercise\'s settings (a panel beside the exercise: the choices, Sound, Speed, More for this exercise, Reset, My setup)');
     await back();
   });
   await safe('routine', async () => { await jsClick('prTabSongs'); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#prSongPlanCards .pr-song-row')?.click()); await p.waitForTimeout(500); await shot('F16', 'A song\'s page in Songs: its steps, each with a switch and ▶, Practise all and Edit'); });   // 5.6, 5.8
