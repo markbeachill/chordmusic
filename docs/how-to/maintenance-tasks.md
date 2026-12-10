@@ -163,6 +163,8 @@ npm run site-pictures -- img editor playing
 
 (the last one retakes only `editor.webp` and `playing.webp`: picture names without `.webp`).
 
+The web player's pictures (`phone-library`, `phone-song`, `phone-playing`, `music-stand`, `music-stand-guide`) need no Electron when asked for on their own, so `npm run site-pictures -- img phone-playing` runs anywhere a browser does (5.51).
+
 **Never changed:** `site/img/session.webp` (a real photo), so it's left out on purpose.
 
 ### My Practice pictures

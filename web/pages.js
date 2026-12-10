@@ -18,15 +18,24 @@ const NAV = [
   { href: 'perform.html', label: 'Play together' },
   { href: 'user-guide.html', label: 'User guide' }
 ];
+// 5.51: the phone menu has room for the task pages the top bar leaves out (the footer lists them too)
+const MORE_NAV = [
+  { href: 'learn.html', label: 'Learn by heart' },
+  { href: 'teach.html', label: 'Teach' },
+  { href: 'chord-sheets.html', label: 'Chord sheets' },
+  { href: 'features.html', label: 'Features' }
+];
 function siteHeader(current = '', base = '') {
-  const links = NAV.map((n) => `<a class="opt" href="${base}${n.href}"${(n.href === current || n.href + 'index.html' === current) ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('');
+  const link = (n) => `<a class="opt" href="${base}${n.href}"${(n.href === current || n.href + 'index.html' === current) ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`;
+  const links = NAV.map(link).join('');
+  const more = MORE_NAV.map(link).join('');
   const get = `<a href="${base || './'}#get">Download</a>`;
   return `<header class="top">
   <div class="wrap">
     <a class="brand" href="${base || './'}"><img src="${base}img/icon-64.png" alt="">ChordMusic</a>
     <nav class="links" aria-label="Site navigation">${links}${get}</nav>
     <div class="mobile-nav">
-      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation">${links}</nav></details>
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation">${links}<span class="menu-more">${more}</span></nav></details>
       ${get}
     </div>
   </div>
@@ -63,12 +72,20 @@ function withPageContents(body, { task = false } = {}) {
     (_all, hero, end) => `${hero}\n  ${onThisPage(links)}${end}`);
 }
 
-/** The footer: the reference pages, and the light/dark switch */
+/** The footer: every page of the site (5.51: the top menu is short, so the footer reaches the rest), and the light/dark switch */
+const FOOTER_LINKS = [
+  ['Guides', [['user-guide.html', 'User guide'], ['user-guide-phone.html', 'Phone guide'], ['practice-guide.html', 'My Practice guide'], ['guide.html', 'How to write songs'], ['how-learn-works.html', 'How Learn works'], ['chordpro.html', 'ChordPro']]],
+  ['Pages', [['learn.html', 'Learn by heart'], ['teach.html', 'Teach'], ['chord-sheets.html', 'Chord sheets'], ['phone.html', 'Phone and tablet'], ['dropbox.html', 'Shared Dropbox folder'], ['instruments.html', 'Instruments'], ['features.html', 'Compare features'], ['gallery.html', 'Gallery'], ['changes.html', "What's new"]]],
+  ['More', [['songs.html#songbook', 'ChordMusic Songbook'], ['guitar.html', 'Guitar Edition'], ['ukulele.html', 'Ukulele Edition']]]
+];
+function footerLinks() {
+  return FOOTER_LINKS.map(([h, links]) => `<span class="ref">${h}: ${links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' · ')}</span>`).join('\n    ');
+}
 function siteFooter() {
   return `<footer>
   <div class="wrap">
     <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
-    <span class="ref"><a href="features.html">Compare features</a> · <a href="gallery.html">Gallery</a> · <a href="instruments.html">Instruments</a> · <a href="guide.html">How to write songs</a> · <a href="changes.html">What's new</a></span>
+    ${footerLinks()}
     <button class="theme" id="theme" type="button">Light / dark</button>
   </div>
 </footer>`;
@@ -102,6 +119,8 @@ const PAGE_CSS = `
 .feature:has(> .topic) { margin: 0; }
 .topic > summary h3 { display: inline; font: inherit; }
 .feature > .topic figure { max-width: 700px; }
+.songs-pd { columns: 2; column-gap: 40px; }
+@media (max-width: 760px) { .songs-pd { columns: 1; } }
 .course-wrap, .table-scroll { overflow-x: auto; margin: 8px 0 20px; }
 table.course, table.compare { width: 100%; border-collapse: collapse; }
 table.course { min-width: 560px; }
@@ -217,6 +236,8 @@ const PAGES = [
       { h3: 'Suit the room', list: ['Any key for the group\'s voices, with the chords spelled right', 'A capo, and the shapes to finger', 'Ukulele (high or low G), baritone and guitar, each with its own shapes', 'Choose the shape you teach for a chord, kept with the song'] }
     ],
     course: true, // 4.67: six beginner songs in teaching order (BEGINNER_COURSE)
+    // 5.51: the honest small print, back from 5.49
+    note: '<b>What it doesn\'t do yet:</b> there are no student accounts and no sharing server. Share songs as a file or printouts, and players open them in the web player. Ideas for teaching features are welcome on <a class="repo-link" href="https://github.com/markbeachill/chordmusic">GitHub</a>.'
   },
   {
     file: 'chord-sheets.html', seoTitle: 'Ukulele chord sheets in any key, with shapes and strums · ChordMusic', title: 'Chord sheets', blurb: 'Clear chord sheets in any key, capo or instrument, with chord shapes and the strum.',
@@ -280,6 +301,7 @@ const SONGS_PAGE = {
 <div class="page-hero"><div class="wrap">
   <h1>Adding songs</h1>
   <p class="lede">Paste a chord sheet, choose a ready-to-play song or import a file.</p>
+  <p>Most chord sheets leave out the timing: how long each chord lasts, the strum and the tempo. <a href="#ai">AI Helper</a> fills it in, and then the song plays along, runs karaoke and makes a practice plan.</p>
   <div class="cta"><a class="btn primary" href="app/">Open the web player</a></div>
 </div></div>
 <section><div class="wrap">
@@ -317,6 +339,11 @@ const SONGS_PAGE = {
     <div class="card"><h3>Change one, or write your own</h3><p>Every song is words with the chords in square brackets, <code>[C]Oh my [G7]darling</code>, so changing a chord or writing a song of your own is just typing. Or turn on <b>Edit chords on the sheet</b> and drag each chord to the word where it's played, or click it to change it. The <a href="guide.html">How to write songs</a> covers strums, timings and tab. If you have an AI reply for an open song, <a href="#ai">bring it back through AI Helper</a> and review it before applying changes.</p></div>
   </div>
   <div class="note-box" style="margin-top:20px"><p><b>On a phone or tablet?</b> The web player pastes from websites too, and takes song files, ChordPro, a zipped songs folder or the desktop app's file. <a href="phone.html">How to put it on your Home Screen and keep your songs safe</a>.</p></div>
+</div></section>
+<section id="then-what"><div class="wrap">
+  <h2>Then what?</h2>
+  <p>Once a song is in, it's ready for everything.</p>
+  <div class="next-pages"><a class="btn" href="learn.html">Learn it</a><a class="btn" href="practise.html">Practise it</a><a class="btn" href="perform.html">Perform it</a><a class="btn" href="teach.html">Teach it</a><a class="btn" href="chord-sheets.html">Print it</a></div>
 </div></section>`
 };
 
@@ -638,6 +665,8 @@ const FEATURES_PAGE = {
   <h2>Feature comparison</h2>
   <details class="topic"><summary>What does desktop add?</summary><p>${esc(FEATURES.desktopAdds())}</p></details>
   ${FEATURES.tableHtml()}
+  <h2>Songs, cost and accounts</h2>
+  <p>${esc(FEATURES.WHAT_IT_ISNT)}</p>
 </div></section>`
 };
 
@@ -665,8 +694,9 @@ function writeIfChanged(file, text) {
 // who need to see what's there without running the app
 const PRACTICE_PAGE = {
   file: 'practice/index.html', dir: 'practice', path: 'practice/', image: 'practice.webp',
-  title: 'Free, open-source ukulele practice: 44 exercises in your browser',
-  seoTitle: 'Free ukulele practice: 44 exercises in your browser · ChordMusic', // under 70 characters (Bing)
+  // 5.51: the count comes from the catalogue, and guitar is named too
+  get title() { return `Free, open-source ukulele and guitar practice: ${require('../src/practice-catalog').EXERCISES.length} exercises in your browser`; },
+  get seoTitle() { return `Free ukulele and guitar practice: ${require('../src/practice-catalog').EXERCISES.length} exercises · ChordMusic`; }, // under 70 characters (Bing)
   blurb: '',
   body() {
     const catalog = require('../src/practice-catalog');
@@ -677,7 +707,7 @@ const PRACTICE_PAGE = {
     const n = exercises.length;
     const songs = starterSongs();
     // under 160 characters (Bing's Site Scan)
-    this.blurb = `My Practice: ${n} ukulele exercises (warm-ups, chord changes, strumming, picking, scales, improvising) with a metronome and routines. Free, in your browser.`;
+    this.blurb = `My Practice: ${n} ukulele and guitar exercises (warm-ups, chord changes, strumming, picking, scales, improvising) with a metronome. Free, in your browser.`;
     const catHtml = cats.map((c) => `<details class="topic" id="${esc(c.id)}">
   <summary>${esc(c.name)} <small class="muted">(${exercises.filter((e) => e.cat === c.id).length})</small></summary>
   <ul class="ex-list">${exercises.filter((e) => e.cat === c.id).map((e) => `<li><span class="ex-name">${esc(e.title)}</span><span class="ex-level">${esc(e.level)}</span><span class="ex-aim">${esc(e.aim)}</span></li>`).join('')}</ul>
@@ -748,8 +778,25 @@ ${catHtml}
   </details>
   <details class="topic"><summary>Progressions and tunes</summary>
     <p>Common progressions practises ${progressions}, in any key. Melody repetition has ${tunes}.</p>
-    <p>ChordMusic also includes ${songs.length} public-domain songs ready to play. <a href="app/#song=amazing-grace">Try Amazing Grace</a>.</p>
   </details>
+</div></section>
+<section id="who"><div class="wrap">
+  <h2>Who it's for</h2>
+  <p>Beginners finding their way round the neck, self-taught players filling in gaps, and improvers who want a routine. Each exercise says what it's for. <strong>Getting started</strong> suggests an order for a beginner, one new thing at a time. <a href="practice-guide.html">The My Practice guide</a> shows how it works, in pictures.</p>
+</div></section>
+<section id="songs"><div class="wrap">
+  <h2>Then play some songs</h2>
+  <p>${songs.length} public-domain songs come with ChordMusic, with their words, chords and strums, to play along with, slowed down or looped:</p>
+  <ul class="songs-pd">${songs.map((x) => `<li>${esc(x.title)}${x.by ? ` <span class="muted">(${esc(x.by)})</span>` : ''}</li>`).join('')}</ul>
+  <p><a href="app/#song=amazing-grace">Try Amazing Grace</a> · <a href="songs.html">Add your own songs</a></p>
+</div></section>
+<section class="faq" id="questions"><div class="wrap">
+  <h2>Questions</h2>
+  <h3>Is it free?</h3><p>Yes. ChordMusic is free and open source under the MIT licence. There's no paid version, no account and no adverts.</p>
+  <h3>Where's the source code?</h3><p>On GitHub: <a href="https://github.com/markbeachill/chordmusic">github.com/markbeachill/chordmusic</a>, with the <a href="https://github.com/markbeachill/chordmusic/blob/main/LICENSE">licence</a> and the <a href="https://github.com/markbeachill/chordmusic/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
+  <h3>Does it work on an iPhone, iPad or Android phone?</h3><p>Yes. The web player runs in Safari, Chrome, Edge and Firefox. Add it to your Home Screen and it opens like an app and works offline. <a href="phone.html">Phone and tablet</a>.</p>
+  <h3>Does it hear me play?</h3><p>In the exercises that listen, turn on the microphone: it marks the chords, notes or strokes it heard, and when. You can count one-minute changes yourself too.</p>
+  <h3>Do I need to read music?</h3><p>No. Exercises show the notes and chords on a fretboard as they come, and songs are chord sheets with the strum written out.</p>
 </div></section>`
   }
 };
@@ -784,6 +831,7 @@ ${p.course ? courseSection() : ''}
   <h2>More ways to use it</h2>
   ${p.features.map(featureRow).join('\n')}
   ${p.compare ? `<details class="topic"><summary>Compare the three ways to read a song</summary>${p.compare}</details>` : ''}
+  ${p.note ? `<div class="note-box"><p>${p.note}</p></div>` : ''}
 </div></section>`;
 }
 
@@ -914,14 +962,15 @@ const EDITION_PAGES = [
   <p>AI Helper can help fill in missing timing and suggest shapes for the instrument you’re playing. Read the reply in the app before you apply it. <a href="songs.html#ai">Adding songs and using AI Helper</a>.</p>
   <h2>Play together</h2>
   <p>Share a song or setlist with your group. Each player chooses their own instrument and can follow the same sounding key. <a href="perform.html">Playing with a group</a>.</p>
-  <p>Change your starting setup in Settings at any time. From the makers of ukemusic.</p>
+  <p>Change your starting setup in Settings at any time.</p>
 </div></section>`
 }));
 
 function build() {
   // 4.66: the features table into the home page and the README first (both are in git: commit them)
   const home = path.join(SITE, 'index.html');
-  const homeHtml = fs.readFileSync(home, 'utf8').replace(/<header class="top">[\s\S]*?<\/header>/, () => siteHeader());
+  const homeHtml = fs.readFileSync(home, 'utf8').replace(/<header class="top">[\s\S]*?<\/header>/, () => siteHeader())
+    .replace(/<!-- footer-links -->[\s\S]*?<!-- \/footer-links -->/, () => `<!-- footer-links -->${footerLinks()}<!-- /footer-links -->`);   // 5.51
   writeIfChanged(home, withFeatures(homeHtml, 'home'));
   writeIfChanged(path.join(APP, 'README.md'), withFeatures(fs.readFileSync(path.join(APP, 'README.md'), 'utf8'), 'readme'));
   const index = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
@@ -1001,5 +1050,5 @@ ${paths.map((x) => `  <url><loc>${SITE_URL}${x}</loc></url>`).join('\n')}
 `;
 }
 
-module.exports = { EDITION_PAGES, BEGINNER_COURSE, build, wrapPage, withFeatures, galleryPageHead, PRACTICE_PAGE, PRACTICE_GUIDE_PAGE, sitemap, SITE_URL, PAGES, SONGS_PAGE, PHONE_PAGE, INSTRUMENTS_PAGE, FEATURES_PAGE, DROPBOX_PAGE, GALLERY_PAGE, NAV, siteHeader, siteFooter, onThisPage, PAGE_CSS };
+module.exports = { FOOTER_LINKS, MORE_NAV, footerLinks, EDITION_PAGES, BEGINNER_COURSE, build, wrapPage, withFeatures, galleryPageHead, PRACTICE_PAGE, PRACTICE_GUIDE_PAGE, sitemap, SITE_URL, PAGES, SONGS_PAGE, PHONE_PAGE, INSTRUMENTS_PAGE, FEATURES_PAGE, DROPBOX_PAGE, GALLERY_PAGE, NAV, siteHeader, siteFooter, onThisPage, PAGE_CSS };
 if (require.main === module) console.log('pages:', build().join(', '));

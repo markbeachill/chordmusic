@@ -51,7 +51,10 @@ try { PDFJS = path.dirname(find('pdfjs-dist/build/pdf.min.mjs')); } catch (_e) {
   console.error('\nThe site pictures need pdf.js, for the pictures of PDFs. Install it once with:  npm install --no-save playwright pdfjs-dist@4.10.38   (one npm install for both: a second --no-save install removes Playwright)\n');
   process.exit(1);
 }
-const ELECTRON = process.env.UKEMUSIC_ELECTRON || need('electron', 'Run  npm install  in the project folder first.');
+// 5.51: looked up only when a desktop picture is wanted, so the web player's pictures (phone-*, music-stand*) need no Electron
+let ELECTRON = '';
+const WEB_ONLY = /^(phone-|music-stand)/;
+const wantDesktop = () => doGallery || !onlyPics.length || onlyPics.some((n) => !WEB_ONLY.test(n));
 
 // A browser for the web player and the PDFs: Playwright's own Chromium, or, if it hasn't been
 // downloaded (npx playwright install chromium), the Edge or Chrome already on the computer
@@ -83,6 +86,8 @@ function serve() {
 const W = 1360, H = 860;
 async function desktop() {
   for (const d of [SONGS, HOME, RAW]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
+  if (!wantDesktop()) return;
+  ELECTRON = process.env.UKEMUSIC_ELECTRON || need('electron', 'Run  npm install  in the project folder first.');
   for (const t of fs.readdirSync(PD)) fs.cpSync(path.join(PD, t), path.join(SONGS, t), { recursive: true, filter: (s) => !/[\\/](exports|learn)([\\/]|$)/.test(s) });
   // an original tune with tab, for "The tab, in steps" (not a real song)
   fs.mkdirSync(path.join(SONGS, 'Picking Song'), { recursive: true });
@@ -335,6 +340,15 @@ async function phone(base) {
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.screenshot({ path: path.join(RAW, 'phone-song.png') }); log('took phone-song');
   }
+  // 5.51: the home page's How it works on a phone: Amazing Grace playing, the chord, its shape and the strum along the bottom
+  if (want('phone-playing')) {
+    await home();
+    await p.locator('.song-row', { hasText: 'Amazing Grace' }).first().click(); await p.waitForTimeout(1500);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('#playBtn'); await p.waitForTimeout(16000);   // about bar 7: G7, with the strum lit
+    await p.screenshot({ path: path.join(RAW, 'phone-playing.png') }); log('took phone-playing');
+    await p.click('#playBtn').catch(() => {});
+  }
   await b.close();
 }
 
@@ -496,13 +510,13 @@ async function finish(base) {
   log(`working folder: ${WORK}`);
   await desktop();
   // the web player, built from this code (for the phone pictures)
-  if (doImg && (want('phone-library') || want('phone-song'))) {
+  if (doImg && (want('phone-library') || want('phone-song') || want('phone-playing'))) {
     log('building the web player (node web/make.js)…');
     require('child_process').execFileSync(process.execPath, [path.join(REPO, 'web', 'make.js')], { stdio: 'inherit', cwd: REPO });
   }
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
-  if (doImg && (want('phone-library') || want('phone-song'))) await phone(base);
+  if (doImg && (want('phone-library') || want('phone-song') || want('phone-playing'))) await phone(base);
   if (doImg && (want('music-stand') || want('music-stand-guide'))) await musicStand(base);
   await finish(base);
   server.close();

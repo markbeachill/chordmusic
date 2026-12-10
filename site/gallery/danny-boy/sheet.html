@@ -402,6 +402,7 @@ header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var
 .page-links ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 4px 0 0; }
 .page-links a { display: inline-block; padding-block: 3px; }
 @media print { header.top { display: none; } }
+.top .site-menu .menu-more { display: block; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
 
 
 header.top { --bg: var(--bg-color, #fff); --ink: var(--text-color, #111); --teal-ink: #2155b5; --line: #becaca; font: 16px/1.6 system-ui, sans-serif; }
@@ -417,7 +418,7 @@ header.top { --bg: var(--bg-color, #fff); --ink: var(--text-color, #111); --teal
     <a class="brand" href="../../"><img src="../../img/icon-64.png" alt="">ChordMusic</a>
     <nav class="links" aria-label="Site navigation"><a class="opt" href="../../songs.html">Add songs</a><a class="opt" href="../../practise.html">Play along</a><a class="opt" href="../../practice/">My Practice</a><a class="opt" href="../../perform.html">Play together</a><a class="opt" href="../../user-guide.html">User guide</a><a href="../../#get">Download</a></nav>
     <div class="mobile-nav">
-      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="../../songs.html">Add songs</a><a class="opt" href="../../practise.html">Play along</a><a class="opt" href="../../practice/">My Practice</a><a class="opt" href="../../perform.html">Play together</a><a class="opt" href="../../user-guide.html">User guide</a></nav></details>
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="../../songs.html">Add songs</a><a class="opt" href="../../practise.html">Play along</a><a class="opt" href="../../practice/">My Practice</a><a class="opt" href="../../perform.html">Play together</a><a class="opt" href="../../user-guide.html">User guide</a><span class="menu-more"><a class="opt" href="../../learn.html">Learn by heart</a><a class="opt" href="../../teach.html">Teach</a><a class="opt" href="../../chord-sheets.html">Chord sheets</a><a class="opt" href="../../features.html">Features</a></span></nav></details>
       <a href="../../#get">Download</a>
     </div>
   </div>

@@ -21,7 +21,7 @@ test('the practice page lists every exercise, with its count and levels from the
   const n = catalog.EXERCISES.length;
   for (const e of catalog.EXERCISES) assert.ok(practiceBody.includes(e.title.replace(/&/g, '&amp;')), e.title);
   assert.ok(practiceBody.includes(`<h2>All ${n} exercises</h2>`));
-  assert.match(pages.PRACTICE_PAGE.blurb, new RegExp(`${n} ukulele exercises`));
+  assert.match(pages.PRACTICE_PAGE.blurb, new RegExp(`${n} ukulele and guitar exercises`));
   // the page's title says the same number
   assert.match(pages.PRACTICE_PAGE.title, new RegExp(`\\b${n} exercises`));
   assert.ok(practiceBody.includes('href="app/#practice"'));
