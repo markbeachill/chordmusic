@@ -182,8 +182,43 @@
         function prCaptureSettings({ withInstrument = false } = {}) {
           return Object.fromEntries([...practiceEl.querySelectorAll('.practice-controls select, .practice-controls input')]
             .filter((el) => el.id && el.id !== 'prVolume' && (withInstrument || el.id !== 'prInstrument'))
-            .map((el) => [el.id, el.type === 'checkbox' ? el.checked : el.value]));
+            .filter((el) => el.id === 'prInstrument' || !el.closest('#prSetup'))   // 5.40.0: My setup is kept once, not with each exercise
+            .map((el) => [el.id, el.type === 'checkbox' ? el.checked : el.value]).concat([['_v', SETTINGS_V]]));
         }
+        // 5.40.0 (the settings review; UI checklist 10: old saved settings onto the new defaults): every
+        // exercise saves every setting, so a default that changed, or a setting that moved to My setup,
+        // is dropped from settings saved before it
+        const SETTINGS_V = 2;
+        const SETTINGS_V2_DROP = ['prPickOpen', 'prAutoFaster', 'prNotesToo', 'prPickClick', 'prBand', 'prInRow', 'prLeftHanded'];
+        function prMigrate(settings, mode) {
+          if (!settings || (Number(settings._v) || 0) >= SETTINGS_V) return settings;
+          const out = { ...settings };
+          if ((mode === 'spider' || mode === 'notes') && out.prBars === '8') delete out.prBars;   // picking went 8 times round by mistake: now twice
+          for (const id of SETTINGS_V2_DROP) delete out[id];
+          if (out.prSound === 'off') delete out.prSound;   // the "just watch" choice is gone: Show me does it
+          return out;
+        }
+        // 5.40.0: My setup: the same for every exercise
+        const SETUP_IDS = ['prLeftHanded', 'prHeadphones', 'prPickClick', 'prBand', 'prInRow'];
+        function prSetupSave() {
+          if (!pr.progress) return;
+          pr.progress.preferences = pr.progress.preferences || {};
+          pr.progress.preferences.setup = Object.fromEntries(SETUP_IDS.map((id) => [id, $p(id).type === 'checkbox' ? $p(id).checked : $p(id).value]));
+          prSaveProgress();
+        }
+        function prSetupApply() {
+          const setup = pr.progress?.preferences?.setup;
+          if (!setup) return;
+          for (const id of SETUP_IDS) {
+            const el = $p(id);
+            if (!(id in setup)) continue;
+            if (el.type === 'checkbox') el.checked = Boolean(setup[id]);
+            else if ([...el.options].some((o) => o.value === String(setup[id]))) el.value = String(setup[id]);
+          }
+        }
+        // Spider: one choice for each time round, kept in the two ticks the exercises and old settings use
+        function prSpiderMoveFromTicks() { $p('prSpiderMove').value = $p('prMoveUp').checked ? 'up' : $p('prStretch').checked ? 'down' : 'same'; }
+        function prSpiderMoveToTicks() { const v = $p('prSpiderMove').value; $p('prMoveUp').checked = v === 'up'; $p('prStretch').checked = v === 'down'; }
         function prApplySettings(settings) {
           for (const [id, value] of Object.entries(settings || {})) {
             const el = $p(id);
@@ -206,7 +241,7 @@
             let parent = el;
             let hidden = false;
             while (parent && parent.id !== 'prControls') { if (parent.hidden) hidden = true; parent = parent.parentElement; }
-            if (hidden || ['prTempo', 'prBars', 'prCountIn', 'prClick', 'prAutoFaster', 'prSound'].includes(id)) delete settings[id];
+            if (hidden || ['prTempo', 'prBars', 'prCountIn', 'prClick', 'prAutoFaster', 'prSound', 'prSpeedUp', 'prSpeedStep', 'prSpiderMove', '_v'].includes(id)) delete settings[id];
           }
           return JSON.stringify(settings);
         }
@@ -738,6 +773,7 @@
           $p('prClean').hidden = ['oneminute', 'metronome', 'noodle'].includes(e.mode);
           pr.cleanHeard = e.id === 'change-beat' || STRUM4.includes(e.mode);   // 5.35.0: strumming too (the score marks each round)   // 5.4: heard there, when the microphone and the timing are on (prShowClean)
           prShowMode(e.mode, { quiet: true });
+          if (e.mode === 'spider' || e.mode === 'notes') $p('prBars').value = '2';   // 5.40.0: twice round, then the card's own or yours (it kept the 8 bars of the last chord exercise)
           for (const row of practiceEl.querySelectorAll('.pr-memory-row')) row.hidden = !e.memory; // 4.61
           for (const row of practiceEl.querySelectorAll('.pr-strum-extra')) row.hidden = !['learn-strum', 'strum-switch', 'metronome-strum'].includes(e.id); // 4.99.5
           // 5.3: Changes on the beat: the click on 1 (off by default), and listening, as in One-minute changes
@@ -765,7 +801,9 @@
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
-          if (!reset) prApplySettings(settings || saved);
+          if (!reset) prApplySettings(prMigrate(settings || saved, e.mode));
+          prSetupApply();   // 5.40.0
+          prSpiderMoveFromTicks();
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
           if (typeof listen === 'boolean') $p('prListen').checked = listen;
@@ -1280,6 +1318,7 @@
           }));
           chips($p('prChordSets'), 'prChords', ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7']);
           chips($p('prDrillSets'), 'prDrillSet', ['C Am F G', 'G D Em C', 'C F G7', 'A D E7', 'Dm Bb C F', 'G7 C7 D7 A7']);
+          chips($p('prPickSets'), 'prPickChords', ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7']);   // 5.40.0: as strumming has
           $p('prInstrument').replaceChildren(...window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.label, i.id)));
           $p('prInstrument').value = prShapesOf(songInstrument(effectiveConfig()).id);
           // another instrument for this session: the exercise starts again for it (its chords, your changes for it)
@@ -1345,8 +1384,11 @@
           $p('prNotesKind').addEventListener('change', prKindRows);
           for (const el of practiceEl.querySelectorAll('.practice-controls select, .practice-controls input')) {
             if (el.id === 'prVolume') continue;
+            if (el.id === 'prSpiderMove') el.addEventListener('change', prSpiderMoveToTicks);
+            if (SETUP_IDS.includes(el.id)) el.addEventListener('change', prSetupSave);   // 5.40.0
             el.addEventListener('change', prChanged);
           }
+          $p('prSpeedUp').addEventListener('change', () => prSpeedRows());
           $p('prVolume').addEventListener('input', () => {
             $p('prVolumeText').textContent = `${$p('prVolume').value}%`;
             if (player) player.setVolume(Number($p('prVolume').value) / 100);
@@ -1356,7 +1398,7 @@
           $p('prStart').addEventListener('click', () => (pr.mode === 'oneminute' ? prOneMinuteStart() : prStart()));
           $p('prStop').addEventListener('click', () => (pr.mode === 'oneminute' ? prOneMinuteStop(false) : prStop()));
           $p('prCount').addEventListener('click', () => prOneMinuteCount());
-          $p('prListen').addEventListener('change', () => { prListenSave(); prListenShow(); prShowClean(); prChanged(); });
+          $p('prListen').addEventListener('change', () => { prListenSave(); prListenShow(); prShowClean(); prSpeedRows(); prChanged(); });
           $p('prCountIn').addEventListener('change', () => prShowClean());   // 5.35.0: strumming: a count-in times the run, so the microphone scores it
           // 5.4: the timing check: offered at Start, and again from the settings or the listening box
           $p('prDelayStart').addEventListener('click', () => prDelayStart({ along: !$p('prDelayAlongHow').hidden }));
@@ -1458,7 +1500,35 @@
           for (const row of practiceEl.querySelectorAll('[data-kind]')) row.hidden = pr.mode !== 'notes' || !row.dataset.kind.split(' ').includes(kind);
           for (const row of practiceEl.querySelectorAll('[data-not-kind]')) row.hidden = pr.mode === 'notes' && row.dataset.notKind.split(' ').includes(kind);
           prPickListenShow();   // 5.22
+          prSpeedRows();   // 5.40.0
         }
+        /** 5.40.0 (the settings review): which Speed, More and My setup rows the exercise shows. Picking
+         * (the picking kinds and the spider) speeds up after each round; its count-in always plays (it
+         * times the microphone) and its click is one choice in My setup */
+        function prSpeedRows() {
+          const pick = Boolean(prPickKind());
+          const ear = pr.mode === 'notes' && $p('prNotesKind').value === 'ear';
+          const listen = $p('prListen').checked;
+          const row = (id) => $p(id).closest('label');
+          $p('prPerBeatRow').hidden = pr.mode !== 'notes' && pr.mode !== 'spider';
+          $p('prSpeedUpRow').hidden = !pick || ear;
+          $p('prSpeedStepRow').hidden = !pick || ear || $p('prSpeedUp').value === 'off';
+          const notFor = (el) => (el.dataset.not || '').split(' ').includes(pr.mode);
+          for (const id of ['prAutoFaster', 'prCountIn', 'prClick']) row(id).hidden = pick || notFor(row(id));
+          if (pick) $p('prCountIn').checked = true;
+          for (const el of practiceEl.querySelectorAll('.pr-mic-only')) el.hidden = !(pick && listen);
+          for (const el of practiceEl.querySelectorAll('.pr-pick-extra')) el.hidden = !pick;
+          for (const el of practiceEl.querySelectorAll('.pr-timing-extra')) el.hidden = !((pick && listen) || pr.exId === 'change-beat');
+          if (pick && listen) row('prInRow').hidden = $p('prSpeedUp').value !== 'clean' && pr.exId !== 'change-beat';
+        }
+        /** 5.40.0 (Mark: speeding up is practice in itself): a step faster, after a round */
+        function prSpeedStepUp({ restart = true } = {}) {
+          const next = Math.min(220, prTempo() + (Number($p('prSpeedStep').value) || 5));
+          if (next === prTempo()) return;
+          $p('prTempo').value = String(next);
+          if (restart) prChanged(); else prSaveSettings();
+        }
+        const prSpeedEach = (ex) => Boolean(ex && ex.kind === 'notes' && !ex.demo && !ex.ear && prPickKind() && $p('prSpeedUp').value === 'each');
 
         // "That was clean": log it, and go 5 bpm faster
         function prMarkClean() {
@@ -1467,10 +1537,13 @@
           const context = pr.playedContext || prContext();
           const result = PP.logClean(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), tempo, context, settings: prCaptureSettings() });
           pr.progress = result.data;
-          if ($p('prAutoFaster').checked) $p('prTempo').value = String(result.next);
+          // 5.40.0: picking: Speed up When it's clean, by its step (After each round has already moved it)
+          const faster = prPickKind() ? $p('prSpeedUp').value === 'clean' : $p('prAutoFaster').checked;
+          const next = prPickKind() ? Math.min(220, tempo + (Number($p('prSpeedStep').value) || 5)) : result.next;
+          if (faster) $p('prTempo').value = String(next);
           pr.cleanReady = false; $p('prClean').disabled = true;
           prSaveSettings();
-          $p('prSaveStatus').textContent = 'Clean round recorded at ' + tempo + ' bpm for this setup. ' + ($p('prAutoFaster').checked ? 'Next: ' + result.next + ' bpm.' : 'Repeat at this speed, or increase it when several rounds feel easy.');
+          $p('prSaveStatus').textContent = 'Clean round recorded at ' + tempo + ' bpm for this setup. ' + (faster ? 'Next: ' + next + ' bpm.' : 'Repeat at this speed, or increase it when several rounds feel easy.');
           prChanged();
         }
 
@@ -2330,7 +2403,7 @@
               tempo: demo ? Math.min(prTempo(), 70) : prTempo(),
               notesPerBeat: demo ? 1 : Number($p('prPerBeat').value),
               sound: demo ? 'notes' : (ex.ear ? 'notes' : $p('prSound').value),
-              click: $p('prClick').checked,
+              click: prPickKind() ? true : $p('prClick').checked,   // 5.40.0: picking: the Click choice in My setup
               countIn
             });
           } else if (ex.passage) {
@@ -2355,6 +2428,8 @@
           // 5.22: listening to your picking: the app plays the click (and the Hear it rounds), not the notes you play
           pr.pickOn = !demo && ex.kind === 'notes' && prHearsPicking();
           if (pr.pickOn) schedule = prPickSchedule(schedule, ex);
+          else if (!demo && ex.kind === 'notes' && prPickKind()) schedule = { ...schedule, events: prClickLevel(schedule.events, schedule.countInDuration || 0) };   // 5.40.0: the same click without the microphone
+          pr.tickRound = null;   // 5.40.0: Speed up after each round
           pr.schedule = schedule;
           pr.stopping = false;
           prSound();
@@ -2398,11 +2473,13 @@
               const through = Boolean(ex.passage && !pr.userStopped && !demo);   // 4.99.21: once right through
               if ((ex.endless || pr.routine) && !pr.userStopped && !demo) {
                 if (ex.kind === 'chords') pr.barBase += ex.barList.length - fromBar;
+                if (prSpeedEach(ex)) prSpeedStepUp({ restart: false });   // 5.40.0: round again, a step faster
                 prStart({ fromBar: 0, fromNote: ex.listenCount || 0, countIn: false });   // 5.33.0: round and round: the Listen bar only once
                 if (through) { pr.cleanReady = true; $p('prClean').disabled = false; }   // (after Start, which clears it)
                 return;
               }
               if (through) { pr.cleanReady = true; $p('prClean').disabled = false; }
+              if (!pr.userStopped && prSpeedEach(ex)) prSpeedStepUp({ restart: false });   // 5.40.0: the last round done: the next Start is a step faster
               prEnded();
             }
           });
@@ -2536,6 +2613,11 @@
               const audible = typeof note.audible === 'boolean' ? note.audible : (sound === 'notes' || (sound === 'demo' && note.round % 2 === 0) || (sound === 'once' && prFirstBar(note)));
               prDrawSpider(ex, i, { sounding: audible, handAway: true });
               prDrawCount(ex, i);
+              // 5.40.0: Speed up after each round: a new round begins, a step faster (it carries on from here)
+              if (prSpeedEach(ex) && note && !pr.stopping) {
+                if (pr.tickRound == null) pr.tickRound = note.round;
+                else if (note.round !== pr.tickRound) { pr.tickRound = note.round; prSpeedStepUp(); }
+              }
               prDrawBeats(4, Math.floor(((t - schedule.countInDuration) % barLen) / beat));
               const rounds = ex.notes[ex.notes.length - 1].round + 1;
               let where;
@@ -3222,8 +3304,6 @@
           const on = prPickKind();
           const listenRow = practiceEl.querySelector('.pr-listen-row');
           if (listenRow) listenRow.hidden = !on;
-          for (const row of practiceEl.querySelectorAll('.pr-pick-extra')) row.hidden = !on;
-          for (const row of practiceEl.querySelectorAll('.pr-timing-extra')) row.hidden = !on;
           // 5.24.0: picking counts the bar out, in place of the four beat dots
           $p('prPickCount').hidden = !on;
           $p('prFourTop').hidden = !on;   // 5.34.0: section 1, whose turn and which chord
@@ -3518,6 +3598,13 @@
           why.textContent = live ? `Score = notes ${prFretSlips() ? 'right' : 'on the right string'} and within ${Math.round(band * 1000)} ms of your steady beat, out of 10 (${live.good} of ${live.notes})` : '';
           stats.title = why.textContent;
         }
+        /** 5.40.0: the click after the count-in, as My setup's Click says (the count-in always clicks) */
+        function prClickLevel(events, countIn) {
+          const level = $p('prPickClick').value;
+          if (level === 'off') return events.filter((e) => !(e.kind === 'click' && e.time >= countIn));
+          if (level === 'quiet') return events.map((e) => (e.kind === 'click' && e.time >= countIn ? { ...e, level: (e.level ?? 1) * 0.3 } : e));
+          return events;
+        }
         function prPickSchedule(schedule, ex) {
           const sound = $p('prSound').value;
           const notes = ex.notes.slice(pr.from);
@@ -3526,7 +3613,7 @@
           const hearIt = sound === 'demo' || sound === 'once' || Boolean(ex.ear);   // 5.31.0: Hear it once, then you; 5.38.0: ear training's phrase and answer are the app's
           pr.pickExpected = PE.expectedNotes(notes, schedule, { heard: (n) => !n.rest && !(hearIt && appPlays(n)) });   // 5.33.0: a get-ready rest isn't marked
           let events = schedule.events;
-          if (!hearIt && !$p('prNotesToo').checked) events = events.filter((e) => !(e.kind === 'strum' && e.tabNote));
+          if (!hearIt && !$p('prHeadphones').checked) events = events.filter((e) => !(e.kind === 'strum' && e.tabNote));   // 5.40.0: with headphones the app can play along (the microphone won't hear it)
           const countIn = schedule.countInDuration || 0;
           if (!events.some((e) => e.kind === 'click' && e.time >= countIn)) events = [...events, ...T.addClicks(schedule).filter((e) => e.time >= countIn)].sort((a, b) => a.time - b.time);
           // 5.25.0: the click after the count-in: as it was, quieter, or none (watch the count instead).
@@ -3708,7 +3795,7 @@
             clickLevel: $p('prPickClick').options[$p('prPickClick').selectedIndex]?.text || '',
             delayDate: delay?.date || '',
             sound: sound.options[sound.selectedIndex]?.text || sound.value,
-            notesToo: $p('prNotesToo').checked,
+            notesToo: $p('prHeadphones').checked,
             bandMs: Number($p('prBand').value) || 60,
             when: new Date().toLocaleString()
           };
@@ -3728,7 +3815,7 @@
             pr.progress = result.data;
             prSaveProgress();
           }
-          if (!need) { state.note = `5 clean bars in a row at ${tempo} bpm: recorded.`; return; }
+          if (!need || $p('prSpeedUp').value !== 'clean') { state.note = `${need || 5} clean bars in a row at ${tempo} bpm: recorded.`; return; }   // 5.40.0: Speed up When it's clean moves it; After each round already does
           state.moves += 1;
           const next = T.tempoStep(tempo, state.moves);
           state.note = `${need} clean bars in a row at ${tempo} bpm. ${next > tempo ? 'Up' : 'Back a little'} to ${next}.`;

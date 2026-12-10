@@ -114,9 +114,6 @@
       <div class="practice-body" hidden>
         <aside class="practice-controls" id="prControls">
           <div class="pr-controls-head"><strong>Settings for this exercise</strong><button id="prReset" type="button" title="Put this exercise back to how it started" hidden>Reset</button></div>
-          <label class="pr-field">Instrument / tuning<select id="prInstrument"></select></label>
-          <label class="pr-check"><input id="prLeftHanded" type="checkbox"> Left-handed diagrams and fretboard</label>
-          <label class="pr-check" data-not="oneminute metronome noodle"><input id="prAutoFaster" type="checkbox"> Add 5 bpm after a clean round</label>
           <section class="pr-section" data-for="strum">
             <h3>Strum</h3>
             <!-- 4.61: Progressions from memory -->
@@ -196,13 +193,6 @@
             <label class="pr-field">Exercise
               <select id="prSpider"></select>
             </label>
-            <label class="pr-check"><input id="prUpBack" type="checkbox" checked /> Up the strings and back down</label>
-            <label class="pr-field">Start at fret
-              <select id="prStartFret"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>7</option></select>
-            </label>
-            <label class="pr-check" title="Each time round, start one fret higher, then come back down the neck"><input id="prMoveUp" type="checkbox" /> Move up a fret each time round</label>
-            <label class="pr-check" title="Start high on the neck and come down a fret each round: the frets get wider, so the stretch grows gently"><input id="prStretch" type="checkbox" /> Stretch: come down a fret each time round</label>
-            <label class="pr-check" title="Two strings that aren't next to each other, a note on each in turn"><input id="prHop" type="checkbox" /> String hopping (G and E, C and A)</label>
           </section>
           <section class="pr-section" data-for="notes" hidden>
             <h3>Notes</h3>
@@ -223,49 +213,23 @@
             <label class="pr-field" data-kind="scale">Scale
               <select id="prScale"></select>
             </label>
-            <label class="pr-field" data-kind="scale">Where
-              <select id="prScalePos">
-                <option value="0">Open position (frets 0–3)</option>
-                <option value="2">Frets 2–5</option>
-                <option value="5">Frets 5–8</option>
-                <option value="7">Frets 7–10</option>
-              </select>
-            </label>
-            <label class="pr-field" data-kind="scale">Order
-              <select id="prSeq">
-                <option value="0">Straight up and down</option>
-                <option value="3">In threes: 1-2-3, 2-3-4…</option>
-                <option value="4">In fours: 1-2-3-4, 2-3-4-5…</option>
-              </select>
-            </label>
-            <label class="pr-check" data-kind="scale"><input id="prScaleBack" type="checkbox" checked /> Back down again</label>
             <label class="pr-field" data-kind="picking">Pattern
               <select id="prPickPattern"></select>
             </label>
             <label class="pr-field" data-kind="picking">Chords
               <input id="prPickChords" type="text" value="C Am F G" spellcheck="false" />
             </label>
-            <label class="pr-field" data-kind="picking">Bars on each chord
-              <select id="prPickEach"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select>
-            </label>
-            <label class="pr-field" data-kind="picking" title="Before each new chord: a bar (or 2 beats) with nothing to pick, to fret it. None: change on the move">Time to change chord
-              <select id="prPickReady"><option value="bar" selected>A bar: get ready, then play</option><option value="half">2 beats</option><option value="none">None: change on the move</option></select>
-            </label>
-            <label class="pr-check" data-kind="picking"><input id="prPickOpen" type="checkbox" checked /> Start on open strings</label>
+            <div class="pr-chips" id="prPickSets" data-kind="picking"></div>
             <label class="pr-field" data-kind="melody">Tune
               <select id="prMelody"></select>
             </label>
           </section>
           <section class="pr-section" data-for="spider notes" hidden>
-            <label class="pr-field">Notes
-              <select id="prPerBeat"><option value="1">one a beat</option><option value="2">two a beat</option></select>
-            </label>
-            <label class="pr-field" data-not-kind="ear">Sound
+            <label class="pr-field" data-not-kind="ear" title="Hear it once: the first bar plays, then every round is yours. Play along: the app plays the notes with you (with the microphone on, only if you use headphones: My setup). Click only: you play the notes">Sound
               <select id="prSound">
-                <option value="once">Hear it once (a bar), then you</option>
-                <option value="notes">Notes on</option>
-                <option value="click">Click only: you play the notes</option>
-                <option value="off">No sound: just watch</option>
+                <option value="once">Hear it once, then you</option>
+                <option value="notes">Play along</option>
+                <option value="click">Click only</option>
               </select>
             </label>
             <button id="prShowMe" type="button" class="pr-showme" title="Watch and hear one slow round first">▶ Show me</button>
@@ -299,13 +263,15 @@
             <button id="prTap" type="button" class="pr-showme" title="Tap along (four times or more) to set the tempo">Tap tempo</button>
           </section>
           <section class="pr-section pr-shared">
-            <h3 data-not="oneminute">Speed and sound</h3>
+            <h3 data-not="oneminute">Speed</h3>
             <div class="pr-field" data-not="oneminute"><label for="prTempo">Tempo</label>
               <span class="pr-tempo"><button id="prSlower" type="button" title="5 bpm slower">−</button><input id="prTempo" type="number" min="40" max="220" value="80" /><span>bpm</span><button id="prFaster" type="button" title="5 bpm faster">+</button></span>
             </div>
-            <label class="pr-field" data-not="oneminute">Volume <span id="prVolumeText" class="muted">100%</span>
-              <input id="prVolume" type="range" min="0" max="150" step="5" value="100" />
-            </label>
+            <div id="prPerBeatRow" hidden>
+              <label class="pr-field">Notes
+                <select id="prPerBeat"><option value="1">one a beat</option><option value="2">two a beat</option></select>
+              </label>
+            </div>
             <label class="pr-field" data-not="oneminute metronome"><span id="prBarsLabel">Bars</span>
               <select id="prBars">
                 <option value="4">4</option>
@@ -316,22 +282,79 @@
                 <option value="0">Keep going</option>
               </select>
             </label>
-            <label class="pr-check" data-not="oneminute metronome"><input id="prClick" type="checkbox" checked /> Metronome click</label>
-            <label class="pr-check" data-not="oneminute metronome"><input id="prCountIn" type="checkbox" checked /> Count in one bar</label>
-            <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
-            <label class="pr-check pr-rhythm-extra" hidden><input id="prStrumToo" type="checkbox" /> Play the strum too while it listens (use headphones, or the microphone hears the app)</label>
-            <label class="pr-check pr-pick-extra" hidden><input id="prNotesToo" type="checkbox" /> Play the notes too while it listens (use headphones, or the microphone hears the app)</label>
-            <label class="pr-check pr-pick-extra" hidden><input id="prSayChord" type="checkbox" /> Say the next chord, a beat before it comes</label>
-            <label class="pr-field pr-pick-extra" hidden>Click while it listens<select id="prPickClick"><option value="normal">As it is</option><option value="quiet">Quieter</option><option value="off">Off after the count-in (watch the count)</option></select></label>
+            <!-- 5.40.0 (Mark: speeding up is practice in itself): after every round, by default; or only when the microphone hears it clean -->
+            <label class="pr-field" id="prSpeedUpRow" hidden title="After each round: a little faster every time round, clean or not. When it's clean: only after clean bars in a row (with the microphone) or ✓ That was clean">Speed up
+              <select id="prSpeedUp"><option value="each" selected>After each round</option><option value="clean">When it's clean</option><option value="off">Off</option></select>
+            </label>
+            <label class="pr-check" data-not="oneminute metronome noodle"><input id="prAutoFaster" type="checkbox"> Add 5 bpm after a clean round</label>
+            <!-- 5.40.0 (the settings review): the exercise's extras, out of the way until opened -->
+            <details id="prMore" class="pr-more">
+              <summary>More for this exercise</summary>
+              <div class="pr-section" data-for="spider" hidden>
+                <label class="pr-field">Start at fret
+                  <select id="prStartFret"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>7</option></select>
+                </label>
+                <label class="pr-field" title="Each time round: start one fret higher (then come back down the neck), or start high and come down a fret (the frets get wider, so the stretch grows gently)">Each time round
+                  <select id="prSpiderMove"><option value="same">Stay at the same fret</option><option value="up">Move up a fret</option><option value="down">Come down a fret (stretch)</option></select>
+                </label>
+                <span class="pr-store"><label class="pr-check" title="Each time round, start one fret higher, then come back down the neck"><input id="prMoveUp" type="checkbox" /> Move up a fret each time round</label><label class="pr-check" title="Start high on the neck and come down a fret each round: the frets get wider, so the stretch grows gently"><input id="prStretch" type="checkbox" /> Stretch: come down a fret each time round</label></span>
+                <label class="pr-check"><input id="prUpBack" type="checkbox" checked /> Up the strings and back down</label>
+                <label class="pr-check" title="Two strings that aren't next to each other, a note on each in turn"><input id="prHop" type="checkbox" /> String hopping (G and E, C and A)</label>
+              </div>
+              <div class="pr-section" data-for="notes" hidden>
+                <label class="pr-field" data-kind="scale">Where
+                  <select id="prScalePos">
+                    <option value="0">Open position (frets 0–3)</option>
+                    <option value="2">Frets 2–5</option>
+                    <option value="5">Frets 5–8</option>
+                    <option value="7">Frets 7–10</option>
+                  </select>
+                </label>
+                <label class="pr-field" data-kind="scale">Order
+                  <select id="prSeq">
+                    <option value="0">Straight up and down</option>
+                    <option value="3">In threes: 1-2-3, 2-3-4…</option>
+                    <option value="4">In fours: 1-2-3-4, 2-3-4-5…</option>
+                  </select>
+                </label>
+                <label class="pr-check" data-kind="scale"><input id="prScaleBack" type="checkbox" checked /> Back down again</label>
+                <label class="pr-field" data-kind="picking">Bars on each chord
+                  <select id="prPickEach"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select>
+                </label>
+                <label class="pr-field" data-kind="picking" title="Before each new chord: a bar (or 2 beats) with nothing to pick, to fret it. None: change on the move">Time to change chord
+                  <select id="prPickReady"><option value="bar" selected>A bar: get ready, then play</option><option value="half">2 beats</option><option value="none">None: change on the move</option></select>
+                </label>
+                <label class="pr-check" data-kind="picking"><input id="prPickOpen" type="checkbox" /> Start on open strings</label>
+                <label class="pr-check" data-kind="picking"><input id="prSayChord" type="checkbox" /> Say the next chord, a beat before it comes</label>
+              </div>
+              <label class="pr-field" id="prSpeedStepRow" hidden>Speed up by
+                <select id="prSpeedStep"><option value="2">2 bpm</option><option value="5" selected>5 bpm</option><option value="10">10 bpm</option></select>
+              </label>
+              <label class="pr-check" data-not="oneminute metronome"><input id="prCountIn" type="checkbox" checked /> Count in one bar</label>
+              <label class="pr-check" data-not="oneminute metronome"><input id="prClick" type="checkbox" checked /> Metronome click</label>
+              <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
+              <label class="pr-check pr-rhythm-extra" hidden><input id="prStrumToo" type="checkbox" /> Play the strum too while it listens (use headphones, or the microphone hears the app)</label>
+            </details>
+          </section>
+          <!-- 5.40.0: your own setup, the same in every exercise (kept once, not with each exercise) -->
+          <details id="prSetup" class="pr-setup">
+            <summary>My setup <span class="muted">(every exercise)</span></summary>
+            <label class="pr-field">Instrument / tuning<select id="prInstrument"></select></label>
+            <label class="pr-check"><input id="prLeftHanded" type="checkbox"> Left-handed diagrams and fretboard</label>
+            <label class="pr-field" data-not="oneminute">Volume <span id="prVolumeText" class="muted">100%</span>
+              <input id="prVolume" type="range" min="0" max="150" step="5" value="100" />
+            </label>
+            <label class="pr-check pr-mic-only" hidden title="With headphones the app can play along while the microphone listens: it won't hear the app"><input id="prHeadphones" type="checkbox" /> I use headphones</label>
+            <label class="pr-field pr-pick-extra" hidden title="After the count-in (which always clicks: it gives the beat)">Click<select id="prPickClick"><option value="normal">Normal</option><option value="quiet">Quieter</option><option value="off">Count-in only (watch the count)</option></select></label>
             <!-- 5.4: with the microphone, clean is heard: the chord due, in time, every string sounding (5.22: picking too: every note, in time, on the right string) -->
-            <label class="pr-field pr-beat-extra pr-timing-extra" hidden>Clean in a row to move the tempo
-              <select id="prInRow"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="0">Don't move it</option></select>
+            <label class="pr-field pr-beat-extra pr-timing-extra" hidden>Clean bars in a row to count it clean
+              <select id="prInRow"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select>
             </label>
             <label class="pr-field pr-beat-extra pr-timing-extra" hidden>On time is within
               <select id="prBand"><option value="60" selected>60 ms (to start)</option><option value="40">40 ms</option><option value="25">25 ms</option></select>
             </label>
             <button type="button" id="prDelayRedo" class="link-button pr-beat-extra pr-timing-extra" hidden>Check the microphone’s timing again</button>
-          </section>
+          </details>
           <div class="pr-go">
             <!-- 5.1: That was clean beside Start and Stop, so it's always on screen (it was at the foot of the stage) -->
             <button id="prClean" type="button" class="pr-clean" title="Record a clean round at this speed: you decide." hidden>✓ That was clean</button>

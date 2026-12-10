@@ -45,7 +45,7 @@ test('in the app, both alike: the Listen bar, no every other round, the get-read
     assert.ok(!html.includes('<option value="demo">'), `${f}: every other round is gone`);
     assert.match(html, /<select id="prPickEach">/);
     assert.match(html, /<select id="prPickReady"><option value="bar" selected>/);
-    assert.match(html, /<input id="prPickOpen" type="checkbox" checked \/> Start on open strings/);
+    assert.match(html, /<input id="prPickOpen" type="checkbox"(?: checked)? \/> Start on open strings/);   // 5.40.0: off by default
   }
   for (const src of [js, read('index.html')]) {
     assert.ok(src.includes("const listen = model.map((n) => ({ ...n, round: 0, first: true, listen: true }));"), 'the Listen bar');
