@@ -24,7 +24,7 @@ ChordMusic comes with songs that are out of copyright, ready to play. Open one a
 The two tabs at the top are the two places in ChordMusic:
 
 - **Songs:** your songs and setlists.
-- **My Practice:** exercises with no song needed (see [My Practice](#free-practice)). **Songs** takes you back.
+- **My Practice:** exercises with no song needed (see [My Practice](#my-practice)). **Songs** takes you back.
 
 ![The home screen: the Songs tab, with the songs as tiles and New song at the top](../site/img/library.webp)
 
@@ -48,6 +48,7 @@ Press **New song**. It asks how:
 
 - **Paste from a website:** copy a chord sheet from any website (from the title to the last chord), then paste it in. ChordMusic moves the chords into the words and finds the parts.
 - **Write your own:** give it a title, then type the words with the chords in square brackets.
+- **Add from the Songbook:** search the free [ChordMusic Songbook](https://markbeachill.github.io/chordmusic-songs/) of public-domain songs by title or writer and add one, with its beats, tempo and strum already in the chart (a simpler **Strummer** version is offered first when there is one). It needs the internet.
 - **Import a file:** a text or ChordPro (`.cho`) file from your computer. (Web player: **Add songs from files**, which also takes a zipped songs folder or a backup.) A club's ChordPro songbook can come in a whole folder at once: see [ChordMusic and ChordPro](../CHORDPRO.md).
 
 ![Paste from a website: the sheet as copied on the left, as ChordMusic will have it on the right](../site/img/guide/desktop-L6.jpg)
@@ -309,43 +310,99 @@ A song with tab? **Tab in steps** teaches it in four steps: the chords strummed,
 
 ## My Practice
 
-**My Practice** (the tab on the home screen, or in the web player) has 44 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes.
+**My Practice** (the tab on the home screen, or in the web player) has 44 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes. It also runs the practice plans made from your songs.
 
-![My Practice: the tabs Today, Exercises, Songs and History, on Exercises: the chord exercises, each with + Add](../site/img/practice.webp)
+### How My Practice is laid out
 
-**Setup mic** at the top opens the chord listener. Press **Start listening** and strum a chord to see what the app hears. Use **Check timing** to measure this device’s delay before an exercise that checks when you strum.
+Everything is in one of two places: **the four tabs** (where you choose what to play) and **an exercise** (where you play it). **← Back** (or Esc) goes from an exercise to the tab you came from; **✕ Close** leaves My Practice.
+
+**The bar at the top**, on every My Practice screen:
+
+- **← Back**, then the title: My Practice, the exercise and its level, or the step of a plan you're running. While a plan or routine runs, **◀ Step back**, **Next step ▶** and **End plan** are here too.
+- **Instrument**: the one you play now. Every exercise opens on it; a song's steps show the song's own instrument, greyed. Your choice goes with your practice to your other devices.
+- Today's practice time and days in a row, and **⏱** the time on this exercise.
+- **? How it works**: slides with pictures for this exercise (or for My Practice, on the tabs).
+- **Setup mic**: see what the microphone hears, and **Check timing**.
+- **⚙ Settings** (in an exercise): this exercise's settings.
+- **✕ Close**.
+
+![My Practice on Today: the instrument at the top, the four tabs, and a routine of four exercises](../site/img/practice-today.webp)
 
 Four tabs, the same on a computer and a phone: **Today**, **Exercises**, **Songs** and **History**.
 
-- **Reset this exercise**, under an exercise's settings, puts it back to how it started on this instrument. It asks first, and **Undo** puts it back for a few seconds after. A song's step also has **Back to song settings**. **Reset all exercise settings** (History → Keep your practice safe) does every exercise at once. None of them touch your history, songs, set lists, routine or My setup.
-- **The instrument** at the top of My Practice is the one you play now. Today, Exercises and songs all open on it, and each exercise keeps its settings for ukulele (every kind) and for guitar. A song's practice uses the song's own instrument. The choice goes with practice.json, so your other devices use it too.
-- **My routine** is your own list of exercises and songs. Tick what to play today and press **Play my routine**: the ticked ones play one after another, top to bottom. An item finished today shows **✓ done** with the time, and the button then says **Carry on**. Click an item to open it: it keeps its own chords, and the rest (tempo, sound, Speed up) is the exercise's, as you last left it anywhere. A change is kept as you make it. **+ Add an exercise** and **+ Add a song** go to the Exercises and Songs tabs, and ↑ ↓ ✕ move or remove an item.
-- **Suggestions** under the list (your slowest change, the next Getting started step, a song not in your routine): **Add** it, or **Not now** for a week. The app suggests; you choose.
-- **Exercises**: every exercise, by kind, with a picture and a line on what it's for. **+ Add** puts it in your routine; add it again for a second copy with other settings (One-minute changes for Am → F and again for C → G7, say). **Add and set it up…** adds it and opens it, to choose its chords. Each card says how many copies are in your routine.
-- **Songs** (Songs I'm working on): each song you've practised. Tap one for its page: its steps, each with a switch (off: **Practise all** skips it, and it stays skipped) and **▶** (just that step, then back to the page). **▶ Practise all** plays the steps that are on; **Edit** changes the plan itself, in place, with **Remove this song** at its foot. **Songs** at the top goes back to the list. Songs come here from where songs are: **Practise** beside a song in your song list, a song's **Practise this song**, or its **Practice** tab. The button by the song's title (**Back to the song**, or **Open the song** from the list) takes you to it.
-- **History**: your week, how a score or tempo has gone, and **All history**, day by day. **Keep your practice safe** is here too.
-- Opening an exercise from **Exercises** is trying it out: your routine isn't changed unless you press **+ Add to my routine**.
-- **Getting started** (the first kind in Exercises, until it's done) is a suggested order for a beginner, one new thing at a time. Nothing is locked.
-- Open any exercise, then **Start** and **Stop** (or Space). The notes or chords show on a fretboard in time with the metronome. The speed is at the bottom; the settings are behind the ⚙.
-- **How it works** shows, in pictures, what the exercise does and which finger is which.
-- **That was clean** (beside Start and Stop) records a clean round at that speed; ChordMusic remembers your best.
-- **Changes on the beat** (Chords) is the step after One-minute changes: one strum on beat 1, change during the bar, one strum of the next chord on the next beat 1. Then every 2 beats, then every beat. The click is off on beat 1, so your strum is the only sound there (**Click on beat 1 too** puts it back). With **🎤 Use the microphone** ticked it hears each strum: the chord, crossed out when it wasn't the chord due, and a dot on a lane for early, on time or late. A strum is clean when it's the chord due, in time (within 60 ms to start; 40 or 25 in the settings) and every string sounds. Five clean in a row and the tempo goes up 4, then back 2 the next time (60, 64, 62, 66…), each recorded as a clean round; **Clean in a row to move the tempo** changes the five, or keeps the tempo where it is. The first time on each device, Start offers a timing check, so the app knows how late this device hears (Bluetooth most of all): with the sound up and the room quiet, the app plays 8 clicks (4 seconds) and times how late the microphone hears them, so there's nothing to play and your reaction time doesn't count. You watch it happen: a dot for each click lights as it plays and turns green when heard, a meter shows the microphone hearing sound, and a lane marks where each click was heard, with a line at the result. Ticks close together are a solid result; spread out, it stays open so you can check again. With headphones the microphone can't hear the clicks, so **With headphones: play along** asks you to chuck on each silent beat 1 instead (and it's offered when the clicks aren't heard). It's kept on the device; **Check the microphone's timing again** in the settings does it again.
+- **Today**: **My routine** is your own list of exercises and songs. Tick what to play today and press **Play my routine**: the ticked ones play one after another, top to bottom. An item finished today shows **✓ done** with the time, and the button then says **Carry on**. **+ Add an exercise** and **+ Add a song** go to the Exercises and Songs tabs; ↑ ↓ ✕ move or remove an item. **Suggestions** under the list (your slowest change, the next Getting started step, a song not in your routine): **Add** it, or **Not now** for a week. At the end of a routine, a panel says well done and what you could do next.
+- **Exercises**: every exercise, by kind, with a picture and a line on what it's for. **Getting started** comes first until it's done: a suggested order for a beginner, one new thing at a time; nothing is locked. **+ Add** puts an exercise in your routine; add it again for a second copy with other chords (One-minute changes for Am → F and again for C → G7, say). **Add and set it up…** adds it and opens it. A card says how many copies are in your routine. At the foot: **How My Practice works** (six slides), **My Practice guide, to print**, and **Test the chord listener**.
+- **Songs** (Songs I'm working on): each song you practise, with its page of steps. See [Practise this song](#practise-this-song) and [A song's own practice plan](#a-song-s-own-practice-plan).
+- **History**: your week, how a score or tempo has gone, and **All history**, day by day. **Keep your practice safe** is here: **Back up everything** (or **Export practice backup** on the desktop), **Restore practice backup**, and **Reset all exercise settings**.
 
-  ![Changes on the beat: the last strum on time, four clean in a row](../site/img/beat-heard.webp)
+![The Exercises tab: Chords & changes, each exercise a card with + Add](../site/img/practice.webp)
 
-![One-minute changes from C to F, with Use the microphone ticked](../site/img/one-minute.webp)
+![A song's page in My Practice: its steps, each with a switch and ▶, then Practise all and Edit](../site/img/practice-song-page.webp)
 
-**One-minute changes:** how many clean changes between two chords in a minute? Three beeps to get ready, a beep at ten seconds to go, three to stop. **🎤 Use the microphone** (the tick box above the chords) is ticked unless you untick it: the microphone hears which of the two chords you strum and counts each change (strumming the same chord again doesn't count); or count in your head. The chords it hears line up beside the count, and after the minute it says what most often wasn't quite right, such as a string that was often quiet or an extra note. The choice is kept. To see whether it hears your chords, use **Test the chord listener** at the foot of My Practice's Exercises tab: strum, and it lists the chord it heard for each strum.
+![History: the week, and Keep your practice safe open](../site/img/practice-history.webp)
 
-The **Songs** tab lists the songs you've practised with **Practise this song** or **Practise** in the song list (see [Learning a song by heart](#learning-a-song-by-heart)): press **▶ Practise** to go through its plan again.
+### An exercise
 
-**Learn a strum** (in Strumming & rhythm) takes any strum, from the library or **My strums** (see [Strums: the library and the builder](#strums-the-library-and-the-builder)), in four steps: **Listen** (2 bars), **Muted** (4 bars: rest your fretting hand lightly across the strings and copy the movement), **On one chord** (4), then **With the changes** (8). The bar shows each step as it comes. Tick **Add 5 bpm after a clean round** and each **That was clean** makes the next round faster. **Strum switch** plays two strums in turn, two bars each.
+Opening an exercise from **Exercises** is trying it out: your routine isn't changed unless you press **+ Add to my routine**. **Start** (or Space) counts you in; **Stop** stops. On a computer the settings are on the left and the exercise on the right; on a phone the settings take the screen when you open ⚙, and **−**, the tempo, **+** and **Start** stay at the foot.
 
-![The island strum heard: one up-stroke missed in a bar, a tip to keep the hand moving](../site/img/strum-heard.webp)
+The exercise itself is four parts, top to bottom, that stay where they are while you play:
 
-**Hearing your strum** (every Strumming & rhythm exercise): with **🎤 Use the microphone** ticked, the app plays only the click (and Learn a strum's Listen bars) and hears every stroke you play, down to about 70 ms apart. Under the strum, the last two bars are drawn as eighths: green is a stroke played (hover for how early or late), a red dashed box one missed, orange one you added, and a grey dashed box one it couldn't hear (a light up-stroke on a quiet uke, far from the microphone). Under that: how many of the bar's strokes you played and whether you're ahead or behind, and a tip when something keeps happening, such as the same up-stroke missed, dragging or rushing, accents that don't stand out, or chucks that still ring. Accents (`>`) should be clearly louder than the strokes around them; a chuck (`X`) should die away at once. It can't tell a down from an up by ear: it hears which strokes you play, when, and how. With headphones, tick **Play the strum too while it listens** to hear the app's strum as well. With **Count in one bar** ticked, the count-in's clicks tell the app how late this device hears, so no timing check is needed (without it, the first time on a device it asks for one); if the microphone is ticked but can't listen, it says why. A stroke counts as played within about half an eighth of its place, and how even it was is judged against your own steady beat in that bar: a bar played a little fast but steadily is even, and the word after it says you're rushing. After each bar a word says how it went (Even and in time, uneven, ahead of or behind the click, strokes missed), and a score line, such as Played 100% · Even 90% → Score 9/10, counts the strokes played and even. In Learn a strum a band says whose turn it is: **🔊 My turn: listen** in the Listen bars, **🎸 Your turn: play** in yours. When you stop, **Copy a detailed report** copies the run, bar by bar.
+1. **Whose turn and where you are.** A band says **🔊 My turn: listen** (the app plays, nothing is marked) or **🎸 Your turn: play**, and the bar or round (**Bar 5 of 12 · round 1/2**). Under it, the chords as a strip: the chord now fills up towards the change, the next waits beside it (amber in a **get-ready** bar: fret it now, don't play), then the two after.
+2. **The shapes**, now and next, or **the fretboard** (where to play: the dot, the finger, the arrow to the string),
+3. beside **the strum boxes** or **the tab** (when to play), with **what was heard** in a row right under them.
+4. **How it went**: a word on the last bar, the score and a tip.
 
-**Hearing your picking** (every Fingerpicking exercise, Chord arpeggios, and since 5.30 the scales, tunes, sequences and the Finger exercises such as the spider walk): with **🎤 Use the microphone** ticked, the app plays only the click and hears each note you pick. The last two bars of notes are drawn by string name: green is a note played (hover for how early or late), a red dashed box one missed, a grey dashed box one it couldn't hear, and orange one on the wrong string, showing the string it heard instead. A note counts when it comes within half a note of its place, so the bar is judged on the notes you play, in order and evenly spaced, not to the millisecond against the click. Below them, a lane for how even the notes are (early or late against your own beat), and **Clean bars in a row**: a bar is clean when every note was heard, on the right string and even (none further than 60 ms from your beat to start; 40 or 25 in the settings). Five in a row and the tempo goes up, then partly back (60, 64, 62, 66…), each recorded as a clean round. When you stop, one line sums it up (such as "Heard 28 of 32 notes · 3 on the wrong string (mostly C for E) · evenly spaced"), and, when notes were missed, a second says what the microphone heard where they should have been: nothing at all, or only something faint such as a string ringing on. A tip comes when something keeps happening; being ahead of or behind the click is only a tip. Under the fretboard, each bar is shown as a tab (since 5.32): a line per string, highest on top, with the fret on the string to pick (0 for open, both strings for a pinch), the count (1 & 2 & 3 & 4 &) above and the picking finger (p i m a) under each note, and a **heard** row under that marking every note as you play it: ✓ even, how many ms early (−) or late (+), the string heard instead, or – missed; the finger and string for the note now in words (such as Middle (m) · E string), and the note you're on lit, beside the chord you're on and the one coming next, which lights up on the bar's last beat (**Say the next chord** calls it out too). With the microphone, a word after each bar says how it went: behind or ahead of the click, uneven, notes missed or on the wrong string, or Even and in time. The count-in teaches the app how its click sounds through your microphone, and that sound is taken out of the notes that land on a click, so the click isn't heard as your note. It also measures how late this run hears. **Click while it listens** makes the click quieter, or turns it off after the count-in, so you follow the lit count. As you play, **Right** (notes on the right string so far) and **Score** out of 10 (right and even) show under the count. When a bar is played on the strings of the bar before or after, it says **A bar behind** (or ahead): you lost your place, rather than picked the wrong strings. A band over the count says whose turn it is: **🔊 My turn: listen** in the app's own rounds (nothing is marked then, so the chart stands still) and **🎸 Your turn: play** in yours. The score line shows its parts, such as Right string 89% · Even 56% → Score 5/10: the score is how many of every 10 notes were on the right string and within 60 ms of your own steady beat. Even means steady at your own pace: a bar played a little fast or slow with the notes evenly spaced is even, and the word after it says you're rushing (or slowing). The click is also told apart by its sound, so a click heard a little early or late isn't taken for a note. **Copy a detailed report** copies the whole run as text, with a Diagnostics section on what the microphone heard, every bar note by note, to keep or to paste into an AI chat and ask what went wrong. In scales, tunes and the finger exercises it also hears a note a fret out (the right string, the wrong note), the count shows the fret under each string, and the line beside the chord names the string, fret and fretting finger (such as E string · fret 3, ring finger); the score line says Right note. It can't tell which finger picked a note: thumb, index and middle sound the same. With **Hear it once (a bar), then you** (the first choice) the app plays an extra **Listen** bar before round 1 (a tune: once through), not counted as a round and not marked, and every round after is yours (going round again doesn't play it again), so **Show me** is hidden; Hear it, then you (every other round) was removed in 5.33. Picking a chord gives you time to change (since 5.33): **Start on open strings** plays the pattern on open strings first; **Time to change chord** puts a get-ready bar (or 2 beats) before each new chord, where the band says Get ready: fret G · don't pick and counts down, the tab shows the bar coming greyed and the fretboard shows the new shape (nothing is marked); **None** changes on the move; **Bars on each chord** is 1, 2 or 4; with headphones, tick **Play the notes too while it listens**. The first time on a device it asks for the timing check.
+![The island strum mid-round: the band, the chord strip, the shapes beside the strum boxes, what was heard under them, and the score](../site/img/strum-heard.webp)
+
+**⚙ Settings**, top to bottom:
+
+- The exercise's own choices: the chords, the strum or pattern, the key.
+- **Sound**: **Hear it once, then you** (a **Listen** bar first, not counted, then every round is yours), **Play along**, or **Click only**.
+- **Speed**: the tempo (− and +), the bars or times round, and **Speed up**: **After each round** (a little faster every time round), **When it's clean** (only after clean bars in a row, or **✓ That was clean**), or **Off**. Speed up doesn't change the tempo you set: each session starts from it again.
+- **More for this exercise**: the rest (soft and loud bars, the count-in, time to change chord, the order and so on).
+- **Reset this exercise** puts its settings back to how it started, on this instrument. It asks first, and **Undo** is there for a few seconds after. On a song's step it's **Back to song settings**.
+- **My setup (every exercise)**: left-handed diagrams, volume, **I use headphones** (the app plays along while it listens), **Click** (Normal, Quieter, Count-in only), **On time is within** (how strict the microphone is) and **Check the microphone's timing again**.
+
+![An exercise's settings: Speed with Speed up, More for this exercise and My setup open](../site/img/practice-settings.webp)
+
+### What's kept, and where
+
+| Where you open it | What it keeps |
+|---|---|
+| **Exercises** | the exercise's settings, as you leave them: it opens the same way next time, from anywhere |
+| **Today** (a routine item) | its own chords; everything else is the exercise's |
+| **A song's step** | the song's chords and tempo, for that song; everything else is the exercise's. It plays on the song's instrument |
+| **My setup** and **the instrument** | the same for every exercise |
+| Not kept | the volume, and how far Speed up took the tempo in a session |
+
+Each exercise keeps one set of settings for ukulele (high G, low G and baritone) and one for guitar. All of it is in your practice (practice.json): with Dropbox, your phone and computer share it, one exercise at a time, so a change on each is kept. None of the resets touch your history, songs, set lists, routine or My setup.
+
+### The microphone
+
+With **🎤 Use the microphone** ticked, the app hears you in the strumming exercises, chord switching, barre chords, the chord shapes drill, Changes on the beat, One-minute changes, the 12-bar blues, the picking exercises, the scales and tunes, the finger exercises and ear training. Noodling and the metronome don't listen; there **✓ That was clean** marks a clean round yourself. (With the microphone on in strumming, That was clean is hidden: the score marks each round.)
+
+- **Setup mic**, at the top, shows what it hears: press **Start listening** and strum. **Check timing** measures how late this device hears (Bluetooth most of all): the app plays 8 clicks and times them, so there's nothing to play; a dot for each click lights as it plays and turns green when heard. With headphones the microphone can't hear the clicks, so **With headphones: play along** asks you to chuck on each silent beat 1 instead. With **Count in one bar** ticked, the count-in measures it for that run.
+- **Copy a detailed report**, after you stop, copies the run bar by bar: to keep, or to paste into an AI chat and ask what went wrong.
+- It can't tell a down-strum from an up-strum, or which finger picked a note: thumb, index and middle sound the same.
+- How well it hears depends on your instrument, the room and where the microphone is.
+
+**Hearing your strum** (every Strumming & rhythm exercise): also in chord changes and the blues. Under each strum box, ✓ in time, how many ms early (−) or late (+), – missed, + an extra stroke, or ✓? for an accent or a chuck that didn't come out. A stroke counts within about half an eighth of its place, and how even it was is judged against your own steady beat in that bar. The score line reads, for example, **Played 100% · Even 90% → Score 9/10**.
+
+**Hearing your picking** (picking, scales, tunes and the finger exercises): a note counts when it comes within half a note of its place, so a bar is judged on the notes you play, in order and evenly spaced. The tab says when (a line per string, the fret on the string to pick, the count above, the finger under each note) and the heard row under it marks each note: ✓ even, ms early or late, the string heard instead (or, in scales and tunes, a fret out), or – missed. **A bar behind** (or ahead) means you lost your place. The next chord lights up on the bar's last beat; **Say the next chord** calls it out too. Picking a chord gives you time to change: **Time to change chord** puts a get-ready bar (or 2 beats) before each new chord, and **Start on open strings** plays the pattern on open strings first.
+
+![The four-string pattern: the fretboard beside the tab, and what was heard under each note](../site/img/pick-heard.webp)
+
+**Changes on the beat** (Chords) is the step after One-minute changes: one strum on beat 1, change during the bar, one strum of the next chord on the next beat 1; then every 2 beats, then every beat. Each strum is written in the box under it: the chord and ✓ on time (**F ✓**), or how far off (**F +90** is 90 ms late). A strum is clean when it's the chord due, in time and every string sounds; with Speed up on **When it's clean**, five clean in a row move the tempo up 4, then back 2 (60, 64, 62, 66…).
+
+![Changes on the beat: the chord heard in the box under the strum, three clean in a row](../site/img/beat-heard.webp)
+
+**One-minute changes:** how many clean changes between two chords in a minute? Three beeps to get ready, a beep at ten seconds to go, three to stop. The microphone hears which of the two chords you strum and counts each change (strumming the same chord again doesn't count); or untick it and count in your head. The chords it hears line up beside the count, and after the minute it says what most often wasn't quite right. **Test the chord listener** (the foot of Exercises) lists the chord it hears for each strum.
+
+![One-minute changes from C to F during the minute: the chords heard in a row, and the count](../site/img/one-minute.webp)
+
+**Ear training** plays in three parts: **Listen: the phrase (hidden)**, **Your turn: play it back** (each note marked right or wrong), then **The answer: compare**, with what you played under it.
+
+**Learn a strum** (in Strumming & rhythm) takes any strum, from the library or **My strums** (see [Strums: the library and the builder](#strums-the-library-and-the-builder)), in four steps: **Listen**, **Muted** (rest your fretting hand lightly across the strings and copy the movement), **On one chord**, then **With the changes**. **Strum switch** plays two strums in turn, two bars each.
 
 ![Learn a strum: the second step, the strum as chucks on muted strings](../site/img/learn-strum.webp)
 

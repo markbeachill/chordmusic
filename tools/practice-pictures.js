@@ -30,7 +30,7 @@ const find = (mod) => { try { return require.resolve(mod, { paths: [REPO, __dirn
 let playwright;   // loaded when the pictures are taken (the tests read SCENES without it)
 function needPlaywright() {
   try { playwright = require(find('playwright')); } catch (_e) {
-    console.error('\nThe practice pictures need Playwright. Install it once with:  npm install --no-save playwright\n');
+    console.error('\nThe practice pictures need Playwright. Install it once with:  npm install --no-save playwright pdfjs-dist@4.10.38   then:  npx playwright install chromium\n');
     process.exit(1);
   }
 }

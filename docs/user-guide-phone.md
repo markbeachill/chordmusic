@@ -147,21 +147,29 @@ Tap **✎ Edit**. Changes save on this device as you type: there's no Save butto
 
 ## My Practice
 
-On My Practice home, tap **Setup mic** and then **Start listening** to check what the microphone hears. Tap **Check timing** to measure this device’s delay for exercises that check your timing.
-
 Tap **My Practice** at the top. It has 44 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes.
 
-![My Practice on a phone: Today, Exercises, Songs and History](../site/img/guide/iphone-F1.jpg)
+![My Practice on a phone: the instrument at the top, the tabs Today, Exercises, Songs and History, and a routine](../site/img/phone-practice-today.webp)
 
-- Four tabs: **Today** (your routine: tick what to play, then **Play my routine**), **Exercises** (every exercise: **+ Add** puts one in your routine, again for another copy with other chords), **Songs** (the songs you're working on, each with its plan) and **History** (your week, a trend and every day).
+- **The bar at the top**: **←** back, the instrument you play (every exercise opens on it, and it's the same as **Your instrument** on the song list), **?** How it works, **Setup mic** (see what the microphone hears, and **Check timing**), **⚙** an exercise's settings, and **✕**.
+- Four tabs: **Today** (your routine: tick what to play, then **Play my routine**), **Exercises** (every exercise: **+ Add** puts one in your routine, again for another copy with other chords; **Getting started** first, for a beginner), **Songs** (the songs you're working on, each with its steps) and **History** (your week, a trend and every day; **Keep your practice safe** has the backup and **Reset all exercise settings**).
 - The app suggests things to add under your routine; tap **Add** or **Not now**.
-- **Getting started**, first in Exercises, suggests an order for a beginner, one new thing at a time.
+
+**In an exercise**, from the top: a band says whose turn it is (**🔊 My turn: listen**, or **🎸 Your turn: play**) and the bar; the chords move along a strip; the shapes sit beside the strum boxes, or the fretboard beside the tab; under them, what the microphone heard (✓ in time, ms early or late, – missed); then how it went. **−**, the tempo, **+** and **Start** stay at the foot of the screen.
+
+![An exercise on a phone: the band, the chord strip, the strum and what was heard, with Start and the tempo at the foot](../site/img/phone-practice-exercise.webp)
+
+- **⚙** opens the settings, which take the screen: the exercise's chords or strum, **Sound** (Hear it once, then you; Play along; Click only), **Speed** (tempo, bars and **Speed up**: after each round, when it's clean, or off), **More for this exercise**, **Reset this exercise** (it asks first, and **Undo** is there for a few seconds), and **My setup**, the same for every exercise (left-handed, volume, I use headphones, the click, how strict the microphone is).
+- Each exercise opens as you last left it, from Today, a song or Exercises. A routine item keeps its own chords; a song's step keeps the song's chords and tempo.
+- **🎤 Use the microphone** hears you in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training. Noodling and the metronome don't listen: press **✓ That was clean** yourself.
 - **Learn a strum** takes any strum (the library's, or one of My strums) in steps: listen, copy it on muted strings, on one chord, then with the changes.
-- Each exercise has a moving fretboard and a metronome. **How it works** shows, in pictures, what it does and which finger is which.
+- **How it works** shows, in pictures, what an exercise does and which finger is which.
 
-![How it works: one finger for each fret](../site/img/guide/iphone-F14.jpg)
+![An exercise's settings on a phone](../site/img/phone-practice-settings.webp)
 
-More: the [My Practice guide](https://markbeachill.github.io/chordmusic/practice-guide.html).
+With Dropbox, your routine, song plans, settings, instrument and history are the same on your phone and your computer.
+
+More: the [My Practice guide](https://markbeachill.github.io/chordmusic/practice-guide.html), and the full [user guide's My Practice](user-guide.md#my-practice).
 
 ## Setlists
 

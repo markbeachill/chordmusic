@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.49.0 · Minor updates: My Practice help and the guides match the app
+*10 Dec 2026*
+
+- **How it works** in My Practice now describes the screens as they are: the turn band, the chord strip, the ✓ and ms marks under each beat, the Listen bar, ⚙ Settings, and which exercises listen.
+- **The user guides** have a new part, *How My Practice is laid out*: the top bar, the four tabs, the four parts of an exercise, what is kept and where, and what the microphone hears. The phone guide's My Practice part is new too.
+- **The website** mentions the ChordMusic Songbook, uses the ChordMusic name throughout (including the Mac `xattr` line and the clone address), and a broken link to Free practice is fixed. The README lists ChordMusic's settings folders.
+
 ## v5.48.0 · Minor updates: new My Practice pictures for the website
 *10 Dec 2026*
 

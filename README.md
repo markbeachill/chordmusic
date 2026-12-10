@@ -289,8 +289,10 @@ On first launch, creates config files at:
 
 | Platform | Location |
 |----------|----------|
-| Linux | `~/.config/ukemusic/` |
-| macOS | `~/Library/Application Support/ukemusic/` |
-| Windows | `%APPDATA%\ChordMusic\` |
+| Linux | `~/.config/io.github.markbeachill.chordmusic/` |
+| macOS | `~/Library/Application Support/io.github.markbeachill.chordmusic/` |
+| Windows | `%APPDATA%\io.github.markbeachill.chordmusic\` |
+
+(Since 5.15 the folder is named after the app's id, `project.appId` in `package.json`, so a copy you build with another id keeps its own settings.)
 
 Files: `config.ini` (behaviour), `style.css` (appearance), optionally `chords.json` (chord library overrides).
