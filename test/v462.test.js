@@ -24,8 +24,8 @@ test('songs without one of their own, new songs and Free Practice use it', () =>
 
 test('the website: Free Practice for each instrument, and the Chords by key sheet', () => {
   const pages = read('web/pages.js');
-  assert.match(pages, /<li><strong>Your instrument<\/strong>ukulele \(high or low G\), baritone ukulele or guitar/);
-  assert.match(pages, /<li><strong>Chords by key, to print<\/strong>/);
-  assert.match(pages, /works the same for ukulele with a low G, baritone ukulele and guitar/);
+  assert.match(pages, /For guitar, ukulele \(high or low G\) and baritone ukulele/);
+  assert.match(pages, /Print <strong>Chords by key<\/strong> for your instrument/);
+  assert.ok(pages.includes('ukulele (high or low G), baritone ukulele and guitar'));
   assert.match(read('README.md'), /prints a two-page \*\*Chords by key\*\* sheet/);
 });

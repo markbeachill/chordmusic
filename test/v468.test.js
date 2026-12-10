@@ -23,7 +23,7 @@ test('every section has a heading, one line and a colour (4.95: no icons on the 
 
 test('home page: the cards, linking to each section\'s page, and the shared styles', () => {
   // 4.99.13: four routes (what you want to do), each with its links
-  assert.strictEqual((home.match(/<div class="tone-[a-z]+"><h3>[^<]+<\/h3>/g) || []).length, FEATURES.ROUTES.length);
+  assert.strictEqual((home.match(/<div class="tone-[a-z]+"><h3(?: id="[^"]+")?>[^<]+<\/h3>/g) || []).length, FEATURES.ROUTES.length);
   for (const r of FEATURES.ROUTES) for (const [, href] of r.go) assert.ok(home.includes(`href="${href}">`), href);
   assert.ok(home.includes(FEATURES.CSS), 'the styles come from web/features.js');
   assert.strictEqual(pages.withFeatures(home, 'home'), home, 'run node web/make.js');

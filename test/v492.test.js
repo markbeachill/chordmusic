@@ -28,12 +28,12 @@ test('Perform: which one? compares the Music stand, the Session screen and the S
   assert.match(PAGES, /<h2>Which one to use: paper, your tablet or the room's screen<\/h2>/); // 4.95: no eyebrows
   for (const row of ['For', 'On', 'Text', 'Turning', 'A setlist', 'In']) assert.ok(PAGES.includes(`<th scope="row">${row}</th>`) || PAGES.includes(`<th>${row}</th>`), row);
   for (const id of ['music-stand', 'session-screen', 'stage-copies']) assert.ok(PAGES.includes(`{ id: '${id}'`), id);
-  assert.ok(PAGES.includes('Three ways to read a song at a gig: a Stage copy on paper, the Music stand on your own tablet, and the Session screen on the TV for the whole room.'));
+  assert.match(PAGES, /Read them on your tablet with [^\n]*Music stand[\s\S]*Session screen[\s\S]*Stage copy/);
   assert.match(PAGES, /featureRow[\s\S]*f\.id \? ` id="\$\{f\.id\}"`/);
 });
 
 test('the home page and the writing guide point from each to the others', () => {
-  assert.ok(INDEX.includes('<a href="perform.html">Music stand, Session screen or Stage copy: which one?</a>')); // 4.95
+  assert.ok(INDEX.includes('<a href="perform.html">Playing together</a>'));
   assert.ok(WRITING.includes('### Which to use at a gig'));
   assert.ok(WRITING.includes('### Printed for a music stand: the Stage copy on one page or two')); // 5.7
 });
