@@ -5966,6 +5966,9 @@
 
 
 
+
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -10921,17 +10924,28 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         const prPick = (settings, ids) => Object.fromEntries(Object.entries(settings || {}).filter(([id]) => ids.includes(id)));
         const prOmit = (settings, ids) => Object.fromEntries(Object.entries(settings || {}).filter(([id]) => !ids.includes(id)));
         const CHANGE_IDS = ['prFromRoot', 'prFromType', 'prToRoot', 'prToType'];
+        // 5.44.0 (rule 4): what a routine item keeps of its own: its chords (or key); the rest of it
+        // follows the exercise's last-used settings
+        const ITEM_IDS = [...CHANGE_IDS, 'prChords', 'prProgression', 'prProgKey', 'prDrillSet', 'prPickChords', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
+        // 5.44.0: a song's step, by what it practises (not its wording, which has the chords' names in it)
+        const prSongStepKey = (st) => [st.id, st.from && st.to ? `${st.from}>${st.to}` : '', st.settings?.prDrillSet || st.settings?.prChords || '', st.passage ? `${st.passage.from}-${st.passage.to}` : ''].filter(Boolean).join(':');
         function prSaveSettings() {
           if (!pr.exId || !pr.progress || pr.restoring) return;
           const ctx = pr.ctx;
-          if (!ctx && (pr.routine || pr.editItem)) return;   // 5.3: an item's settings are its own (Save to my routine)
+          if (!ctx && (pr.routine || pr.editItem)) return;
           const all = prCaptureSettings();
+          // 5.44.0 (rule 5): the tempo you set is kept, not where Speed up has taken it; Keep going
+          // in a routine isn't kept either
+          if (pr.baseTempo) all.prTempo = String(pr.baseTempo);
+          if (ctx && ctx.bars !== undefined) all.prBars = ctx.bars;
           pr.progress.preferences = pr.progress.preferences || {};
           if (ctx && ctx.song) {
             const songs = pr.progress.songSettings = pr.progress.songSettings || {};
             const kept = songs[ctx.song] = songs[ctx.song] || {};
             kept[ctx.key] = prPick(all, ctx.own);
           }
+          const item = ctx && ctx.item ? prMyItems().find((it) => it.key === ctx.item) : null;
+          if (item) item.settings = prPick(all, ctx.own);
           const saved = prMigrate(pr.progress.preferences[prPrefKey(pr.exId)], pr.mode) || {};
           pr.progress.preferences[prPrefKey(pr.exId)] = ctx ? { ...saved, ...prOmit(all, ctx.own) } : all;
           prSaveProgress();
@@ -11031,7 +11045,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const open = document.createElement('button');
             open.type = 'button';
             open.className = 'pr-item-open';
-            open.title = item.song ? `${title}: its plan, in Songs` : `Open ${title} with these settings (to play it, or change them)`;
+            open.title = item.song ? `${title}: its plan, in Songs` : `Open ${title}`;
             open.innerHTML = `<strong>${item.song ? '<span class="pr-item-kind">Song:</span> ' : ''}${escapeHtmlText(title)}</strong><span class="pr-item-what">${escapeHtmlText(prItemWhat(item))}</span>`;
             open.addEventListener('click', () => prOpenItem(item));
             const right = document.createElement('span');
@@ -11087,12 +11101,12 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           pr.routine = { routine: { name: 'My routine', steps: run.steps }, step: 0, mine: true };
           prRoutineStep();
         }
-        // an item: open it with its settings (Save to my routine keeps a change); a song: its plan
+        // an item: open it (5.44.0: its chords, the exercise's last-used rest; a change is kept as you make it); a song: its plan
         function prOpenItem(item) {
           if (item.song) { prShowSong(item.song); return; }   // 5.8: its page
-          prOpen(item.id, { settings: item.settings || {}, item: item.key });
+          prOpen(item.id, { item: item.key });
         }
-        // in an exercise, outside a run: save its settings to the routine item, or add it (trying it out)
+        // in an exercise, outside a run: it's in My routine, or + Add to my routine
         function prShowMineNote() {
           const box = $p('prPlanNote');
           if (pr.view !== 'player' || pr.routine || !pr.progress) return;
@@ -11102,30 +11116,24 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           row.className = 'pr-mine-note';
           const say = Object.assign(document.createElement('span'), { className: 'pr-mine-say', role: 'status' });
           const b = Object.assign(document.createElement('button'), { type: 'button' });
+          // 5.44.0: an item keeps its chords as you change them, and the rest is the exercise's: nothing to save
           if (item) {
-            say.textContent = 'In your routine.';
-            b.textContent = 'Save these settings to my routine';
-            b.addEventListener('click', () => {
-              item.settings = prCaptureSettings();
-              prSaveProgress();
-              say.textContent = 'Saved: your routine plays it like this.';
-            });
+            say.textContent = '✓ In my routine';
+            row.append(say);
           } else {
-            say.textContent = 'Trying it out: your routine isn’t changed.';
             b.textContent = '+ Add to my routine';
-            b.title = 'Add this exercise to My routine, with the settings it has now (ticked)';
+            b.title = 'Add this exercise to My routine, with these chords (ticked)';
             b.addEventListener('click', () => {
               const id = pr.exId;
               const key = PLN.newKey(id);
-              items.push({ key, id, minutes: id === 'one-minute' ? 1 : 3, settings: prCaptureSettings(), on: true });
+              prMyItems().push({ key, id, minutes: id === 'one-minute' ? 1 : 3, settings: prPick(prCaptureSettings(), ITEM_IDS), on: true });   // (not the list as drawn: a save since may have replaced it)
               prSaveProgress();
               pr.editItem = key;
-              b.remove();
-              say.textContent = 'Added to your routine.';   // 5.10: one line, so the note keeps its size
+              pr.ctx = { item: key, own: ITEM_IDS };
               prShowMineNote();
             });
+            row.append(say, b);
           }
-          row.append(say, b);
           box.replaceChildren(row);
           box.hidden = false;
         }
@@ -11134,7 +11142,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         function prAddItem(id, minutes = 3) {
           const items = prMyItems();
           const saved = pr.progress.preferences?.[prPrefKey(id, prFamily())];
-          const item = { key: PLN.newKey(id), id, minutes: id === 'one-minute' ? 1 : minutes, on: true, ...(saved ? { settings: JSON.parse(JSON.stringify(saved)) } : {}) };
+          const item = { key: PLN.newKey(id), id, minutes: id === 'one-minute' ? 1 : minutes, on: true, ...(saved ? { settings: prPick(saved, ITEM_IDS) } : {}) };
           items.push(item);
           prSaveProgress();
           prRenderRoutine();
@@ -11168,11 +11176,11 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               parts.push(mins);
             }
             const yes = Object.assign(document.createElement('button'), { type: 'button', className: 'primary', textContent: 'Add' });
-            yes.title = 'Into My routine, ticked, with your own settings for it if you’ve changed any';
+            yes.title = 'Into My routine, ticked';
             yes.addEventListener('click', () => { prAddItem(id, Number(mins?.value || 3)); plain(); count.textContent = `${prInRoutineText(prCountInRoutine(id))} · added`; add.focus(); });
             const setUp = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Add and set it up…' });
-            setUp.title = 'Add it, then open it: choose its chords, tempo and the rest, and press Save these settings to my routine';
-            setUp.addEventListener('click', () => { const item = prAddItem(id, Number(mins?.value || 3)); prOpen(id, { settings: item.settings || {}, item: item.key }); });
+            setUp.title = 'Add it, then open it to choose its chords';
+            setUp.addEventListener('click', () => { const item = prAddItem(id, Number(mins?.value || 3)); prOpen(id, { item: item.key }); });
             const no = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Cancel' });
             no.addEventListener('click', () => { plain(); add.focus(); });
             form.append(...parts, yes, setUp, no);
@@ -11452,7 +11460,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           prSessionEnd();
           pr.editItem = pr.routine ? null : item;   // 5.3: opened from My routine (its settings), or trying it out
           // 5.43.0: from a song: the exercise's own settings, then the song's values over them
-          pr.ctx = song ? { song: song.title, key: song.key, own: [...new Set([...Object.keys(song.values || {}), ...(song.from ? CHANGE_IDS : [])])] } : null;
+          pr.ctx = song ? { song: song.title, key: song.key, own: [...new Set([...Object.keys(song.values || {}), ...(song.from ? CHANGE_IDS : []), ...(song.strum ? ['prStrum', 'prStrumOwn'] : [])])] } : null;
+          // 5.44.0: a routine item (or a step of an older routine): its chords, then the exercise's last-used rest
+          const itemNow = item && pr.progress ? prMyItems().find((it) => it.key === item) : null;
+          if (!song && (itemNow || settings)) { pr.ctx = { item: itemNow ? item : null, own: ITEM_IDS }; settings = prPick(itemNow ? itemNow.settings : settings, ITEM_IDS); }
           prSetup();
           prSyncInstrument();
           const e = prExerciseFor(PL.EXERCISES.find((x) => x.id === exId)); // its chords and keys for your instrument (4.60)
@@ -11507,10 +11518,17 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
-          if (!reset) prApplySettings(prMigrate(song ? saved : settings || saved, e.mode));
+          if (!reset) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));
+          if (pr.ctx && !song && !reset) prApplySettings(settings);
           if (song) {
             prApplySettings(song.values);
             if (song.from && song.to) prSetExerciseChange(song.from, song.to);
+            if (song.strum) {
+              const sel = $p('prStrum');
+              if ([...sel.options].some((o) => o.value === song.strum)) sel.value = song.strum;
+              else { sel.value = 'own'; $p('prStrumOwn').value = song.strum; }
+              sel.dispatchEvent(new Event('change'));
+            }
             if (!reset) prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
           }
           prSetupApply();   // 5.40.0
@@ -11518,12 +11536,16 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
           if (typeof listen === 'boolean') $p('prListen').checked = listen;
-          if (!reset && !saved && !settings && !(song && pr.ctx.own.includes('prTempo'))) {
+          if (!reset && !saved && !(song && pr.ctx.own.includes('prTempo'))) {
             const last = pr.progress?.exercises?.[e.id]?.last_tempo;
             if (last && e.mode !== 'oneminute') $p('prTempo').value = String(last);
           }
           pr.restoring = false;
-          if (keepGoing && $p('prBars').querySelector('option[value="0"]')) $p('prBars').value = '0';
+          pr.baseTempo = prTempo();
+          if (keepGoing && $p('prBars').querySelector('option[value="0"]')) {
+            if (pr.ctx) pr.ctx.bars = $p('prBars').value;
+            $p('prBars').value = '0';
+          }
           $p('prNoodleSave').hidden = !e.create;
           pr.shown = {};
           pr.fret = null;
@@ -11538,7 +11560,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // 4.87: the settings stay open beside the exercise where there's room, and out of the way where there isn't
           prSettingsOpen(Boolean(window.matchMedia?.('(min-width: 1100px)').matches));
           prUpdateMobile();
-          prShowMineNote();   // 5.3: Save to my routine, or + Add to my routine
+          prShowMineNote();   // 5.3: In my routine, or + Add to my routine
           prShowClean();   // 5.4
           $p('prHelpButton').focus();
           prIntro(e.mode);
@@ -11563,7 +11585,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         function prSettingsDescription(id, settings) {
           const e = PL.EXERCISES.find((item) => item.id === id);
           if (!e) return '';
-          const values = { ...prExerciseFor(e).set, ...(settings || {}) };   // 5.3: an item without settings of its own: the exercise's
+          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prFamily())], e.mode) || {};
+          const values = { ...prExerciseFor(e).set, ...saved, ...prPick(settings, ITEM_IDS) };   // 5.44.0: the item's chords, with the exercise's settings as they are now
           const parts = []; // (the instrument is yours, not the routine's: 4.60)
           if (['change','oneminute'].includes(e.mode)) parts.push((values.prFromRoot || 'C') + (values.prFromType || '') + ' → ' + (values.prToRoot || 'F') + (values.prToType || ''));
           if (e.mode === 'strum') parts.push(values.prChords || 'C', values.prStrum === 'own' ? values.prStrumOwn : values.prStrum);
@@ -11711,7 +11734,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             });
             const text = document.createElement('span');
             text.className = 'pr-song-step-text';
-            const tempo = st.settings?.prTempo;
+            const tempo = prSongSaved(p.title, prSongStepKey(st))?.prTempo || st.settings?.prTempo;   // 5.44.0: as you last set it for this song
             text.innerHTML = `<strong>${escapeHtmlText(name)}</strong><span class="muted">${st.minutes || 2} min${tempo ? ` · ${escapeHtmlText(String(tempo))} bpm` : ''}${on ? '' : ' · skipped'}${st.note ? ` · ${escapeHtmlText(st.note)}` : ''}</span>`;
             const play = Object.assign(document.createElement('button'), { type: 'button', className: 'pr-icon-square', textContent: '▶', title: `Play just this step: ${name}` });
             play.setAttribute('aria-label', `Play just ${name}`);
@@ -11841,20 +11864,17 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             return;
           }
           if (!PL.EXERCISES.some((e) => e.id === step.id)) { r.step += 1; prRoutineStep(); return; }
-          prOpen(step.id, { keepGoing: true, settings: step.settings || {} });
+          // 5.44.0: a song's step: the exercise's last-used settings with the song's values over them;
+          // an item of My routine: its chords; an older routine's step: its chords
+          const songTitle = step.songTitle || (!r.mine ? r.songTitle : null);
+          if (songTitle) prOpen(step.id, { keepGoing: true, song: { title: songTitle, key: prSongStepKey(step), values: step.settings || {}, from: step.from, to: step.to, strum: step.strum } });
+          else prOpen(step.id, { keepGoing: true, item: step.item || null, settings: step.settings || {} });
           if (step.label) $p('prTitle').textContent = step.heading || step.label;   // 4.99.20: the step (G7 → C), not the exercise's name
           pr.passage = step.passage || null;   // 4.99.21: a passage of the song
           if (step.passage) { prPreview(); $p('prGoal').textContent = 'Play it as the song does, with its words. Go round until it\'s clean.'; }
           if (step.label) prSettingsOpen(false);   // 4.99.20: a song's step: the exercise's settings out of the way (Settings shows them)
           prShowPlanNote(r, step);   // 4.99.17
-          // 4.99.6: Practise a song: a step can bring its change (from, to) and the song's strum
-          if (step.from && step.to) prSetExerciseChange(step.from, step.to);
-          if (step.strum) {
-            const sel = $p('prStrum');
-            if ([...sel.options].some((o) => o.value === step.strum)) sel.value = step.strum;
-            else { sel.value = 'own'; $p('prStrumOwn').value = step.strum; }
-            sel.dispatchEvent(new Event('change'));
-          }
+          // 4.99.6: Practise a song: a step can bring its change (from, to) and the song's strum (5.44.0: set by prOpen, as the song's)
           if (step.from || step.strum) prPreview();
           r.started = false;
           r.finishRound = false;
@@ -12098,6 +12118,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (el.id === 'prVolume') continue;
             if (el.id === 'prSpiderMove') el.addEventListener('change', prSpiderMoveToTicks);
             if (SETUP_IDS.includes(el.id)) el.addEventListener('change', prSetupSave);   // 5.40.0
+            if (el.id === 'prTempo') el.addEventListener('change', () => { pr.baseTempo = prTempo(); });   // 5.44.0: the tempo you set
             el.addEventListener('change', prChanged);
           }
           $p('prSpeedUp').addEventListener('change', () => prSpeedRows());
@@ -12105,8 +12126,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             $p('prVolumeText').textContent = `${$p('prVolume').value}%`;
             if (player) player.setVolume(Number($p('prVolume').value) / 100);
           });
-          $p('prSlower').addEventListener('click', () => { $p('prTempo').value = String(prTempo() - 5); prChanged(); });
-          $p('prFaster').addEventListener('click', () => { $p('prTempo').value = String(prTempo() + 5); prChanged(); });
+          $p('prSlower').addEventListener('click', () => { $p('prTempo').value = String(prTempo() - 5); pr.baseTempo = prTempo(); prChanged(); });
+          $p('prFaster').addEventListener('click', () => { $p('prTempo').value = String(prTempo() + 5); pr.baseTempo = prTempo(); prChanged(); });
           $p('prStart').addEventListener('click', () => (pr.mode === 'oneminute' ? prOneMinuteStart() : prStart()));
           $p('prStop').addEventListener('click', () => (pr.mode === 'oneminute' ? prOneMinuteStop(false) : prStop()));
           $p('prCount').addEventListener('click', () => prOneMinuteCount());
@@ -12195,6 +12216,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const bpm = PL.tapTempo(taps);
             if (bpm) {
               $p('prTempo').value = String(bpm);
+              pr.baseTempo = prTempo();
               prChanged();
             }
           });

@@ -58,7 +58,7 @@ test('nothing changes size on Start', () => {
 test('the routine note is one size whatever it says', () => {
   assert.match(css, /\.practice \.pr-area-panel \.pr-plan-note \{ width: min\(640px, 100%\);/);
   assert.match(css, /\.practice \.pr-plan-note:has\(\.pr-mine-note\) \{ min-height: 52px;/);
-  assert.match(js, /say\.textContent = 'Added to your routine\.';/);
+  assert.match(js, /say\.textContent = '✓ In my routine';/);   // 5.44.0: one line, after + Add too
   assert.doesNotMatch(js, /Changes you make now: Save to my routine/);
 });
 

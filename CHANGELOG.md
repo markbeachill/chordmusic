@@ -2,6 +2,16 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.44.0 · Practice settings follow the exercise, from Today, songs and Exercises
+*10 Dec 2026*
+
+- **Pick up where you left off, wherever you open an exercise.** Today's routine, a song's steps and Exercises now share each exercise's settings. Change the tempo, Speed up or the sound in any of them and that's how the exercise opens next time, from anywhere.
+- **A routine item keeps its own chords.** Two copies of One-minute changes (Am → F and C → G7, say) keep their chords; everything else follows the exercise. A change to an item's chords is kept as you make it, so **Save these settings to my routine** has gone.
+- **A song's step keeps the song's chords and tempo** for that song, and the rest follows the exercise. The bpm on a song's page is the one you last played that step at.
+- **Speed up doesn't change your starting tempo.** The tempo you set is kept; where Speed up took it during a session isn't, so each session starts from your tempo again. Keep going in a routine doesn't change the exercise's times round either.
+- The routine list says each item's chords with the exercise's tempo as it is now.
+- Fixed: **+ Add to my routine** in an exercise could do nothing if the exercise had saved a change first.
+
 ## v5.43.0 · Minor updates: a song's chords no longer replace your exercise settings
 *10 Dec 2026*
 

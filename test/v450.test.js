@@ -112,7 +112,7 @@ test('opening exercises resets other presets and restores personal settings', ()
   const ui=practiceUI();
   ui.prOpen('dynamics'); assert.strictEqual(ui.element('prDynamics').checked,true);
   ui.prShowHome(); ui.prOpen('downs'); assert.strictEqual(ui.element('prDynamics').checked,false);
-  ui.element('prTempo').value='95'; ui.prShowHome(); ui.prOpen('downs');
+  ui.element('prTempo').value='95'; ui.pr.baseTempo=95; /* 5.44.0: as its change event does: a tempo you set */ ui.prShowHome(); ui.prOpen('downs');
   assert.strictEqual(ui.element('prTempo').value,'95');
   assert.strictEqual(ui.element('prClean').disabled,true);
   const before=JSON.stringify(ui.pr.progress.exercises); ui.prMarkClean();
