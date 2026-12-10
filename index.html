@@ -5984,6 +5984,8 @@
 
 
 
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -10718,6 +10720,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         const PLN = window.ukemusic.practicePlan;      // 4.87: the path, today's session, your week
         const CE = window.ukemusic.chordEar;
         const PE = window.ukemusic.pickEar;            // 5.22: hearing your picking: each note, and which string
+        const PSIM = window.ukemusic.practicePicture;   // 5.48.0: picture mode, for the website's pictures only
         const SE = window.ukemusic.strumEar;           // 5.5: every stroke of a strum pattern           // 5.1: which chord the microphone hears
         const PIC = window.ukemusic.practicePictures;  // 4.87: the drawings on cards and slides
         const pr = { view: 'home', cat: null, mode: 'strum', exId: null, schedule: null, from: 0, raf: null, stopping: false, shown: {}, changesBase: 0, barBase: 0, tick: null, progress: null, session: null, routine: null };
@@ -13641,6 +13644,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         // notes in the sound are matched with the chords in `listenFor` (src/chord-ear.js). onChord gets
         // { name (null if not sure), guess, score, next, notes, at }.
         async function prEarStart({ listenFor = null } = {}) {
+          if (pr.picture) { prEarStop(); await prPictureWait(); const ear = { ...prPictureEar(), listenFor, strums: 0 }; pr.ear = ear; return ear; }   // 5.48.0
           prEarStop();
           const request = pr.earRequest;
           if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone.');
@@ -13763,7 +13767,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (!timing || timing.verdict === 'stray') return;   // the count-in, or not a strum on a change (the click, most often)
             const due = timing.slot % 2 ? state.to : state.from;
             let strings = [];
-            if (name === due && shapes[due]) {
+            if (name === due && shapes[due] && heard.mags) {
               const check = CE.checkStrum(heard.mags, heard.rate, shapes[due].notes, heard.name, heard.chroma);
               strings = [...check.quiet.map((i) => `${CE.stringNames(prTuning(), shift)[i] || i + 1} string quiet`), ...check.extra.map((n) => `${n} extra`)];
             }
@@ -13776,6 +13780,11 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (row.done) prBeatInRow(state, need);
             prDrawBeatHeard(state);
           };
+          if (ear.picture) {   // 5.48.0: a strum on each change, a little either side of it
+            const unit = (60 / (pr.schedule.tempo || prTempo())) * state.beats;
+            const lag = (prDelay()?.ms || 0) / 1000;
+            prPictureChords(ear, () => pr.beatEar === state, (k) => prPerfAt((pr.schedule.countInDuration || 0) + k * unit + lag), { from: ex.from, to: ex.to, offset: state.offset });
+          }
         }
         /** 5.4: clean in a row: recorded as a clean round, and the tempo up and partly back (60, 64, 62, 66…) */
         function prBeatInRow(state, need) {
@@ -13882,6 +13891,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         /** The microphone, every stroke: an AudioWorklet where there is one */
         async function prStrokeEar() {
+          if (pr.picture) { await prPictureWait(); return prPictureEar(); }   // 5.48.0
           if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone.');
           const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
           const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -13954,6 +13964,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             state.heard.push({ ...stroke, time });
           };
           state.timer = setInterval(() => prRhythmGrade(state), 250);
+          if (state.ear.picture) prPictureFeed(() => pr.rhythm === state, state, PSIM.rhythmHeard(state.expected));   // 5.48.0
         }
         function prRhythmGrade(state, { done = false } = {}) {
           if (!player?.playing && !done) return;
@@ -14548,6 +14559,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         /** The microphone, every note with the sound around it: an AudioWorklet where there is one */
         async function prNoteEar() {
+          if (pr.picture) { await prPictureWait(); return prPictureEar(); }   // 5.48.0
           if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser can’t use the microphone.');
           const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
           const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -14655,6 +14667,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             state.heard.push({ time, peak: stroke.peak, flux, onClick, forIndex: due.index, pick: which.verdict, heardString: which.string, ...(Number.isFinite(which.fret) ? { heardFret: which.fret } : {}), top: Math.max(0, ...which.scores), scores: which.scores.map((x) => Math.round(x * 1e5) / 1e5) });
           };
           state.timer = setInterval(() => prPickGrade(state), 250);
+          if (state.ear.picture) prPictureFeed(() => pr.pick === state, state, PSIM.pickHeard(state.expected, { strings: tuning.length }));   // 5.48.0
         }
         function prPickGrade(state, { done = false } = {}) {
           if (!player?.playing && !done) return;
@@ -14815,6 +14828,46 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         function prDelaySave(d) { try { localStorage.setItem(DELAY_KEY, JSON.stringify(d)); } catch (_e) { /* asked again next time */ } }
         /** A moment (performance.now) as a time in the music, as it was heard: the output's own clock where there is one */
+        // ── 5.48.0: picture mode, for the website's pictures only (tools/site-pictures.js) ──
+        // Off unless a picture script calls window.ukemusicPracticePicture(). Then nothing listens: a
+        // made-up player (src/practice-picture.js) is fed, as the music plays, into the same marking and
+        // drawing the microphone uses, so a picture shows the marks as they look. Never on for a player.
+        function prPictureEar() {
+          return { stream: { getTracks: () => [] }, ctx: { close: () => Promise.resolve() }, node: null, onStroke: null, onChord: null, listenFor: null, timers: new Set(), picture: true };
+        }
+        // as long as a microphone takes to open, so the music has started, as it has for a real one
+        const prPictureWait = () => new Promise((resolve) => { setTimeout(resolve, 400); });
+        /** a moment in the music (s) as a performance.now() time */
+        function prPerfAt(songTime) { const now = performance.now(); return now - (prSongTimeAt(now) - songTime) * 1000; }
+        /** strokes or notes, each handed over once the music reaches it */
+        function prPictureFeed(alive, state, list) {
+          state.runDelay = 0;
+          let i = 0;
+          const timer = setInterval(() => {
+            if (!alive()) { clearInterval(timer); return; }
+            if (!player?.playing) return;
+            const now = prSongTimeAt(performance.now()) - 0.03;
+            while (i < list.length && list[i].time <= now) { state.heard.push(list[i]); i += 1; }
+          }, 50);
+        }
+        /** a strum at each moment perfAt(k) gives, as the chord listener would report it */
+        function prPictureChords(ear, alive, perfAt, { from, to, offset = 0 }) {
+          let k = 0;
+          const timer = setInterval(() => {
+            if (!alive() || pr.ear !== ear) { clearInterval(timer); return; }
+            while (perfAt(k) <= performance.now()) {
+              const s = PSIM.chordStrum(k + offset, { from, to });
+              const name = s.name === null ? null : ear.listenFor?.[s.name === from ? 0 : 1] ?? s.name;
+              ear.onChord?.({ name, guess: null, next: null, score: 0.9, notes: [], at: perfAt(k) + s.error * 1000, mags: null, picture: true });
+              k += 1;
+            }
+          }, 50);
+        }
+        window.ukemusicPracticePicture = (on = true) => {
+          pr.picture = Boolean(on);
+          if (pr.picture && !prDelay()) prDelaySave({ ms: 60, spread: 4, how: 'picture' });
+          return pr.picture;
+        };
         function prSongTimeAt(perfMs) {
           try {
             const ts = player?.ctx?.getOutputTimestamp?.();
@@ -15123,11 +15176,12 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               om.heard.push(heard.name ? names[heard.name] : null);
               // which strings rang, against the chord it was (or nearly was): for the advice at the end
               const meant = names[heard.name || heard.guess];
-              if (meant && shapes[meant]) om.checks.push({ chord: meant, ...CE.checkStrum(heard.mags, heard.rate, shapes[meant].notes, heard.name || heard.guess, heard.chroma) });
+              if (meant && shapes[meant] && heard.mags) om.checks.push({ chord: meant, ...CE.checkStrum(heard.mags, heard.rate, shapes[meant].notes, heard.name || heard.guess, heard.chroma) });
               $p('prBigSub').textContent = prOneMinuteText(om);
               prDrawHeard(om);
             };
             prDrawHeard(pr.oneMinute);
+            if (ear.picture) { const om = pr.oneMinute; prPictureChords(ear, () => pr.oneMinute === om && om.running, (k) => om.starts + 700 + k * 1600, { from: ex.from, to: ex.to }); }   // 5.48.0
           }
           if (lead > 0) prCue([[0, false], [lead / 3000, false], [2 * lead / 3000, false], [lead / 1000, true, 2.4]]);
           const tick = () => {

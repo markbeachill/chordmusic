@@ -1,5 +1,6 @@
 // The website's pictures, taken again from the app as it is now: every picture in site/img (but
-// not session.webp, which is kept as it is) and the gallery's files and thumbnails (site/gallery).
+// not session.webp, which is kept as it is, nor My Practice's, which npm run practice-pictures takes:
+// tools/practice-pictures.js) and the gallery's files and thumbnails (site/gallery).
 //
 //   npm run site-pictures                 everything (about 10 minutes; windows open and close)
 //   npm run site-pictures -- img          only the pictures in site/img
@@ -36,6 +37,8 @@ const doGallery = !args.includes('img') || args.includes('gallery');
 const onlyPics = args.filter((a) => !['img', 'gallery'].includes(a));
 const want = (name) => !onlyPics.length || onlyPics.includes(name);
 const KEEP = new Set(['session']);   // never retaken
+// 5.48.0: made by tools/practice-pictures.js, so this script leaves them as they are
+const PRACTICE = new Set(require('./practice-pictures').SCENES.map(([name]) => name));
 const log = (...a) => console.log('site-pictures', ...a);
 
 const find = (mod) => { try { return require.resolve(mod, { paths: [REPO, __dirname] }); } catch (_e) { return require.resolve(mod); } };
@@ -217,43 +220,13 @@ async function desktop() {
       await open('Picking Song'); await tab('Pick'); await page.click('#learnPickButton'); await page.waitForSelector('#learnPickDialog[open]'); await page.waitForTimeout(700);
       await shot('picking'); await closeDialogs();
     });
-    // My Practice
-    // (4.87: the first visit shows six slides first: closed, for the home screen behind them)
-    const practiceHome = async () => {
-      await library(); await page.click('#libPractice'); await page.waitForSelector('#practice:not([hidden])', { timeout: 15000 }); await page.waitForTimeout(1500);
-      await page.evaluate(() => { const d = document.getElementById('prHelpDialog'); if (d && d.open) d.close(); }); await page.waitForTimeout(500);
-    };
-    await scene('practice', async () => {
-      await practiceHome();
-      // 5.6: the Exercises tab, Chords & changes: the cards, each with + Add (One-minute changes in the routine twice)
-      await page.click('#prTabExercises'); await page.click('#prCats [data-cat="chords"]'); await page.waitForTimeout(400);
-      for (let i = 0; i < 2; i += 1) { await page.click('.pr-card[data-ex="one-minute"] .pr-card-add'); await page.click('.pr-card[data-ex="one-minute"] .pr-add-form .primary'); }
-      await page.evaluate(() => { document.getElementById('prHome').scrollTop = 0; document.activeElement?.blur(); }); await page.waitForTimeout(300);
-      await shot('practice'); await page.click('#prTabRoutine').catch(() => {}); await page.click('#practiceClose').catch(() => {}); await page.waitForTimeout(500);
-    });
-    // 4.88: one-minute changes, with Count by listening on (the microphone counts the strums)
-    await scene('one-minute', async () => {
-      await practiceHome();
-      await page.evaluate(() => window.ukemusicPractice('one-minute')); await page.waitForTimeout(1200);
-      await page.evaluate(() => { const d = document.getElementById('prHelpDialog'); if (d && d.open) d.close(); });
-      await page.evaluate(() => { const box = document.getElementById('prListen'); if (!box.checked) box.click(); }); await page.waitForTimeout(600);
-      await shot('one-minute'); await page.click('#practiceClose').catch(() => {}); await page.waitForTimeout(500);
-    });
+    // 5.48.0: My Practice's own pictures (practice, one-minute, learn-strum and the rest) come from
+    // tools/practice-pictures.js, in the web player, with picture mode for what the microphone heard
     // 4.99.8: the strum builder, with Alternating bass built (Song → Build a strum)
     await scene('strum-builder', async () => {
       await open('The Wild Rover'); await tab('ThisSong'); await page.click('#strumBuildButton'); await page.waitForSelector('#strumBuilderDialog[open]');
       await page.click('.sbd-chips button:has-text("4/4")'); await page.fill('#sbdPattern', 'B-D-b-D-'); await page.fill('#sbdName', 'Boom chick'); await page.waitForTimeout(600);
       await shot('strum-builder'); await closeDialogs();
-    });
-    // 4.99.8: Learn a strum, at its second step (muted: copy the hand)
-    await scene('learn-strum', async () => {
-      await practiceHome();
-      await page.evaluate(() => window.ukemusicPractice('learn-strum')); await page.waitForTimeout(1200);
-      await page.evaluate(() => { const d = document.getElementById('prHelpDialog'); if (d && d.open) d.close(); });
-      // 5.5: the app teaching (its strum playing), not listening: microphone off for this picture
-      await page.evaluate(() => { const box = document.getElementById('prListen'); if (box.checked) box.click(); });
-      await page.evaluate(() => document.getElementById('prStart').click()); await page.waitForTimeout(13000);
-      await shot('learn-strum'); await page.evaluate(() => document.getElementById('prStop').click()); await page.click('#practiceClose').catch(() => {}); await page.waitForTimeout(500);
     });
     // 4.99.8: Practise this song: the plan running in My Practice (its first step, the shapes)
     await scene('song-practice', async () => {
@@ -442,7 +415,7 @@ async function finish(base) {
     // the screens
     for (const f of fs.readdirSync(RAW).filter((x) => x.endsWith('.png'))) {
       const name = f.replace(/\.png$/, '');
-      if (KEEP.has(name)) continue;
+      if (KEEP.has(name) || PRACTICE.has(name)) continue;
       await toWebp(path.join(RAW, f), path.join(IMG, `${name}.webp`));
       log('saved', `site/img/${name}.webp`);
     }

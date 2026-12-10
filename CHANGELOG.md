@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.48.0 · Minor updates: new My Practice pictures for the website
+*10 Dec 2026*
+
+- **The website's My Practice pictures are new**, taken from the app as it is now: the four tabs, an exercise mid-round, its settings, Reset, what the microphone heard (strumming, picking, Changes on the beat, One-minute changes, the blues) and three from a phone.
+- They come from a new script, `npm run practice-pictures`, which runs in a browser in about three minutes. To show what the microphone heard without anyone playing, it uses **picture mode**: a made-up player fed into the same marking the microphone uses. Only the script turns it on; nothing changes for you.
+
 ## v5.47.0 · Minor updates: settings sync per exercise; a song's plan keeps up with the song
 *10 Dec 2026*
 
