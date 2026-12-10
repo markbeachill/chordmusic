@@ -63,9 +63,9 @@ test('the start: what it is, free, offline, no account (4.95: plain words)', () 
   assert.match(home, /Works offline\. No account and no adverts\./);
 });
 
-test('site: Features first in the menu; songs page is "Add songs"', () => {
+test('site: the homepage links to the feature comparison and Add songs', () => {
   assert.strictEqual(pages.FEATURES_PAGE.file, 'features.html');
-  assert.match(home, /<a class="opt" href="features\.html">Features<\/a>/);
+  assert.match(home, /<a href="features\.html">Compare all features<\/a>/);
   assert.match(home, />Add songs</);
   assert.ok(!/>Your songs<\/a>/.test(home));
 });

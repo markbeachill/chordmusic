@@ -12,18 +12,15 @@ const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 /** The menu at the top of every page: what you want to do, then getting it */
 const NAV = [
-  { href: 'features.html', label: 'Features' },   // 4.66
-  { href: 'learn.html', label: 'Learn' },
-  { href: 'practise.html', label: 'Practise' },
-  { href: 'perform.html', label: 'Perform' },
-  { href: 'teach.html', label: 'Teach' },
-  { href: 'chord-sheets.html', label: 'Chord sheets' },
-  { href: 'songs.html', label: 'Add songs' },   // 4.66: getting songs in from the web, mostly (was "Your songs")
-  { href: 'user-guide.html', label: 'User guide' }   // 4.95
+  { href: 'songs.html', label: 'Add songs' },
+  { href: 'practise.html', label: 'Play along' },
+  { href: 'practice/', label: 'My Practice' },
+  { href: 'perform.html', label: 'Play together' },
+  { href: 'user-guide.html', label: 'User guide' }
 ];
 function siteHeader(current = '', base = '') {
-  const links = NAV.map((n) => `<a class="opt" href="${base}${n.href}"${n.href === current ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('');
-  const get = `<a href="${base || './'}#get">Get it</a>`;
+  const links = NAV.map((n) => `<a class="opt" href="${base}${n.href}"${(n.href === current || n.href + 'index.html' === current) ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`).join('');
+  const get = `<a href="${base || './'}#get">Download</a>`;
   return `<header class="top">
   <div class="wrap">
     <a class="brand" href="${base || './'}"><img src="${base}img/icon-64.png" alt="">ChordMusic</a>
@@ -39,12 +36,12 @@ function siteHeader(current = '', base = '') {
 function onThisPage(links, { fold = true } = {}) {
   if (links.length < 2) return '';
   const items = `<ul>${links.map(({ id, title }) => `<li><a href="#${esc(id)}">${esc(title)}</a></li>`).join('')}</ul>`;
-  return fold && links.length > 8
+  return fold && links.length > 5
     ? `<nav class="page-links" aria-label="On this page"><details><summary>On this page</summary>${items}</details></nav>`
     : `<nav class="page-links" aria-label="On this page"><strong>On this page</strong>${items}</nav>`;
 }
 
-function withPageContents(body) {
+function withPageContents(body, { task = false } = {}) {
   const links = [];
   const used = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   const headings = body.replace(/<h([23])([^>]*)>([^\n]*?)<\/h\1>/g, (all, level, attrs, inner) => {
@@ -59,11 +56,11 @@ function withPageContents(body) {
       used.add(id);
       attrs += ` id="${id}"`;
     }
-    links.push({ id, title });
+    if (!task || level === '2') links.push({ id, title });
     return `<h${level}${attrs}>${inner}</h${level}>`;
   });
   return headings.replace(/(<div class="page-hero"><div class="wrap">[\s\S]*?)(\n<\/div><\/div>)/,
-    (_all, hero, end) => `${hero}\n  ${onThisPage(links, { fold: false })}${end}`);
+    (_all, hero, end) => `${hero}\n  ${onThisPage(links)}${end}`);
 }
 
 /** The footer: the reference pages, and the light/dark switch */
@@ -71,13 +68,24 @@ function siteFooter() {
   return `<footer>
   <div class="wrap">
     <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
-    <span class="ref">Reference: <a href="user-guide.html">User guide</a> · <a href="features.html">Features</a> · <a href="gallery.html">Gallery</a> · <a href="dropbox.html">Shared Dropbox folder</a> · <a href="phone.html">Phone and tablet</a> · <a href="instruments.html">Ukulele, baritone or guitar</a> · <a href="guide.html">How to write songs</a> · <a href="chordpro.html">ChordPro</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="changes.html">What's new</a> · <a href="practice/">My Practice: all exercises</a></span>
+    <span class="ref"><a href="features.html">Compare features</a> · <a href="gallery.html">Gallery</a> · <a href="instruments.html">Instruments</a> · <a href="guide.html">How to write songs</a> · <a href="changes.html">What's new</a></span>
     <button class="theme" id="theme" type="button">Light / dark</button>
   </div>
 </footer>`;
 }
 const THEME_SCRIPT = `<script>
 (() => {
+  const openTopic = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const topic = target.closest('.topic') || target.querySelector(':scope > details.topic');
+    if (topic && topic.tagName === 'DETAILS' && !topic.open) {
+      topic.open = true;
+      target.scrollIntoView();
+    }
+  };
+  openTopic();
+  addEventListener('hashchange', openTopic);
   const root = document.documentElement;
   try { const t = localStorage.getItem('ukemusic-site-theme'); if (t) root.dataset.theme = t; } catch (_e) { /* not kept */ }
   document.getElementById('theme').addEventListener('click', () => {
@@ -91,6 +99,9 @@ const THEME_SCRIPT = `<script>
 // Extra styles for these pages (the rest comes from the home page)
 const PAGE_CSS = `
 /* 4.95: plain, as the website's style asks (AGENTS.md): four text sizes, no boxes or shadows */
+.feature:has(> .topic) { margin: 0; }
+.topic > summary h3 { display: inline; font: inherit; }
+.feature > .topic figure { max-width: 700px; }
 .course-wrap, .table-scroll { overflow-x: auto; margin: 8px 0 20px; }
 table.course, table.compare { width: 100%; border-collapse: collapse; }
 table.course { min-width: 560px; }
@@ -99,6 +110,7 @@ table.course thead th, table.compare thead th { border-bottom: 2px solid var(--i
 table.course td { color: var(--muted); }
 table.compare tbody th { color: var(--muted); font-weight: 600; width: 7em; }
 .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; margin-top: 12px; }
+.gallery-preview { max-width: 240px; }
 .g-card { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--ink); }
 .g-thumb { display: block; background: #fff; border: 1px solid var(--line); overflow: hidden; aspect-ratio: 210 / 297; }
 .g-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -106,33 +118,19 @@ table.compare tbody th { color: var(--muted); font-weight: 600; width: 7em; }
 .g-name { font-weight: 700; }
 .g-name small, .g-what, .g-more { font-size: 14px; color: var(--muted); font-weight: 400; }
 .g-more { margin-top: 12px; }
-.ex-cat { margin: 0 0 28px; }
-.ex-cat h3 { font-size: 20px; margin: 0 0 4px; }
-.ex-cat > p { color: var(--muted); margin: 0 0 8px; }
 .ex-list { margin: 0; padding-left: 20px; columns: 2; column-gap: 40px; }
 @media (max-width: 760px) { .ex-list { columns: 1; } }
 .ex-list li { break-inside: avoid; margin: 0 0 8px; }
 .ex-list .ex-name { font-weight: 700; }
 .ex-list .ex-level { font-size: 14px; color: var(--teal-ink); margin-left: 6px; }
 .ex-list .ex-aim { display: block; color: var(--muted); }
-.songs-pd { columns: 2; column-gap: 40px; }
-@media (max-width: 760px) { .songs-pd { columns: 1; } }
-.faq h3 { margin: 20px 0 4px; }
-.faq p { margin: 0; color: var(--muted); }
 `;
 
-/** "Which version for this?": the web player or the desktop app, the best one for the page marked */
-function versionsBlock(best, web, desk) {
-  return `<div class="versions">
-  <div class="card${best === 'web' ? ' best' : ''}"><span class="tag">${best === 'web' ? 'Start here' : 'On a phone or tablet'}</span><h3>The web player</h3><p style="margin:0;color:var(--muted)">Nothing to install: it runs in any browser, with songs to try straight away.</p><ul>${web.map((x) => `<li>${x}</li>`).join('')}</ul><a class="btn primary" href="app/">Try the web player</a></div>
-  <div class="card${best === 'desktop' ? ' best' : ''}"><span class="tag">${best === 'desktop' ? 'Best for this' : 'For your own songs'}</span><h3>The desktop app</h3><p style="margin:0;color:var(--muted)">Free for Windows, Mac and Linux. Works offline; your songs are files you keep.</p><ul>${desk.map((x) => `<li>${x}</li>`).join('')}</ul><a class="btn" href="./#get">Download the app</a></div>
-</div>`;
-}
-function featureRow(f, flip) {
+function featureRow(f) {
   const list = f.list ? `<ul>${f.list.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
   // 4.95: the picture under the words, with a one-line caption (the picture's description)
   const shot = f.img ? `<figure><img class="shot" src="img/${f.img}" loading="lazy" width="1360" height="${f.h || 860}" alt="${esc(f.alt || '')}"><figcaption>${esc(f.cap || f.alt || '')}</figcaption></figure>` : (f.html || '');
-  return `<div class="feature${shot ? '' : ' text-only'}"${f.id ? ` id="${f.id}"` : ''}><div class="text"><h3 data-page-topic>${f.h3}</h3>${(f.p || []).map((x) => `<p>${x}</p>`).join('')}${list}</div>${shot}</div>`;
+  return `<div class="feature${shot ? '' : ' text-only'}"${f.id ? ` id="${f.id}"` : ''}><details class="topic"><summary><h3 data-page-topic>${f.h3}</h3></summary><div class="text">${(f.p || []).map((x) => `<p>${x}</p>`).join('')}${list}</div>${shot}</details></div>`;
 }
 
 // ── The pages ──
@@ -140,9 +138,10 @@ const PAGES = [
   {
     file: 'learn.html', title: 'Learn a song by heart', blurb: 'Get a song into your head and your fingers, so you can play it without the sheet.',
     h1: 'Learning a song by heart',
-    lede: 'ChordMusic works out how your song is put together (its key, its chords as numbers, its parts and the patterns in them) and then helps you practise it the way memory works best.',
-    solo: ['Play along with the chords fading away: shown the first time, then as numbers, then gone', 'A quick quiz on each change: which chord comes next?', 'The hardest changes first, with what each finger does', 'Your trouble spots, collected as you go, to loop slowly', 'Fingerpick any song instead of strumming: five standard patterns and a pick sheet', 'Fingerpicking tab in layers: the chords, then the picking on open strings, then both'],
-    group: ['A one-page learn sheet for everyone, to print or send round', 'Next chord? on the big screen, as a game for the room', 'Play it in the group\'s key, thinking in numbers', 'Chord patterns: "the chorus is the verse\'s first line": less to learn'],
+    lede: "Follow the chords, then try playing without them.",
+    action: ["app/#song=amazing-grace","Try it with Amazing Grace"],
+    firstSteps: `<p>Open a song and choose <strong>From memory</strong>. Play along as the chords disappear. Use <strong>Next chord?</strong> to test yourself on the changes.</p>
+      <p><a href="how-learn-works.html">How Learn works</a></p>`,
     features: [
       { h3: 'Play from memory', p: ['Karaoke with the chords fading out. Each part shows its chords the first time it comes, then a <b>?</b>; next time try the numbers only, then nothing at all. Tap a <b>?</b> if you need it: the ones you looked at become your trouble spots.', 'Remembering beats re-reading: that\'s one of the best-tested findings about memory.'], img: 'learn-memory.webp', alt: 'The Wild Rover playing from memory: the first verse with its chords, the rest to come as question marks' },
       { h3: 'Next chord?', p: ['The song\'s changes one at a time, with the words either side: you\'re playing C, what comes next? Hear each answer before you choose, and hear the real change after. The ones you miss go on your list.'], img: 'learn-quiz.webp', alt: 'The Next chord? quiz: four chords to choose from, each with a button to hear it' },
@@ -153,17 +152,15 @@ const PAGES = [
       { h3: 'Think in numbers', p: ['Turn on Numbers and the sheet shows the chords as numbers in the key: I is home, IV and V are away. Then play it in another key from memory, with the numbers to guide you.'], img: 'learn-numbers.webp', h: 860, alt: 'The Learn tab with the song\'s chords shown as numbers: I, V7, IV, II7' },
       { h3: 'Understand it, and it sticks', list: ['<b>Numbers:</b> a song in numbers (I, IV, V…) is the same in every key. Learn it once, play it anywhere', '<b>Patterns:</b> four-chord pop, the 50s progression, the three-chord trick, named where they happen, so you spot them in the next song', '<b>The circle of fifths:</b> turned so the song\'s home is at the top, with how it moves', '<b>Another key:</b> play it from memory in a different key: if you can, you know the song'] }
     ],
-    best: 'web',
-    web: ['From memory, Next chord?, Pick (the patterns, the pick sheet, tab in steps), the learn sheet, Chord patterns, the circle'],
-    desk: ['Everything on the left, plus trouble spots kept with each song', 'The hardest changes, each with a drill', 'Learn sheets saved for every song at once'],
-    more: '<p>How it works things out, and how far to trust it: <a href="how-learn-works.html">How Learn works</a>.</p>'
   },
   {
     file: 'practise.html', seoTitle: 'Ukulele practice: exercises, metronome, slowed-down songs · ChordMusic', title: 'Practise', blurb: 'My Practice with a moving fretboard and a metronome, and your songs slowed down, looped and sped up.',
-    h1: 'Practising',
-    lede: 'Warm-ups, chord changes, strumming, picking and scales, each with a moving fretboard and a metronome. And your own songs: slowed down, looped, and a little faster each time round.',
-    solo: ['My Practice: no song needed', 'Routines for the days you have ten minutes', 'One-minute chord changes, with your scores kept', 'Your progress over the weeks'],
-    group: ['Warm up together with an exercise on the big screen', 'Everyone strums the same pattern with the metronome', 'Loop the tricky bit of the club\'s next song, slowly', 'Count in, and keep the room in time'],
+    h1: 'Play along and practise a song',
+    lede: "Slow down a song, repeat a tricky part, or work on chords and strumming in My Practice.",
+    action: ["app/#song=amazing-grace","Play Amazing Grace"],
+    firstSteps: `<p><strong>With a song:</strong> press <strong>Play</strong>, lower the tempo and repeat the part you want to practise.</p>
+      <p><strong>Without a song:</strong> open <a href="app/#practice">My Practice</a>, choose an exercise and press <strong>Start</strong>. <a href="practice/">Browse the exercises</a>.</p>
+      <p><a href="learn.html">Learn a song by heart</a></p>`,
     features: [
       { h3: 'My Practice', p: ['44 exercises, marked beginner, improver or intermediate: warm-ups, chord switching, strumming patterns, fingerpicking, scales and noodling. Four tabs, the same on a computer and a phone: Today (your routine, ticked to play one after another), Exercises (every exercise, + Add to put one in your routine, as often as you like with other chords), Songs (the songs you\'re working on, each with its steps) and History. Getting started suggests an order for a beginner.', 'The instrument you play is at the top of My Practice, for every exercise, and each exercise keeps its settings for ukulele and for guitar. Your routine, song plans, settings and history are kept on the device and go with your songs through Dropbox: practice on a phone and a PC is merged. <a href="practice-guide.html">The My Practice guide</a>.', '<a href="practice/">See all 44 exercises, by category</a>'], img: 'practice-today.webp', alt: 'My Practice on Today: the instrument at the top, the tabs Today, Exercises, Songs and History, and a routine of four exercises' },
       { h3: 'An exercise, in four parts', p: ['Every exercise screen is laid out the same way. At the top, a band says whose turn it is (listen, or play) and which bar you\'re on, and the chords move along a strip, the one now filling up towards the change. Below it, the chord shapes sit beside the strum boxes, or the fretboard beside the tab. Under the strum or the tab is what the microphone heard, and under that, how it went: a word on the last bar, a score and a tip.', 'With 🎤 Use the microphone ticked, the app plays the click and hears you: in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training. Each stroke or note is marked as you play it: ✓ in time, how many ms early or late, – missed, + an extra stroke, or the string it heard instead.'], img: 'strum-heard.webp', alt: 'The island strum mid-round: the band, the chord strip, the shapes beside the strum boxes, and what was heard under them' },
@@ -174,10 +171,6 @@ const PAGES = [
       { h3: 'Practise your songs', p: ['Press Play and hear the song on a real ukulele, the way it\'s written. Slow it down, loop the part you\'re learning, or have it speed up a little each time round.'], list: ['Waltzes, swing and shuffle feel, picked out from the strum', 'Tap the tempo, or count yourself in', 'The strum lit up as it plays, with the next chord shapes'], img: 'playing.webp', alt: 'A song playing, the current line and its strum lit' },
       { h3: 'Practise the hard changes', p: ['Open Practise this song and choose Practise shapes and chord changes. The list starts with the hardest changes and shows what each finger does. One click turns any of them into a one-minute challenge that listens, counts your clean changes and keeps your best score, or a drill to a beat.'], img: 'changes.webp', h: 860, alt: 'The changes in a song, hardest first, each with One-minute changes and To a beat buttons' }
     ],
-    best: 'web',
-    web: ['All of My Practice, routines and progress', 'Play along with your songs: slower, looped, faster'],
-    desk: ['Everything in the web player', 'Drills made from the changes in your own songs', 'Your practice kept on your computer'],
-    more: ''
   },
   {
     file: 'perform.html', seoTitle: 'Perform: Stage copies, setlists and the Session screen · ChordMusic', title: 'Perform', blurb: 'Read at a gig on paper (Stage copies), on your tablet (the Music stand) or on the room\'s screen (the Session screen), with setlists and songbooks.',
@@ -195,9 +188,9 @@ const PAGES = [
 <tr><th scope="row">In</th><td>The web player and the desktop app</td><td>The web player and the desktop app</td><td>Both (Stage on 1 or 2 pages and songbooks: the desktop app)</td></tr>
 </tbody></table></div>
 `,
-    lede: 'Three ways to read a song at a gig: a Stage copy on paper, the Music stand on your own tablet, and the Session screen on the TV for the whole room. Setlists go song by song on any of them.',
-    solo: ['On a tablet: the Music stand, song after song, a tap to turn the page', 'On paper: a Stage copy, big, bold and easy to scan', 'Setlists, and a songbook PDF of the whole set', 'Stage PDFs copied to your gig folder as you export'],
-    group: ['The Session screen: the whole song on one TV or projector, laid out so nobody scrolls', 'Arrow keys, a presentation clicker or a tap for the next song', 'Karaoke for the room: big words that light up as you sing', 'Check the whole library fits one screen before the night'],
+    lede: 'Get the night’s songs in order. Read from paper, a tablet or a screen for the whole room.',
+    action: ["app/","Open the web player"],
+    firstSteps: `<p>Put the night's songs in a setlist. Read them on your tablet with <a href="#music-stand">Music stand</a>, show them to the room with the <a href="#session-screen">Session screen</a>, or print a <a href="#stage-copies">Stage copy</a>.</p>`,
     features: [
       { id: 'music-stand', h3: 'Music stand: reading on your own, from a tablet', p: ['Your own songs on an iPad (or a laptop) on your music stand, instead of paper: one steady size for every song, chords above the words, and pages rather than smaller text. From the songs list, or song after song through a setlist, in its order and its keys.', 'The song and the page are along the bottom, and at the end of a song it says which comes next. A Bluetooth page-turner pedal or the arrow keys turn the pages too. For the whole room, use the <a href="#session-screen">Session screen</a>; to print, a <a href="#stage-copies">Stage copy</a>.'], img: 'music-stand.webp', h: 1020, alt: 'The Music stand on an iPad on its side: Danny Boy, the first song of a setlist, both verses side by side with the chord shapes across the top' },
       { h3: 'How to use the Music stand', p: ['The first time it opens, it shows you how: tap the right half of the screen for the next page (and then the next song), the left half to go back, and the top, or ☰ Menu in the corner, for the menu. The menu has Close, the songs to jump to, a verse or chorus to go to, the text size (A− A+), and ? for these instructions again.', 'To make a setlist in the web player: <strong>+ Setlist</strong> on a song, or <strong>Setlists → + New setlist</strong> in the songs list. With Dropbox, the setlists are shared with the desktop app.'], img: 'music-stand-guide.webp', h: 1020, alt: 'The Music stand\'s first-time guide: tap the top for the menu, the left half to go back, the right half for the next page' },
@@ -206,45 +199,42 @@ const PAGES = [
       { id: 'stage-copies', h3: 'Stage copies: on paper', p: ['Print the song sheet for practice and a Stage copy for the gig, with the chords where they suit you: Auto (the default: chords above the words on screen, the easiest to read, and in the words when printed, the fewest pages), Chords above, Chords above in [ ], Chords in the words, or Heavy. Choruses printed every time, or once and then "as before".'], img: 'stage.webp', h: 765, alt: 'A Stage copy: plain words with the chords in them' },
       { h3: 'Karaoke for the whole room', p: ['Full screen, big words that light up as you sing, with the chord above each word and the shapes down the side. Tap any line to start from there.'], img: 'karaoke.webp', alt: 'The karaoke view' }
     ],
-    best: 'desktop',
-    web: ['The Music stand, the Session screen and karaoke from a tablet or laptop', 'Setlists, synced with the desktop app through Dropbox'],
-    desk: ['Songbook PDFs of a setlist', 'A gig check of a setlist: keys, capos, and what to look at first', 'Stage copies in every format, and the gig folder', 'The Session screen on a second display, with what\'s next on the laptop'],
-    more: ''
   },
   {
     file: 'teach.html', seoTitle: 'Teach ukulele: handouts, the club screen and learn sheets · ChordMusic', title: 'Teach', blurb: 'For club leaders and teachers: one song file becomes handouts, the screen at the front, learn sheets and practice at home.',
     h1: 'Teaching a club or a class',
-    lede: 'Type or import a song once, and it becomes the handout, the screen at the front of the room, a learn sheet for homework, and something to play along with at home.',
-    solo: ['Prepare at home: the song in the group\'s key, with the shapes you teach', 'Make handouts: song sheet, Stage copy, words only, learn sheet', 'A songbook PDF for the term from a setlist', 'Bring in a whole folder of the club\'s ChordPro songs at once'],
-    group: ['The song on the screen at the front, chords and shapes for all to see', 'Next chord? as a quiz for the room', 'Everyone loops the tricky bit together, slowly', 'Players take the songs home in the web player and practise'],
+    lede: "Use one song for the lesson, the handout and practice at home.",
+    action: ["#beginner-songs","See the beginner songs"],
+    firstSteps: `<ol class="steps">
+        <li>Choose a song and set the key for the group.</li>
+        <li>Print a chord sheet or show the song on the Session screen.</li>
+        <li>Send players the song file so they can play along at home.</li>
+      </ol>`,
     features: [
       { h3: 'The screen at the front', p: ['The Session screen puts the song on the TV or projector, big enough for the back row, and goes through a setlist with a clicker. Karaoke lights up the words as the group sings.'], img: 'session-setlist.webp', h: 765, alt: 'The Session screen, song 2 of 5 in a club night setlist' },
       { h3: 'Teach the tricky changes', p: ['For each song, the changes that will trip the group up, hardest first, with what each finger does. Drill one together before you play the song.'], img: 'changes.webp', h: 860, alt: 'The changes in a song, hardest first, with finger tips' },
       { h3: 'Handouts that teach', p: ['A learn sheet for each song: the chords and how they feel, the parts with their first words, the patterns marked, the hardest changes with finger tips. Players learn the song, not just the shapes.'], img: 'learn.webp', alt: 'A learn sheet for Danny Boy' },
       { h3: 'Suit the room', list: ['Any key for the group\'s voices, with the chords spelled right', 'A capo, and the shapes to finger', 'Ukulele (high or low G), baritone and guitar, each with its own shapes', 'Choose the shape you teach for a chord, kept with the song'] }
     ],
-    best: 'desktop',
-    web: ['For your players: practise at home, play along, learn by heart', 'They bring in the songs you send with "Add songs from files…"'],
-    desk: ['Write and import songs; ChordPro songbooks in one go', 'Handouts, learn sheets and songbooks', '"Phone and tablet…" saves your songs in one file to share with the group'],
     course: true, // 4.67: six beginner songs in teaching order (BEGINNER_COURSE)
-    more: '<div class="note-box"><p><b>What it doesn\'t do yet:</b> there are no student accounts and no sharing server. You share songs as a file (or printouts), and players load them into the web player. Ideas for teaching features are welcome on <a class="repo-link" href="https://github.com/markbeachill/chordmusic">GitHub</a>.</p></div>'
   },
   {
     file: 'chord-sheets.html', seoTitle: 'Ukulele chord sheets in any key, with shapes and strums · ChordMusic', title: 'Chord sheets', blurb: 'Clear chord sheets in any key, capo or instrument, with chord shapes and the strum.',
     h1: 'Chord sheets',
-    lede: 'Bring a song in, or type it with the chords in square brackets. ChordMusic draws the sheet with the chord shapes and the strum, in any key, for any instrument, and prints it beautifully.',
-    solo: ['Any key in a click, or a capo with the shapes to finger', 'Ukulele, baritone or guitar, left-handed too', 'Choose a different shape for a chord, kept with the song', 'Every save keeps the earlier versions'],
-    group: ['One file, the same sheet for everyone', 'Stage copies, words-only sheets and songbooks', 'ChordPro in and out, for other chord apps', 'A library you can share as a single pack file'],
+    lede: "Make a readable chord sheet for your instrument, in the key you play.",
+    action: ["gallery.html","See sample sheets"],
+    firstSteps: `<ol class="steps">
+        <li><a href="songs.html">Add a song</a> and choose your instrument.</li>
+        <li>Set the key or capo and check the chord diagrams.</li>
+        <li>Choose <strong>Download</strong> in the web player or <strong>Export</strong> on desktop to make a copy.</li>
+      </ol>
+      <p><a href="guide.html">How to write songs</a></p>`,
     features: [
       { h3: 'Type it once', p: ['A song is a plain text file you can read anywhere. Put each chord in square brackets just before the word where it changes, and everything else follows: the sheet, the shapes, the strum, the playback and the printing.', 'A song opens as the sheet to play from. <strong>✎ Edit words &amp; chords</strong> puts the words beside it, as here, and <strong>Done</strong> puts them away. Whatever you change, the words or the tempo while you play, waits for <strong>Save</strong> or <strong>Discard</strong>.'], img: 'editor.webp', alt: 'The song typed on the left, the chord sheet on the right' },
       { h3: 'Or move the chords with the mouse', p: ['Turn on Edit chords on the sheet (Write → On the sheet, or right-click the sheet) and drag a chord to the word where it\'s played, even part way into a word. Click a chord to change it, choose its shape or take it out; click in the words to put one there. The song changes as if you\'d typed it.'], img: 'chord-edit.webp', h: 860, alt: 'A chord being changed on the sheet: a small menu of the song\'s chords next to it' },
       { h3: 'Every format you need', p: ['Reading from a tablet instead of paper? The <a href="perform.html#music-stand">Music stand</a> shows your songs a page at a time, a tap to turn.'], list: ['PDF and web page, in your own style or a Stage format', 'Words only, Markdown for notes apps, ChordPro for other chord apps', 'A songbook PDF from a setlist', 'Tab and melody beside the words'], img: 'stage.webp', h: 765, alt: 'A Stage copy' },
       { h3: 'Your songs, in libraries', p: ['Songs live in ordinary folders on your computer. Keep several libraries, search by artist, tag or key, and put songs into setlists. ChordMusic comes with a library of public-domain songs to start you off.'], img: 'library.webp', alt: 'The library of songs' }
     ],
-    best: 'desktop',
-    web: ['Read your songs in any key, capo or instrument', 'Download a sheet as a web page or ChordPro'],
-    desk: ['Write and edit songs', 'Every export and print format', 'Libraries, setlists, versions and history'],
-    more: '<p>See <a href="guide.html">How to write songs</a> for the format, or learn how to <a href="songs.html#ai">bring back an AI reply</a> for review.</p>'
   }
 ];
 
@@ -289,29 +279,26 @@ const SONGS_PAGE = {
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>Adding songs</h1>
-  <p class="lede">Found a song on a chord website? Copy it and paste it in: ChordMusic moves the chords into the words and finds the parts. Most sheets leave out the timing (how long each chord lasts, the strum, the tempo), so <a href="#ai">fill that in with an AI chat</a>, and the song becomes everything else: playback, karaoke, practice and a learn sheet.</p>
+  <p class="lede">Paste a chord sheet, choose a ready-to-play song or import a file.</p>
+  <div class="cta"><a class="btn primary" href="app/">Open the web player</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>Paste from a website</h2>
-  <p class="intro">The usual way in. Chord sheets with the chords on their own line above the words, or in the words, or in ChordPro, all work.</p>
   <ol class="steps">
-    <li><span><strong>Copy the song</strong> from the website: select from the title to the last chord, and copy (Ctrl+C, or Copy on a phone).</span></li>
-    <li><span><strong>Paste it into ChordMusic.</strong> <b>New song → Paste from a website</b>, on the Songs page of the web player or the desktop app (in a song you're editing, also File → Paste from a website).</span></li>
-    <li><span><strong>Give it a title</strong> and look it over: the chords sit in the words, and the parts have headings.</span></li>
-    <li><span><strong>Press Play</strong> and listen alongside the recording. Most sheets don't say how many bars each chord lasts, or the strum and tempo: use <a href="#ai">AI Helper</a> to fill them in.</span></li>
+    <li>Copy the words and chords from the website.</li>
+    <li>In ChordMusic, choose <strong>New song → Paste from a website</strong>.</li>
+    <li>Give it a title, check the chords and press <strong>Play</strong>. If the timing is missing, <a href="#ai">add it with AI Helper</a> or <a href="guide.html">write it yourself</a>.</li>
   </ol>
 </div></section>
 <section id="songbook"><div class="wrap">
   <h2>From the ChordMusic Songbook</h2>
-  <p class="intro">The <a href="https://markbeachill.github.io/chordmusic-songs/">ChordMusic Songbook</a> is a free website of public-domain songs, each with its chords, beats, tempo and strum already in the chart, so it plays and practises straight away. Many have a simpler <b>Strummer</b> version, about one chord a bar.</p>
-  <ol class="steps">
-    <li><span><strong>In ChordMusic:</strong> <b>New song → Add from the Songbook</b>, in the web player or the desktop app. Type part of a title or a writer, then <b>Add</b>. It needs the internet.</span></li>
-    <li><span><strong>On the Songbook's website:</strong> a song's page has <b>Play in ChordMusic</b>, which opens the web player with the song added.</span></li>
-  </ol>
+  <p>Choose <strong>New song → Add from the Songbook</strong> and search by title or writer. The timing and strum are already filled in.</p>
+  <p><a href="https://markbeachill.github.io/chordmusic-songs/">Browse the ChordMusic Songbook</a>.</p>
 </div></section>
 <section id="ai"><div class="wrap">
   <h2>Get the song ready to play with AI Helper</h2>
-  <p>Many chord sheets show roughly where the chords change. To play along or run karaoke, ChordMusic also needs to know how long the chords last, the tempo, the time and the strum. AI Helper sends the song to a chat you choose and lets you review what comes back.</p>
+  <p>AI Helper can suggest how long each chord lasts, the speed and the strum. Check the suggestions by listening to the song.</p>
+  <details class="topic"><summary>How to use AI Helper</summary>
   <ol class="steps">
     <li><span><strong>Open the song in ChordMusic.</strong> On desktop, choose <b>Write → AI Helper</b> or open the song's <b>AI Helper</b> tab. In the web player, open <b>Edit → Help from an AI chat</b>. If the tools are hidden, turn on all features.</span></li>
     <li><span><strong>Choose what to ask for.</strong> Start with <b>Fill in what's missing</b> and copy the request with the song. Choose <b>Full review</b> if you want the chat to check the existing timing, chords and strums too.</span></li>
@@ -320,6 +307,7 @@ const SONGS_PAGE = {
     <li><span><strong>Press Play and listen.</strong> Check the suggested timing and strum against the recording, especially where the chat says it guessed.</span></li>
   </ol>
   <p>If a PDF or scan pastes with its chords out of place, use the app's <b>Tidy a sheet</b> option first to put it into ChordMusic's format.</p>
+  </details>
 </div></section>
 <section><div class="wrap">
   <h2>More ways in</h2>
@@ -329,11 +317,6 @@ const SONGS_PAGE = {
     <div class="card"><h3>Change one, or write your own</h3><p>Every song is words with the chords in square brackets, <code>[C]Oh my [G7]darling</code>, so changing a chord or writing a song of your own is just typing. Or turn on <b>Edit chords on the sheet</b> and drag each chord to the word where it's played, or click it to change it. The <a href="guide.html">How to write songs</a> covers strums, timings and tab. If you have an AI reply for an open song, <a href="#ai">bring it back through AI Helper</a> and review it before applying changes.</p></div>
   </div>
   <div class="note-box" style="margin-top:20px"><p><b>On a phone or tablet?</b> The web player pastes from websites too, and takes song files, ChordPro, a zipped songs folder or the desktop app's file. <a href="phone.html">How to put it on your Home Screen and keep your songs safe</a>.</p></div>
-</div></section>
-<section><div class="wrap">
-  <h2>Then what?</h2>
-  <p class="intro">Once a song is in, it's ready for everything.</p>
-  <div class="next-pages"><a class="btn" href="learn.html">Learn it</a><a class="btn" href="practise.html">Practise it</a><a class="btn" href="perform.html">Perform it</a><a class="btn" href="teach.html">Teach it</a><a class="btn" href="chord-sheets.html">Print it</a></div>
 </div></section>`
 };
 
@@ -343,7 +326,7 @@ const PHONE_PAGE = {
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>ChordMusic on a phone, tablet or Chromebook</h1>
-  <p class="lede">The web player runs in the browser, with nothing to download from an app store. Put it on your Home Screen and it opens like an app, works without a connection, and keeps your songs on the device: play them, sing them, learn them, and write new ones.</p>
+  <p class="lede">Use ChordMusic in your browser or add it to your Home Screen. Once opened, it works offline.</p>
   <div class="cta"><a class="btn primary" href="app/">Open the web player</a><span class="note">Free · Safari, Chrome, Edge, Firefox</span></div>
 </div></div>
 <section><div class="wrap">
@@ -365,8 +348,7 @@ const PHONE_PAGE = {
   </div>
   <div class="note-box" style="margin-top:20px"><p><b>On iPad and iPhone, the Home Screen app keeps its own songs.</b> They're separate from Safari's: songs you add in a Safari tab don't appear in the icon, and the other way round. So add it to your Home Screen first, and bring your songs in there.</p></div>
 </div></section>
-<section><div class="wrap">
-  <h2>2. Bring your songs in</h2>
+<div class="wrap"><details class="topic"><summary>2. Bring your songs in</summary>
   <p class="intro">The public-domain songs that come with it are always there, beside your own (hide them if you like). Change one and it becomes yours.</p>
   <div class="grid two">
     <div class="card"><h3>From files</h3><p>Press <strong>Add songs from files…</strong> and choose one or more from the Files app, iCloud Drive, Google Drive, OneDrive or Downloads:</p><ul>
@@ -382,9 +364,8 @@ const PHONE_PAGE = {
       <li><span>In the web player, press <strong>Add songs from files…</strong> and choose it.</span></li>
     </ol><p>Do it again whenever you like: new songs are added and changed ones updated, and anything you've changed on the tablet is kept unless you say so.</p></div>
   </div>
-</div></section>
-<section><div class="wrap">
-  <h2>3. Write and change songs</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>3. Write and change songs</summary>
   <div class="feature text-only"><div class="text">
     <p><strong>New song</strong> starts one; <strong>✎ Edit words &amp; chords</strong> on any song changes it. Type the words with the chords in square brackets, as in the <a href="guide.html">How to write songs</a>. On an iPad the chord sheet is beside the words as you type; on a phone, press <strong>Preview</strong>. To review an AI reply, open <strong>Edit → Help from an AI chat</strong> and choose <strong>Paste what the chat wrote</strong>. <a href="songs.html#ai">Using AI Helper</a>.</p>
     <ul>
@@ -395,24 +376,21 @@ const PHONE_PAGE = {
       <li>Songs changed here are marked <strong>changed here</strong> in the list, until the desktop app has them</li>
     </ul>
   </div></div>
-</div></section>
-<section><div class="wrap">
-  <h2>4. Keep them safe</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>4. Keep them safe</summary>
   <div class="grid two">
     <div class="card"><h3>Back up everything</h3><p>Your songs, setlists, practice and settings in one file. On an iPad or phone the share sheet opens: choose <strong>Save to Files</strong> (iCloud Drive is a good place), Google Drive, or Mail. Do it now and then, and after writing something you'd hate to lose.</p><p>To bring them back, choose the backup with <strong>Add songs from files…</strong> A deleted song waits in <strong>Recently deleted</strong>, below the song list, for 30 days.</p></div>
     <div class="card"><h3>Where they're kept</h3><p>On the device, in the browser's own storage. They don't go anywhere else by themselves (unless you <a href="#dropbox">keep them in Dropbox</a>).</p><p><strong>Deleting the Home Screen icon, or clearing the browser's website data, deletes them</strong>, so keep a backup.</p></div>
   </div>
-</div></section>
-<section><div class="wrap">
-  <h2>5. Back to your computer</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>5. Back to your computer</summary>
   <ol class="steps">
     <li><span>In the web player, press <strong>Back up everything</strong> and save the file where the computer can reach it.</span></li>
     <li><span>In the desktop app's library, press <strong>Phone and tablet… → Bring in songs from the web player…</strong> and choose that file.</span></li>
     <li><span>Tick the songs to bring in: the ones you wrote or changed on the tablet. Changed songs keep their earlier version in the song's history, and a song you've changed on the computer since is left alone.</span></li>
   </ol>
-</div></section>
-<section id="dropbox"><div class="wrap">
-  <h2>6. One set of songs, everywhere: Dropbox</h2>
+</details></div>
+<div class="wrap"><details class="topic" id="dropbox"><summary>6. One set of songs, everywhere: Dropbox</summary>
   <p>For a club or band, start with the <a href="dropbox.html">guide to sharing a Dropbox songs folder</a>, including permissions and working together.</p>
   <p class="intro">Put the desktop app's songs folder in Dropbox, and the web player reads and writes the same songs. Change a song on the iPad and it's on your computer a moment later; change it on the computer and the iPad has it the next time it syncs. No files to move about.</p>
   <div class="grid two">
@@ -443,9 +421,8 @@ const PHONE_PAGE = {
       <li><span>Copy the <strong>App key</strong> into the web player's Dropbox dialog (or, if you run this website, into <code>DROPBOX_APP_KEY</code> in <code>web/app.html</code>, so nobody else needs one). The key isn't a password: it's safe to share.</span></li>
     </ol></div>
   </div>
-</div></section>
-<section><div class="wrap">
-  <h2>Good to know</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>Good to know</summary>
   <div class="feature text-only"><div class="text"><ul>
     <li>Key, capo, instrument and tempo changes you make while playing are kept on each device</li>
     <li>Practice progress is kept on each device too</li>
@@ -454,7 +431,7 @@ const PHONE_PAGE = {
     <li>For big jobs (a whole club songbook, printing, PDFs, setlist songbooks) the <a href="./#get">desktop app</a> does more</li>
   </ul></div></div>
   <div class="next-pages" style="margin-top:20px"><a class="btn primary" href="app/">Open the web player</a><a class="btn" href="songs.html">Add songs from the web</a><a class="btn" href="guide.html">How to write songs</a></div>
-</div></section>`
+</details></div>`
 };
 
 const DROPBOX_PAGE = {
@@ -463,7 +440,7 @@ const DROPBOX_PAGE = {
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>Sharing songs with a group, through Dropbox</h1>
-  <p class="lede">Keep your club or band's ChordMusic songs in Dropbox. Each member opens the same collection through their own Dropbox account, so a saved change can reach everyone when their devices sync.</p>
+  <p class="lede">Share one songs folder with your club or band. Each player opens it through their own Dropbox account.</p>
   <div class="cta"><a class="btn primary" href="#setup">Set up the folder</a><a class="btn" href="#devices">Open it in ChordMusic</a></div>
 </div></div>
 <section><div class="wrap">
@@ -495,8 +472,7 @@ const DROPBOX_PAGE = {
     Danny Boy/
       Danny Boy-song.txt</pre>
 </div></section>
-<section id="devices"><div class="wrap">
-  <h2>2. Open the songs in ChordMusic</h2>
+<div class="wrap"><details class="topic" id="devices"><summary>2. Open the songs in ChordMusic</summary>
   <div class="grid two">
     <div class="card"><h3>On a computer</h3><ol class="steps">
       <li><span>In the desktop app, open <strong>Settings → Songs folder</strong>.</span></li>
@@ -511,9 +487,8 @@ const DROPBOX_PAGE = {
     </ol><p>This connection syncs both ways and needs edit access. For view-only use, download song files or a ZIP of the songs folder from Dropbox, then import them into the web player instead.</p></div>
   </div>
   <p>The web player keeps songs on the device for offline use and syncs when it opens, shortly after a change, or with <strong>Sync now</strong>. Its Dropbox sync handles song text, song settings and notes, the setlists, and My Practice (<code>practice.json</code> beside the songs, as the desktop app keeps it); it leaves exports and history alone. Practice from two devices is merged: every session from both, and the routine as you last changed it.</p>
-</div></section>
-<section><div class="wrap">
-  <h2>3. A routine for rehearsals and edits</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>3. A routine for rehearsals and edits</summary>
   <ol class="steps">
     <li><span><strong>Before rehearsal:</strong> connect to the internet and let Dropbox finish. In the web player, press <strong>Sync now</strong>. Open the songs you need and check they work before leaving your connection.</span></li>
     <li><span><strong>Before editing:</strong> agree who is changing the song, sync first, then open it. If it was already open on a computer while someone changed it elsewhere, open it again to load the new version.</span></li>
@@ -521,15 +496,14 @@ const DROPBOX_PAGE = {
     <li><span><strong>For your own arrangement:</strong> work on a separate copy outside the shared collection, or agree a clearly named group variant such as <strong>Amazing Grace - easy key</strong>.</span></li>
   </ol>
   <div class="note-box" style="margin-top:24px"><p><strong>Changes affect the group.</strong> Renaming, deleting or archiving a shared song can affect everyone when they sync. The web player moves deleted songs to <strong>Archived songs</strong>. Keep a separate backup of the collection and agree who manages removals.</p></div>
-</div></section>
-<section><div class="wrap">
-  <h2>If something goes wrong</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>If something goes wrong</summary>
   <details><summary>I cannot see the shared songs</summary><p>Check that you accepted the invitation with the account you are using, that the folder is visible on dropbox.com, and that syncing has finished. In ChordMusic, select the folder containing the individual song folders. A folder of PDFs alone will not become an editable ChordMusic library.</p></details>
   <details><summary>A change has not arrived</summary><p>Save on the device where you made the change, check its connection and sync status, then sync the receiving device. Reopen a song already open in the desktop app. Check that both devices chose the same shared collection.</p></details>
   <details><summary>I cannot save or sync changes</summary><p>Check your permission with the folder owner: <strong>Can view</strong> does not allow uploads or edits. Check Dropbox for storage or sync errors too. Keep a local backup of unsynced work before disconnecting or changing folders.</p></details>
   <details><summary>There are two versions of a song</summary><p>If the web player finds changes on both sides since the last sync, it keeps the Dropbox version and a copy labelled <strong>… (changed on this device)</strong>. Dropbox's desktop app can separately create a <strong>conflicted copy</strong> when people edit the same file. Keep both, compare the changes, and ask the librarian to combine them before removing either. See <a href="https://help.dropbox.com/organize/conflicted-copy">Dropbox's conflicted-copy guidance</a>.</p></details>
   <div class="next-pages" style="margin-top:28px"><a class="btn" href="songs.html">Add songs from the web</a><a class="btn" href="phone.html#dropbox">Connect a phone or tablet</a><a class="btn" href="./#get">Get ChordMusic</a></div>
-</div></section>`
+</details></div>`
 };
 
 
@@ -543,11 +517,6 @@ const GALLERY_KINDS = [
   { file: 'pick.pdf', name: 'Pick sheet', what: 'The song set out for fingerpicking: the pattern counted out, then the song as tab with the chords over it and the words under it.' },
   { file: 'lyrics.pdf', name: 'Words only', what: 'The words, for singers, with the section names.' }
 ];
-const GALLERY_SONGS = {
-  'wild-rover': 'A waltz with a written strum: the strum box, three chords, and a chorus that comes back.',
-  'brahms-lullaby': 'With its tune written in: the tune is drawn as music over the chord sheet and set out as tab on the pick sheet.',
-  'danny-boy': 'More chords (Fm, D7): the learn sheet says what each does, and where the song borrows from the minor key.'
-};
 const GALLERY_PAGE = {
   file: 'gallery.html', title: 'Gallery: what ChordMusic makes',
   blurb: 'Real files made by ChordMusic from public-domain songs: chord sheets, Stage copies, learn and pick sheets, a songbook, ChordPro, Markdown and a web page.',
@@ -555,37 +524,38 @@ const GALLERY_PAGE = {
     let list = [];
     try { list = JSON.parse(fs.readFileSync(path.join(SITE, 'gallery', 'gallery.json'), 'utf8')); } catch (_e) { /* no gallery yet */ }
     const pagesText = (n) => `${n} page${n === 1 ? '' : 's'}`;
-    const songs = list.filter((g) => g.slug !== 'songbook').map((g) => {
-      const cards = GALLERY_KINDS.filter((k) => g.pages[k.file]).map((k) => {
+    const songs = list.filter((g) => g.slug !== 'songbook').map((g, index) => {
+      const formats = GALLERY_KINDS.filter((k) => g.pages[k.file]);
+      const preview = formats.slice(0, 1).map((k) => {
         const base = `gallery/${g.slug}/${k.file}`;
         return `<a class="g-card" href="${base}"><span class="g-thumb"><img src="${base.replace(/\.pdf$/, '.webp')}" loading="lazy" alt="${esc(`${k.name} for ${g.title}, page 1`)}"></span><span class="g-name">${esc(k.name)} <small>PDF · ${pagesText(g.pages[k.file])}</small></span><span class="g-what">${esc(k.what)}</span></a>`;
       }).join('');
-      const more = [['sheet.html', 'Web page'], ['lyrics-stage.pdf', 'Words, Stage copy (PDF)'], ['song.cho', 'ChordPro (.cho)'], ['song.md', 'Markdown'], ['lyrics.txt', 'Words as text']]
+      const more = [...formats.slice(1).map((k) => [k.file, k.name + ' (PDF)']), ['sheet.html', 'Web page'], ['lyrics-stage.pdf', 'Words, Stage copy (PDF)'], ['song.cho', 'ChordPro (.cho)'], ['song.md', 'Markdown'], ['lyrics.txt', 'Words as text']]
         .map(([f, n]) => `<a href="gallery/${g.slug}/${f}">${esc(n)}</a>`).join(' · ');
+      const files = `<div class="g-grid gallery-preview">${preview}</div><p class="g-more">${more}</p>`;
+      if (index > 0) return `<div class="wrap"><details class="topic"><summary>${esc(g.title)}</summary>${files}</details></div>`;
       return `<section class="g-song"><div class="wrap">
   <h2>${esc(g.title)}</h2>
-  <p class="intro">${esc(GALLERY_SONGS[g.slug] || '')}</p>
-  <div class="g-grid">${cards}</div>
-  <p class="g-more">Also: ${more}</p>
+  ${files}
 </div></section>`;
-    }).join('\n');
+    });
     const book = list.find((g) => g.slug === 'songbook');
     const bookHtml = book ? `<section><div class="wrap">
   <h2>A songbook</h2>
   <p class="intro">A setlist of five songs as one PDF, in order, with a contents page: made from the library's Setlists tab (Songbook PDF…).</p>
-  <div class="g-grid"><a class="g-card" href="gallery/songbook/club-night.pdf"><span class="g-thumb"><img src="gallery/songbook/club-night.webp" loading="lazy" alt="The Club night songbook, the first song's page"></span><span class="g-name">Club night <small>PDF · ${pagesText(book.pages['club-night.pdf'])}</small></span><span class="g-what">The Wild Rover, It's a Long Way to Tipperary, Danny Boy, Amazing Grace and Scarborough Fair.</span></a></div>
+  <div class="g-grid gallery-preview"><a class="g-card" href="gallery/songbook/club-night.pdf"><span class="g-thumb"><img src="gallery/songbook/club-night.webp" loading="lazy" alt="The Club night songbook, the first song's page"></span><span class="g-name">Club night <small>PDF · ${pagesText(book.pages['club-night.pdf'])}</small></span><span class="g-what">The Wild Rover, It's a Long Way to Tipperary, Danny Boy, Amazing Grace and Scarborough Fair.</span></a></div>
 </div></section>` : '';
     return `
 <div class="page-hero"><div class="wrap">
   <h1>What ChordMusic makes</h1>
-  <p class="lede">Real files, made by the app from three public-domain songs: open any of them. Your songs come out the same way, on A4 or Letter, in the style you choose.</p>
-  <div class="cta"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="./#get">Download the app</a></div>
+  <p class="lede">Open sample chord sheets, Stage copies, pick sheets and a songbook made in ChordMusic.</p>
 </div></div>
-${songs}
+${songs[0] || ''}
 ${bookHtml}
+${songs.slice(1).join('\n')}
 <section><div class="wrap">
   <h2>Making them</h2>
-  <p class="intro">In the desktop app: <strong>Export → Export now</strong> for a song (tick the kinds you want: the chord sheet, the Stage PDF and the Stage PDF on 1 page or 2 are at the top), <strong>Learn → Learn sheet</strong>, <strong>Picking → Pick sheet</strong>, and <strong>Songbook PDF…</strong> on a setlist. Where a Stage copy puts the chords (Auto, Chords above, Chords above in [ ], Chords in the words, or Heavy) is on the <strong>Export</strong> tab, with the choices for the Stage on 1 or 2 pages beside it. The web player prints and saves PDFs from <strong>Download</strong>.</p>
+  <p>Open a song and choose <strong>Export</strong> on desktop or <strong>Download</strong> in the web player. For a songbook PDF, open a setlist in the desktop app.</p>
   <div class="next-pages" style="margin-top:20px"><a class="btn" href="chord-sheets.html">Chord sheets</a><a class="btn" href="learn.html">Learn a song</a><a class="btn" href="perform.html">Perform</a></div>
 </div></section>`;
   }
@@ -600,7 +570,7 @@ const INSTRUMENTS_PAGE = {
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>Ukulele, baritone or guitar, left- or right-handed</h1>
-  <p class="lede">ChordMusic is a ukulele app first, and works the same for a ukulele with a low G, a baritone ukulele and a guitar. Choose what you play once: your songs, chord sheets, playback and My Practice all follow it, and left-handed players get every chord diagram mirrored.</p>
+  <p class="lede">For ukulele (high or low G), baritone ukulele and guitar. Your choice sets the chord diagrams, sound and exercises. Left-handed players can flip the diagrams.</p>
   <div class="cta"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="./#get">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">
@@ -613,17 +583,15 @@ const INSTRUMENTS_PAGE = {
     <div class="card"><h3>Guitar (E A D G B E)</h3><p>Guitar shapes with the muted strings marked, six-string tab, and a real nylon-string guitar to play along with (or made steel or nylon strings).</p></div>
   </div>
 </div></section>
-<section><div class="wrap">
-  <h2>Your instrument: chosen once</h2>
+<div class="wrap"><details class="topic"><summary>Your instrument: chosen once</summary>
   <ul class="facts">
     <li><strong>Asked at the start</strong>The desktop app asks what you play the first time it opens; the web player asks on your first visit.</li>
     <li><strong>Change it any time</strong>Desktop: Settings → All songs → <b>Your instrument</b>, the first setting. Web player: <b>Your instrument</b>, under Your songs.</li>
     <li><strong>New songs</strong>are made for your instrument, and keep it if you change the default later. A song copied from another keeps that one's.</li>
     <li><strong>One song, another instrument</strong>Each song can have its own: its <b>Instrument</b> menu. <b>Default (Guitar)</b>, at the top, means it follows yours (the public-domain songs do); the library shows which songs have their own.</li>
   </ul>
-</div></section>
-<section><div class="wrap">
-  <h2>Song sheets, playback and exports</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>Song sheets, playback and exports</summary>
   <ul class="facts">
     <li><strong>Chord diagrams</strong>for your instrument, on screen and in every PDF; click one to choose another shape for that song.</li>
     <li><strong>Tab</strong>shown with your instrument's strings, and converted when it was written for another.</li>
@@ -632,9 +600,8 @@ const INSTRUMENTS_PAGE = {
     <li><strong>Exports</strong>say which instrument they're for (<code>_uke</code>, <code>_bar</code>, <code>_gtr</code>), so a club's ukulele and guitar copies never get mixed up.</li>
     <li><strong>A club with mixed instruments</strong>shares one song file: each player sees it for their own instrument.</li>
   </ul>
-</div></section>
-<section><div class="wrap">
-  <h2>My Practice</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>My Practice</summary>
   <ul class="facts">
     <li><strong>Follows your instrument</strong>(or the song's, when you come from a song): shapes, the fretboard, scales, tunes and the backing.</li>
     <li><strong>Starts where you start</strong>On baritone and guitar the beginner chords are G, C, D and Em, the first barre is F and the blues is in E.</li>
@@ -642,16 +609,15 @@ const INSTRUMENTS_PAGE = {
     <li><strong>Chords by key, to print</strong>two pages for your instrument, with the keys that suit it.</li>
     <li><strong>Scores for each instrument</strong>so a guitar score isn't compared with a ukulele one.</li>
   </ul>
-</div></section>
-<section><div class="wrap">
-  <h2>Left-handed</h2>
+</details></div>
+<div class="wrap"><details class="topic"><summary>Left-handed</summary>
   <p class="intro">Turn on left-handed and every chord diagram is mirrored, with the strings running the other way, as on a left-handed instrument: on screen, in every export and PDF, the Chords by key sheet and My Practice. One setting covers every song and instrument.</p>
   <ul class="facts">
     <li><strong>Desktop</strong>Settings → All songs → Chord diagrams → <b>Left-handed</b>.</li>
     <li><strong>Web player</strong>Display → <b>Left-handed</b>, on that device.</li>
   </ul>
   <div class="next-pages" style="margin-top:20px"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="practice/">My Practice</a><a class="btn" href="chord-sheets.html">Chord sheets</a><a class="btn" href="https://github.com/markbeachill/chordmusic/blob/main/INSTRUMENTS.md">The details, on GitHub</a></div>
-</div></section>`
+</details></div>`
 };
 
 // ── 4.66: Features: what each app does, from web/features.js (also the home page's short table,
@@ -665,14 +631,13 @@ const FEATURES_PAGE = {
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>Features: the web player and the desktop app</h1>
-  <p class="lede">The web player runs on phones, tablets and any computer; the desktop app on Windows, Mac and Linux. ${esc(FEATURES.desktopAdds())} Both are free, work offline and need no account. Each heading links to more about it.</p>
+  <p class="lede">Use the web player on a phone, tablet or computer. Choose desktop for songbook PDFs, songs kept in folders or a second screen for a group. Both are free.</p>
   <div class="cta"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="./#get">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>Feature comparison</h2>
+  <details class="topic"><summary>What does desktop add?</summary><p>${esc(FEATURES.desktopAdds())}</p></details>
   ${FEATURES.tableHtml()}
-  <h2>Songs, cost and accounts</h2>
-  <p class="intro">${esc(FEATURES.WHAT_IT_ISNT)}</p>
 </div></section>`
 };
 
@@ -683,8 +648,6 @@ function withFeatures(text, kind) {
   // 4.67: the home page has a card for each section (the README keeps the whole table)
   const table = kind === 'readme' ? FEATURES.tableMarkdown(SITE_URL) : `      ${FEATURES.routesHtml()}`;   // 4.99.13: four routes
   let out = text.replace(/(<!-- features:start[^>]*-->)[\s\S]*?(\n[ \t]*<!-- features:end -->)/, (_m, a, b) => `${a}\n${table}${b}`);
-  // 4.99.10: the sentence that says what the desktop app adds, from web/features.js
-  out = out.replace(/<!-- adds -->[\s\S]*?<!-- \/adds -->/g, `<!-- adds -->${FEATURES.desktopAdds()}<!-- /adds -->`);
   if (kind === 'home') {
     out = out.replace(/(\/\* features-css:start[^*]*\*\/)[\s\S]*?(\/\* features-css:end \*\/)/, (_m, a, b) => `${a}${FEATURES.CSS}${b}`);
     const list = (app) => JSON.stringify(FEATURES.featureList(app));
@@ -715,11 +678,10 @@ const PRACTICE_PAGE = {
     const songs = starterSongs();
     // under 160 characters (Bing's Site Scan)
     this.blurb = `My Practice: ${n} ukulele exercises (warm-ups, chord changes, strumming, picking, scales, improvising) with a metronome and routines. Free, in your browser.`;
-    const catHtml = cats.map((c) => `<div class="ex-cat" id="${esc(c.id)}">
-  <h3>${esc(c.name)} <small class="muted">(${exercises.filter((e) => e.cat === c.id).length})</small></h3>
-  <p>${esc(c.aim)}.</p>
+    const catHtml = cats.map((c) => `<details class="topic" id="${esc(c.id)}">
+  <summary>${esc(c.name)} <small class="muted">(${exercises.filter((e) => e.cat === c.id).length})</small></summary>
   <ul class="ex-list">${exercises.filter((e) => e.cat === c.id).map((e) => `<li><span class="ex-name">${esc(e.title)}</span><span class="ex-level">${esc(e.level)}</span><span class="ex-aim">${esc(e.aim)}</span></li>`).join('')}</ul>
-</div>`).join('\n');
+</details>`).join('\n');
     const routines = catalog.DEFAULT_ROUTINES.map((r) => `<li><strong>${esc(r.name)}:</strong> ${r.steps.map((st) => `${esc(exercises.find((e) => e.id === st.id).title)} (${st.minutes} min)`).join(', ')}</li>`).join('');
     const progressions = catalog.PROGRESSIONS.map((x) => esc(x.name)).join(', ');
     const tunes = MELODIES.map((m) => esc(m.name)).join(', ');
@@ -762,67 +724,33 @@ const PRACTICE_PAGE = {
     };
     return `
 <div class="page-hero"><div class="wrap">
-  <h1>My Practice: ${n} ukulele exercises</h1>
-  <p class="lede">${n} short exercises for warm-ups, chord changes, strumming, fingerpicking, scales and tunes, and improvising, shown on a moving fretboard in time with a metronome. Part of ChordMusic: free, open source, and in your browser, with nothing to install and no account.</p>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start my practice</a><a class="btn" href="https://github.com/markbeachill/chordmusic">See the source on GitHub</a><span class="note">Free · MIT licence · phones, tablets and computers</span></div>
+  <h1>My Practice: ${n} exercises</h1>
+  <p class="lede">Work on chord changes, strumming, picking and more. For guitar, ukulele (high or low G) and baritone ukulele. Free in your browser.</p>
+  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice</a><a href="practice-guide.html">The My Practice guide</a></div>
 </div></div>
 <section><div class="wrap">
-  <h2>At a glance</h2>
-  <ul class="facts">
-    <li><strong>${n} exercises</strong>in ${cats.length} categories: ${count('Beginner')} beginner, ${count('Improver')} improver, ${count('Intermediate')} intermediate</li>
-    <li><strong>Routines</strong>${catalog.DEFAULT_ROUTINES.length} ready-made, timed, back to back, or make your own</li>
-    <li><strong>Progress</strong>time practised today, days in a row, your best tempo and one-minute scores, kept on your device</li>
-    <li><strong>Free and open source</strong>MIT licence; no account, no adverts, no tracking</li>
-    <li><strong>Anywhere</strong>in any current browser on a phone, tablet or computer; works offline once opened</li>
-    <li><strong>${songs.length} public-domain songs</strong>to play along with when you've warmed up</li>
-    <li><strong>Your instrument</strong>ukulele (high or low G), baritone ukulele or guitar: the shapes, the fretboard and the starting chords follow it</li>
-    <li><strong>Chords by key, to print</strong>two pages for your instrument: the chords in each key, and the common progressions in every key, major and minor</li>
-  </ul>
-</div></section>
-<section><div class="wrap">
-  <div class="feature"><div class="text"><h2>Who it's for</h2>
-    <p>Beginners finding their way round the neck, self-taught players filling in gaps, and improvers who want a routine. Each exercise says what it's for and what to aim at, and <strong>Getting started</strong> suggests an order for a beginner, one new thing at a time: steady down-strums, the change from C to F, the up-strum, and on to a first scale and a first tune of your own. <strong>My routine</strong> is your own list: tick what to play today and it takes you through them, one after another. <a href="practice-guide.html">The My Practice guide</a> shows how it all works, in pictures.</p>
-    <p>Open an exercise and press Start: the notes or chords show on a fretboard as they come, in time with the metronome. Make it slower or faster, change the chords, key or pattern, and the exercise remembers your settings.</p></div>
-    <figure><img class="shot" src="img/practice.webp" loading="lazy" width="1360" height="860" alt="ChordMusic My Practice: the exercises as cards, each marked beginner, improver or intermediate"></figure></div>
+  <h2>Start an exercise</h2>
+  <ol class="steps">
+    <li>Choose your instrument. Try <strong>Getting started</strong> if you're new.</li>
+    <li>Pick an exercise and press <strong>Start</strong>. Follow the chords or notes in time with the click.</li>
+    <li>Set a speed that suits you. Keep your favourites in <strong>My routine</strong> and see your progress in <strong>History</strong>.</li>
+  </ol>
+  <figure class="song-demo"><img class="shot" src="img/practice.webp" loading="lazy" width="1360" height="860" alt="My Practice exercises marked beginner, improver or intermediate"></figure>
 </div></section>
 <section><div class="wrap">
   <h2>All ${n} exercises</h2>
-  <p class="intro">Every exercise in My Practice, by category, with its level and what it's for. All of them are in the free web player and in the desktop app.</p>
+  <p>${count('Beginner')} beginner, ${count('Improver')} improver and ${count('Intermediate')} intermediate exercises in ${cats.length} categories.</p>
 ${catHtml}
-  <div class="ex-cat"><h3>My routine</h3><p>A few exercises back to back, timed, for the days you have ten minutes. Two are ready to use, and you can make your own:</p><ul>${routines}</ul></div>
-  <p style="color:var(--muted)">Common progressions practises ${progressions}, in any key. Melody repetition has ${tunes}.</p>
-</div></section>
-<section><div class="wrap">
-  <h2>How it keeps you going</h2>
-  <ul>
-    <li><strong>A metronome</strong> in every exercise, and on its own with tap tempo.</li>
-    <li><strong>Slower and faster</strong>: each exercise remembers its tempo, and your best tempo for each setup.</li>
-    <li><strong>One-minute changes</strong>: count how many clean changes you make in sixty seconds between two chords, and watch your best score.</li>
-    <li><strong>Clean rounds</strong>: press "That was clean" when a round goes well.</li>
-    <li><strong>Today and days in a row</strong> at the top of the screen.</li>
-  </ul>
-  <div class="note-box"><p><strong>It doesn't judge your playing.</strong> You decide when a round was clean. For one-minute changes, Use the microphone can hear which chord you strum and count the changes with the microphone, or you count them yourself. Your progress stays on the device you practise on (in the browser for the web player, in your songs folder for the desktop app), with its own backup.</p></div>
-</div></section>
-<section><div class="wrap">
-  <div class="feature"><div class="text"><h2>Then play some songs</h2>
-    <p>ChordMusic comes with songs that are out of copyright, with their words, chords and strums, to play along with (slowed down or looped), sing with karaoke, or learn by heart:</p>
-    <ul class="songs-pd">${songs.map((x) => `<li>${esc(x.title)}${x.by ? ` <span style="color:var(--muted)">(${esc(x.by)})</span>` : ''}</li>`).join('')}</ul>
-    <p>Each one notes where it comes from and why it's free to use. Add your own songs too: <a href="songs.html">bring your songs</a>.</p></div>
-    <figure><img class="shot" src="img/playing.webp" loading="lazy" width="1360" height="860" alt="The Wild Rover playing in ChordMusic: the current line lit, with its chord, the strum and the next chord shapes"></figure></div>
-</div></section>
-<section><div class="wrap">
-  <h2>In your browser, or on your computer</h2>
-  <p class="intro">My Practice is the same in both. The web player needs nothing installed: open it, or add it to your Home Screen to use it like an app and offline. The desktop app (Windows, Mac, Linux) adds drills made from the chord changes in your own songs, and keeps your progress in your songs folder.</p>
-  <div class="next-pages"><a class="btn primary" href="app/#practice">Start my practice</a><a class="btn" href="./#get">Download the desktop app</a><a class="btn" href="practise.html">Practising your songs</a><a class="btn" href="phone.html">Phone and tablet</a></div>
-</div></section>
-<section class="faq"><div class="wrap">
-  <h2>Questions</h2>
-  <h3>Is it really free?</h3><p>Yes. ChordMusic is free and open source under the MIT licence. There's no paid version, no account and no adverts.</p>
-  <h3>Where's the source code?</h3><p>On GitHub: <a href="https://github.com/markbeachill/chordmusic">github.com/markbeachill/chordmusic</a>, with the <a href="https://github.com/markbeachill/chordmusic/blob/main/LICENSE">licence</a> and the <a href="https://github.com/markbeachill/chordmusic/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a> (the ukulele and guitar sounds are CC0 recordings from FreePats).</p>
-  <h3>Does it work on an iPhone, iPad or Android phone?</h3><p>Yes: the web player runs in Safari, Chrome, Edge and Firefox. Add it to your Home Screen and it opens like an app, and works without a connection.</p>
-  <h3>Is it only for ukulele?</h3><p>It's for ukulele first, and works the same for ukulele with a low G, baritone ukulele and guitar: choose yours and the chord shapes, tab, playback and My Practice follow it. On baritone and guitar the exercises start with G, C, D and Em, where those players start. Left-handed players can mirror every chord diagram. <a href="instruments.html">How instruments work</a>.</p>
-  <h3>Do I need to read music?</h3><p>No. Exercises show the notes and chords on a fretboard as they come, and songs are chord sheets with the strum written out.</p>
-</div></section>`;
+  <details class="topic"><summary>Ready-made routines</summary><ul>${routines}</ul></details>
+  <details class="topic"><summary>Progress and printouts</summary>
+    <p>History shows your practice time, best tempos and one-minute scores. Turn on the microphone in supported exercises to see which chords or notes it heard and when. You can also count your one-minute changes yourself.</p>
+    <p>Print <strong>Chords by key</strong> for your instrument. My Practice works in your browser and on desktop, and works offline once opened.</p>
+  </details>
+  <details class="topic"><summary>Progressions and tunes</summary>
+    <p>Common progressions practises ${progressions}, in any key. Melody repetition has ${tunes}.</p>
+    <p>ChordMusic also includes ${songs.length} public-domain songs ready to play. <a href="app/#song=amazing-grace">Try Amazing Grace</a>.</p>
+  </details>
+</div></section>`
   }
 };
 
@@ -840,29 +768,22 @@ function starterSongs() {
 }
 
 function pageBody(p) {
-  const rows = p.features.map((f, i) => featureRow(f, i % 2 === 1)).join('\n');
+  const [href, label] = p.action;
   return `
 <div class="page-hero"><div class="wrap">
   <h1>${esc(p.h1)}</h1>
   <p class="lede">${esc(p.lede)}</p>
-  <div class="cta"><a class="btn primary" href="app/">Try it in your browser</a><a class="btn" href="./#get">Download the app</a><span class="note">Free · Windows, Mac, Linux, phones and tablets</span></div>
+  <div class="cta"><a class="btn primary" href="${href}">${esc(label)}</a></div>
 </div></div>
 <section><div class="wrap">
-  <div class="who">
-    <div class="card"><h3>On your own</h3><ul>${p.solo.map((x) => `<li>${x}</li>`).join('')}</ul></div>
-    <div class="card"><h3>In a group</h3><ul>${p.group.map((x) => `<li>${x}</li>`).join('')}</ul></div>
-  </div>
-</div></section>
-${p.compare ? `<section><div class="wrap">${p.compare}</div></section>` : ''}
-<section><div class="wrap">
-${rows}
+  <h2>How to start</h2>
+  ${p.firstSteps}
 </div></section>
 ${p.course ? courseSection() : ''}
 <section><div class="wrap">
-  <h2>The web player or the desktop app</h2>
-  ${versionsBlock(p.best, p.web, p.desk)}
-  ${p.more ? `<div style="margin-top:28px">${p.more}</div>` : ''}
-  <p style="margin-top:28px;color:var(--muted)">Bring in a chord sheet, write your own, or review a reply from an AI chat in the app. <a href="songs.html">Adding songs</a>.</p>
+  <h2>More ways to use it</h2>
+  ${p.features.map(featureRow).join('\n')}
+  ${p.compare ? `<details class="topic"><summary>Compare the three ways to read a song</summary>${p.compare}</details>` : ''}
 </div></section>`;
 }
 
@@ -885,9 +806,6 @@ const PRACTICE_GUIDE_PAGE = {
 .pg-card p { margin: 0; color: var(--muted); }
 .pg-pic { border: 1px solid var(--line); padding: 10px 24px; }
 .pg-pic svg { display: block; width: 100%; height: auto; max-height: 150px; }
-.pg-kind { margin-top: 28px; }
-.pg-kind h3.pg-name { font-size: 20px; margin: 0 0 2px; }
-.pg-kind .pg-count { color: var(--muted); margin: 0 0 10px; }
 .pg-path { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 24px; }
 .pg-path li { display: grid; grid-template-columns: 28px 72px 1fr; gap: 10px; align-items: center; }
 .pg-path .num { font-weight: 700; }
@@ -897,17 +815,17 @@ const PRACTICE_GUIDE_PAGE = {
 </style>
 <div class="page-hero"><div class="wrap">
   <h1>The My Practice guide</h1>
-  <p class="lede">How the ${n} practice exercises work, in pictures: where to start, which finger is which, and what each kind of exercise shows on the screen. The same slides are in the app: press “How it works” in any exercise.</p>
+  <p class="lede">See where to start and what each exercise shows. In the app, press <strong>How it works</strong> for the same pictures.</p>
   <div class="cta"><a class="btn primary" href="app/#practice">Start my practice</a><a class="btn" href="practice/">See all ${n} exercises</a></div>
 </div></div>
 <section><div class="wrap">
   <h2>How it works</h2>
-  <ol class="pg-grid">${g.tour.map((s) => card(s, '#2155b5')).join('')}</ol>
+  <details class="topic"><summary>See the exercise screens</summary><ol class="pg-grid">${g.tour.map((s) => card(s, '#2155b5')).join('')}</ol></details>
 </div></section>
 <section><div class="wrap">
   <h2>Your hands</h2>
-  <p class="intro">The exercises use numbers for the fingers that press the strings and letters for the fingers that pick them.</p>
-  <ul class="pg-grid">${g.hands.map((s) => card(s, '#2155b5')).join('')}</ul>
+  <details class="topic"><summary>See how fingers are marked</summary><p class="intro">The exercises use numbers for the fingers that press the strings and letters for the fingers that pick them.</p>
+  <ul class="pg-grid">${g.hands.map((s) => card(s, '#2155b5')).join('')}</ul></details>
 </div></section>
 <section><div class="wrap">
   <h2>Getting started: a suggested order</h2>
@@ -917,7 +835,7 @@ const PRACTICE_GUIDE_PAGE = {
 <section><div class="wrap">
   <h2>The nine kinds of exercise</h2>
   <p class="intro">Every exercise is one of these. Each has its own colour in the app, and its own slides the first time you open one.</p>
-  ${g.kinds.map((k) => `<div class="pg-kind"><h3 class="pg-name" style="color:${k.colour}">${esc(k.name)}</h3><p class="pg-count">${k.count} exercise${k.count === 1 ? '' : 's'}</p><ol class="pg-grid">${k.slides.map((s) => card(s, k.colour)).join('')}</ol></div>`).join('\n  ')}
+  ${g.kinds.map((k) => `<details class="topic"><summary>${esc(k.name)} (${k.count})</summary><ol class="pg-grid">${k.slides.map((s) => card(s, k.colour)).join('')}</ol></details>`).join('\n  ')}
 </div></section>
 <section><div class="wrap">
   <h2>A few things worth knowing</h2>
@@ -961,7 +879,7 @@ ${PAGE_CSS}
 <body>
 ${siteHeader(p.file)}
 <main>
-${withPageContents(body)}
+${withPageContents(body, { task: Boolean(p.action) })}
 </main>
 ${siteFooter()}
 ${THEME_SCRIPT}
@@ -982,7 +900,7 @@ const EDITION_PAGES = [
   body: () => `
 <div class="page-hero"><div class="wrap">
   <h1>ChordMusic · ${label} Edition</h1>
-  <p class="lede">One app for guitar and ukulele. Choose how you’d like to start. This setup is for ${instrument}. The desktop download includes guitar and ukulele. Choose your default instrument when you first open it.</p>
+  <p class="lede">Start ChordMusic set up for ${instrument}. Change instruments at any time in Settings.</p>
   <div class="cta"><a class="btn primary" href="app/?edition=${id}">Try ${label} Edition</a><a class="btn" href="./#download">Download the desktop app</a></div>
 </div></div>
 <section><div class="wrap">

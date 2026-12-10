@@ -22,7 +22,8 @@ test('the instruments page: the four instruments, your instrument, song sheets, 
   assert.strictEqual(p.file, 'instruments.html');
   assert.ok(p.seoTitle.length <= 70 && p.blurb.length <= 160);
   const body = p.body();
-  for (const h of ['<h2>The instruments</h2>', '<h2>Your instrument: chosen once</h2>', '<h2>Song sheets, playback and exports</h2>', '<h2>My Practice</h2>', '<h2>Left-handed</h2>']) assert.ok(body.includes(h), h);
+  assert.ok(body.includes('<h2>The instruments</h2>'));
+  for (const h of ['Your instrument: chosen once', 'Song sheets, playback and exports', 'My Practice', 'Left-handed']) assert.ok(body.includes('<summary>' + h + '</summary>'), h);
   assert.ok(pages.sitemap().includes('instruments.html'));
   assert.ok(pages.siteFooter().includes('<a href="instruments.html">'));
 });

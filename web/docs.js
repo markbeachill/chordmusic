@@ -45,6 +45,7 @@ function page(p, html, sections, siteCss) {
   // the menu and footer every page shares (web/pages.js)
   const { siteHeader, siteFooter, onThisPage } = require('./pages');
   const contents = p.toc === false ? '' : onThisPage(sections.map((s) => ({ id: `guide-${s.id}`, title: s.title })), { fold: !p.sidebar });
+  const mobileContents = p.sidebar ? onThisPage(sections.map((s) => ({ id: 'guide-' + s.id, title: s.title }))) : '';
   const heading = /^<h1[^>]*>.*?<\/h1>/;
   let article = p.ownIntro ? html : html.replace(heading, (h) => `${h}\n<p class="lede">${esc(p.blurb)}</p>`);
   const introPattern = /^<h1[^>]*>.*?<\/h1>(?:\s*<p[^>]*>[\s\S]*?<\/p>)?/;
@@ -64,32 +65,33 @@ function page(p, html, sections, siteCss) {
 <style>
 ${siteCss}
 /* documents (4.95: in the website's style, AGENTS.md) */
-.doc-wrap { max-width: 760px; padding: 32px 0 64px; }
-.doc { min-width: 0; max-width: 760px; }
-.guide-contents { min-width: 0; }
+.doc-wrap { max-width: 760px; padding: 22px 0 32px; }
+.doc { min-width: 0; max-width: 760px; overflow-wrap: anywhere; }
+.guide-contents { min-width: 0; display: none; }
 @media (min-width: 1100px) {
   .doc-wrap.with-sidebar { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 0 32px; max-width: 1012px; }
   .with-sidebar .doc-intro { grid-column: 2; }
-  .guide-contents { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: 16px; border-right: 1px solid var(--line); }
+  .guide-contents-mobile { display: none; }
+  .guide-contents { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: 16px; border-right: 1px solid var(--line); }
   .guide-contents .page-links { margin: 0; }
   .guide-contents .page-links ul { display: block; }
   .with-sidebar .doc { grid-column: 2; }
 }
 .doc .lede { color: var(--muted); margin: 0 0 24px; }
 .doc h1 { margin: 0 0 8px; }
-.doc h2 { margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
 .doc h3 { margin: 24px 0 6px; scroll-margin-top: 16px; }
 .doc h4 { margin: 18px 0 4px; }
 .doc ul, .doc ol { padding-left: 22px; }
 .doc li { margin: 4px 0; }
 .doc code { font-family: var(--mono); background: var(--paper); padding: 0 4px; overflow-wrap: anywhere; }
-.doc pre { font: 14px/1.5 var(--mono); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+.doc pre { max-width: 100%; font: 14px/1.5 var(--mono); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
 .doc table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; display: block; overflow-x: auto; }
 .doc th, .doc td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
 .doc th { font-weight: 700; }
 .doc figure { margin: 12px 0 20px; }
 .doc figure img { border: 1px solid var(--line); }
-.doc figure.narrow img { max-width: 360px; }
+.doc figure.narrow img { width: min(100%, 360px); }
 .source { margin-top: 40px; font-size: 14px; color: var(--muted); }
 /* 4.69: sections fold away (an accordion) */
 .doc details.fold { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
@@ -118,7 +120,7 @@ ${siteCss}
 <body>
 ${siteHeader(p.html)}
 <main class="wrap doc-wrap${p.sidebar ? ' with-sidebar' : ''}">
-  ${p.sidebar ? `<div class="doc doc-intro">${intro}</div><div class="guide-contents">${contents}</div>` : ''}
+  ${p.sidebar ? `<div class="doc doc-intro">${intro}</div><div class="guide-contents">${contents}</div><div class="guide-contents-mobile">${mobileContents}</div>` : ''}
   <article class="doc">
 ${article}
     <p class="source">This page is made from <a href="${REPO}/blob/main/${p.md}">${p.md}</a> in the ChordMusic repository.</p>

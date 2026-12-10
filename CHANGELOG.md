@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.50.0 · A shorter website with a song to try
+*10 Dec 2026*
+
+- Play a song, start My Practice or add your own song from the home page. A short walkthrough shows how to follow the chords and practise a tricky part.
+- The task pages start with the steps you need. Open details for exercises, examples or setup when you need them. On a phone, the guides have a folded contents list.
+
 ## v5.49.0 · Minor updates: My Practice help and the guides match the app
 *10 Dec 2026*
 

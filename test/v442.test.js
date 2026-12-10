@@ -46,14 +46,14 @@ test('the website: a page for each purpose and Your songs, built with the doc pa
   assert.deepStrictEqual(pages.PAGES.map((p) => p.file), ['learn.html', 'practise.html', 'perform.html', 'teach.html', 'chord-sheets.html']);
   assert.strictEqual(pages.SONGS_PAGE.file, 'songs.html');
   for (const p of pages.PAGES) {
-    for (const k of ['h1', 'lede', 'solo', 'group', 'features', 'web', 'desk']) assert.ok(p[k] && p[k].length, `${p.file}: ${k}`);
+    for (const k of ['h1', 'lede', 'action', 'firstSteps', 'features']) assert.ok(p[k] && p[k].length, `${p.file}: ${k}`);
     for (const f of p.features) if (f.img) assert.ok(fs.existsSync(path.join(ROOT, 'site', 'img', f.img)), f.img);
   }
   assert.ok(fs.readFileSync(path.join(ROOT, 'web', 'make.js'), 'utf8').includes("require('./pages.js').build()"));
   const ignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
   for (const f of ['learn.html', 'practise.html', 'perform.html', 'teach.html', 'chord-sheets.html', 'songs.html', 'how-learn-works.html', 'phone.html']) assert.ok(ignore.includes(`site/${f}`), f);
-  const header = pages.siteHeader('teach.html');
-  assert.ok(header.includes('href="teach.html" aria-current="page"') && header.includes('href="./#get"'));
+  const header = pages.siteHeader('perform.html');
+  assert.ok(header.includes('href="perform.html" aria-current="page"') && header.includes('href="./#get"'));
 });
 
 test('the front page: what it does, browser or computer, and every link goes somewhere', () => {

@@ -18,13 +18,12 @@ t('desktopAdds names every row the web player lacks', () => {
   assert.doesNotMatch(s, /setlists|stage cop|learn sheet/i);
 });
 
-t('the home page carries the sentence, and no longer says the desktop adds setlists', () => {
+t('the comparison has one generated desktop summary and the homepage links to it', () => {
+  const pages = require('../web/pages');
+  assert.ok(pages.FEATURES_PAGE.body().includes(F.desktopAdds().replace(/&/g, '&amp;')));
   const home = norm(fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8'));
-  const marks = home.match(/<!-- adds -->([\s\S]*?)<!-- \/adds -->/g) || [];
-  assert.strictEqual(marks.length, 2);
-  for (const m of marks) assert.ok(m.includes(F.desktopAdds()));
+  assert.ok(home.includes('href="features.html"'));
   assert.doesNotMatch(home, /desktop app adds setlists/i);
-  assert.doesNotMatch(home, /<li>Setlists, songbooks, Stage copies/);
 });
 
 t('the home page links straight into a song and Free Practice; the web player opens them', () => {

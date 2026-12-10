@@ -166,19 +166,19 @@ function tableHtml({ prefix = '' } = {}) {
 /** The home page's list (4.95: plain, as the website's style asks): each section's heading, linked, and one line */
 // 4.99.13: the home page starts from what you want to do: four routes, each with a way straight in
 const ROUTES = [
-  { tone: 'coral', h: 'Play along', p: 'Pick a song and press Play: the chords and the strum play while the words light up, at any speed and in any key.',
-    go: [['Open the web player', 'app/'], ['Playing along', 'practise.html']] },
-  { tone: 'amber', h: 'Practise', p: 'Learn a song by heart a step at a time, or warm up with 44 exercises: chord changes, strumming, picking and scales.',
-    go: [['The 44 exercises', 'practice/'], ['Learning a song', 'learn.html']] },
-  { tone: 'blue', h: 'Run a club night', p: 'The night\'s songs in a setlist, on the TV for the whole room with the Session screen, or on a tablet on your stand.',
-    go: [['Playing together', 'perform.html'], ['Teaching a group', 'teach.html']] },
-  { tone: 'teal', h: 'Print a chord sheet', p: 'Paste a song from any website: the chords go into the words with their shapes, in any key, ready to print or play from.',
-    go: [['Adding songs', 'songs.html'], ['Chord sheets', 'chord-sheets.html']] }
+  { tone: 'coral', id: 'learn', h: 'Practise a song', p: 'Slow it down, repeat a part or learn the chords by heart.',
+    go: [['Play along', 'practise.html'], ['Learn by heart', 'learn.html']] },
+  { tone: 'amber', id: 'pick', h: 'Work on a skill', p: 'Practise chord changes, strumming or picking.',
+    go: [['Browse My Practice exercises', 'practice/']] },
+  { tone: 'blue', h: 'Play with a group', p: 'Set up a setlist for a gig, club night or lesson.',
+    go: [['Playing together', 'perform.html'], ['Teaching', 'teach.html']] },
+  { tone: 'teal', h: 'Make a chord sheet', p: 'Show the chords and strum, change key or print a copy.',
+    go: [['Chord sheets', 'chord-sheets.html'], ['Add songs', 'songs.html']] }
 ];
 
 /** The home page's four routes (4.99.13) */
 function routesHtml({ prefix = '' } = {}) {
-  const items = ROUTES.map((r) => `<div class="tone-${r.tone}"><h3>${esc(r.h)}</h3><p>${esc(r.p)}</p><p class="f-go">${r.go.map(([t, href]) => `<a href="${prefix}${href}">${esc(t)}</a>`).join(' · ')}</p></div>`).join('\n');
+  const items = ROUTES.map((r) => `<div class="tone-${r.tone}"><h3${r.id ? ` id="${r.id}"` : ''}>${esc(r.h)}</h3><p>${esc(r.p)}</p><p class="f-go">${r.go.map(([t, href]) => `<a href="${prefix}${href}">${esc(t)}</a>`).join(' · ')}</p></div>`).join('\n');
   return `<div class="f-list f-routes">\n${items}\n</div>`;
 }
 
