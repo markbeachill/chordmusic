@@ -238,7 +238,6 @@
   .practice:not(.pr-settings-open) #prControls { display: none; }
   .practice .practice-stage { overflow: visible; padding: 12px; gap: 12px; }
   .practice .practice-controls { overflow: visible; padding-bottom: 12px; }
-  .practice:not(.pr-settings-open) #prReset { display: none; }
   .practice.pr-settings-open .practice-stage { display: none; }
   .practice:not(.pr-settings-open) .pr-mobile-go { display: flex; }
   .pr-mobile-go { display: none; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; padding: 10px; background: var(--panel-bg); border-top: 1px solid var(--border); }
@@ -439,6 +438,9 @@
 .practice.pr-settings-open .pr-mobile-go { display: none; }
 .pr-controls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
 .pr-controls-head button { padding: 5px 12px; font: inherit; font-size: 13px; }
+.pr-reset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; margin-top: 6px; }
+.pr-reset-row button { padding: 5px 12px; font: inherit; font-size: 13px; }
+.pr-reset-row .pr-danger, #prResetAll.pr-danger { color: #b91c1c; border-color: #b91c1c; }
 .practice-stage { padding: 20px 24px 28px; gap: 16px; background: linear-gradient(var(--pr-tint), var(--panel-bg) 180px); }
 .pr-goal { font-size: 15.5px; font-weight: 600; padding: 8px 16px; border-radius: 999px; background: var(--panel-bg); border: 1px solid var(--pr-line); }
 .pr-chord { color: color-mix(in srgb, var(--pr-cat) 80%, var(--text)); }

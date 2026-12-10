@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.46.0 · Minor updates: reset an exercise, a song's step, or every exercise
+*10 Dec 2026*
+
+- **Reset this exercise**, under an exercise's settings, puts its settings back to how it started, for the instrument you're on. It asks first, and **Undo** is there for a few seconds after.
+- **Back to song settings**, on a song's step, puts its chords and tempo back to the song's own.
+- **Reset all exercise settings**, in History → Keep your practice safe, resets every exercise (and the songs' own values) after asking. None of these touch your history, songs, set lists, routine or My setup.
+
 ## v5.45.0 · One instrument for My Practice, on every device
 *10 Dec 2026*
 

@@ -92,7 +92,7 @@
               <div id="prWeek" class="pr-week-card" aria-label="Your week"></div>
               <div id="prTrend" class="pr-trend"></div>
               <div id="prHistoryDays" class="pr-history-days" hidden></div>
-              <details class="pr-safe"><summary>Keep your practice safe</summary><p id="prStorageNote">Progress and routines are saved on this device. Export a practice backup before clearing app data or changing devices.</p><button type="button" id="prExport">Export practice backup</button> <label class="pr-import">Restore practice backup<input id="prImport" type="file" accept="application/json,.json"></label><p id="prStorageStatus" role="status"></p></details>
+              <details class="pr-safe"><summary>Keep your practice safe</summary><p id="prStorageNote">Progress and routines are saved on this device. Export a practice backup before clearing app data or changing devices.</p><button type="button" id="prExport">Export practice backup</button> <label class="pr-import">Restore practice backup<input id="prImport" type="file" accept="application/json,.json"></label><p id="prStorageStatus" role="status"></p><button type="button" id="prResetAll">Reset all exercise settings</button></details>
             </section>
           </div>
           <!-- 5.1: the chord listener, to see whether the microphone hears your chords (One-minute changes counts with it) -->
@@ -115,7 +115,7 @@
 
       <div class="practice-body" hidden>
         <aside class="practice-controls" id="prControls">
-          <div class="pr-controls-head"><strong>Settings for this exercise</strong><button id="prReset" type="button" title="Put this exercise back to how it started" hidden>Reset</button></div>
+          <div class="pr-controls-head"><strong>Settings for this exercise</strong></div>
           <section class="pr-section" data-for="strum">
             <h3>Strum</h3>
             <!-- 4.61: Progressions from memory -->
@@ -347,6 +347,9 @@
               <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
             </details>
           </section>
+          <!-- 5.46.0: back to how it started, for this instrument (asks first; Undo after). A song's step: the song's values too.
+               Under the exercise's settings (not in More, which One-minute changes and the metronome don't have) -->
+          <div id="prResetRow" class="pr-reset-row" role="group" aria-label="Reset"><button id="prReset" type="button">Reset this exercise</button><button id="prSongReset" type="button" hidden>Back to song settings</button></div>
           <!-- 5.40.0: your own setup, the same in every exercise (kept once, not with each exercise) -->
           <details id="prSetup" class="pr-setup">
             <summary>My setup <span class="muted">(every exercise)</span></summary>

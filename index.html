@@ -1940,7 +1940,6 @@
   .practice:not(.pr-settings-open) #prControls { display: none; }
   .practice .practice-stage { overflow: visible; padding: 12px; gap: 12px; }
   .practice .practice-controls { overflow: visible; padding-bottom: 12px; }
-  .practice:not(.pr-settings-open) #prReset { display: none; }
   .practice.pr-settings-open .practice-stage { display: none; }
   .practice:not(.pr-settings-open) .pr-mobile-go { display: flex; }
   .pr-mobile-go { display: none; gap: 8px; flex-wrap: wrap; position: sticky; bottom: 0; padding: 10px; background: var(--panel-bg); border-top: 1px solid var(--border); }
@@ -2141,6 +2140,9 @@
 .practice.pr-settings-open .pr-mobile-go { display: none; }
 .pr-controls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
 .pr-controls-head button { padding: 5px 12px; font: inherit; font-size: 13px; }
+.pr-reset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; margin-top: 6px; }
+.pr-reset-row button { padding: 5px 12px; font: inherit; font-size: 13px; }
+.pr-reset-row .pr-danger, #prResetAll.pr-danger { color: #b91c1c; border-color: #b91c1c; }
 .practice-stage { padding: 20px 24px 28px; gap: 16px; background: linear-gradient(var(--pr-tint), var(--panel-bg) 180px); }
 .pr-goal { font-size: 15.5px; font-weight: 600; padding: 8px 16px; border-radius: 999px; background: var(--panel-bg); border: 1px solid var(--pr-line); }
 .pr-chord { color: color-mix(in srgb, var(--pr-cat) 80%, var(--text)); }
@@ -5359,7 +5361,7 @@
               <div id="prWeek" class="pr-week-card" aria-label="Your week"></div>
               <div id="prTrend" class="pr-trend"></div>
               <div id="prHistoryDays" class="pr-history-days" hidden></div>
-              <details class="pr-safe"><summary>Keep your practice safe</summary><p id="prStorageNote">Progress and routines are saved on this device. Export a practice backup before clearing app data or changing devices.</p><button type="button" id="prExport">Export practice backup</button> <label class="pr-import">Restore practice backup<input id="prImport" type="file" accept="application/json,.json"></label><p id="prStorageStatus" role="status"></p></details>
+              <details class="pr-safe"><summary>Keep your practice safe</summary><p id="prStorageNote">Progress and routines are saved on this device. Export a practice backup before clearing app data or changing devices.</p><button type="button" id="prExport">Export practice backup</button> <label class="pr-import">Restore practice backup<input id="prImport" type="file" accept="application/json,.json"></label><p id="prStorageStatus" role="status"></p><button type="button" id="prResetAll">Reset all exercise settings</button></details>
             </section>
           </div>
           <!-- 5.1: the chord listener, to see whether the microphone hears your chords (One-minute changes counts with it) -->
@@ -5382,7 +5384,7 @@
 
       <div class="practice-body" hidden>
         <aside class="practice-controls" id="prControls">
-          <div class="pr-controls-head"><strong>Settings for this exercise</strong><button id="prReset" type="button" title="Put this exercise back to how it started" hidden>Reset</button></div>
+          <div class="pr-controls-head"><strong>Settings for this exercise</strong></div>
           <section class="pr-section" data-for="strum">
             <h3>Strum</h3>
             <!-- 4.61: Progressions from memory -->
@@ -5614,6 +5616,9 @@
               <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
             </details>
           </section>
+          <!-- 5.46.0: back to how it started, for this instrument (asks first; Undo after). A song's step: the song's values too.
+               Under the exercise's settings (not in More, which One-minute changes and the metronome don't have) -->
+          <div id="prResetRow" class="pr-reset-row" role="group" aria-label="Reset"><button id="prReset" type="button">Reset this exercise</button><button id="prSongReset" type="button" hidden>Back to song settings</button></div>
           <!-- 5.40.0: your own setup, the same in every exercise (kept once, not with each exercise) -->
           <details id="prSetup" class="pr-setup">
             <summary>My setup <span class="muted">(every exercise)</span></summary>
@@ -5746,6 +5751,9 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
 
 
 
@@ -11348,7 +11356,6 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         function prUpdateMobile() {
           const visible = pr.view === 'player';
           $p('prSettingsToggle').hidden = !visible;
-          $p('prReset').hidden = !visible;
           $p('prMobileGo').hidden = !visible;
           $p('prMobileTempo').textContent = pr.mode === 'oneminute' ? '60 seconds' : prTempo() + ' bpm';
           $p('prMobileStart').disabled = $p('prStart').disabled;
@@ -11575,8 +11582,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prSaveFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
-          if (!reset) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));
-          if (pr.ctx && !song && !reset) prApplySettings(settings);
+          if (reset !== true) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));   // 5.46.0: reset 'song' keeps the exercise's
+          if (pr.ctx && !song) prApplySettings(settings);   // an item's chords are its own, reset or not
           if (song) {
             prApplySettings(song.values);
             if (song.from && song.to) prSetExerciseChange(song.from, song.to);
@@ -11586,14 +11593,14 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               else { sel.value = 'own'; $p('prStrumOwn').value = song.strum; }
               sel.dispatchEvent(new Event('change'));
             }
-            if (!reset) prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
+            if (reset !== 'song') prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
           }
           prSetupApply();   // 5.40.0
           prSpiderMoveFromTicks();
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
           if (typeof listen === 'boolean') $p('prListen').checked = listen;
-          if (!reset && !saved && !(song && pr.ctx.own.includes('prTempo'))) {
+          if (reset !== true && !saved && !(song && pr.ctx.own.includes('prTempo'))) {
             const last = pr.progress?.exercises?.[e.id]?.last_tempo;
             if (last && e.mode !== 'oneminute') $p('prTempo').value = String(last);
           }
@@ -11618,6 +11625,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           prSettingsOpen(Boolean(window.matchMedia?.('(min-width: 1100px)').matches));
           prUpdateMobile();
           prShowMineNote();   // 5.3: In my routine, or + Add to my routine
+          prResetRow();   // 5.46.0
           prShowClean();   // 5.4
           $p('prHelpButton').focus();
           prIntro(e.mode);
@@ -11636,6 +11644,86 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           pr.progress.seen[key] = true;
           prSaveProgress();
           prHelp();
+        }
+
+        // ── 5.46.0 (the settings plan): Reset this exercise, Back to song settings, Reset all exercise settings ──
+        // Reset this exercise: its settings for this instrument back to how it started (not My setup, history,
+        // songs, a routine item's chords or a song's values). Back to song settings: a song's step as the song
+        // has it. Both ask first, and offer Undo for a while after.
+        function prResetRow(state = null) {
+          const row = $p('prResetRow');
+          if (!row) return;
+          clearTimeout(pr.resetTimer);
+          const button = (text, fn, cls = '') => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text, className: cls }); b.addEventListener('click', fn); return b; };
+          if (state?.ask) {
+            row.replaceChildren(button(state.ask === 'song' ? 'Back to song settings' : 'Reset to how it started', () => prResetDo(state.ask), 'pr-danger'), button('Cancel', () => { prResetRow(); $p(state.ask === 'song' ? 'prSongReset' : 'prReset')?.focus(); }));
+            row.firstChild.focus();
+            return;
+          }
+          if (state?.undo) {
+            const say = Object.assign(document.createElement('span'), { role: 'status', textContent: 'Reset.' });
+            row.replaceChildren(say, button('Undo', () => { state.undo(); prResetRow(); }));
+            pr.resetTimer = setTimeout(() => { const had = row.contains(document.activeElement); prResetRow(); if (had) $p('prReset')?.focus(); }, 12000);
+            return;
+          }
+          const reset = button('Reset this exercise', () => prResetAsk('exercise'));
+          reset.id = 'prReset';
+          const song = button('Back to song settings', () => prResetAsk('song'));
+          song.id = 'prSongReset';
+          song.hidden = !pr.ctx?.song;
+          row.replaceChildren(reset, song);
+        }
+        function prResetAsk(kind) { prResetRow({ ask: kind }); }
+        function prResetDo(kind) {
+          if (!pr.exId || !pr.progress) return;
+          const a = pr.openArgs || { exId: pr.exId };
+          const reopen = (extra = {}) => prOpen(a.exId, { item: a.item, song: a.song, settings: a.settings, keepGoing: Boolean(pr.routine), ...extra });
+          const prefs = pr.progress.preferences = pr.progress.preferences || {};
+          const songs = pr.progress.songSettings = pr.progress.songSettings || {};
+          let undo;
+          if (kind === 'song' && pr.ctx?.song) {
+            const title = pr.ctx.song, key = pr.ctx.key;
+            const was = songs[title]?.[key];
+            if (songs[title]) delete songs[title][key];
+            prSaveProgress();
+            reopen({ reset: 'song' });
+            prSaveSettings();
+            undo = () => { const now = pr.progress.songSettings = pr.progress.songSettings || {}; if (was) { now[title] = now[title] || {}; now[title][key] = was; prSaveProgress(); } pr.restoring = true; reopen(); };   // (pr.progress's parts are fresh after a save; restoring: what's on screen isn't saved over it first)   // (restoring: what's on screen isn't saved over it first)
+          } else {
+            const key = prPrefKey(pr.exId);
+            const was = prefs[key];
+            delete prefs[key];
+            prSaveProgress();
+            reopen({ reset: true });
+            prSaveSettings();
+            undo = () => { const now = pr.progress.preferences = pr.progress.preferences || {}; if (was) now[key] = was; else delete now[key]; prSaveProgress(); pr.restoring = true; reopen(); };
+          }
+          prResetRow({ undo });
+          $p('prResetRow').querySelector('button')?.focus();
+        }
+        // Reset all exercise settings (History → Keep your practice safe): every exercise's settings, for
+        // every instrument, and the songs' values. Not My setup, the instrument, history, routines or songs.
+        function prResetAllAsk() {
+          const at = $p('prResetAll');
+          const status = $p('prStorageStatus');
+          if (at.dataset.ask !== 'yes') {
+            at.dataset.ask = 'yes';
+            at.textContent = 'Reset all exercise settings: are you sure?';
+            at.classList.add('pr-danger');
+            clearTimeout(pr.resetAllTimer);
+            pr.resetAllTimer = setTimeout(() => { delete at.dataset.ask; at.textContent = 'Reset all exercise settings'; at.classList.remove('pr-danger'); }, 8000);
+            return;
+          }
+          clearTimeout(pr.resetAllTimer);
+          delete at.dataset.ask;
+          at.textContent = 'Reset all exercise settings';
+          at.classList.remove('pr-danger');
+          const prefs = pr.progress.preferences || {};
+          const KEEP = ['setup', 'micListen', 'instrument'];
+          pr.progress.preferences = Object.fromEntries(Object.entries(prefs).filter(([k]) => KEEP.includes(k)));
+          pr.progress.songSettings = {};
+          prSaveProgress();
+          status.textContent = 'Every exercise is back to how it started.';
         }
 
         // ── Routines: what an item's settings are, in a few words ──
@@ -12142,7 +12230,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prEarTestStop').addEventListener('click', () => prEarTestStop());
           $p('prEarTestClear').addEventListener('click', () => { $p('prEarTestList').replaceChildren(); pr.earTestCount = 0; });
           $p('prGuidePrint').addEventListener('click', prPrintGuide);
-          $p('prReset').addEventListener('click', () => { const id = pr.exId; delete pr.progress.preferences?.[id]; prOpen(id, { reset: true }); prSaveSettings(); });
+          $p('prResetAll').addEventListener('click', prResetAllAsk);   // 5.46.0 (the exercise's own Reset: prResetRow)
           for (const [mobile, original] of [['prMobileStart','prStart'],['prMobileStop','prStop'],['prMobileSlower','prSlower'],['prMobileFaster','prFaster']]) $p(mobile).addEventListener('click', () => { $p(original).click(); prUpdateMobile(); });
           $p('prHelpDialog').addEventListener('close', () => { $p('prHelpButton').focus(); });
           $p('prEarRepeat').addEventListener('click', () => { pr.earRepeat = true; prStart(); });

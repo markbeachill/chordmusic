@@ -654,7 +654,6 @@
         function prUpdateMobile() {
           const visible = pr.view === 'player';
           $p('prSettingsToggle').hidden = !visible;
-          $p('prReset').hidden = !visible;
           $p('prMobileGo').hidden = !visible;
           $p('prMobileTempo').textContent = pr.mode === 'oneminute' ? '60 seconds' : prTempo() + ' bpm';
           $p('prMobileStart').disabled = $p('prStart').disabled;
@@ -881,8 +880,8 @@
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prSaveFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
-          if (!reset) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));
-          if (pr.ctx && !song && !reset) prApplySettings(settings);
+          if (reset !== true) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));   // 5.46.0: reset 'song' keeps the exercise's
+          if (pr.ctx && !song) prApplySettings(settings);   // an item's chords are its own, reset or not
           if (song) {
             prApplySettings(song.values);
             if (song.from && song.to) prSetExerciseChange(song.from, song.to);
@@ -892,14 +891,14 @@
               else { sel.value = 'own'; $p('prStrumOwn').value = song.strum; }
               sel.dispatchEvent(new Event('change'));
             }
-            if (!reset) prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
+            if (reset !== 'song') prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
           }
           prSetupApply();   // 5.40.0
           prSpiderMoveFromTicks();
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
           if (typeof listen === 'boolean') $p('prListen').checked = listen;
-          if (!reset && !saved && !(song && pr.ctx.own.includes('prTempo'))) {
+          if (reset !== true && !saved && !(song && pr.ctx.own.includes('prTempo'))) {
             const last = pr.progress?.exercises?.[e.id]?.last_tempo;
             if (last && e.mode !== 'oneminute') $p('prTempo').value = String(last);
           }
@@ -924,6 +923,7 @@
           prSettingsOpen(Boolean(window.matchMedia?.('(min-width: 1100px)').matches));
           prUpdateMobile();
           prShowMineNote();   // 5.3: In my routine, or + Add to my routine
+          prResetRow();   // 5.46.0
           prShowClean();   // 5.4
           $p('prHelpButton').focus();
           prIntro(e.mode);
@@ -942,6 +942,86 @@
           pr.progress.seen[key] = true;
           prSaveProgress();
           prHelp();
+        }
+
+        // ── 5.46.0 (the settings plan): Reset this exercise, Back to song settings, Reset all exercise settings ──
+        // Reset this exercise: its settings for this instrument back to how it started (not My setup, history,
+        // songs, a routine item's chords or a song's values). Back to song settings: a song's step as the song
+        // has it. Both ask first, and offer Undo for a while after.
+        function prResetRow(state = null) {
+          const row = $p('prResetRow');
+          if (!row) return;
+          clearTimeout(pr.resetTimer);
+          const button = (text, fn, cls = '') => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text, className: cls }); b.addEventListener('click', fn); return b; };
+          if (state?.ask) {
+            row.replaceChildren(button(state.ask === 'song' ? 'Back to song settings' : 'Reset to how it started', () => prResetDo(state.ask), 'pr-danger'), button('Cancel', () => { prResetRow(); $p(state.ask === 'song' ? 'prSongReset' : 'prReset')?.focus(); }));
+            row.firstChild.focus();
+            return;
+          }
+          if (state?.undo) {
+            const say = Object.assign(document.createElement('span'), { role: 'status', textContent: 'Reset.' });
+            row.replaceChildren(say, button('Undo', () => { state.undo(); prResetRow(); }));
+            pr.resetTimer = setTimeout(() => { const had = row.contains(document.activeElement); prResetRow(); if (had) $p('prReset')?.focus(); }, 12000);
+            return;
+          }
+          const reset = button('Reset this exercise', () => prResetAsk('exercise'));
+          reset.id = 'prReset';
+          const song = button('Back to song settings', () => prResetAsk('song'));
+          song.id = 'prSongReset';
+          song.hidden = !pr.ctx?.song;
+          row.replaceChildren(reset, song);
+        }
+        function prResetAsk(kind) { prResetRow({ ask: kind }); }
+        function prResetDo(kind) {
+          if (!pr.exId || !pr.progress) return;
+          const a = pr.openArgs || { exId: pr.exId };
+          const reopen = (extra = {}) => prOpen(a.exId, { item: a.item, song: a.song, settings: a.settings, keepGoing: Boolean(pr.routine), ...extra });
+          const prefs = pr.progress.preferences = pr.progress.preferences || {};
+          const songs = pr.progress.songSettings = pr.progress.songSettings || {};
+          let undo;
+          if (kind === 'song' && pr.ctx?.song) {
+            const title = pr.ctx.song, key = pr.ctx.key;
+            const was = songs[title]?.[key];
+            if (songs[title]) delete songs[title][key];
+            prSaveProgress();
+            reopen({ reset: 'song' });
+            prSaveSettings();
+            undo = () => { const now = pr.progress.songSettings = pr.progress.songSettings || {}; if (was) { now[title] = now[title] || {}; now[title][key] = was; prSaveProgress(); } pr.restoring = true; reopen(); };   // (pr.progress's parts are fresh after a save; restoring: what's on screen isn't saved over it first)   // (restoring: what's on screen isn't saved over it first)
+          } else {
+            const key = prPrefKey(pr.exId);
+            const was = prefs[key];
+            delete prefs[key];
+            prSaveProgress();
+            reopen({ reset: true });
+            prSaveSettings();
+            undo = () => { const now = pr.progress.preferences = pr.progress.preferences || {}; if (was) now[key] = was; else delete now[key]; prSaveProgress(); pr.restoring = true; reopen(); };
+          }
+          prResetRow({ undo });
+          $p('prResetRow').querySelector('button')?.focus();
+        }
+        // Reset all exercise settings (History → Keep your practice safe): every exercise's settings, for
+        // every instrument, and the songs' values. Not My setup, the instrument, history, routines or songs.
+        function prResetAllAsk() {
+          const at = $p('prResetAll');
+          const status = $p('prStorageStatus');
+          if (at.dataset.ask !== 'yes') {
+            at.dataset.ask = 'yes';
+            at.textContent = 'Reset all exercise settings: are you sure?';
+            at.classList.add('pr-danger');
+            clearTimeout(pr.resetAllTimer);
+            pr.resetAllTimer = setTimeout(() => { delete at.dataset.ask; at.textContent = 'Reset all exercise settings'; at.classList.remove('pr-danger'); }, 8000);
+            return;
+          }
+          clearTimeout(pr.resetAllTimer);
+          delete at.dataset.ask;
+          at.textContent = 'Reset all exercise settings';
+          at.classList.remove('pr-danger');
+          const prefs = pr.progress.preferences || {};
+          const KEEP = ['setup', 'micListen', 'instrument'];
+          pr.progress.preferences = Object.fromEntries(Object.entries(prefs).filter(([k]) => KEEP.includes(k)));
+          pr.progress.songSettings = {};
+          prSaveProgress();
+          status.textContent = 'Every exercise is back to how it started.';
         }
 
         // ── Routines: what an item's settings are, in a few words ──
@@ -1448,7 +1528,7 @@
           $p('prEarTestStop').addEventListener('click', () => prEarTestStop());
           $p('prEarTestClear').addEventListener('click', () => { $p('prEarTestList').replaceChildren(); pr.earTestCount = 0; });
           $p('prGuidePrint').addEventListener('click', prPrintGuide);
-          $p('prReset').addEventListener('click', () => { const id = pr.exId; delete pr.progress.preferences?.[id]; prOpen(id, { reset: true }); prSaveSettings(); });
+          $p('prResetAll').addEventListener('click', prResetAllAsk);   // 5.46.0 (the exercise's own Reset: prResetRow)
           for (const [mobile, original] of [['prMobileStart','prStart'],['prMobileStop','prStop'],['prMobileSlower','prSlower'],['prMobileFaster','prFaster']]) $p(mobile).addEventListener('click', () => { $p(original).click(); prUpdateMobile(); });
           $p('prHelpDialog').addEventListener('close', () => { $p('prHelpButton').focus(); });
           $p('prEarRepeat').addEventListener('click', () => { pr.earRepeat = true; prStart(); });
