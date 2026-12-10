@@ -21,7 +21,7 @@ test('5.41.0: the chord exercises share Speed up, the Click choice and I use hea
 });
 
 test('5.41.0: version, release notes, handover', () => {
-  assert.strictEqual(require('../package.json').version >= '5.41.0', true);
+  assert.ok(require('../package.json').version >= '5.41.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.41\.0 · .+\n\*9 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.41\.0 \| 2026-12-09 \|.*test\/v5410\.test\.js/m);
 });

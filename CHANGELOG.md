@@ -2,11 +2,20 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.42.0 · Practice settings: blues, chord changes and noodling tidied
+*9 Dec 2026*
+
+- **12-bar blues:** the key is on show; 7th chords, quick change, turnaround, shuffle and the strum are under **More for this exercise**.
+- **Chord changes:** the two chords on show; how often to change and the strum are under More.
+- **Noodling:** the backing and the notes to use on show; backing strum, question and answer and rhythm ideas under More.
+- **Ear training** no longer shows the "Add 5 bpm" tick (it plays phrases, not a tempo to raise).
+- **More for this exercise** is hidden when an exercise has nothing in it (the metronome, One-minute changes).
+
 ## v5.41.0 · Practice settings: strumming and the chord exercises the same way
 *9 Dec 2026*
 
 - **Strumming, chord changes, the shape drill and the 12-bar blues** (step 2 of making every exercise's settings alike): the same four places as picking. The chords and pattern first, then **Speed** (tempo, bars, **Speed up**), then **More for this exercise** (soft and loud bars, learn it in steps, switch with, order, count-in), then **My setup**.
-- **Speed up** works the same way here: after each round (the default; a round is a run of the bars you chose, or each time round on Keep going), when it's clean, or off.
+- **Speed up** works the same way here, but starts **Off** for strumming and the chord exercises (picking starts on After each round). Choose After each round (a run of the bars you chose, or each time round on Keep going) or When it's clean.
 - **My setup's Click** (Normal, Quieter, Count-in only) replaces the "Metronome click" tick, and **I use headphones** replaces "Play the strum too while it listens".
 - Changes on the beat moves the tempo for clean bars only when Speed up is **When it's clean**.
 
