@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.51.0 · Minor updates: the website says what ChordMusic does again
+*10 Dec 2026*
+
+- **The home page** says what's different again: chord sheets that play along with you, AI Helper filling in the timing most sheets leave out, and the ChordMusic Songbook. *What it does* (karaoke, the Music stand, the Session screen, Stage copies, picking, phones) and *How a song is written* are back, folded. On a phone, How it works shows a phone picture.
+- **Every page's footer** reaches the whole site again: the guides, Learn by heart, Teach, Chord sheets, Phone and tablet, Dropbox, ChordPro and the Songbook. The phone menu lists Learn by heart, Teach, Chord sheets and Features too.
+- **My Practice's page** has Who it's for, the songs that come with ChordMusic and Questions again, and its title names guitar too. **Adding songs** has *Then what?* and the line about missing timing; **Teach** and **Features** have their small print back. The edition pages no longer mention ukemusic.
+
 ## v5.50.0 · A shorter website with a song to try
 *10 Dec 2026*
 
