@@ -162,7 +162,7 @@ test('an exercise: one bar, the settings a panel that opens, Start at the bottom
   // 5.1: That was clean is beside Start and Stop (test/v510.test.js), so it's never below the bottom
   // 5.10: the 12 bars are the blues' picture, above where you are (test/v5100.test.js); npm run practice-fit checks both are on screen
   assert.ok(MARKUP.indexOf('id="prWhere"') < MARKUP.indexOf('id="prTab"'));
-  assert.match(MARKUP, /class="pr-controls-head"><strong>Settings for this exercise<\/strong><button id="prReset"/);
+  assert.match(MARKUP, /class="pr-controls-head"><strong>Settings for this exercise<\/strong><\/div>/);   // 5.46.0: Reset is under the settings (prResetRow)
   assert.match(JS, /prSettingsOpen\(Boolean\(window\.matchMedia\?\.\('\(min-width: 1100px\)'\)\.matches\)\);/);
   assert.match(JS, /practiceEl\.style\.setProperty\('--pr-cat', prColour\(e\.cat\)\);/);
   assert.match(CSS, /\.practice:not\(\.pr-settings-open\) #prControls \{ display: none; \}/);

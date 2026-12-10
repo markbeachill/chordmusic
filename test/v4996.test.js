@@ -59,7 +59,7 @@ test('both apps: Practise this song beside Learn; My Practice runs it and lists 
   assert.ok(web.includes('window.ukemusicPractiseSong(plan, { preview });'));
   const pr = read('web/pr_js.js');
   assert.ok(pr.includes('window.ukemusicPractiseSong = prSongPractice;'));
-  assert.ok(pr.includes("if (step.from && step.to) prSetExerciseChange("));
+  assert.ok(pr.includes("if (song.from && song.to) prSetExerciseChange(song.from, song.to);"));   // 5.44.0: prOpen sets a song step's change
   assert.ok(desk.includes('window.ukemusicPractiseSong = prSongPractice;'), 'synced to the desktop');
   assert.match(read('web/pr_markup.html'), /<section id="prSongPlans"/);
   assert.ok(read('src/preload.js').includes('songPracticePlan: (options) => songPractice.songPlan(options),'));

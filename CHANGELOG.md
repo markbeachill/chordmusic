@@ -2,6 +2,62 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.47.0 · Minor updates: settings sync per exercise; a song's plan keeps up with the song
+*10 Dec 2026*
+
+- **Settings sync one exercise at a time.** When two devices change settings between syncs (the phone one exercise, the PC another), both changes are kept. Before, the later device's settings replaced all of the other's. A song's own values work the same way.
+- **A song's plan in My Practice keeps up with the song.** When its song is open, a song's page in My Practice is made again from the song, so changed plan lines or chords show without pressing Practise this song again. Your skipped steps and the plan's place in the list stay as they were.
+- **A step you switch off stays off when the song's key or chords change.** Steps are known by what they practise, not by their wording. Steps switched off before still read as off.
+
+## v5.46.0 · Minor updates: reset an exercise, a song's step, or every exercise
+*10 Dec 2026*
+
+- **Reset this exercise**, under an exercise's settings, puts its settings back to how it started, for the instrument you're on. It asks first, and **Undo** is there for a few seconds after.
+- **Back to song settings**, on a song's step, puts its chords and tempo back to the song's own.
+- **Reset all exercise settings**, in History → Keep your practice safe, resets every exercise (and the songs' own values) after asking. None of these touch your history, songs, set lists, routine or My setup.
+
+## v5.45.0 · One instrument for My Practice, on every device
+*10 Dec 2026*
+
+- **One instrument for all of My Practice.** It's chosen at the top of My Practice (just its name) and kept, so My Practice opens on it next time. On the desktop it no longer follows whichever song happens to be open.
+- **It goes with you.** The choice is kept in practice.json, so with Dropbox the desktop and the web player share it. In the web player it's the same choice as **Your instrument** on the song list.
+- **Each exercise keeps its settings for ukulele and for guitar.** All ukuleles (high G, low G, baritone) share one set; switching instrument stops the exercise and opens it with that instrument's settings. Settings kept for the baritone before are moved to the ukulele's (when it had none).
+- **A song's practice uses the song's instrument.** Its steps and drills show that instrument at the top, greyed, and don't change yours.
+- Practice history now notes the instrument each session was played on.
+
+## v5.44.0 · Practice settings follow the exercise, from Today, songs and Exercises
+*10 Dec 2026*
+
+- **Pick up where you left off, wherever you open an exercise.** Today's routine, a song's steps and Exercises now share each exercise's settings. Change the tempo, Speed up or the sound in any of them and that's how the exercise opens next time, from anywhere.
+- **A routine item keeps its own chords.** Two copies of One-minute changes (Am → F and C → G7, say) keep their chords; everything else follows the exercise. A change to an item's chords is kept as you make it, so **Save these settings to my routine** has gone.
+- **A song's step keeps the song's chords and tempo** for that song, and the rest follows the exercise. The bpm on a song's page is the one you last played that step at.
+- **Speed up doesn't change your starting tempo.** The tempo you set is kept; where Speed up took it during a session isn't, so each session starts from your tempo again. Keep going in a routine doesn't change the exercise's times round either.
+- The routine list says each item's chords with the exercise's tempo as it is now.
+- Fixed: **+ Add to my routine** in an exercise could do nothing if the exercise had saved a change first.
+
+## v5.43.0 · Minor updates: a song's chords no longer replace your exercise settings
+*10 Dec 2026*
+
+- **A song's chords stay with the song.** On a song's page in My Practice, **Practise shapes**, **One-minute changes** and **To a beat** open with the song's chords, but they no longer replace the chords you chose for those exercises yourself. The song's chords, and any change you make to them there, are kept with that song for next time.
+- Everything else you change there (tempo, Speed up, the sound and so on) carries on as the exercise's own settings, the same as from Exercises.
+
+## v5.42.0 · Practice settings: blues, chord changes and noodling tidied
+*9 Dec 2026*
+
+- **12-bar blues:** the key is on show; 7th chords, quick change, turnaround, shuffle and the strum are under **More for this exercise**.
+- **Chord changes:** the two chords on show; how often to change and the strum are under More.
+- **Noodling:** the backing and the notes to use on show; backing strum, question and answer and rhythm ideas under More.
+- **Ear training** no longer shows the "Add 5 bpm" tick (it plays phrases, not a tempo to raise).
+- **More for this exercise** is hidden when an exercise has nothing in it (the metronome, One-minute changes).
+
+## v5.41.0 · Practice settings: strumming and the chord exercises the same way
+*9 Dec 2026*
+
+- **Strumming, chord changes, the shape drill and the 12-bar blues** (step 2 of making every exercise's settings alike): the same four places as picking. The chords and pattern first, then **Speed** (tempo, bars, **Speed up**), then **More for this exercise** (soft and loud bars, learn it in steps, switch with, order, count-in), then **My setup**.
+- **Speed up** works the same way here, but starts **Off** for strumming and the chord exercises (picking starts on After each round). Choose After each round (a run of the bars you chose, or each time round on Keep going) or When it's clean.
+- **My setup's Click** (Normal, Quieter, Count-in only) replaces the "Metronome click" tick, and **I use headphones** replaces "Play the strum too while it listens".
+- Changes on the beat moves the tempo for clean bars only when Speed up is **When it's clean**.
+
 ## v5.40.0 · Practice settings: the few you change, on show
 *9 Dec 2026*
 

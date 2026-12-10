@@ -21,10 +21,10 @@ test('5.40.0: Speed up, More and My setup in the markup, both apps alike', () =>
 
 test('5.40.0: My setup is kept once, and old saved settings are moved on', () => {
   const js = read('web/pr_js.js');
-  assert.match(js, /\.filter\(\(el\) => el\.id === 'prInstrument' \|\| !el\.closest\('#prSetup'\)\)/);
+  assert.match(js, /\.filter\(\(el\) => !el\.closest\('#prSetup'\)\)/);   // 5.45.0: the instrument is at the top
   assert.match(js, /const SETTINGS_V = 2;/);
   assert.match(js, /pr\.progress\.preferences\.setup = /);
-  assert.match(js, /prApplySettings\(prMigrate\(settings \|\| saved, e\.mode\)\)/);
+  assert.match(js, /prApplySettings\(prMigrate\(pr\.ctx \? saved : settings \|\| saved, e\.mode\)\)/);
   // the migration itself, run on its own
   const m = js.match(/const SETTINGS_V2_DROP = (\[.*?\]);/);
   assert.ok(m);
@@ -34,13 +34,13 @@ test('5.40.0: My setup is kept once, and old saved settings are moved on', () =>
 
 test('5.40.0: speeding up after each round', () => {
   const js = read('web/pr_js.js');
-  assert.match(js, /const prSpeedEach = \(ex\) => Boolean\(ex && ex\.kind === 'notes' && !ex\.demo && !ex\.ear && prPickKind\(\) && \$p\('prSpeedUp'\)\.value === 'each'\);/);
+  assert.match(js, /const prSpeedEach = \(ex\) => Boolean\(ex && !ex\.demo && !ex\.ear && !ex\.noodle && ex\.kind !== 'metro' && .*\$p\('prSpeedUp'\)\.value === 'each'\);/);
   assert.match(js, /else if \(note\.round !== pr\.tickRound\) \{ pr\.tickRound = note\.round; prSpeedStepUp\(\); \}/);
   assert.match(js, /\$p\('prSpeedUp'\)\.value !== 'clean'\) \{ state\.note/);
 });
 
 test('5.40.0: version, release notes, handover', () => {
-  assert.strictEqual(require('../package.json').version >= '5.40.0', true);
+  assert.ok(require('../package.json').version >= '5.40.0');
   assert.match(read('CHANGELOG.md'), /^## v5\.40\.0 · .+\n\*9 Dec 2026\*$/m);
   assert.match(read('HANDOVER.md'), /^\| 5\.40\.0 \| 2026-12-09 \|.*test\/v5400\.test\.js/m);
 });

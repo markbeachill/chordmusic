@@ -61,7 +61,7 @@ test('in all features only; the sound, the status line and Free Practice', () =>
   assert.ok(!/name="firstInstrument" value="ukeonbaritone"/.test(DESKTOP), 'not asked first');
   assert.ok(DESKTOP.includes("const like = globalThis.ukemusic?.instrument?.(instrument)?.soundsLike || instrument;"));
   assert.ok(DESKTOP.includes('if (sounds) bits.splice(1, 0, `sounds in ${sounds.name}`);'));
-  assert.ok(DESKTOP.includes("window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.label, i.id))"));
+  assert.ok(DESKTOP.includes("window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.name, i.id))"));   // 5.45.0: the name only
   assert.ok(WEB.includes("i.shapesFrom ? ' data-feature=\"shapesAcross\"' : ''"));
   assert.ok(WEB.includes('const startChoices = UMW.INSTRUMENTS.filter((item) => !item.shapesFrom);'));
   assert.ok(WEB.includes('.soundsLike || instrument; return like === \'guitar\' || like === \'baritone\' ? \'guitar\' : \'sampled\';'));
@@ -70,7 +70,7 @@ test('in all features only; the sound, the status line and Free Practice', () =>
 test('4.99.2: Free Practice drills the shapes as the instrument they belong to; the first note sounds as played', () => {
   const PR = read('web/pr_js.js');
   assert.ok(PR.includes("const prShapesOf = (id) => window.ukemusic.instrument?.(id)?.shapesFrom || id;"));
-  assert.ok(PR.includes("$p('prInstrument').value = prShapesOf(songInstrument(effectiveConfig()).id);"));
+  assert.ok(PR.includes("return prShapesOf(own);"));   // 5.45.0: the app's default, as the shapes it shows (prGlobalInstrument)
   assert.ok(DESKTOP.includes("const prShapesOf = (id) => window.ukemusic.instrument?.(id)?.shapesFrom || id;"), 'synced to the desktop');
   assert.ok(DESKTOP.includes('notes[0] = midi + (Number(songInstrument(cfg).soundShift) || 0);'));
 });

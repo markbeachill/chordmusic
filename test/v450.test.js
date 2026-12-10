@@ -102,7 +102,7 @@ function practiceUI() {
     player:null, songsFolder:()=>'/songs', songInstrument:()=>({id:'soprano'}), effectiveConfig:()=>({}), setInterval(){}, setTimeout(){}, clearTimeout(){}, cancelAnimationFrame(){}, performance:{now:()=>1000} };
   vm.createContext(context);
   vm.runInContext(fs.readFileSync(path.join(root,'web/pr_js.js'),'utf8') + '\nthis.api={pr,prOpen,prShowHome,prMarkClean,prSaveEnteredScore};', context);
-  vm.runInContext("prSetup=()=>{}; prIntro=()=>{}; prSettingsOpen=()=>{}; prShowMode=(mode)=>{pr.mode=mode;}; prPreview=()=>{}; prKindRows=()=>{}; prRenderHome=()=>{}; prShowMineNote=()=>{}; prUpdateMobile=()=>{}; pr.progress=PP.read();",context);
+  vm.runInContext("prSetup=()=>{}; prIntro=()=>{}; prSettingsOpen=()=>{}; prShowMode=(mode)=>{pr.mode=mode;}; prPreview=()=>{}; prKindRows=()=>{}; prRenderHome=()=>{}; prShowMineNote=()=>{}; prResetRow=()=>{}; prUpdateMobile=()=>{}; pr.progress=PP.read();",context);
   element('prTempo').value='80';
   element('prDynamics').type='checkbox';
   context.api.pr.defaults = { prTempo:'80',prDynamics:false,prChords:'C Am F G',prStrum:'D-DU-UDU',prProgression:'',prProgKey:'C' };
@@ -112,7 +112,7 @@ test('opening exercises resets other presets and restores personal settings', ()
   const ui=practiceUI();
   ui.prOpen('dynamics'); assert.strictEqual(ui.element('prDynamics').checked,true);
   ui.prShowHome(); ui.prOpen('downs'); assert.strictEqual(ui.element('prDynamics').checked,false);
-  ui.element('prTempo').value='95'; ui.prShowHome(); ui.prOpen('downs');
+  ui.element('prTempo').value='95'; ui.pr.baseTempo=95; /* 5.44.0: as its change event does: a tempo you set */ ui.prShowHome(); ui.prOpen('downs');
   assert.strictEqual(ui.element('prTempo').value,'95');
   assert.strictEqual(ui.element('prClean').disabled,true);
   const before=JSON.stringify(ui.pr.progress.exercises); ui.prMarkClean();

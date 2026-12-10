@@ -1,7 +1,7 @@
 // 5.9.0: do the My Practice screens keep still? Opens every exercise in the web player, at a PC
 // window's size and an iPhone's, presses Start and watches for 6 seconds where each part of the
-// screen is (ten times a second). Then presses "+ Add to my routine" and "Save these settings to
-// my routine", and on the home screen switches the tabs and opens a song's page, Edit and Done.
+// screen is (ten times a second). Then presses "+ Add to my routine" (and, before 5.44.0, "Save these
+// settings to my routine"), and on the home screen switches the tabs and opens a song's page, Edit and Done.
 // It reports:
 //   - a jump: a part that moves (more than 2 px) while it stays on the screen
 //   - spilling over: a part past the right edge, words cut off, a choice too long for its box,
@@ -184,7 +184,7 @@ async function measureExercise(page, id, title) {
   for (const s of await page.evaluate(spillsIn)) if (!r.spills.includes(s)) r.spills.push(`${s} (while playing)`);
   await page.evaluate(() => document.querySelector('#prStop')?.click());
   await page.waitForTimeout(300);
-  // the routine note's button, twice: "+ Add to my routine", then "Save these settings to my routine"
+  // the routine note's button: "+ Add to my routine" (5.44.0: then "✓ In my routine", no button)
   for (let n = 0; n < 2; n += 1) {
     const label = await page.evaluate(() => document.querySelector('#prPlanNote button')?.textContent || null);
     if (!label) break;

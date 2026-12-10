@@ -33,7 +33,7 @@ test('+ Add: every time a new item in the routine (each its own settings), and t
   assert.match(js, /const prInRoutineText = \(n\) => \(n \? `✓ In my routine\$\{n > 1 \? ` ×\$\{n\}` : ''\}` : ''\);/);
   assert.match(js, /card\.append\(open, prAddFoot\(e\.id, e\.title\)\);/);
   assert.match(js, /li\.append\(b, prAddFoot\(st\.id, st\.name\)\);/, 'Getting started too');
-  assert.match(js, /prOpen\(id, \{ settings: item\.settings \|\| \{\}, item: item\.key \}\)/, 'Add and set it up… opens it to save its settings');
+  assert.match(js, /prOpen\(id, \{ item: item\.key \}\)/, 'Add and set it up… opens it (5.44.0: as the item)');
   assert.match(js, /\$p\('prAddExercise'\)\.addEventListener\('click', \(\) => \{ prMineTab\('exercises'\);/);
   assert.match(js, /\$p\('prAddSong'\)\.addEventListener\('click', \(\) => \{ prMineTab\('songs'\);/);
 });
