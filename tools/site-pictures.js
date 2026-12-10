@@ -45,10 +45,10 @@ const find = (mod) => { try { return require.resolve(mod, { paths: [REPO, __dirn
 function need(mod, fix) {
   try { return require(find(mod)); } catch (_e) { console.error(`\nThe site pictures need ${mod}. ${fix}\n`); process.exit(1); }
 }
-const playwright = need('playwright', 'Install it once with:  npm install --no-save playwright   then:  npx playwright install chromium');
+const playwright = need('playwright', 'Install it once with:  npm install --no-save playwright pdfjs-dist@4.10.38   then:  npx playwright install chromium   (one npm install for both: a second --no-save install removes the first)');
 let PDFJS = '';
 try { PDFJS = path.dirname(find('pdfjs-dist/build/pdf.min.mjs')); } catch (_e) {
-  console.error('\nThe site pictures need pdf.js, for the pictures of PDFs. Install it once with:  npm install --no-save pdfjs-dist@4.10.38\n');
+  console.error('\nThe site pictures need pdf.js, for the pictures of PDFs. Install it once with:  npm install --no-save playwright pdfjs-dist@4.10.38   (one npm install for both: a second --no-save install removes Playwright)\n');
   process.exit(1);
 }
 const ELECTRON = process.env.UKEMUSIC_ELECTRON || need('electron', 'Run  npm install  in the project folder first.');
