@@ -101,6 +101,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
 a { color: var(--teal-ink); text-underline-offset: 2px; }
 img { max-width: 100%; height: auto; display: block; }
@@ -306,10 +307,12 @@ table.features tr.section a:hover { text-decoration: underline; }
     <p class="lede">Chord sheets that play along with you. Open a song and follow the chords as it plays. Slow it down to practise, or print it for your next session.</p>
     <p class="pitch">Paste a song from any chord website: <a href="songs.html#ai">AI Helper</a> fills in the timing and strum most sheets leave out. Or add a ready-to-play song from the free <a href="songs.html#songbook">ChordMusic Songbook</a>.</p>
     <div class="cta">
-      <a class="btn primary" href="app/#song=amazing-grace">Play Amazing Grace</a>
+      <a class="btn primary" id="getApp" href="#get">Download the desktop app</a>
+      <a class="btn" id="playSong" href="app/#song=amazing-grace">Play Amazing Grace</a>
       <a class="btn" href="app/#practice">Start My Practice</a>
       <a href="songs.html">Add your own song</a>
     </div>
+    <p class="quick-note" id="getAppNote">The desktop app is free for Windows, Mac and Linux. <a href="#get">Other systems</a></p>
     <p class="quick-note">Free and open source. Works offline. No account and no adverts. <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a></p>
     <nav class="page-links" aria-label="On this page"><ul>
       <li><a href="#how">How it works</a></li><li><a href="#what-it-does">What do you want to do?</a></li><li><a id="heroDownload" href="#get">Download</a></li>
@@ -521,14 +524,31 @@ npm run package      # make an installer for this computer, in dist/</pre>
   const ua = navigator.userAgent;
   const os = /Windows/.test(ua) ? 'win' : /Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) && navigator.maxTouchPoints < 2 ? 'mac' : /Linux/.test(ua) && !/Android/.test(ua) ? 'linux' : null;
   const names = { win: 'Windows', mac: 'Mac', linux: 'Linux' };
+  // 5.51: the hero's main button downloads the desktop app for this computer (the releases page until
+  // the file is known); a Mac gets a .dmg only when the browser says which chip, otherwise the Mac choices
+  const getApp = document.getElementById('getApp');
+  const macChip = () => {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      const r = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+      return /Apple M\d/.test(r) ? 'arm' : /Intel|AMD|Radeon|NVIDIA/i.test(r) ? 'intel' : '';
+    } catch (_e) { return ''; }
+  };
+  const chip = os === 'mac' ? macChip() : '';
   if (os) {
     document.querySelector(`.dl .card[data-os="${os}"]`).classList.add('here');
     document.getElementById('heroDownload').textContent = `Download for ${names[os]}`;
+    getApp.textContent = `Download for ${names[os]}`;
+    if (os !== 'mac' || chip) getApp.href = releases;
   } else if (/iPhone|iPad|Android/.test(ua) || navigator.maxTouchPoints > 1) {
-    // a phone or tablet: the browser button is the one to press; this one is for later
+    // a phone or tablet: the app can't go on it, so the browser button is the one to press
     const hero = document.getElementById('heroDownload');
     hero.textContent = 'For your computer';
     hero.href = '#get';
+    getApp.hidden = true;
+    document.getElementById('getAppNote').hidden = true;
+    document.getElementById('playSong').classList.add('primary');
   }
 
   // The latest release's files, straight from GitHub
@@ -561,6 +581,14 @@ npm run package      # make an installer for this computer, in dist/</pre>
         const notes = document.createElement('a'); notes.href = rel.html_url; notes.textContent = "What's new";
         v.appendChild(notes);
         if (os && groups[os].length) document.getElementById('heroDownload').href = groups[os][0][1].browser_download_url;
+        // the hero's button: this computer's file, if the release has it (else it stays on the releases page)
+        const file = os === 'mac' ? groups.mac.find(([label]) => (chip === 'arm' ? /Apple/ : /Intel/).test(label)) : os && groups[os][0];
+        if (file && (os !== 'mac' || chip)) {
+          getApp.href = file[1].browser_download_url;
+          getApp.innerHTML = '<span></span><small></small>';
+          getApp.firstChild.textContent = `Download for ${names[os]}`;
+          getApp.lastChild.textContent = size(file[1].size);
+        }
       })
       .catch(() => {});
   }
