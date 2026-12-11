@@ -10,6 +10,8 @@ const { validateResult } = require('../sound-tests/common/result-schema');
 const { parseArgs, recording } = require('../sound-tests/runner');
 const { compareOnsets, compareRecognition, readReference, scoreCombination } = require('../sound-tests/stages');
 const RATE = 48000;
+// 5.63.1: the outside libraries are development dependencies; without them only detect01, 06 and 07 run
+const available = (id) => registry.detectors.find((item) => item.id === id).available;
 
 test('stage scores match attacks one to one and compare labels at the shared reference times', () => {
   const marks = [{ time: 1, chord: 'G', notes: ['G4', 'B3', 'D4'] }, { time: 2, chord: 'D' }];
@@ -31,7 +33,7 @@ test('stage scores match attacks one to one and compare labels at the shared ref
 test('the window recognizers use the supplied attacks even when the signal has no new attacks', async () => {
   const audio = { samples: new Float32Array(RATE), sampleRate: RATE, durationSeconds: 1 };
   const onsets = [{ time: 0.25 }, { time: 0.5 }];
-  for (const detector of registry.select(['detect01', 'detect03', 'detect06', 'detect07'])) {
+  for (const detector of registry.select(['detect01', 'detect03', 'detect06', 'detect07'].filter(available))) {
     const result = await detector.analyse(audio, { recording: {}, onsets });
     assert.deepEqual(result.observations.map(({ time }) => time), [0.25, 0.5], detector.id);
   }
@@ -52,7 +54,7 @@ function madeUpG() {
 }
 
 test('the registry follows the seven detector IDs in the original design', () => {
-  assert.deepEqual(registry.select().map(({ id, name }) => [id, name]), [
+  assert.deepEqual(registry.detectors.map(({ id, name }) => [id, name]), [
     ['detect01', 'ChordMusic production baseline'],
     ['detect02', 'PitchPlease'],
     ['detect03', 'Guitar Audio Kit'],
@@ -62,7 +64,7 @@ test('the registry follows the seven detector IDs in the original design', () =>
     ['detect07', 'Flux Chroma']
   ]);
   assert.deepEqual(registry.select(null, 'simulated-live').map(({ id }) => id),
-    ['detect01', 'detect03', 'detect06', 'detect07']);
+    ['detect01', 'detect03', 'detect06', 'detect07'].filter(available));
 });
 
 test('all seven detectors return timestamped common results on the same made-up sound', async () => {
