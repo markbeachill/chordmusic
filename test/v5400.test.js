@@ -22,7 +22,7 @@ test('5.40.0: Speed up, More and My setup in the markup, both apps alike', () =>
 test('5.40.0: My setup is kept once, and old saved settings are moved on', () => {
   const js = read('web/pr_js.js');
   assert.match(js, /\.filter\(\(el\) => !el\.closest\('#prSetup'\)\)/);   // 5.45.0: the instrument is at the top
-  assert.match(js, /const SETTINGS_V = [23];/);   // 5.53.0: 3
+  assert.match(js, /const SETTINGS_V = [234];/);   // 5.53.0: 3
   assert.match(js, /pr\.progress\.preferences\.setup = /);
   assert.match(js, /prApplySettings\(prMigrate\(pr\.ctx \? saved : settings \|\| saved, e\.mode(, e\.id)?\)\)/);   // 5.53.0: and the exercise
   // the migration itself, run on its own

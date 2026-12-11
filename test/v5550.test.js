@@ -22,7 +22,7 @@ test('the beginner spider walk, single-string picking and C major scale start St
     assert.strictEqual(catalog.exercise(id).set.prSound, 'step', id);
     assert.match(help.forExercise(id).steps.join(' '), /Step by step/, id);
   }
-  assert.strictEqual(catalog.exercise('spider-4321').set.prSound, undefined, 'the others stay in time');
+  assert.strictEqual(catalog.exercise('spider-variations').set.prSound, undefined, 'the others stay in time');   // 5.60.0: the reverse spider starts Step by step too
   assert.match(js, /'spider-1234': \{ prSound: \['once'\] \}, 'c-major': \{ prSound: \['once'\] \}, 'single-string': \{ prPerBeat: \['2'\], prSound: \['once'\] \}/);
 });
 

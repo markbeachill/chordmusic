@@ -61,7 +61,7 @@ test('exercises play straight; a song keeps its feel', () => {
 });
 
 test('settings saved with an old default move to the new one', () => {
-  assert.match(js, /const SETTINGS_V = 3;/);
+  assert.match(js, /const SETTINGS_V = [34];/);   // 5.60.0: 4
   assert.match(js, /'down-up': \{ prChords: \['C Am F G', 'G Em C D'\], prTempo: \['70'\] \}/);
   assert.match(js, /prMigrate\(pr\.ctx \? saved : settings \|\| saved, e\.mode, e\.id\)/);
 });

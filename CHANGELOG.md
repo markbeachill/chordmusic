@@ -2,6 +2,20 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.60.0 · Minor updates: fixes and small changes
+*11 Dec 2026*
+
+Fixes from the review of every My Practice exercise:
+- **Step by step on a phone:** Next note, and at the end Now try it in time, are in the bar at the foot of the screen, in Start's place. Before, they were only in the settings panel, so a phone could get stuck. That was clean is hidden while it runs (nothing is marked clean in Step by step), the aim no longer says "in time", and the speed buttons are hidden.
+- **The island strum and Down-strums start on one chord** (Down-strums at 60). Add more chords under Chords when the strum feels steady.
+- **Alternating fingers and the reverse spider start Step by step**; Alternating fingers plays one note a beat, and the spider warm-up starts at 60.
+- **The 12-bar blues starts with a Listen bar**, as the other strumming exercises do, and a song's "Play the chords in order" or "Play the verse" step counts in two bars.
+- **Noodling explains itself:** the slides say the app plays a backing track to jam over, start with one note, and say what a phrase is (a few notes, then a rest). The picture shows C, D and E rather than 1 2 3.
+- The strumming slide now says what happens: two bars of count-in, one bar to listen, then the microphone marks each stroke and checks the chord on beat 1.
+- On a phone, the exercise's name has a row of its own, so it isn't cut off.
+
+Settings saved with the old starting values move to the new ones; values you chose yourself stay.
+
 ## v5.59.0 · Minor updates: fixes and small changes
 *11 Dec 2026*
 

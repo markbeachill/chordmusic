@@ -22,7 +22,8 @@ test('ukulele and low G: the exercises as written', () => {
 test('baritone and guitar: the G family to start with, F as the first barre, the blues in E', () => {
   for (const inst of ['baritone', 'guitar']) {
     assert.strictEqual(ex('shape-drill', inst).set.prDrillSet, 'G Em C D');
-    assert.strictEqual(ex('downs', inst).set.prChords, 'G Em C D');
+    assert.strictEqual(ex('chucking', inst).set.prChords, 'G Em C D');   // 5.60.0: Down-strums starts on one chord (G)
+    assert.strictEqual(ex('downs', inst).set.prChords, 'G');
     assert.strictEqual(ex('flowing', inst).set.prPickChords, 'G D Em C');
     assert.deepStrictEqual([ex('chord-change', inst).set.prFromRoot, ex('chord-change', inst).set.prToRoot], ['G', 'C']);
     assert.deepStrictEqual([ex('barre', inst).set.prFromRoot, ex('barre', inst).set.prToRoot, ex('barre', inst).title], ['C', 'F', 'First barre: F']);

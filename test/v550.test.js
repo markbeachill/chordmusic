@@ -160,5 +160,5 @@ test('5.5.0: version, release notes, handover, the guide', () => {
   assert.match(read('HANDOVER.md'), /^\| 5\.5\.0 \|/m);
   assert.match(read('HANDOVER.md'), new RegExp(`^\\*\\*Version:\\*\\* ${version.replace(/\./g, '\\.')}`, 'm'));
   assert.match(read('docs/user-guide.md'), /\*\*Hearing your strum\*\* \(every Strumming & rhythm exercise\)/);
-  assert.match(read('src/practice-help.js'), /the app plays only the click and hears each stroke/);
+  assert.match(read('src/practice-help.js'), /it then clicks and marks each stroke/);   // 5.60.0: reworded (a Listen bar first since 5.54)
 });

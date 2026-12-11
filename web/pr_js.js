@@ -248,7 +248,7 @@
         // 5.40.0 (the settings review; UI checklist 10: old saved settings onto the new defaults): every
         // exercise saves every setting, so a default that changed, or a setting that moved to My setup,
         // is dropped from settings saved before it
-        const SETTINGS_V = 3;
+        const SETTINGS_V = 4;
         // 5.53.0: the defaults that changed, by exercise: a saved value equal to the old default is dropped
         const SETTINGS_V3_OLD = {
           'down-up': { prChords: ['C Am F G', 'G Em C D'], prTempo: ['70'] },
@@ -257,13 +257,23 @@
           'chord-change': { prEvery: ['bar'], prTempo: ['70'] },   // 5.56.0: every 2 bars at 60 to start
           'spider-1234': { prSound: ['once'] }, 'c-major': { prSound: ['once'] }, 'single-string': { prPerBeat: ['2'], prSound: ['once'] }   // 5.55.0: Step by step first
         };
+        // 5.60.0 (v4; the 5.58 review): the same for the beginner exercises the feedback fixes hadn't reached
+        const SETTINGS_V4_OLD = {
+          island: { prChords: ['C Am F G', 'G Em C D'] },
+          downs: { prChords: ['C Am F G', 'G Em C D'], prTempo: ['70'] },
+          alternating: { prPerBeat: ['2'], prSound: ['once'] },
+          'spider-4321': { prSound: ['once'] },
+          'spider-warmup': { prTempo: ['70'] }
+        };
         const SETTINGS_V2_DROP = ['prPickOpen', 'prAutoFaster', 'prNotesToo', 'prPickClick', 'prBand', 'prInRow', 'prLeftHanded'];
         function prMigrate(settings, mode, exId = '') {
           if (!settings || (Number(settings._v) || 0) >= SETTINGS_V) return settings;
           const out = { ...settings };
           // 5.53.0 (v3; Mark's practice feedback): an old default that changed goes, so the new one shows
           // (a value you chose yourself stays)
-          for (const [id, olds] of Object.entries(SETTINGS_V3_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];
+          const was = Number(settings._v) || 0;
+          if (was < 3) for (const [id, olds] of Object.entries(SETTINGS_V3_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];
+          for (const [id, olds] of Object.entries(SETTINGS_V4_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];   // (was < 4 here)
           if ((mode === 'spider' || mode === 'notes') && out.prBars === '8') delete out.prBars;   // picking went 8 times round by mistake: now twice
           for (const id of SETTINGS_V2_DROP) delete out[id];
           if (out.prSound === 'off') delete out.prSound;   // the "just watch" choice is gone: Show me does it
@@ -683,6 +693,21 @@
           $p('prMobileStart').disabled = $p('prStart').disabled;
           $p('prMobileStop').disabled = $p('prStop').disabled;
           $p('prMobileSlower').hidden = $p('prMobileFaster').hidden = pr.mode === 'oneminute';
+          // 5.60.0 (the 5.58 review: Step by step was stuck on a phone): Next note, and at the end Now try
+          // it in time, take Start's place in the phone's bar too; no speed to set while it runs
+          const stepNext = $p('prStepNext');
+          const stepping = Boolean(pr.step) && !stepNext.hidden;
+          $p('prMobileStepNext').hidden = !stepping;
+          $p('prMobileStepNext').textContent = stepNext.textContent;
+          $p('prMobileStart').hidden = stepping;
+          $p('prMobileTempo').parentElement.hidden = pr.mode === 'oneminute' ? false : prStepMode();
+        }
+        // 5.60.0: Step by step (the picking, scale and finger exercises; not Ear): no clock, so the aim
+        // says so rather than "in time"
+        const prStepMode = () => (pr.mode === 'notes' || pr.mode === 'spider') && $p('prSound')?.value === 'step' && $p('prNotesKind')?.value !== 'ear';
+        function prGoalShow() {
+          if (!pr.exId) return;
+          $p('prGoal').textContent = prStepMode() ? 'Play each note clearly, one at a time. No clock: take your time.' : window.ukemusic.practiceHelp.forExercise(pr.exId).goal;
         }
         // ── The menu ──
         function prRenderHome() {
@@ -947,7 +972,7 @@
           pr.earRepeat = false;
           pr.cleanReady = false;
           $p('prClean').disabled = true;
-          $p('prGoal').textContent = window.ukemusic.practiceHelp.forExercise(e.id).goal;
+          prGoalShow();   // 5.60.0: Step by step has its own
           $p('prSaveStatus').textContent = '';
           // 4.87: the settings stay open beside the exercise where there's room, and out of the way where there isn't
           prSettingsOpen(Boolean(window.matchMedia?.('(min-width: 1100px)').matches));
@@ -1601,7 +1626,8 @@
           if (window.ukemusicFullBackup) $p('prExport').textContent = 'Back up everything';
           pr.defaults = prCaptureSettings();
           $p('prShowMe').addEventListener('click', () => prStart({ demo: true }));
-          $p('prSound').addEventListener('change', () => prPickListenShow());
+          $p('prSound').addEventListener('change', () => { prPickListenShow(); prGoalShow(); prUpdateMobile(); });
+          $p('prMobileStepNext').addEventListener('click', () => prStepAdvance());   // 5.60.0: the phone's bar
           // 5.55.0: Step by step: Next note (then Now try it in time), Space or → on the keyboard, or a tap on the fretboard
           $p('prStepNext').addEventListener('click', () => prStepAdvance());
           $p('prFret').addEventListener('click', () => { if (pr.step && !pr.step.done && !pr.step.ear) prStepAdvance(); });   // (Space and a pedal: the keys below)   // 5.32.0: Show me only where it adds something
@@ -1881,7 +1907,9 @@
         function prPassageSchedule(P, { countIn = false } = {}) {
           let ir = window.ukemusic.parseSong(P.text, (P.parse && P.parse.options) || {});
           if (P.shift) ir = window.ukemusic.transposeIR(ir, P.shift, (P.parse && P.parse.transpose) || {});
-          const schedule = window.ukemusic.buildSchedule(ir, { library: prLibrary(), instrument: prInstrument(), tempo: prTempo(), countIn, startLine: P.from, endLine: P.to, swing: state.config?.playback?.swing || 'auto' });
+          // 5.60.0 (the 5.58 review): a song's passage counts in two bars too, as the exercises do
+          const pattern = String(P.pattern || ir.find?.((n) => n.type === 'strum')?.pattern || '').replace(/[^A-Za-z-]/g, '');
+          const schedule = window.ukemusic.buildSchedule(ir, { library: prLibrary(), instrument: prInstrument(), tempo: prTempo(), countIn, ...(countIn ? { countInBars: 2, countInAnds: pattern.length >= 8 } : {}), startLine: P.from, endLine: P.to, swing: state.config?.playback?.swing || 'auto' });
           return { ir, schedule };
         }
         function prPassageExercise() {
@@ -1906,8 +1934,8 @@
         // first bar (louder), then every bar is yours. Only before the first round. Not where the bar
         // would give the game away (Progressions from memory) or already has its own (Learn a strum, the
         // ladder, Strum switch, Changes on the beat), nor in a song's passage.
-        const prHearsFirst = (ex) => ex.kind === 'chords' && !ex.passage && !ex.steps && !ex.noodle && !ex.drill && !ex.chart && !ex.switched && !ex.ladder
-          && ['strum', 'change'].includes(pr.mode) && pr.exId !== 'change-beat' && !pr.exDef?.memory;
+        const prHearsFirst = (ex) => ex.kind === 'chords' && !ex.passage && !ex.steps && !ex.noodle && !ex.drill && !ex.switched && !ex.ladder
+          && ['strum', 'change', 'blues'].includes(pr.mode) && pr.exId !== 'change-beat' && !pr.exDef?.memory;   // 5.60.0: the blues too
         function prExercise() {
           const ex = prExerciseBars();
           if (!prHearsFirst(ex) || !ex.barList.length) return ex;
@@ -2236,7 +2264,8 @@
           $p('prChords').value = PL.progressionChords(pick[0], pick[1]).join(' ');
         }
         /** 5.37.0: the blues' place, short enough for the band on a phone */
-        const prBluesShort = (ex, n) => `Bar ${(n % 12) + 1} of 12 · round ${Math.floor(n / 12) + 1}${ex.endless ? '' : `/${ex.barList.length / 12}`}`;
+        // 5.60.0: the Listen bar before the first round isn't one of the 12
+        const prBluesShort = (ex, i) => { const L = ex.listenBars || 0; const n = i - L; return n < 0 ? 'Listen: not counted' : `Bar ${(n % 12) + 1} of 12 · round ${Math.floor(n / 12) + 1}${ex.endless ? '' : `/${(ex.barList.length - L) / 12}`}`; };
         /** 5.37.0: the next chord that differs from the one at bar i (the strip's "next"); the old rule (the next bar) outside the four-part screens */
         function prNextChange(ex, i) {
           const list = ex.barList || [];
@@ -2818,7 +2847,8 @@
           if (!order.length) return;
           pr.ex = ex;
           pr.userStopped = false;
-          const step = pr.step = { ex, order, k: 0, wrong: 0, ear: null, quietUntil: 0, done: false };
+          const step = pr.step = { ex, order, k: 0, wrong: 0, ear: null, quietUntil: 0, done: false, cleanWas: $p('prClean').hidden };
+          $p('prClean').hidden = true;   // 5.60.0: nothing is logged as clean in Step by step, so no button for it
           $p('prStart').disabled = true;
           $p('prStart').hidden = true;   // Next note takes its place
           $p('prStop').disabled = false;
@@ -2848,6 +2878,7 @@
             next.textContent = 'Now try it in time →';
             if (turn) { turn.dataset.turn = 'you'; turn.textContent = `Done: all ${step.order.length} notes${step.wrong ? `, ${step.wrong} on the wrong string` : ''}. Now try it in time.`; }
             $p('prWhere').textContent = 'Step by step: done';
+            prUpdateMobile();
             return;
           }
           const note = prStepNote(step);
@@ -2860,11 +2891,12 @@
             turn.textContent = said || `🎸 Note ${step.k + 1} of ${step.order.length}${prStepName(note)} · ${listening ? 'play it: I’ll move on when I hear it' : 'play it, then Next note (or Space, or tap the fretboard)'}`;
           }
           $p('prWhere').textContent = `Step by step · note ${step.k + 1} of ${step.order.length} · no timing`;
+          prUpdateMobile();
         }
         function prStepAdvance() {
           const step = pr.step;
           if (!step) return;
-          if (step.done) { prStepEnd(); $p('prSound').value = 'once'; prChanged(); prStart(); return; }   // in time now: Hear it once, then you
+          if (step.done) { prStepEnd(); $p('prSound').value = 'once'; prGoalShow(); prChanged(); prStart(); return; }   // in time now: Hear it once, then you
           step.k += 1;
           step.quietUntil = performance.now() + 180;   // the note just played still rings
           if (step.k >= step.order.length) { step.done = true; prStepStopEar(step); }
@@ -2888,6 +2920,7 @@
           if (!step) return;
           prStepStopEar(step);
           pr.step = null;
+          $p('prClean').hidden = step.cleanWas;
           $p('prStepNext').hidden = true;
           $p('prStart').hidden = false;
           $p('prStart').disabled = false;
@@ -3041,9 +3074,10 @@
               const total = ex.endless ? '' : ` of ${ex.barList.length}`;
               let where;
               if (pr.mode === 'blues') {
-                const n = pr.from + barNo;
-                where = `Round ${Math.floor(n / 12) + 1}${ex.endless ? '' : ` of ${ex.barList.length / 12}`} · bar ${(n % 12) + 1} of 12`;
-                prGrid(ex, n % 12);
+                const L = ex.listenBars || 0;   // 5.60.0: the Listen bar first
+                const n = pr.from + barNo - L;
+                where = n < 0 ? 'Listen (not counted)' : `Round ${Math.floor(n / 12) + 1}${ex.endless ? '' : ` of ${(ex.barList.length - L) / 12}`} · bar ${(n % 12) + 1} of 12`;
+                prGrid(ex, n < 0 ? -1 : n % 12);
               } else {
                 where = `Bar ${absolute + 1}${total}`;
               }

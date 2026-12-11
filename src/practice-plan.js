@@ -14,7 +14,7 @@ const COLOURS = {
 // steps (Learn a strum: listen, muted, one chord, then the changes). `also`: an older step's exercise
 // that still counts for it.
 const PATH = [
-  { id: 'downs', name: 'Your first strum', why: 'Steady down-strums on one chord, then four.' },
+  { id: 'downs', name: 'Your first strum', why: 'Steady down-strums on one chord. Add more chords when it feels easy.' },
   { id: 'shape-drill', name: 'Learn four chord shapes', why: 'Put each shape down, strum once, check every string rings. No rush.' },
   { id: 'chord-change', name: 'Your first change', why: 'Two chords, back and forth, without stopping.' },
   { id: 'down-up', name: 'Add the up-strum', why: 'Down on the beat, up in between, on one chord.' },
