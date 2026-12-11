@@ -1,6 +1,6 @@
 'use strict';
 
-const { CE, productionOnsets, soundWindow, round, finish, chordFromChroma } = require('../../common/analysis');
+const { CE, productionOnsets, appWindow, appSpectrum, round, finish, chordFromChroma } = require('../../common/analysis');
 
 module.exports = {
   id: 'detect01',
@@ -15,12 +15,13 @@ module.exports = {
     const observations = [];
     const events = [];
     for (const onset of onsets) {
-      const samples = soundWindow(audio, onset.time);
+      // 5.63.1: the moment and window the app's chord check uses, and its call to identify (default options)
+      const samples = appWindow(audio, onset.time);
       if (!samples) continue;
-      const mags = CE.spectrumOf(samples);
+      const mags = appSpectrum(samples);
       const chroma = CE.chromaOf(mags, audio.sampleRate);
       const open = chordFromChroma(chroma);
-      const aware = expected.length ? chordFromChroma(chroma, expected, { minScore: 0.6, margin: 0 }) : null;
+      const aware = expected.length ? chordFromChroma(chroma, expected) : null;
       observations.push({
         time: round(onset.time), notes: CE.notesHeard(chroma), ...open,
         exerciseAwareChord: aware?.chord || null,

@@ -33,6 +33,30 @@ function soundWindow(audio, time, { delay = 0.025, size = 8192 } = {}) {
   return audio.samples.slice(start, end);
 }
 
+// 5.63.1: the chord check as the app makes it (web/pr_js.js, prRhythmListen's chord on beat 1): the browser's
+// AnalyserNode (fftSize 8192, smoothingTimeConstant 0, a Blackman window) read 200 ms after the stroke began,
+// so it holds the 8192 samples before that moment. Only the window is the browser's; the rest is src/chord-ear.js.
+const APP_CHORD_DELAY = 0.2;
+const APP_FFT_SIZE = 8192;
+function appWindow(audio, time) {
+  const end = Math.min(audio.samples.length, Math.round((time + APP_CHORD_DELAY) * audio.sampleRate));
+  const start = end - APP_FFT_SIZE;
+  if (start < 0) return null;
+  return audio.samples.slice(start, end);
+}
+function appSpectrum(samples) {
+  const n = samples.length;
+  const re = new Float64Array(n); const im = new Float64Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const x = i / n;   // the Web Audio specification's Blackman window (alpha 0.16)
+    re[i] = samples[i] * (0.42 - 0.5 * Math.cos(2 * Math.PI * x) + 0.08 * Math.cos(4 * Math.PI * x));
+  }
+  CE.fft(re, im);
+  const mags = new Float32Array(n / 2);
+  for (let k = 0; k < n / 2; k += 1) mags[k] = Math.hypot(re[k], im[k]) / n;
+  return mags;
+}
+
 function round(value, places = 4) {
   return Number(Number(value).toFixed(places));
 }
@@ -70,4 +94,4 @@ function chordFromChroma(chroma, names = CE.TEST_CHORDS, options) {
   return { chord: heard.name, chordGuess: heard.guess || null, confidence: round(heard.score || 0), sure: heard.sure };
 }
 
-module.exports = { CE, productionOnsets, fluxOnsets, soundWindow, round, finish, chordFromChroma };
+module.exports = { CE, APP_CHORD_DELAY, APP_FFT_SIZE, appWindow, appSpectrum, productionOnsets, fluxOnsets, soundWindow, round, finish, chordFromChroma };

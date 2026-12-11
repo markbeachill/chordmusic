@@ -67,6 +67,53 @@ test('the real recordings: the strum ear hears sound001 as before and nothing in
     assert.ok(early.length <= 3, `sound002: ${early.length} strokes before playing began (23 in 5.63.0)`);
   });
 
+// The kit's "production baseline" (detect01) must hear as the app does. It loads src/ itself (v5630 checks it
+// copies nothing); these fail if the app starts to call that code differently, so the kit is updated with it.
+test('the kit hears strokes exactly as the app\'s worklet does', async () => {
+  const { productionOnsets } = require(kit('common/analysis'));
+  const samples = new Float32Array(RATE * 3);
+  for (const time of [0.4, 0.9, 1.15, 1.6, 2.1]) {
+    const at = Math.round(time * RATE);
+    for (let i = 0; i < RATE * 0.8 && at + i < samples.length; i += 1) {
+      const t = i / RATE;
+      samples[at + i] += [196, 246.9, 293.7, 392].reduce((sum, hz) => sum + Math.sin(2 * Math.PI * hz * t), 0) * 0.05 * Math.exp(-t * 3) + (i < RATE * 0.004 ? noise() * 0.02 : 0);
+    }
+  }
+  for (let i = 0; i < samples.length; i += 1) samples[i] += noise() * 0.0002;
+  const posted = [];
+  const registered = {};
+  const scope = { sampleRate: RATE, currentFrame: 0, AudioWorkletProcessor: class { constructor() { this.port = { postMessage: (m) => posted.push(m) }; } }, registerProcessor: (name, cls) => { registered[name] = cls; } };
+  // eslint-disable-next-line no-new-func
+  new Function('scope', `with (scope) { ${SE.WORKLET_SOURCE} }`)(scope);
+  const node = new registered['uke-strokes']();
+  for (let i = 0; i + 128 <= samples.length; i += 128) { scope.currentFrame = i; node.process([[samples.subarray(i, i + 128)]]); }
+  assert.ok(posted.length >= 4, `${posted.length} strokes`);
+  assert.deepEqual(productionOnsets({ samples, sampleRate: RATE }), posted);
+});
+
+test('the kit\'s chord check is the app\'s: the same moment, window and call (update sound-tests/common/analysis.js if this fails)', () => {
+  const app = read('web/pr_js.js');
+  assert.match(app, /spectrum\.fftSize = ctx\.sampleRate > 60000 \? 16384 : 8192;\s*spectrum\.smoothingTimeConstant = 0;/);
+  assert.match(app, /const wait = Math\.max\(0, 200 - \(performance\.now\(\) - perf\)\);/);
+  assert.match(app, /const mags = CE\.fromDecibels\(db\);\s*return \{ mags, chroma: CE\.chromaOf\(mags, ctx\.sampleRate\)/);
+  assert.match(app, /const result = CE\.identify\(heard\.chroma, listenFor\);/);
+  const A = require(kit('common/analysis'));
+  assert.equal(A.APP_CHORD_DELAY, 0.2);
+  assert.equal(A.APP_FFT_SIZE, 8192);
+  const detect01 = read('sound-tests/detectors/detect01/detector.js');
+  assert.match(detect01, /appSpectrum\(samples\)/);
+  assert.match(detect01, /chordFromChroma\(chroma, expected\)/);
+  // a G strummed 0.3 s in: the window ends 200 ms after the stroke and the chord ear names it
+  const audio = { samples: new Float32Array(RATE), sampleRate: RATE };
+  for (let i = Math.round(0.3 * RATE); i < RATE; i += 1) {
+    const t = i / RATE - 0.3;
+    audio.samples[i] = [196, 246.9, 293.7, 392].reduce((sum, hz) => sum + Math.sin(2 * Math.PI * hz * t), 0) * 0.1 * Math.exp(-t * 2);
+  }
+  const window = A.appWindow(audio, 0.3);
+  assert.equal(window.length, 8192);
+  assert.equal(A.CE.identify(A.CE.chromaOf(A.appSpectrum(window), RATE), ['G', 'C', 'D', 'Em']).name, 'G');
+});
+
 test('5.63.1: version, release notes, handover and test command', () => {
   const [maj, min, patch] = require('../package.json').version.split('.').map(Number);
   assert.ok(maj > 5 || (maj === 5 && (min > 63 || (min === 63 && patch >= 1))));
