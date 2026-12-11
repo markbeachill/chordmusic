@@ -34,10 +34,6 @@ test('5.45.0: kept in practice.json; a song uses its own', () => {
   assert.equal(run.steps[0].songInstrument, 'guitar');
 });
 
-test('5.45.0 (changed in 5.59.0): saved settings by family; see v5590 for the baritone', () => {
-  assert.match(js, /const prSaveFamily = \(family = prFamily\(\)\) => \(family === 'guitar' \|\| family === 'baritone' \? family : 'uke'\);/);
-});
-
 test('5.45.0: history says the instrument', () => {
   const data = PP.emptyProgress();
   PP.logSession(data, 'downs', { date: '2026-12-10', seconds: 60, instrument: 'guitar' });

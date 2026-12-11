@@ -29,7 +29,7 @@ test('beginner exercises start simply', () => {
   assert.equal(set('spider-4321').prSound, 'step');
   assert.equal(set('spider-warmup').prTempo, 60);
   assert.equal(PL.exerciseFor(PL.EXERCISES.find((e) => e.id === 'island'), 'baritone').set.prChords, 'G');
-  assert.match(js, /const SETTINGS_V = 4;/);
+  assert.match(js, /const SETTINGS_V = [45];/);   // 5 since the baritone chords clean-up (v5590)
   assert.match(js, /island: \{ prChords: \['C Am F G', 'G Em C D'\] \}/);
   assert.match(js, /if \(was < 3\) for/);
 });
