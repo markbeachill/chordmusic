@@ -1,0 +1,11 @@
+{
+  "id": "sound002",
+  "name": "Standard ukulele open strings A–E–C–G",
+  "file": "../../../samples/Recording (3).m4a",
+  "instrument": "standard ukulele",
+  "description": "Single picked notes on the open strings in A–E–C–G order.",
+  "expected": {
+    "noteOrder": ["A", "E", "C", "G"]
+  },
+  "referenceProvenance": "Player-supplied pitch classes and order. Repetitions, octaves and onset times are unlabelled. The reference is used only to interpret detector output."
+}

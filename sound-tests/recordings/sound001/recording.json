@@ -1,0 +1,14 @@
+{
+  "id": "sound001",
+  "name": "Baritone G Island strum, slow to fast",
+  "file": "../../../samples/sound002.m4a",
+  "instrument": "baritone ukulele",
+  "tuning": ["D3", "G3", "B3", "E4"],
+  "description": "G major played with the Island strum, beginning slower and speeding up.",
+  "expected": {
+    "chords": ["G"],
+    "strokeCount": 85,
+    "tempoBpm": { "start": 119, "end": 167 }
+  },
+  "referenceProvenance": "Player description and ChordMusic 5.62.0 release test notes; expected values are labels, never detector input except detect01's separately reported exercise-aware result."
+}

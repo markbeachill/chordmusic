@@ -22,6 +22,7 @@ All commands are run in the project folder (`C:\Users\markb\Desktop\cowork\ukemu
 | `npm run practice-steady`                | Opens every My Practice exercise at PC and iPhone sizes, presses Start, and lists every part that jumps or spills over, and what the routine buttons, the home tabs and a song's Edit and Done move (needs Playwright, and `npm run build:web` first) | \~12 min | `… screens keep still and fit.`, and a list |
 | `node tools/sync-practice.js`            | Checks Free Practice is the same in the desktop app and the web player                                               | a second           | `Desktop/web practice parity checked.`     |
 | `node tools/sync-practice.js --from-web` | Copies Free Practice changes made in the web files into `index.html`                                                 | a second           | `index.html` updated                       |
+| `node sound-tests/runner.js sound001`    | Runs every available experimental sound detector on the registered recording                                        | seconds            | a new `sound-tests/results/sound001/runNNN/` |
 | `npm run build:chords`                   | Rebuilds the chord libraries from chords-db and the hand-checked shapes                                              | seconds            | `src/chords*.json`                         |
 | `npm run build`                          | Makes the desktop app, unpacked, to try                                                                              | a few min          | `dist/`                                    |
 | `npm run package:win`                    | Makes a Windows installer here (`package:mac`, `package:linux` likewise)                                             | a few min          | `dist/*.exe`                               |
@@ -42,6 +43,7 @@ npm run guide-pictures
 | changed a screen that the website shows                                  | `npm run site-pictures` (or just that picture)       | [Website pictures](#website-pictures)                                              |
 | changed Free Practice's screens                                          | `node tools/sync-practice.js`, then `npm run practice-fit` and `npm run practice-steady` | [Free Practice: desktop and web the same](#free-practice-desktop-and-web-the-same) |
 | changed the hand-checked chord shapes                                    | `npm run build:chords`                               | [Chord library](#chord-library)                                                    |
+| changed a sound detector or added a recording                            | `node sound-tests/runner.js --list`, then run the recording | [Sound detection test kit](#sound-detection-test-kit)                         |
 | finished a version                                                       | the release steps                                    | [Making a release](#making-a-release)                                              |
 | pushed to GitHub                                                         | nothing: the tests and the website run by themselves | [What GitHub does by itself](#what-github-does-by-itself)                          |
 
@@ -67,6 +69,19 @@ npm install --no-save --prefix web esbuild@0.24.0
 ```
 
 The web player's sounds are converted with **ffmpeg**. Without it the build still works and says `ffmpeg not found: skipped` for each sound; GitHub has ffmpeg, so the published web player always has its sounds.
+
+## Sound detection test kit
+
+The kit is separate from the app's exercises. Read `sound-tests/README.md` before adding a detector or recording. List what is registered, then run one recording:
+
+```
+node sound-tests/runner.js --list
+node sound-tests/runner.js sound001
+```
+
+Each run makes the next `runNNN` directory and never overwrites an earlier result. Check the terminal summary and the detector JSON files. Keep the recording's SHA-256 and the limitations with any comparison; an event count alone is not timing accuracy without hand-marked event times.
+
+Use `node sound-tests/stages.js sound003 both` to compare attack timing, pitch and chord recognition, and all pairings. Use `onsets`, `recognition`, or `matrix` in place of `both` to run one comparison. The result is stored as `stages.json` in the next numbered run.
 
 `--no-save` means these extras aren't added to `package.json`. `npm install` **can remove them again**, so if a task later says it can't find Playwright, pdf.js or esbuild, run its install line again. After Playwright is installed or updated, `npx playwright install chromium` is needed once more (the UI review checks for this before it starts).
 
