@@ -3403,7 +3403,7 @@
             ear.node = new AudioWorkletNode(ctx, 'uke-strokes');
             ear.node.port.onmessage = (event) => deliver(event.data);
           } else {
-            const tracker = SE.onsetTracker({ sampleRate: ctx.sampleRate });
+            const tracker = SE.onsetTracker({ sampleRate: ctx.sampleRate, flux: PE ? PE.fluxTracker({ sampleRate: ctx.sampleRate, ...SE.STRUM_FLUX }) : null });   // 5.62.0
             ear.node = ctx.createScriptProcessor(1024, 1, 1);
             ear.node.onaudioprocess = (event) => {
               const data = event.inputBuffer.getChannelData(0);

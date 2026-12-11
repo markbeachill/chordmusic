@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.62.0 · Minor updates: the microphone hears more of your strum
+*11 Dec 2026*
+
+**My Practice → Strumming & rhythm (and every exercise that hears your strum):** the microphone now hears strokes played while the strings are still ringing, and light up-strokes. It used to listen only for the sharp "edge" of a stroke, which a stroke over a loud ringing chord hardly makes: in a real recording of the Island strum on a baritone ukulele it heard 38 of 85 strokes, and none at all when the sound was ten times quieter. It now also listens for some notes suddenly getting louder (as the picking exercises do), and turns a quiet microphone up to match. On the same recording it hears 76 of 85, at any level from loud down to a hundred times quieter, with a few extra sounds where the hand brushed the strings. Chucks and the app's own click are still told apart as before.
+
 ## v5.61.1 · Minor updates: the Chord shapes drill hears your strum
 *11 Dec 2026*
 

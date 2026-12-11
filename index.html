@@ -6072,6 +6072,7 @@
 
 
 
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -14223,7 +14224,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             ear.node = new AudioWorkletNode(ctx, 'uke-strokes');
             ear.node.port.onmessage = (event) => deliver(event.data);
           } else {
-            const tracker = SE.onsetTracker({ sampleRate: ctx.sampleRate });
+            const tracker = SE.onsetTracker({ sampleRate: ctx.sampleRate, flux: PE ? PE.fluxTracker({ sampleRate: ctx.sampleRate, ...SE.STRUM_FLUX }) : null });   // 5.62.0
             ear.node = ctx.createScriptProcessor(1024, 1, 1);
             ear.node.onaudioprocess = (event) => {
               const data = event.inputBuffer.getChannelData(0);
