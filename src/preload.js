@@ -334,6 +334,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     SCALES: noteExercises.SCALES,
     PICK_PATTERNS: noteExercises.PICK_PATTERNS,
     pickPatternName: (id, tuning) => noteExercises.pickPatternName(id, tuning),
+    noteName: (pc) => noteExercises.noteName(pc),   // 5.55.0: Step by step says the scale's notes
     FINGER_WORDS: noteExercises.FINGER_WORDS,
     MELODIES: noteExercises.MELODIES,
     scaleNotes: (o) => noteExercises.scaleNotes(o),
@@ -356,6 +357,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     progressionChords: (id, key) => practiceCatalog.progressionChords(id, key),
     instrumentFamily: (id) => practiceCatalog.instrumentFamily(id),
     exerciseFor: (ex, instrumentId) => practiceCatalog.exerciseFor(ex, instrumentId),
+    chordChips: (instrumentId) => practiceCatalog.chordChips(instrumentId),   // 5.53.0
     planText: (bars) => practiceCatalog.planText(bars),
     strumStepBars: (pattern, chords, options) => practiceCatalog.strumStepBars(pattern, chords, options),   // 4.99.5; 5.35.0 options
     switchBars: (a, b, chords, n) => practiceCatalog.switchBars(a, b, chords, n),

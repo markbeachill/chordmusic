@@ -13,6 +13,10 @@ const MODES = {
   metronome: { steps: ['Choose the tempo and beats per bar, then press Start.', 'Play along with the click. The larger beat is the start of the bar.', 'Tap tempo several times to match a song; change subdivisions for extra timing cues.'], goal: 'Keep a steady pulse for a minute without speeding up or slowing down.' }
 };
 const EXTRA = {
+  // 5.55.0: these three start Step by step
+  'spider-1234': 'It starts Step by step (under Sound): no click and no clock. The next note lights up when you play this one, or press Next note. Then Now try it in time.',
+  'single-string': 'It starts Step by step (under Sound): no click and no clock. The next note lights up when you play this one, or press Next note. Then Now try it in time.',
+  'c-major': 'It starts Step by step (under Sound): no click and no clock, and the band names each note. The next one lights up when you play it, or press Next note. Then Now try it in time.',
   'change-beat': 'With 🎤 Use the microphone ticked, the app hears each strum and writes it in the box under it: the chord and ✓ when it was on time (F ✓), or how far off it was (F +90 is 90 ms late). A strum is clean when it’s the chord due, in time, with every string sounding. With Speed up set to When it’s clean, five clean in a row moves the tempo up, then partly back (60, 64, 62, 66…). The first time on each device it asks for a short timing check: the app times its own clicks through the microphone.',
   'island': 'Say “down, down-up, up-down-up”. Keep moving through the two missed strokes.',
   'learn-strum': 'Four steps, one after another: Listen (the app plays it louder), Muted (rest your fretting hand lightly across the strings and copy the movement: only the rhythm sounds), On one chord, then With the changes. Choose any strum under Pattern, including My strums. Speed up (under Speed) makes each round a little faster.',
@@ -65,7 +69,7 @@ const TOUR = [
   { title: 'Your routine', text: 'The instrument you play is at the top, for every exercise. Four tabs: Today, Exercises, Songs and History. Today is your routine: tick what to play, then Play my routine takes you through the ticked ones, one after another. + Add in Exercises puts an exercise in it (twice, if you want it with other chords). Songs is the songs you’re working on, each with its own steps.', pic: 'today' },
   { title: 'Getting started', text: 'New to the instrument? Exercises starts with Getting started: a suggested order, one new thing at a time, from your first strum to your first tune. Nothing is locked: play whatever you like.', pic: 'path' },
   { title: 'In an exercise', text: 'Start counts you in, then you play along. The band at the top says whose turn it is and which bar you’re on, the chords move along a strip, and the shapes sit beside the strum or the tab. ⚙ Settings has the chords, Sound, Speed (with Speed up), More for this exercise and My setup. Slow is good: − and + set the speed.', pic: 'buttons' },
-  { title: 'It listens, or you judge', text: 'With 🎤 Use the microphone ticked, the app hears what you play in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training, and marks it under each stroke or note. Noodling and the metronome don’t listen: there you’re the judge: press That was clean after a clean round. It remembers your best speed, and ticks the step in Getting started.', pic: 'clean' },
+  { title: 'It listens, or you judge', text: 'With 🎤 Use the microphone ticked, the app hears what you play in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training, and marks it under each stroke or note. Strumming hears each stroke and its timing, and on beat 1 of each bar which chord you play. Without the microphone you’re the judge: press That was clean after a clean round. It remembers your best speed, and ticks the step in Getting started. Noodling and the metronome don’t listen and have nothing to press: a minute of either ticks its step.', pic: 'clean' },
   { title: 'A little, most days', text: 'History shows your week, how a score or tempo has gone, and every day you practised. Your progress is kept on this device and goes with your songs through Dropbox; Keep your practice safe makes a backup.', pic: 'weekpic' }
 ];
 // which finger is which, where the screen is about to use the numbers or the letters
@@ -88,7 +92,7 @@ function slides(id, instrumentId = 'soprano') {
   return [
     { title: e.title, text: e.aim + (EXTRA[id] ? ' ' + EXTRA[id] : ''), picture: pictures.forExercise(e, instrumentFamily(instrumentId)) },
     ...handSlides(e),
-    ...stepsFor(id, e.mode).map((text, i) => ({ title: look.steps[i][0], text, picture: pictures.named(look.steps[i][1], ...(look.steps[i][1] === 'strum' && e.set?.prStrum && e.set.prStrum !== 'ladder' ? [e.set.prStrum] : [])) })),
+    ...stepsFor(id, e.mode).map((text, i) => ({ title: look.steps[i][0], text, picture: pictures.named(look.steps[i][1], ...(look.steps[i][1] === 'strum' && e.set?.prStrum && e.set.prStrum !== 'ladder' ? [e.set.prStrum] : look.steps[i][1] === 'drill' ? [instrumentFamily(instrumentId)] : [])) })),   // 5.53.0: the drill's chords for the instrument
     { title: 'The goal', text: GOAL[id] || base.goal, picture: pictures.named(look.goal) }
   ];
 }

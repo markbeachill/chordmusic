@@ -105,7 +105,12 @@ const PICTURES = {
   loud: () => svg(strumRow('DDDD', { y: 20, height: 34 }) + `<path d="M18 84L78 84L78 74Z" ${soft}/><path d="M84 84L144 84L144 60Z" fill="currentColor" stroke="none" opacity="0.6"/>` + text(48, 98, 'soft', { size: 10.5 }) + text(114, 98, 'loud', { size: 10.5 }), 'Soft bars then loud bars'),
   change: (a = 'C', b = 'F') => svg(chordBox(a, shapeOf(a), 22) + arrow(72, 92, 58) + chordBox(b, shapeOf(b), 102), `The chord ${a}, an arrow, the chord ${b}`),
   names: (a = 'G', b = 'C') => svg(`<rect x="12" y="24" width="54" height="52" rx="10" ${soft}/><rect x="94" y="24" width="54" height="52" rx="10" stroke-width="1.6"/>` + text(39, 60, a, { size: 26, weight: 800 }) + text(121, 60, b, { size: 26, weight: 800 }) + arrow(70, 90, 50), `From the chord ${a} to the chord ${b}`),
-  drill: () => svg(chordBox('C', SHAPES.C, 14, { w: 34, big: false }) + chordBox('Am', SHAPES.Am, 63, { w: 34 }) + chordBox('F', SHAPES.F, 112, { w: 34, big: false }), 'Chord shapes coming up one after another'),
+  // 5.53.0: the instrument's own chords: a baritone's G Em C are the ukulele's C Am F shapes; a guitar's are named only
+  drill: (family = 'uke') => {
+    if (family === 'guitar') return svg(['G', 'Em', 'C'].map((n, i) => `<rect x="${12 + i * 50}" y="26" width="40" height="44" rx="8" stroke-width="${i === 1 ? 1.6 : 1}"${i === 1 ? '' : ' opacity="0.6"'}/>` + text(32 + i * 50, 56, n, { size: i === 1 ? 20 : 15, weight: 800, opacity: i === 1 ? 1 : 0.6 })).join(''), 'Chords coming up one after another');
+    const [a, b, c] = family === 'baritone' ? ['G', 'Em', 'C'] : ['C', 'Am', 'F'];
+    return svg(chordBox(a, SHAPES.C, 14, { w: 34, big: false }) + chordBox(b, SHAPES.Am, 63, { w: 34 }) + chordBox(c, SHAPES.F, 112, { w: 34, big: false }), 'Chord shapes coming up one after another');
+  },
   // 5.8.1: square like the other cards (two chord boxes and a one-minute timer), not a round stopwatch
   oneminute: () => svg(chordBox('C', shapeOf('C'), 8, { w: 34 }) + `<path d="M48 52H62M52 48L48 52L52 56M58 60L62 64L58 68M48 64H62" stroke-width="2"/>` + chordBox('F', shapeOf('F'), 72, { w: 34 }) + `<rect x="118" y="34" width="34" height="34" rx="6" ${soft}/><path d="M131 27h8M135 27v7"/>` + text(135, 56, '1:00', { size: 11.5, weight: 800 }) + text(135, 84, '× 24', { size: 11, weight: 700, opacity: 0.7 }), 'Two chords to change between, and a one-minute timer'),
   numerals: () => svg(['I', 'V', 'vi', 'IV'].map((n, i) => `<rect x="${10 + i * 36}" y="30" width="32" height="40" rx="6" ${i === 0 ? soft : 'opacity="0.35"'} stroke-width="1.4"/>${text(26 + i * 36, 56, n, { size: 16, weight: 800 })}`).join('') + text(80, 90, 'in any key', { size: 10, weight: 600, opacity: 0.7 }), 'The chord numbers I, V, vi and IV'),
@@ -171,7 +176,7 @@ function forExercise(e, family = 'uke') {
       if (e.id === 'barre' && set.prToRoot === 'Bb' && family === 'uke') return PICTURES.barre();
       if (family !== 'uke') return PICTURES.names(`${set.prFromRoot || 'C'}${set.prFromType || ''}`, `${set.prToRoot || 'F'}${set.prToType || ''}`); // the chord boxes drawn here are ukulele shapes
       return PICTURES.change(`${set.prFromRoot || 'C'}${set.prFromType || ''}`, `${set.prToRoot || 'F'}${set.prToType || ''}`);
-    case 'drill': return PICTURES.drill();
+    case 'drill': return PICTURES.drill(family);
     case 'oneminute': return PICTURES.oneminute();
     case 'blues': return PICTURES.blues();
     case 'metronome': return PICTURES.metronome();

@@ -2,6 +2,41 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.57.0 · Minor updates: strumming checks the chord on beat 1 of each bar
+*11 Dec 2026*
+
+With 🎤 Use the microphone ticked, strumming, chord switching, the shape drill and the blues now check **which chord** you play on beat 1 of each bar, as Changes on the beat does (from Mark's practice feedback: the Island strum never said a chord was wrong). The chord heard shows in the first box under the strum, in red when it isn't the chord due, and a line says how many were right ("Chords on beat 1: 5 of 6 right · bar 4 sounded like C, F was due"). Listen bars aren't checked. The microphone's tooltip and the tour say so. Needs a real-instrument try.
+
+## v5.56.0 · Minor updates: Chord switching starts with two bars on each chord
+*11 Dec 2026*
+
+Chord switching now opens with **every 2 bars** at 60 bpm, so you have a whole bar to get to the next chord before it's due (from Mark's practice feedback). The Change list has a new **every 2 bars** choice for Chord switching and Barre chords; once it's easy, pick every bar. Changes on the beat keeps every bar, every 2 beats and every beat. An old saved Chord switching setting that was never changed (every bar at 70) moves to the new start.
+
+## v5.55.0 · Step by step: the notes first, the timing second
+*11 Dec 2026*
+
+- **Step by step (no timing)** is a new choice under **Sound** for the finger exercises, picking and scales. There's no click and no count-in. The next note lights up when the microphone hears you play this one on the right string. If you play the wrong string, the band says which one and waits. Without the microphone, press **Next note**, Space, or tap the fretboard. The C major scale names each note as you go. At the end, **Now try it in time** starts the same exercise with Hear it once, then you.
+- **The spider walk (1-2-3-4), single-string picking and the C major scale start Step by step**, so a beginner learns where the fingers go before the clock starts. Once you've tried it in time, they open in time.
+
+## v5.54.0 · Minor updates: hear the strum before you play it
+*11 Dec 2026*
+
+- **Strumming and Chord switching start with a Listen bar:** the app strums the first bar for you (louder), then every bar is yours, as in Learn a strum and the picking exercises. It plays only before the first round. With the microphone on, it's the only strum you hear before your turn, so you know what to copy.
+- **A two-bar count-in for strumming and the chord exercises:** the first bar to hear the speed, the second to get ready. When the strum goes down-up (eighths), the second bar has soft clicks on the "ands": 1 & 2 & 3 & 4 &. The band counts 1 2 3 4 in each bar.
+
+## v5.53.0 · Minor updates: easier first steps in My Practice
+*11 Dec 2026*
+
+- **Down-up strumming starts on one chord, at 60 bpm**, so the strumming hand is all you think about. The chord changes come with the island strum.
+- **Getting started has a new order:** after your first strum, **Learn four chord shapes** (put each shape down, strum once, check every string rings) comes before your first change. **The island strum** step opens **Learn a strum**, which goes listen, muted, one chord, then the changes. If you'd already done the island strum, the step stays ticked.
+- **The chord shapes drill goes twice round** (16 bars), not once.
+- **The island strum starts at 70 bpm**, and every exercise now plays straight, so the up-strokes come where you play them. Songs keep their own feel.
+- **Single-string picking starts at one note a beat.**
+- **Baritone ukulele and guitar get their own quick chord sets** under the chords (G Em C D, G C D, D G A7…), with no barre chords in them, and the drill's How it works picture shows their chords. On a baritone the drill says that G, Em, C and D are the same shapes as C, Am, F and G on a ukulele.
+- **The microphone's tick box says what it hears:** in strumming, each strum and whether it was in time, not which chord. Only Changes on the beat and One-minute changes check the chord.
+- **Fixed:** How it works said to press That was clean in noodling, where there's no such button. A minute of noodling ticks its step.
+- Settings you saved with the old defaults (for example C Am F G at 70 bpm in Down-up strumming) move to the new ones; anything you chose yourself stays.
+
 ## v5.52.0 · Minor updates: the website shows both ways to use ChordMusic
 *10 Dec 2026*
 

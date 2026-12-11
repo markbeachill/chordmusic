@@ -286,7 +286,7 @@ function songSlots(irNodes, options = {}) {
 
 /**
  * Build the playback schedule.
- *   options: { library, instrument, tempo, beatsPerBar, countIn, startLine, endLine,
+ *   options: { library, instrument, tempo, beatsPerBar, countIn, countInBars, countInAnds, startLine, endLine,
  *              swing: 'auto' | 'straight' | 'light' | 'swing' | 'shuffle' (missing: straight) }
  *   (startLine/endLine: play only the bars on those source lines, e.g. one section to loop)
  * Returns { events, bars, duration, countInDuration }
@@ -318,13 +318,20 @@ function buildSchedule(irNodes, options = {}) {
   if (options.countIn !== false && playable.length) {
     const countBeats = playable[0].beats || beatsPerBar;
     const unit = unitOf(playable[0]);
-    for (let b = 0; b < countBeats; b += 1) {
-      // 6/8: loud on 1 and 4, soft on the eighths between
-      const click = { time: b * unit, kind: 'click', accent: b === 0, barIndex: -1 };
-      if (playable[0].compound && b % 3) click.level = 0.35;
-      events.push(click);
+    // 5.54.0: countInBars (1 unless asked): a bar to hear the speed, then one to get ready; countInAnds:
+    // soft clicks on the "ands" in the last bar, for a strum in eighths (1 & 2 & 3 & 4 &)
+    const countBars = Math.max(1, Math.min(4, Math.round(Number(options.countInBars) || 1)));
+    for (let k = 0; k < countBars; k += 1) {
+      for (let b = 0; b < countBeats; b += 1) {
+        const at = (k * countBeats + b) * unit;
+        // 6/8: loud on 1 and 4, soft on the eighths between
+        const click = { time: at, kind: 'click', accent: b === 0, barIndex: -1 };
+        if (playable[0].compound && b % 3) click.level = 0.35;
+        events.push(click);
+        if (options.countInAnds && !playable[0].compound && k === countBars - 1) events.push({ time: at + unit / 2, kind: 'click', accent: false, level: 0.35, sub: true, barIndex: -1 });
+      }
     }
-    time = unit * countBeats;
+    time = unit * countBeats * countBars;
     // 4.44: the first note to sing, sounded with the first click and left to ring
     if (Number.isFinite(options.firstNote)) {
       const notes = [];
