@@ -14,10 +14,22 @@
 //
 // Pure: no audio here. The worklet runs onsetTracker's own source (WORKLET_SOURCE). Unit tested.
 
-const { steadyPace } = require('./pick-ear');   // 5.29.0: a bar's own steady beat (shared with picking)
+const { steadyPace, fluxTracker } = require('./pick-ear');   // 5.29.0: a bar's own steady beat (shared with picking)
 
-/** Strokes from blocks of samples: push(samples, startTime) -> the strokes finished in it */
-function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 0.002 } = {}) {
+/** 5.62.0 (Mark's recording of an Island strum on a baritone, slow to fast: the edge alone heard 38 of
+ * its 85 strokes): the settings of the picking ear's fluxTracker when it listens for strums. A stroke
+ * over strings still ringing hardly changes the edge, but it does make some pitches jump (spectral
+ * flux), as a picked note does. Stricter than for picking: a strum's strings sound one after another
+ * and the loudest of them mustn't count again (strict), a ringing chord wavers more than one note, and
+ * a change far smaller than the strokes of the last few seconds is the ring, not a stroke (rel). */
+const STRUM_FLUX = { minFlux: 3, lift: 2, minGap: 0.07, strict: true, rel: 0.12 };
+
+/** Strokes from blocks of samples: push(samples, startTime) -> the strokes finished in it.
+ * 5.62.0: `flux`, a fluxTracker (src/pick-ear.js, with STRUM_FLUX) also finds strokes: it hears one
+ * about 25 ms after it began, so the stroke is opened then, measured from the blocks already gone
+ * (recent), and goes on as one the edge found. Either may find a stroke; the second within minGap is
+ * the same one. */
+function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 0.002, flux = null } = {}) {
   const state = {
     floor: 0.0005,        // the room's edge level, between strokes
     history: [],          // the edge level of the last 16 blocks (about 40 ms)
@@ -27,6 +39,7 @@ function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 
     last: -1,             // the last stroke's time
     open: null,           // a stroke being measured: { time, peak, early, late, zc, n, until }
     prev: 0,              // the last sample (for the edge)
+    recent: [],           // 5.62.0: the last 48 blocks (about 130 ms): { time, rms, zc, n }, for a stroke the flux finds late
     t: 0
   };
   const measureFor = 0.09;   // s: long enough to see a chuck die away
@@ -65,11 +78,34 @@ function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 
     // the room: follows a quieter edge at once, a louder one only slowly (a ringing chord isn't the room)
     state.floor = edge < state.floor ? state.floor * 0.9 + edge * 0.1 : state.floor * 1.0005;
     h.push(edge);
+    if (flux) {
+      state.recent.push({ time, rms, zc, n });
+      if (state.recent.length > 48) state.recent.shift();
+    }
     state.levels.push(rms);
     if (state.levels.length > 16) state.levels.shift();
     if (h.length > 16) h.shift();
     state.prevEdge = edge;
     return done;
+  }
+  // 5.62.0: a stroke the flux found at `time`, a few blocks ago: measured from those blocks, then left
+  // open for the blocks still to come (as hopDone does)
+  function openAt(time, done) {
+    if (time - state.last < minGap || time <= state.last) return;
+    if (state.open) done.push(finish(state.open, time - state.open.time >= 0.06 + 0.003));
+    state.last = time;
+    const r = state.recent;
+    const before = r.filter((b) => b.time < time - 0.008 && b.time >= time - 0.045);
+    const base = before.length ? before.reduce((a, b) => a + b.rms, 0) / before.length : 0;
+    const o = { time, peak: 0, early: 0, late: 0, zc: 0, n: 0, base };
+    for (const b of r) {
+      if (b.time < time - hop / sampleRate) continue;
+      const since = b.time - time;
+      o.peak = Math.max(o.peak, b.rms);
+      if (since < 0.025) { o.zc += b.zc; o.n += b.n; o.early = Math.max(o.early, b.rms); } else if (since >= 0.06) o.late = Math.max(o.late, b.rms);
+    }
+    if (!o.n) { o.early = o.peak; }
+    state.open = o;
   }
   function push(samples, startTime) {
     const out = [];
@@ -91,16 +127,35 @@ function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 
       const smooth = Math.sqrt(w.reduce((a, b) => a + b, 0) / w.length);
       for (const s of hopDone(smooth, Math.sqrt(sum / hop), zc, hop, time)) out.push(s);
     }
+    if (flux) {
+      // 5.62.0: the flux is measured on a log scale, so it hears less in a quiet sound: the sound is
+      // brought up to about the level of a uke strummed near the microphone (up to 30 times), the level
+      // following the loudest of the last few seconds (a strum's loudness, not the room's)
+      let sum = 0;
+      for (let i = 0; i < samples.length; i += 1) sum += samples[i] * samples[i];
+      const rms = Math.sqrt(sum / (samples.length || 1));
+      state.loud = Math.max(rms, (state.loud || 0) * Math.pow(0.5, samples.length / (sampleRate * 3)));
+      // but never so far that the room itself (the quietest of late) is above a whisper: the flux's gate
+      // (0.0015) is then still above it, so the hiss of a quiet room isn't taken for strokes
+      state.quiet = state.quiet === undefined ? rms : rms < state.quiet ? rms : state.quiet * 1.0005;
+      const gain = Math.max(1, Math.min(30, 0.3 / Math.max(state.loud, 1e-6), 0.001 / Math.max(state.quiet, 1e-7)));
+      let scaled = samples;
+      if (gain > 1.01) { scaled = new Float32Array(samples.length); for (let i = 0; i < samples.length; i += 1) scaled[i] = samples[i] * gain; }
+      for (const f of flux.push(scaled, startTime)) openAt(f.time, out);
+    }
     return out;
   }
   return { push, state };
 }
 
-/** The worklet: onsetTracker on every block, each stroke posted with its time on the context's clock */
+/** The worklet: onsetTracker on every block, each stroke posted with its time on the context's clock.
+ * 5.62.0: with the picking ear's fluxTracker too (STRUM_FLUX) */
 const WORKLET_SOURCE = `
 const onsetTracker = ${onsetTracker.toString()};
+const fluxTracker = ${fluxTracker.toString()};
+const STRUM_FLUX = ${JSON.stringify(STRUM_FLUX)};
 class UkeStrokes extends AudioWorkletProcessor {
-  constructor() { super(); this.tracker = onsetTracker({ sampleRate, hop: 128 }); }
+  constructor() { super(); this.tracker = onsetTracker({ sampleRate, hop: 128, flux: fluxTracker({ sampleRate, ...STRUM_FLUX }) }); }
   process(inputs) {
     const input = inputs[0] && inputs[0][0];
     if (input) for (const s of this.tracker.push(input, currentFrame / sampleRate)) this.port.postMessage(s);
@@ -308,4 +363,4 @@ function slotName(slot, slots, names = null) {
   return `beat ${beat}`;
 }
 
-module.exports = { strumScore, strumBarPrompt, strumReport, onsetTracker, WORKLET_SOURCE, isChuck, expectedStrokes, gradeRhythm, rhythmAdvice, slotName };
+module.exports = { STRUM_FLUX, strumScore, strumBarPrompt, strumReport, onsetTracker, WORKLET_SOURCE, isChuck, expectedStrokes, gradeRhythm, rhythmAdvice, slotName };

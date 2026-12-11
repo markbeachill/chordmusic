@@ -2,6 +2,16 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.62.0 · Minor updates: the microphone hears more of your strum
+*11 Dec 2026*
+
+**My Practice → Strumming & rhythm (and every exercise that hears your strum):** the microphone now hears strokes played while the strings are still ringing, and light up-strokes. It used to listen only for the sharp "edge" of a stroke, which a stroke over a loud ringing chord hardly makes: in a real recording of the Island strum on a baritone ukulele it heard 38 of 85 strokes, and none at all when the sound was ten times quieter. It now also listens for some notes suddenly getting louder (as the picking exercises do), and turns a quiet microphone up to match. On the same recording it hears 76 of 85, at any level from loud down to a hundred times quieter, with a few extra sounds where the hand brushed the strings. Chucks and the app's own click are still told apart as before.
+
+## v5.61.1 · Minor updates: the Chord shapes drill hears your strum
+*11 Dec 2026*
+
+**My Practice → Chord shapes drill:** with the microphone on, the drill now hears the strum. It used to expect the strum exactly on beat 1 of the bar, so a strum a moment later (while the shape was still settling) was marked "Nothing heard". Now one strum anywhere in the strum bar counts, from just before it starts to just before it ends, as the exercise says: no rush. The box under the strum shows ✓ as soon as it's heard, the chord it heard is checked, and the line under it says "Heard it" or "No strum heard in that bar". The score is "Shapes strummed: 3 of 4" rather than timing. Other exercises are unchanged.
+
 ## v5.61.0 · Minor updates: tab fits the Stage PDF's columns; choose the columns and biggest text
 *11 Dec 2026*
 
