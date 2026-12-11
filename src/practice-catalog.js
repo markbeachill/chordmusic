@@ -27,7 +27,8 @@ const EXERCISES = [
   { id: 'stretch', cat: 'warmup', level: 'Intermediate', title: 'Finger stretching', aim: 'Start high on the neck and come down a fret each round: the stretch grows gently.', mode: 'spider', set: { prSpider: '1234', prStretch: true, prStartFret: '5', prHop: false, prUpBack: false, prMoveUp: false, prTempo: 55, prBars: '8' } },
   { id: 'fretboard-walk', cat: 'warmup', level: 'Improver', title: 'Fretboard walking', aim: 'The walk, a fret higher each round and back: get used to other positions.', mode: 'spider', set: { prSpider: '1234', prMoveUp: true, prStretch: false, prHop: false, prUpBack: false, prStartFret: '1', prTempo: 60, prBars: '8' } },
   // Chords
-  { id: 'shape-drill', cat: 'chords', level: 'Beginner', title: 'Chord shapes drill', aim: 'A chord comes up: form it in one bar, strum it on the next.', mode: 'drill', set: { prDrillSet: 'C Am F G', prTempo: 70 } },
+  // 5.53.0 (Mark's practice feedback): twice round by default: once round was four strums
+  { id: 'shape-drill', cat: 'chords', level: 'Beginner', title: 'Chord shapes drill', aim: 'A chord comes up: form it in one bar, strum it on the next.', mode: 'drill', set: { prDrillSet: 'C Am F G', prTempo: 70, prBars: '16' } },
   { id: 'chord-change', cat: 'chords', level: 'Beginner', title: 'Chord switching', aim: 'Back and forth between two chords, in time.', mode: 'change', set: { prFromRoot: 'C', prFromType: '', prToRoot: 'F', prToType: '', prTempo: 70 } },
   // 5.3: one strum on beat 1, change in the rest of the bar, strum the new chord on the next 1: the change in time, not just fast
   { id: 'change-beat', cat: 'chords', level: 'Improver', title: 'Changes on the beat', aim: 'One strum on beat 1, change, strum the next chord on the next beat 1. Then every 2 beats, then every beat.', mode: 'change', set: { prFromRoot: 'C', prFromType: '', prToRoot: 'F', prToType: '', prChangeStrum: 'D', prEvery: 'bar', prClickOne: false, prTempo: 60 } },
@@ -39,8 +40,9 @@ const EXERCISES = [
   { id: 'arpeggios', cat: 'chords', level: 'Improver', title: 'Chord arpeggios', aim: 'The notes of each chord one at a time, instead of strummed.', mode: 'notes', set: { prNotesKind: 'picking', prPickPattern: 'updown', prPickChords: 'C Am F G', prPerBeat: '2', prTempo: 60 } },
   // Rhythm
   { id: 'downs', cat: 'rhythm', level: 'Beginner', title: 'Down-strums', aim: 'Steady downs on the beat.', mode: 'strum', set: { prStrum: 'D>DDD', prProgression: '', prChords: 'C Am F G', prTempo: 70 } },
-  { id: 'down-up', cat: 'rhythm', level: 'Beginner', title: 'Down-up strumming', aim: 'Down on the beat, up in between: keep the hand moving.', mode: 'strum', set: { prStrum: 'D>UDUDUDU', prProgression: '', prChords: 'C Am F G', prTempo: 70 } },
-  { id: 'island', cat: 'rhythm', level: 'Beginner', title: 'The island strum (D-DU-UDU)', aim: 'The ukulele strum: down, down-up, up-down-up.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prProgression: '', prChords: 'C Am F G', prTempo: 80 } },
+  // 5.53.0 (Mark's practice feedback): the hand first: one chord, slower; the changes come with the island strum
+  { id: 'down-up', cat: 'rhythm', level: 'Beginner', title: 'Down-up strumming', aim: 'Down on the beat, up in between: keep the hand moving. One chord, so the hand is all you think about.', mode: 'strum', set: { prStrum: 'D>UDUDUDU', prProgression: '', prChords: 'C', prTempo: 60 } },
+  { id: 'island', cat: 'rhythm', level: 'Beginner', title: 'The island strum (D-DU-UDU)', aim: 'The ukulele strum: down, down-up, up-down-up.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prProgression: '', prChords: 'C Am F G', prTempo: 70 } },
   // 4.99.5: any strum (the library's, or one of My strums) learnt in steps; two strums in turn
   { id: 'learn-strum', cat: 'rhythm', level: 'Beginner', title: 'Learn a strum', aim: 'Any strum, the library\'s or your own, in steps: hear it, copy it on muted strings, on one chord, then with the changes.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prStrumSteps: true, prProgression: '', prChords: 'C Am F G', prClick: true, prTempo: 70 } },
   { id: 'strum-switch', cat: 'rhythm', level: 'Improver', title: 'Strum switch', aim: 'Two strums in turn, two bars each: change the strum without losing the beat.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prStrumB: 'D>UDUDUDU', prProgression: '', prChords: 'C Am F G', prTempo: 70 } },
@@ -50,7 +52,8 @@ const EXERCISES = [
   { id: 'dynamics', cat: 'rhythm', level: 'Improver', title: 'Soft and loud', aim: 'Two bars soft, two bars loud: control, not just speed.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prProgression: '', prChords: 'C Am F G', prDynamics: true, prTempo: 75 } },
   { id: 'metronome', cat: 'rhythm', level: 'Beginner', title: 'Metronome', aim: 'A visual and audible metronome, with tap tempo.', mode: 'metronome' },
   // Picking
-  { id: 'single-string', cat: 'picking', level: 'Beginner', title: 'Single-string picking', aim: 'One string at a time, index and middle taking turns.', mode: 'notes', set: { prNotesKind: 'single', prPerBeat: '2', prTempo: 60 } },
+  // 5.53.0 (Mark's practice feedback): one note a beat to start (two a beat was twice the spider's speed)
+  { id: 'single-string', cat: 'picking', level: 'Beginner', title: 'Single-string picking', aim: 'One string at a time, index and middle taking turns.', mode: 'notes', set: { prNotesKind: 'single', prPerBeat: '1', prTempo: 60 } },
   { id: 'alternating', cat: 'picking', level: 'Beginner', title: 'Alternating fingers', aim: 'Two strings a bar, index on the lower, middle on the higher: then the next pair.', mode: 'notes', set: { prNotesKind: 'alternate', prPerBeat: '2', prTempo: 60 } },
   { id: 'up-down-strings', cat: 'picking', level: 'Improver', title: 'Up and down the strings', aim: 'Across all four strings and back, index and middle taking turns: one bar, over and over.', mode: 'notes', set: { prNotesKind: 'updown', prPerBeat: '2', prTempo: 60 } },
   { id: 'four-string', cat: 'picking', level: 'Improver', title: 'Four-string pattern (G C E A)', aim: 'Thumb, index, middle, ring: one finger per string.', mode: 'notes', set: { prNotesKind: 'picking', prPickPattern: 'up', prPickChords: 'C Am F G', prPerBeat: '2', prTempo: 60 } },
@@ -345,9 +348,26 @@ const G_FAMILY = {
   blues: { set: { prBluesKey: 'E' } }
 };
 const OVERRIDES = {
-  baritone: { ...G_FAMILY, barre: { set: { prFromRoot: 'C', prToRoot: 'F' }, title: 'First barre: F', aim: 'Into F from C: the first finger lies across the top two strings at the first fret.' } },
+  baritone: { ...G_FAMILY, 'shape-drill': { aim: 'A chord comes up: form it in one bar, strum it on the next. G, Em, C and D are the same shapes as C, Am, F and G on a ukulele.' }, barre: { set: { prFromRoot: 'C', prToRoot: 'F' }, title: 'First barre: F', aim: 'Into F from C: the first finger lies across the top two strings at the first fret.' } },
   guitar: { ...G_FAMILY, barre: { set: { prFromRoot: 'C', prToRoot: 'F' }, title: 'First barre: F', aim: 'Into F from C: the first full barre. Roll the first finger a little onto its side.' } }
 };
+// 5.53.0 (Mark's practice feedback: baritone defaults looked hard): the quick chord sets under each
+// exercise's chords, for the instrument. A baritone or guitar gets the G family (the same finger
+// shapes as a ukulele's C family) and no barre chords in the beginner sets.
+const CHORD_CHIPS = {
+  uke: {
+    chords: ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7'],
+    drill: ['C Am F G', 'G D Em C', 'C F G7', 'A D E7', 'Dm Bb C F', 'G7 C7 D7 A7']
+  },
+  g: {
+    chords: ['G Em C D', 'G C D', 'D G A7', 'G D Em C', 'C G Am', 'Em Am D G'],
+    drill: ['G Em C D', 'G C D', 'D G A7', 'G D Em C', 'C G Am', 'G7 C7 D7 A7']
+  }
+};
+/** The quick chord sets for an instrument: { chords (strumming and picking), drill } */
+function chordChips(instrumentId) {
+  return CHORD_CHIPS[instrumentFamily(instrumentId) === 'uke' ? 'uke' : 'g'];
+}
 /** An exercise as it starts on an instrument (its chords, keys and words) */
 function exerciseFor(ex, instrumentId) {
   const family = instrumentFamily(instrumentId);
@@ -404,7 +424,7 @@ function switchBars(a, b, chords = ['C'], n = 16) {
 }
 
 module.exports = {
-  instrumentFamily, exerciseFor,
+  instrumentFamily, exerciseFor, chordChips,
   mutedPattern, STRUM_STEPS, strumStepBars, switchBars,
   planText,
   CATEGORIES, EXERCISES, DEFAULT_ROUTINES, exercise, PROGRESSIONS, KEY_NOTES, progressionChords,

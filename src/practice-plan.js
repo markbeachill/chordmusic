@@ -9,12 +9,16 @@ const COLOURS = {
 };
 
 /** Getting started: a suggested order, one new thing at a time (nothing is locked). `why` is what the step is for. */
+// 5.53.0 (Mark's practice feedback): the chord shapes come before changing in time (the shape drill
+// is the no-rush step for chords), the up-strum is on one chord, and the island strum is learnt in
+// steps (Learn a strum: listen, muted, one chord, then the changes). `also`: an older step's exercise
+// that still counts for it.
 const PATH = [
   { id: 'downs', name: 'Your first strum', why: 'Steady down-strums on one chord, then four.' },
+  { id: 'shape-drill', name: 'Learn four chord shapes', why: 'Put each shape down, strum once, check every string rings. No rush.' },
   { id: 'chord-change', name: 'Your first change', why: 'Two chords, back and forth, without stopping.' },
-  { id: 'down-up', name: 'Add the up-strum', why: 'Down on the beat, up in between.' },
-  { id: 'shape-drill', name: 'Four chords', why: 'C, Am, F and G: enough for hundreds of songs.' },
-  { id: 'island', name: 'The island strum', why: 'The strum most ukulele songs use.' },
+  { id: 'down-up', name: 'Add the up-strum', why: 'Down on the beat, up in between, on one chord.' },
+  { id: 'learn-strum', also: ['island'], name: 'The island strum', why: 'The strum most ukulele songs use, a step at a time.' },
   { id: 'spider-1234', name: 'Wake up the fingers', why: 'One finger for each fret, string by string.' },
   { id: 'one-minute', name: 'Count your changes', why: 'How many clean changes in a minute? Beat it tomorrow.' },
   { id: 'single-string', name: 'Pick single notes', why: 'One string at a time, two fingers taking turns.' },
@@ -37,7 +41,7 @@ function pathState(progress) {
   let next = false;
   return PATH.map((step, index) => {
     const e = exercise(step.id);
-    const isDone = done(progress, step.id);
+    const isDone = [step.id, ...(step.also || [])].some((id) => done(progress, id));
     const state = isDone ? 'done' : (next ? 'later' : 'next');
     if (!isDone) next = true;
     return { ...step, number: index + 1, title: e.title, cat: e.cat, state };

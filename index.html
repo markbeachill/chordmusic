@@ -5986,6 +5986,8 @@
 
 
 
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -10745,6 +10747,24 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const pick = strums.find((s) => s.name === preferred || s.pattern === preferred);
           if (pick) select.value = pick.pattern;
         }
+        // 5.53.0 (Mark's practice feedback): the quick chord sets for the instrument (src/practice-catalog.js
+        // chordChips): a baritone or guitar gets the G family, not A D E7 or Dm Bb C F
+        function prRenderChips() {
+          const family = PL.instrumentFamily(prInstrument()) === 'uke' ? 'uke' : 'g';
+          if (pr.chipsFamily === family) return;
+          pr.chipsFamily = family;
+          const sets = PL.chordChips(prInstrument());
+          const chips = (holder, input, list) => holder.replaceChildren(...list.map((set) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = set;
+            b.addEventListener('click', () => { $p(input).value = set; if (input === 'prChords') $p('prProgression').value = ''; prChanged(); });
+            return b;
+          }));
+          chips($p('prChordSets'), 'prChords', sets.chords);
+          chips($p('prDrillSets'), 'prDrillSet', sets.drill);
+          chips($p('prPickSets'), 'prPickChords', sets.chords);   // 5.40.0: as strumming has
+        }
         function prChordSelects(rootSel, typeSel, chord) {
           if (!rootSel.options.length) {
             rootSel.replaceChildren(...T.ROOTS.map((r) => new Option(r, r)));
@@ -10943,11 +10963,21 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         // 5.40.0 (the settings review; UI checklist 10: old saved settings onto the new defaults): every
         // exercise saves every setting, so a default that changed, or a setting that moved to My setup,
         // is dropped from settings saved before it
-        const SETTINGS_V = 2;
+        const SETTINGS_V = 3;
+        // 5.53.0: the defaults that changed, by exercise: a saved value equal to the old default is dropped
+        const SETTINGS_V3_OLD = {
+          'down-up': { prChords: ['C Am F G', 'G Em C D'], prTempo: ['70'] },
+          island: { prTempo: ['80'] },
+          'single-string': { prPerBeat: ['2'] },
+          'shape-drill': { prBars: ['8'] }
+        };
         const SETTINGS_V2_DROP = ['prPickOpen', 'prAutoFaster', 'prNotesToo', 'prPickClick', 'prBand', 'prInRow', 'prLeftHanded'];
-        function prMigrate(settings, mode) {
+        function prMigrate(settings, mode, exId = '') {
           if (!settings || (Number(settings._v) || 0) >= SETTINGS_V) return settings;
           const out = { ...settings };
+          // 5.53.0 (v3; Mark's practice feedback): an old default that changed goes, so the new one shows
+          // (a value you chose yourself stays)
+          for (const [id, olds] of Object.entries(SETTINGS_V3_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];
           if ((mode === 'spider' || mode === 'notes') && out.prBars === '8') delete out.prBars;   // picking went 8 times round by mistake: now twice
           for (const id of SETTINGS_V2_DROP) delete out[id];
           if (out.prSound === 'off') delete out.prSound;   // the "just watch" choice is gone: Show me does it
@@ -11012,7 +11042,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
           const item = ctx && ctx.item ? prMyItems().find((it) => it.key === ctx.item) : null;
           if (item) item.settings = prPick(all, ctx.own);
-          const saved = prMigrate(pr.progress.preferences[prPrefKey(pr.exId)], pr.mode) || {};
+          const saved = prMigrate(pr.progress.preferences[prPrefKey(pr.exId)], pr.mode, pr.exId) || {};
           pr.progress.preferences[prPrefKey(pr.exId)] = ctx ? { ...saved, ...prOmit(all, ctx.own) } : all;
           prSaveProgress();
         }
@@ -11558,6 +11588,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prClean').hidden = ['oneminute', 'metronome', 'noodle'].includes(e.mode);
           pr.cleanHeard = e.id === 'change-beat' || STRUM4.includes(e.mode);   // 5.35.0: strumming too (the score marks each round)   // 5.4: heard there, when the microphone and the timing are on (prShowClean)
           prShowMode(e.mode, { quiet: true });
+          prRenderChips();   // 5.53.0: for this instrument
+          prListenTitle(e);   // 5.53.0: what the microphone hears here
           if (e.mode === 'spider' || e.mode === 'notes') $p('prBars').value = '2';   // 5.40.0: twice round, then the card's own or yours (it kept the 8 bars of the last chord exercise)
           for (const row of practiceEl.querySelectorAll('.pr-memory-row')) row.hidden = !e.memory; // 4.61
           for (const row of practiceEl.querySelectorAll('.pr-strum-extra')) row.hidden = !['learn-strum', 'strum-switch', 'metronome-strum'].includes(e.id); // 4.99.5
@@ -11587,7 +11619,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
           pr.prefFamily = prSaveFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
-          if (reset !== true) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode));   // 5.46.0: reset 'song' keeps the exercise's
+          if (reset !== true) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode, e.id));   // 5.46.0: reset 'song' keeps the exercise's
           if (pr.ctx && !song) prApplySettings(settings);   // an item's chords are its own, reset or not
           if (song) {
             prApplySettings(song.values);
@@ -11735,7 +11767,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         function prSettingsDescription(id, settings) {
           const e = PL.EXERCISES.find((item) => item.id === id);
           if (!e) return '';
-          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prSaveFamily())], e.mode) || {};
+          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prSaveFamily())], e.mode, id) || {};
           const values = { ...prExerciseFor(e).set, ...saved, ...prPick(settings, ITEM_IDS) };   // 5.44.0: the item's chords, with the exercise's settings as they are now
           const parts = []; // (the instrument is yours, not the routine's: 4.60)
           if (['change','oneminute'].includes(e.mode)) parts.push((values.prFromRoot || 'C') + (values.prFromType || '') + ' → ' + (values.prToRoot || 'F') + (values.prToType || ''));
@@ -12209,16 +12241,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prBluesKey').replaceChildren(...Object.keys(T.BLUES_KEYS).map((k) => new Option(`${k}  (${T.BLUES_KEYS[k].join(', ')})`, k)));
           prChordSelects($p('prToRoot'), $p('prToType'), 'F');
           prChordSelects($p('prFromRoot'), $p('prFromType'), 'C');
-          const chips = (holder, input, sets) => holder.replaceChildren(...sets.map((set) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.textContent = set;
-            b.addEventListener('click', () => { $p(input).value = set; if (input === 'prChords') $p('prProgression').value = ''; prChanged(); });
-            return b;
-          }));
-          chips($p('prChordSets'), 'prChords', ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7']);
-          chips($p('prDrillSets'), 'prDrillSet', ['C Am F G', 'G D Em C', 'C F G7', 'A D E7', 'Dm Bb C F', 'G7 C7 D7 A7']);
-          chips($p('prPickSets'), 'prPickChords', ['C Am F G', 'G C D', 'C F G7', 'A D E7', 'C G Am F', 'Am Dm E7']);   // 5.40.0: as strumming has
+          prRenderChips();
           $p('prInstrument').replaceChildren(...window.ukemusic.instruments.filter((i) => !i.shapesFrom).map((i) => new Option(i.name, i.id)));   // 5.45.0: the name only
           $p('prInstrument').value = prGlobalInstrument();
           // another instrument for this session: the exercise starts again for it (its chords, your changes for it)
@@ -13279,6 +13302,10 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           player.setSound(soundFor(instrument));
           player.setVolume(Number($p('prVolume').value) / 100);
         }
+        // 5.53.0 (Mark's practice feedback: the island strum's timing was really difficult): an exercise
+        // plays straight, so the up-strokes are where a beginner plays them (the Feel setting's "auto"
+        // swings the island strum, about 60 ms late at 80 bpm); a song's practice keeps the song's feel
+        const prSwing = () => (pr.ctx && pr.ctx.song ? (state.config?.playback?.swing || 'auto') : 'straight');
         async function prStart({ fromBar = 0, fromNote = 0, demo = false, countIn = $p('prCountIn').checked } = {}) {
           if (!player) return;
           if (pr.mode === 'oneminute') return;
@@ -13333,7 +13360,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             pr.from = fromBar;
             const text = PL.planText(ex.barList.slice(fromBar));
             const ir = window.ukemusic.parseSong(text, { useDelimiters: false });
-            schedule = window.ukemusic.buildSchedule(ir, { library: prLibrary(), instrument, tempo: prTempo(), beatsPerBar: ex.beats, countIn, swing: state.config?.playback?.swing || 'auto' });
+            schedule = window.ukemusic.buildSchedule(ir, { library: prLibrary(), instrument, tempo: prTempo(), beatsPerBar: ex.beats, countIn, swing: prSwing() });
             if (Object.keys(ex.shapes || {}).length) schedule = { ...schedule, events: T.applyShuffle(schedule, ex.shapes, instrument) };
             const levels = ex.barList.slice(fromBar).map((b) => b.level || null);
             if (levels.some(Boolean)) schedule = { ...schedule, events: PL.applyDynamics(schedule, levels) };
@@ -15121,6 +15148,15 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           pr.progress.preferences = pr.progress.preferences || {};
           pr.progress.preferences.micListen = $p('prListen').checked;
           prSaveProgress();
+        }
+        // 5.53.0 (Mark's practice feedback: does the island strum hear the chords?): say what the microphone
+        // hears here. Only Changes on the beat and One-minute changes check the chord; strumming and the
+        // other chord exercises hear each stroke and its timing.
+        const LISTEN_CHORDS = 'The microphone hears which chord you strum: it counts your changes and says whether each strum was in time';
+        const LISTEN_STROKES = 'The microphone hears each strum and whether it was in time. It doesn’t check which chord you play.';
+        function prListenTitle(e) {
+          const row = practiceEl.querySelector('.pr-listen-row');
+          if (row) row.title = e.id === 'change-beat' || e.mode === 'oneminute' ? LISTEN_CHORDS : LISTEN_STROKES;
         }
         function prListenShow() {
           const on = $p('prListen').checked;

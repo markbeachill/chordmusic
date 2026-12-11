@@ -2,6 +2,19 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.53.0 · Minor updates: easier first steps in My Practice
+*11 Dec 2026*
+
+- **Down-up strumming starts on one chord, at 60 bpm**, so the strumming hand is all you think about. The chord changes come with the island strum.
+- **Getting started has a new order:** after your first strum, **Learn four chord shapes** (put each shape down, strum once, check every string rings) comes before your first change. **The island strum** step opens **Learn a strum**, which goes listen, muted, one chord, then the changes. If you'd already done the island strum, the step stays ticked.
+- **The chord shapes drill goes twice round** (16 bars), not once.
+- **The island strum starts at 70 bpm**, and every exercise now plays straight, so the up-strokes come where you play them. Songs keep their own feel.
+- **Single-string picking starts at one note a beat.**
+- **Baritone ukulele and guitar get their own quick chord sets** under the chords (G Em C D, G C D, D G A7…), with no barre chords in them, and the drill's How it works picture shows their chords. On a baritone the drill says that G, Em, C and D are the same shapes as C, Am, F and G on a ukulele.
+- **The microphone's tick box says what it hears:** in strumming, each strum and whether it was in time, not which chord. Only Changes on the beat and One-minute changes check the chord.
+- **Fixed:** How it works said to press That was clean in noodling, where there's no such button. A minute of noodling ticks its step.
+- Settings you saved with the old defaults (for example C Am F G at 70 bpm in Down-up strumming) move to the new ones; anything you chose yourself stays.
+
 ## v5.52.0 · Minor updates: the website shows both ways to use ChordMusic
 *10 Dec 2026*
 

@@ -21,7 +21,7 @@ test('5.46.0: it asks first, offers Undo, and keeps what isn\'t a setting', () =
   assert.match(js, /const key = prPrefKey\(pr\.exId\);\n\s*const was = prefs\[key\];\n\s*delete prefs\[key\];/, 'only this instrument\'s');
   assert.match(js, /const KEEP = \['setup', 'micListen', 'instrument'\];/);
   assert.match(js, /pr\.progress\.songSettings = \{\};/);
-  assert.match(js, /if \(reset !== true\) prApplySettings\(prMigrate\(pr\.ctx \? saved : settings \|\| saved, e\.mode\)\);/);
+  assert.match(js, /if \(reset !== true\) prApplySettings\(prMigrate\(pr\.ctx \? saved : settings \|\| saved, e\.mode(, e\.id)?\)\);/);   // 5.53.0: and the exercise
   assert.match(js, /if \(pr\.ctx && !song\) prApplySettings\(settings\);   \/\/ an item's chords are its own, reset or not/);
   // history, routines and songs aren't in reach
   const body = js.slice(js.indexOf('function prResetAllAsk()'), js.indexOf('// ── Routines: what an item'));

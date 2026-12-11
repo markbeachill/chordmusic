@@ -71,11 +71,11 @@ test('getting started: a suggested order of ten real exercises, ticked by clean 
 test('today\'s practice: the next steps for a beginner, then the exercises left longest', () => {
   const data = progress.emptyProgress();
   const first = plan.suggest(data, '2026-11-12');
-  assert.deepStrictEqual(first.steps.map((s) => s.id), ['downs', 'chord-change']);
+  assert.deepStrictEqual(first.steps.map((s) => s.id), ['downs', 'shape-drill']);   // 5.53.0: the shapes before the first change
   assert.strictEqual(first.minutes, 6);
   progress.logClean(data, 'downs', { date: '2026-11-12', tempo: 70 });
   const second = plan.suggest(data, '2026-11-12');
-  assert.deepStrictEqual(second.steps.map((s) => s.id), ['downs', 'chord-change', 'down-up'], 'the last one done, to keep it, then the next two');
+  assert.deepStrictEqual(second.steps.map((s) => s.id), ['downs', 'shape-drill', 'chord-change'], 'the last one done, to keep it, then the next two');
   assert.strictEqual(second.steps[0].today, true);
   for (const s of plan.PATH) { progress.logClean(data, s.id, { date: '2026-11-01', tempo: 70 }); progress.logScore(data, s.id, { date: '2026-11-01', count: 1 }); progress.logSession(data, s.id, { date: '2026-11-01', seconds: 90 }); }
   const later = plan.suggest(data, '2026-11-12');

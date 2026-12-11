@@ -65,7 +65,7 @@ const TOUR = [
   { title: 'Your routine', text: 'The instrument you play is at the top, for every exercise. Four tabs: Today, Exercises, Songs and History. Today is your routine: tick what to play, then Play my routine takes you through the ticked ones, one after another. + Add in Exercises puts an exercise in it (twice, if you want it with other chords). Songs is the songs you’re working on, each with its own steps.', pic: 'today' },
   { title: 'Getting started', text: 'New to the instrument? Exercises starts with Getting started: a suggested order, one new thing at a time, from your first strum to your first tune. Nothing is locked: play whatever you like.', pic: 'path' },
   { title: 'In an exercise', text: 'Start counts you in, then you play along. The band at the top says whose turn it is and which bar you’re on, the chords move along a strip, and the shapes sit beside the strum or the tab. ⚙ Settings has the chords, Sound, Speed (with Speed up), More for this exercise and My setup. Slow is good: − and + set the speed.', pic: 'buttons' },
-  { title: 'It listens, or you judge', text: 'With 🎤 Use the microphone ticked, the app hears what you play in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training, and marks it under each stroke or note. Noodling and the metronome don’t listen: there you’re the judge: press That was clean after a clean round. It remembers your best speed, and ticks the step in Getting started.', pic: 'clean' },
+  { title: 'It listens, or you judge', text: 'With 🎤 Use the microphone ticked, the app hears what you play in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training, and marks it under each stroke or note. Strumming hears each stroke and its timing, not which chord you play. Without the microphone you’re the judge: press That was clean after a clean round. It remembers your best speed, and ticks the step in Getting started. Noodling and the metronome don’t listen and have nothing to press: a minute of either ticks its step.', pic: 'clean' },
   { title: 'A little, most days', text: 'History shows your week, how a score or tempo has gone, and every day you practised. Your progress is kept on this device and goes with your songs through Dropbox; Keep your practice safe makes a backup.', pic: 'weekpic' }
 ];
 // which finger is which, where the screen is about to use the numbers or the letters
@@ -88,7 +88,7 @@ function slides(id, instrumentId = 'soprano') {
   return [
     { title: e.title, text: e.aim + (EXTRA[id] ? ' ' + EXTRA[id] : ''), picture: pictures.forExercise(e, instrumentFamily(instrumentId)) },
     ...handSlides(e),
-    ...stepsFor(id, e.mode).map((text, i) => ({ title: look.steps[i][0], text, picture: pictures.named(look.steps[i][1], ...(look.steps[i][1] === 'strum' && e.set?.prStrum && e.set.prStrum !== 'ladder' ? [e.set.prStrum] : [])) })),
+    ...stepsFor(id, e.mode).map((text, i) => ({ title: look.steps[i][0], text, picture: pictures.named(look.steps[i][1], ...(look.steps[i][1] === 'strum' && e.set?.prStrum && e.set.prStrum !== 'ladder' ? [e.set.prStrum] : look.steps[i][1] === 'drill' ? [instrumentFamily(instrumentId)] : [])) })),   // 5.53.0: the drill's chords for the instrument
     { title: 'The goal', text: GOAL[id] || base.goal, picture: pictures.named(look.goal) }
   ];
 }
