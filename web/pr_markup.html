@@ -198,11 +198,12 @@
             </label>
           </section>
           <section class="pr-section" data-for="spider notes" hidden>
-            <label class="pr-field" data-not-kind="ear" title="Hear it once: the first bar plays, then every round is yours. Play along: the app plays the notes with you (with the microphone on, only if you use headphones: My setup). Click only: you play the notes">Sound
+            <label class="pr-field" data-not-kind="ear" title="Step by step: no click and no clock: the next note comes when you play this one (or press Next note). Hear it once: the first bar plays, then every round is yours. Play along: the app plays the notes with you (with the microphone on, only if you use headphones: My setup). Click only: you play the notes">Sound
               <select id="prSound">
                 <option value="once">Hear it once, then you</option>
                 <option value="notes">Play along</option>
                 <option value="click">Click only</option>
+                <option value="step">Step by step (no timing)</option>
               </select>
             </label>
             <button id="prShowMe" type="button" class="pr-showme" title="Watch and hear one slow round first">▶ Show me</button>
@@ -372,6 +373,8 @@
             <!-- 5.1: That was clean beside Start and Stop, so it's always on screen (it was at the foot of the stage) -->
             <button id="prClean" type="button" class="pr-clean" title="Record a clean round at this speed: you decide." hidden>✓ That was clean</button>
             <button id="prStart" type="button" class="primary">▶ Start</button>
+            <!-- 5.55.0: Step by step: in Start's place (so Stop stays put), the next note when you're ready; at the end, the same exercise in time -->
+            <button id="prStepNext" type="button" class="primary" hidden>Next note →</button>
             <button id="prStop" type="button" disabled>■ Stop</button>
           </div>
         </aside>

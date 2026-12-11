@@ -13,6 +13,10 @@ const MODES = {
   metronome: { steps: ['Choose the tempo and beats per bar, then press Start.', 'Play along with the click. The larger beat is the start of the bar.', 'Tap tempo several times to match a song; change subdivisions for extra timing cues.'], goal: 'Keep a steady pulse for a minute without speeding up or slowing down.' }
 };
 const EXTRA = {
+  // 5.55.0: these three start Step by step
+  'spider-1234': 'It starts Step by step (under Sound): no click and no clock. The next note lights up when you play this one, or press Next note. Then Now try it in time.',
+  'single-string': 'It starts Step by step (under Sound): no click and no clock. The next note lights up when you play this one, or press Next note. Then Now try it in time.',
+  'c-major': 'It starts Step by step (under Sound): no click and no clock, and the band names each note. The next one lights up when you play it, or press Next note. Then Now try it in time.',
   'change-beat': 'With 🎤 Use the microphone ticked, the app hears each strum and writes it in the box under it: the chord and ✓ when it was on time (F ✓), or how far off it was (F +90 is 90 ms late). A strum is clean when it’s the chord due, in time, with every string sounding. With Speed up set to When it’s clean, five clean in a row moves the tempo up, then partly back (60, 64, 62, 66…). The first time on each device it asks for a short timing check: the app times its own clicks through the microphone.',
   'island': 'Say “down, down-up, up-down-up”. Keep moving through the two missed strokes.',
   'learn-strum': 'Four steps, one after another: Listen (the app plays it louder), Muted (rest your fretting hand lightly across the strings and copy the movement: only the rhythm sounds), On one chord, then With the changes. Choose any strum under Pattern, including My strums. Speed up (under Speed) makes each round a little faster.',

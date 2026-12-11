@@ -19,7 +19,9 @@ const CATEGORIES = [
 // mode: which trainer; set: control values to apply (by element id); level: badge
 const EXERCISES = [
   // Warm-ups
-  { id: 'spider-1234', cat: 'warmup', level: 'Beginner', title: 'Spider walk (1-2-3-4)', aim: 'Four fingers, four frets, string by string. The classic warm-up.', mode: 'spider', set: { prSpider: '1234', prUpBack: true, prMoveUp: false, prStretch: false, prHop: false, prStartFret: '1', prTempo: 60 } },
+  // 5.55.0 (Mark's practice feedback): the beginner's spider walk, single-string picking and C major scale
+  // start Step by step (no timing): the next note comes when you play this one; then in time
+  { id: 'spider-1234', cat: 'warmup', level: 'Beginner', title: 'Spider walk (1-2-3-4)', aim: 'Four fingers, four frets, string by string. The classic warm-up.', mode: 'spider', set: { prSound: 'step', prSpider: '1234', prUpBack: true, prMoveUp: false, prStretch: false, prHop: false, prStartFret: '1', prTempo: 60 } },
   { id: 'spider-4321', cat: 'warmup', level: 'Beginner', title: 'Reverse spider (4-3-2-1)', aim: 'The walk backwards: lift one finger at a time.', mode: 'spider', set: { prSpider: '4321', prUpBack: true, prMoveUp: false, prStretch: false, prHop: false, prStartFret: '1', prTempo: 60 } },
   { id: 'spider-variations', cat: 'warmup', level: 'Improver', title: 'Spider variations (1-3-2-4, 1-4-2-3)', aim: 'Fingers out of order: real independence.', mode: 'spider', set: { prSpider: '1324', prUpBack: true, prMoveUp: false, prStretch: false, prHop: false, prStartFret: '1', prTempo: 60 } },
   { id: 'spider-warmup', cat: 'warmup', level: 'Beginner', title: 'Spider warm-up (all four)', aim: 'One round of each pattern: two or three minutes.', mode: 'spider', set: { prSpider: 'warmup', prUpBack: true, prMoveUp: false, prStretch: false, prHop: false, prStartFret: '1', prTempo: 70 } },
@@ -53,14 +55,14 @@ const EXERCISES = [
   { id: 'metronome', cat: 'rhythm', level: 'Beginner', title: 'Metronome', aim: 'A visual and audible metronome, with tap tempo.', mode: 'metronome' },
   // Picking
   // 5.53.0 (Mark's practice feedback): one note a beat to start (two a beat was twice the spider's speed)
-  { id: 'single-string', cat: 'picking', level: 'Beginner', title: 'Single-string picking', aim: 'One string at a time, index and middle taking turns.', mode: 'notes', set: { prNotesKind: 'single', prPerBeat: '1', prTempo: 60 } },
+  { id: 'single-string', cat: 'picking', level: 'Beginner', title: 'Single-string picking', aim: 'One string at a time, index and middle taking turns.', mode: 'notes', set: { prSound: 'step', prNotesKind: 'single', prPerBeat: '1', prTempo: 60 } },
   { id: 'alternating', cat: 'picking', level: 'Beginner', title: 'Alternating fingers', aim: 'Two strings a bar, index on the lower, middle on the higher: then the next pair.', mode: 'notes', set: { prNotesKind: 'alternate', prPerBeat: '2', prTempo: 60 } },
   { id: 'up-down-strings', cat: 'picking', level: 'Improver', title: 'Up and down the strings', aim: 'Across all four strings and back, index and middle taking turns: one bar, over and over.', mode: 'notes', set: { prNotesKind: 'updown', prPerBeat: '2', prTempo: 60 } },
   { id: 'four-string', cat: 'picking', level: 'Improver', title: 'Four-string pattern (G C E A)', aim: 'Thumb, index, middle, ring: one finger per string.', mode: 'notes', set: { prNotesKind: 'picking', prPickPattern: 'up', prPickChords: 'C Am F G', prPerBeat: '2', prTempo: 60 } },
   { id: 'pick-patterns', cat: 'picking', level: 'Intermediate', title: 'Picking patterns', aim: 'G–E–C–A, alternating thumb, pinches: choose one.', mode: 'notes', set: { prNotesKind: 'picking', prPickPattern: 'gecea', prPickChords: 'C Am F G', prPerBeat: '2', prTempo: 60 } },
   { id: 'flowing', cat: 'picking', level: 'Intermediate', title: 'Flowing arpeggios', aim: 'Up and back through each chord: smooth accompaniment.', mode: 'notes', set: { prNotesKind: 'picking', prPickPattern: 'updown', prPickChords: 'C G Am F', prPerBeat: '2', prTempo: 70 } },
   // Scales & melody
-  { id: 'c-major', cat: 'melody', level: 'Beginner', title: 'C major scale', aim: 'C D E F G A B C, up and down, in the open position.', mode: 'notes', set: { prNotesKind: 'scale', prScale: 'major', prScaleRoot: 'C', prSeq: '0', prScalePos: '0', prPerBeat: '1', prTempo: 60 } },
+  { id: 'c-major', cat: 'melody', level: 'Beginner', title: 'C major scale', aim: 'C D E F G A B C, up and down, in the open position.', mode: 'notes', set: { prSound: 'step', prNotesKind: 'scale', prScale: 'major', prScaleRoot: 'C', prSeq: '0', prScalePos: '0', prPerBeat: '1', prTempo: 60 } },
   { id: 'pentatonic', cat: 'melody', level: 'Improver', title: 'Pentatonic scale', aim: 'Five notes that always sound good: the basis of most solos.', mode: 'notes', set: { prNotesKind: 'scale', prScale: 'minorPent', prScaleRoot: 'A', prSeq: '0', prScalePos: '0', prPerBeat: '1', prTempo: 60 } },
   { id: 'scales', cat: 'melody', level: 'Improver', title: 'Scales up and down', aim: 'Any scale, any key, open position or up the neck.', mode: 'notes', set: { prNotesKind: 'scale', prScale: 'major', prScaleRoot: 'G', prSeq: '0', prScalePos: '0', prPerBeat: '1', prTempo: 60 } },
   { id: 'sequences', cat: 'melody', level: 'Intermediate', title: 'Scale sequences', aim: '1-2-3, 2-3-4, 3-4-5…: the scale in groups.', mode: 'notes', set: { prNotesKind: 'scale', prScale: 'major', prScaleRoot: 'C', prSeq: '3', prScalePos: '0', prPerBeat: '2', prTempo: 60 } },

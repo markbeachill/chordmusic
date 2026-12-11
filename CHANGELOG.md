@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.55.0 · Step by step: the notes first, the timing second
+*11 Dec 2026*
+
+- **Step by step (no timing)** is a new choice under **Sound** for the finger exercises, picking and scales. There's no click and no count-in. The next note lights up when the microphone hears you play this one on the right string. If you play the wrong string, the band says which one and waits. Without the microphone, press **Next note**, Space, or tap the fretboard. The C major scale names each note as you go. At the end, **Now try it in time** starts the same exercise with Hear it once, then you.
+- **The spider walk (1-2-3-4), single-string picking and the C major scale start Step by step**, so a beginner learns where the fingers go before the clock starts. Once you've tried it in time, they open in time.
+
 ## v5.54.0 · Minor updates: hear the strum before you play it
 *11 Dec 2026*
 

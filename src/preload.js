@@ -334,6 +334,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     SCALES: noteExercises.SCALES,
     PICK_PATTERNS: noteExercises.PICK_PATTERNS,
     pickPatternName: (id, tuning) => noteExercises.pickPatternName(id, tuning),
+    noteName: (pc) => noteExercises.noteName(pc),   // 5.55.0: Step by step says the scale's notes
     FINGER_WORDS: noteExercises.FINGER_WORDS,
     MELODIES: noteExercises.MELODIES,
     scaleNotes: (o) => noteExercises.scaleNotes(o),

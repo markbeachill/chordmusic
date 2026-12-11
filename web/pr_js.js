@@ -260,8 +260,8 @@
         const SETTINGS_V3_OLD = {
           'down-up': { prChords: ['C Am F G', 'G Em C D'], prTempo: ['70'] },
           island: { prTempo: ['80'] },
-          'single-string': { prPerBeat: ['2'] },
-          'shape-drill': { prBars: ['8'] }
+          'shape-drill': { prBars: ['8'] },
+          'spider-1234': { prSound: ['once'] }, 'c-major': { prSound: ['once'] }, 'single-string': { prPerBeat: ['2'], prSound: ['once'] }   // 5.55.0: Step by step first
         };
         const SETTINGS_V2_DROP = ['prPickOpen', 'prAutoFaster', 'prNotesToo', 'prPickClick', 'prBand', 'prInRow', 'prLeftHanded'];
         function prMigrate(settings, mode, exId = '') {
@@ -350,6 +350,7 @@
           return JSON.stringify(settings);
         }
         function prCancelAttempt() {
+          prStepEnd();   // 5.55.0
           prBeatEarStop();
           prRhythmStop({ done: false });
           prPickStop({ done: false });   // 5.22
@@ -1601,7 +1602,10 @@
           if (window.ukemusicFullBackup) $p('prExport').textContent = 'Back up everything';
           pr.defaults = prCaptureSettings();
           $p('prShowMe').addEventListener('click', () => prStart({ demo: true }));
-          $p('prSound').addEventListener('change', () => prPickListenShow());   // 5.32.0: Show me only where it adds something
+          $p('prSound').addEventListener('change', () => prPickListenShow());
+          // 5.55.0: Step by step: Next note (then Now try it in time), Space or → on the keyboard, or a tap on the fretboard
+          $p('prStepNext').addEventListener('click', () => prStepAdvance());
+          $p('prFret').addEventListener('click', () => { if (pr.step && !pr.step.done && !pr.step.ear) prStepAdvance(); });   // (Space and a pedal: the keys below)   // 5.32.0: Show me only where it adds something
           $p('prProgression').addEventListener('change', prApplyProgression);
           $p('prProgKey').addEventListener('change', prApplyProgression);
           $p('prNotesKind').addEventListener('change', prKindRows);
@@ -2648,6 +2652,8 @@
             return;
           }
           if (ex.kind === 'notes' && !ex.notes.length) return;
+          prStepEnd();
+          if (!demo && ex.kind === 'notes' && !ex.ear && $p('prSound').value === 'step') { prStepStart(ex); return; }   // 5.55.0
           pr.ex = ex;
           const instrument = prInstrument();
           let schedule;
@@ -2800,7 +2806,97 @@
           prUpdateMobile();
           prRefreshToday();
         }
+        // ── 5.55.0 (Mark's practice feedback: "just do it" first, timing second): Step by step ──
+        // The finger exercises, scales and picking without a clock: no click, no count-in. The next note
+        // lights up when the microphone hears this one on the right string (or on Next note, Space or a
+        // tap on the fretboard without it). A wrong string is named and it waits. At the end: the same
+        // exercise in time. Nothing is scored or saved as a tempo.
+        function prStepStart(ex) {
+          const first = ex.notes.find((n) => !n.listen && !n.rest);
+          const order = ex.notes.map((n, i) => ({ n, i })).filter(({ n }) => !n.listen && !n.rest && n.round === (first ? first.round : 0)).map(({ i }) => i);
+          if (!order.length) return;
+          pr.ex = ex;
+          pr.userStopped = false;
+          const step = pr.step = { ex, order, k: 0, wrong: 0, ear: null, quietUntil: 0, done: false };
+          $p('prStart').disabled = true;
+          $p('prStart').hidden = true;   // Next note takes its place
+          $p('prStop').disabled = false;
+          prUpdateMobile();
+          prStepShow();
+          if ($p('prListen').checked && !pr.picture) {
+            prNoteEar().then((ear) => {
+              if (pr.step !== step) { prStrokeEarStop(ear); return; }
+              step.ear = ear;
+              ear.onStroke = (stroke) => prStepHeard(step, stroke);
+              prStepShow();
+            }).catch(() => { if (pr.step === step) { step.noMic = true; prStepShow(); } });
+          }
+        }
+        function prStepNote(step = pr.step) { return step ? step.ex.notes[step.order[step.k]] : null; }
+        function prStepName(note) {
+          if (Number.isFinite(note?.pitch) && pr.exDef?.set?.prNotesKind === 'scale') return ` · ${NL.noteName(note.pitch % 12)}`;   // a scale: say the note
+          return '';
+        }
+        function prStepShow(said = '') {
+          const step = pr.step;
+          if (!step) return;
+          const turn = $p('prPcTurn');
+          const next = $p('prStepNext');
+          next.hidden = false;
+          if (step.done) {
+            next.textContent = 'Now try it in time →';
+            if (turn) { turn.dataset.turn = 'you'; turn.textContent = `Done: all ${step.order.length} notes${step.wrong ? `, ${step.wrong} on the wrong string` : ''}. Now try it in time.`; }
+            $p('prWhere').textContent = 'Step by step: done';
+            return;
+          }
+          const note = prStepNote(step);
+          const listening = Boolean(step.ear);
+          next.textContent = 'Next note →';
+          prDrawSpider(step.ex, step.order[step.k], { sounding: false, handAway: true });
+          prDrawCount(step.ex, step.order[step.k]);   // the tab and the words for this note (its band is set below)
+          if (turn) {
+            turn.dataset.turn = 'you';
+            turn.textContent = said || `🎸 Note ${step.k + 1} of ${step.order.length}${prStepName(note)} · ${listening ? 'play it: I’ll move on when I hear it' : 'play it, then Next note (or Space, or tap the fretboard)'}`;
+          }
+          $p('prWhere').textContent = `Step by step · note ${step.k + 1} of ${step.order.length} · no timing`;
+        }
+        function prStepAdvance() {
+          const step = pr.step;
+          if (!step) return;
+          if (step.done) { prStepEnd(); $p('prSound').value = 'once'; prChanged(); prStart(); return; }   // in time now: Hear it once, then you
+          step.k += 1;
+          step.quietUntil = performance.now() + 180;   // the note just played still rings
+          if (step.k >= step.order.length) { step.done = true; prStepStopEar(step); }
+          prStepShow();
+        }
+        function prStepHeard(step, stroke) {
+          if (pr.step !== step || step.done || performance.now() < step.quietUntil || !stroke.after) return;
+          const note = prStepNote(step);
+          const tuning = step.ex.tuning || prTuning();
+          const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note, tuning, shift: prSoundShift(), click: null, nearFrets: prFretSlips() });
+          if (which.verdict === 'right') { prStepAdvance(); return; }
+          if (which.verdict === 'wrong' && Number.isFinite(which.string)) {
+            step.wrong += 1;
+            const names = F.stringNames(tuning);
+            prStepShow(`That was the ${names[which.string] || 'other'} string: try again on the ${names[note.string] || 'shown'} string`);
+          }
+        }
+        function prStepStopEar(step) { if (step?.ear) { prStrokeEarStop(step.ear); step.ear = null; } }
+        function prStepEnd() {
+          const step = pr.step;
+          if (!step) return;
+          prStepStopEar(step);
+          pr.step = null;
+          $p('prStepNext').hidden = true;
+          $p('prStart').hidden = false;
+          $p('prStart').disabled = false;
+          $p('prStop').disabled = true;
+          const turn = $p('prPcTurn');
+          if (turn) { turn.textContent = ''; turn.dataset.turn = ''; }
+          prUpdateMobile();
+        }
         function prStop() {
+          if (pr.step) { prStepEnd(); $p('prWhere').textContent = 'Stopped. Press Start to go again.'; return; }   // 5.55.0
           pr.userStopped = true;
           if (player && player.playing) player.stop();
           else prEnded();
@@ -4720,6 +4816,7 @@
             }
           } else if ((event.key === ' ' || event.code === 'Space' || (PEDAL_KEYS.includes(event.key) && !event.target.closest?.('#prControls'))) && pr.view === 'player' && !/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) {
             event.preventDefault();
+            if (pr.step) { if (!pr.step.done) prStepAdvance(); return; }   // 5.55.0: Step by step: Space or a pedal is Next note
             if (pr.mode === 'oneminute') {
               if (pr.oneMinute && pr.oneMinute.running) prOneMinuteCount();
               else prOneMinuteStart();
