@@ -26,6 +26,11 @@ jobs:
       - run: npm test
       - run: npm install --no-save --prefix web esbuild@0.24.0
       - run: node web/make.js
+      - name: Check that My Practice slides keep still
+        run: |
+          npm install --no-save --omit=dev playwright@1.65.2
+          npx playwright install --with-deps chromium
+          npm run practice-steady -- slides
       - name: Put the site together
         run: node tools/prepare-site.js _site
       # Every page against the search engines' rules, links and the sitemap: a problem stops the update

@@ -1806,11 +1806,13 @@
           pr.slide = index;
           const slide = pr.slides[index];
           const last = index === pr.slides.length - 1;
-          $p('prHelpContent').innerHTML = `<div class="pr-slide-pic">${slide.picture}</div><p class="pr-slide-count">${index + 1} of ${pr.slides.length}</p><h3>${escapeHtmlText(slide.title)}</h3><p>${escapeHtmlText(slide.text)}</p>`;
+          const content = $p('prHelpContent');
+          content.innerHTML = `<div class="pr-slide-pic">${slide.picture}</div><p class="pr-slide-count">${index + 1} of ${pr.slides.length}</p><h3>${escapeHtmlText(slide.title)}</h3><p>${escapeHtmlText(slide.text)}</p>`;
+          content.scrollTop = 0;
           $p('prSlideDots').innerHTML = pr.slides.map((_, i) => `<i class="${i === index ? 'on' : ''}"></i>`).join('');
           $p('prSlideBack').disabled = index === 0;
           $p('prSlideNext').textContent = last ? (pr.view === 'player' ? 'Got it' : 'Let’s go') : 'Next →';
-          $p('prSlideNext').focus();
+          $p('prSlideNext').focus({ preventScroll: true });
         }
         // The guide to print: the same pictures and words, and every exercise (src/practice-help.js)
         async function prPrintGuide() {

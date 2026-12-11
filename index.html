@@ -1798,7 +1798,6 @@
       .pr-finger-now { font-size: 21px; font-weight: 700; min-height: 1.3em; text-align: center; }
       .pr-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); }
       .pr-legend[hidden] { display: none; }
-      .pr-help { width: min(720px, 94vw); max-height: 86vh; }
       .css-dialog { width: min(900px, 94vw); }
       .css-dialog textarea { width: 100%; box-sizing: border-box; height: min(60vh, 560px); font: 13px/1.45 Consolas, "Courier New", monospace; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--toolbar-bg); color: var(--text); resize: vertical; tab-size: 2; }
       .pr-help details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
@@ -1917,11 +1916,9 @@
 .pr-shortcuts button { min-height: 44px; }
 .pr-import { display: inline-block; cursor: pointer; border: 1px solid var(--border); border-radius: 8px; }
 .pr-import input { display: block; max-width: 240px; font-size: 13px; }
-.pr-help { padding: 0; width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
-.pr-help-head { position: sticky; top: 0; z-index: 2; background: var(--panel-bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.pr-help-head { background: var(--panel-bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pr-help-head h2 { margin: 0; font-size: 20px; }
 .pr-help-head button { min-width: 90px; min-height: 44px; font: inherit; }
-#prHelpContent { padding: 8px 20px 20px; line-height: 1.6; }
 .pr-goal { font-size: 15px; margin: 0; max-width: 65ch; text-align: center; }
 .pr-save-status { margin: 0; color: var(--muted); font-size: 14px; }
 .pr-save-status:empty { display: none; }
@@ -2161,25 +2158,26 @@
 .pr-mobile-tempo #prMobileTempo { min-width: 68px; text-align: center; }
 .practice[data-view="home"] .pr-mobile-go { display: none; }
 
-/* the slides */
-.pr-help { width: min(520px, calc(100vw - 24px)); border-radius: 18px; }
+/* Keep the header and navigation in place. Only the slide itself can scroll. */
+.pr-help { box-sizing: border-box; width: min(600px, calc(100vw - 16px)); height: min(600px, calc(100dvh - 16px)); max-width: none; max-height: none; padding: 0; overflow: hidden; border-radius: 18px; }
+.pr-help > form { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .pr-help-head { padding: 10px 16px; }
 .pr-help-head h2 { font-size: 16px; color: var(--muted); }
-.pr-help-head button { min-width: 0; min-height: 40px; padding: 6px 14px; }
-#prHelpContent.pr-slide { padding: 0 22px 6px; text-align: center; min-height: 330px; }
+.pr-help-head button { flex: none; min-width: 0; min-height: 40px; padding: 6px 14px; }
+#prHelpContent.pr-slide { padding: 0 22px 12px; text-align: center; overflow-y: auto; }
 .pr-slide-pic { color: var(--pr-ink); background: var(--pr-tint); border-radius: 14px; padding: 14px 40px; margin: 14px 0 10px; }
 .pr-slide-pic .pr-pic { max-height: 170px; margin: 0 auto; }
-.pr-slide-count { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.pr-slide .pr-slide-count { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
 .pr-slide h3 { font-size: 21px; margin: 4px 0 6px; }
 .pr-slide p { font-size: 16px; line-height: 1.5; margin: 0 auto; max-width: 42ch; }
-.pr-slide-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px 16px 16px; }
+.pr-slide-nav { --pr-slide-button-room: 110px; display: grid; grid-template-columns: var(--pr-slide-button-room) minmax(0, 1fr) var(--pr-slide-button-room); align-items: center; gap: 10px; padding: 12px 16px 16px; }
 .pr-slide-nav button { min-height: 46px; padding: 8px 18px; font: inherit; font-weight: 700; border-radius: 12px; }
 .pr-slide-nav #prSlideBack { justify-self: start; }
-.pr-slide-nav #prSlideNext { justify-self: end; background: var(--accent); color: #fff; border-color: var(--accent); min-width: 110px; }
+.pr-slide-nav #prSlideNext { background: var(--accent); color: #fff; border-color: var(--accent); padding-inline: 4px; }
 .pr-slide-nav button:disabled { visibility: hidden; }
-.pr-slide-dots { display: flex; gap: 6px; }
+.pr-slide-dots { display: flex; justify-content: center; gap: 6px; }
 .pr-slide-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
-.pr-slide-dots i.on { background: var(--pr-cat); width: 20px; border-radius: 4px; }
+.pr-slide-dots i.on { background: var(--pr-cat); width: 16px; border-radius: 4px; }
 
 /* room to spare: bigger chords and arrows when the settings are shut */
 @media (min-width: 761px) and (min-height: 700px) {
@@ -2239,10 +2237,25 @@
   .pr-goal { border-radius: 12px; font-size: 14.5px; }
   .pr-mobile-go { padding-left: 10px; padding-right: 10px; gap: 8px; }
   .practice .pr-mobile-go .primary { flex: 1; }
-  #prHelpContent.pr-slide { padding: 0 16px 6px; min-height: 300px; }
+  #prHelpContent.pr-slide { padding-inline: 12px; }
   .pr-slide-pic { padding: 10px 24px; }
   .pr-slide h3 { font-size: 19px; }
   .pr-slide p { font-size: 15.5px; }
+}
+@media (max-width: 380px) {
+  .pr-help-head { gap: 8px; padding-inline: 10px; }
+  .pr-slide-nav { --pr-slide-button-room: 96px; gap: 6px; padding-inline: 10px; }
+  .pr-slide-dots { gap: 4px; }
+  .pr-slide-dots i { width: 6px; height: 6px; }
+  .pr-slide-dots i.on { width: 12px; }
+  .pr-slide-nav #prSlideBack { padding-inline: 10px; }
+}
+@media (max-height: 560px) {
+  .pr-help-head { padding-block: 6px; }
+  .pr-slide-nav { padding-block: 6px 10px; }
+  .pr-slide-pic { margin-block: 8px 6px; padding-block: 6px; }
+  .pr-slide-pic .pr-pic { max-height: clamp(56px, calc(50dvh - 140px), 140px); }
+  .pr-slide p { line-height: 1.35; }
 }
 
 
@@ -5751,10 +5764,14 @@
     </div>
     <dialog id="prHelpDialog" class="pr-help" aria-labelledby="prHelpTitle">
       <form method="dialog"><div class="pr-help-head"><h2 id="prHelpTitle">How it works</h2><button type="submit" id="prHelpClose">Close</button></div>
-        <div id="prHelpContent" class="pr-slide" aria-live="polite"></div>
+        <div id="prHelpContent" class="pr-slide" tabindex="0" aria-live="polite"></div>
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
+
 
 
 
@@ -12530,11 +12547,13 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           pr.slide = index;
           const slide = pr.slides[index];
           const last = index === pr.slides.length - 1;
-          $p('prHelpContent').innerHTML = `<div class="pr-slide-pic">${slide.picture}</div><p class="pr-slide-count">${index + 1} of ${pr.slides.length}</p><h3>${escapeHtmlText(slide.title)}</h3><p>${escapeHtmlText(slide.text)}</p>`;
+          const content = $p('prHelpContent');
+          content.innerHTML = `<div class="pr-slide-pic">${slide.picture}</div><p class="pr-slide-count">${index + 1} of ${pr.slides.length}</p><h3>${escapeHtmlText(slide.title)}</h3><p>${escapeHtmlText(slide.text)}</p>`;
+          content.scrollTop = 0;
           $p('prSlideDots').innerHTML = pr.slides.map((_, i) => `<i class="${i === index ? 'on' : ''}"></i>`).join('');
           $p('prSlideBack').disabled = index === 0;
           $p('prSlideNext').textContent = last ? (pr.view === 'player' ? 'Got it' : 'Let’s go') : 'Next →';
-          $p('prSlideNext').focus();
+          $p('prSlideNext').focus({ preventScroll: true });
         }
         // The guide to print: the same pictures and words, and every exercise (src/practice-help.js)
         async function prPrintGuide() {

@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.58.0 · Minor updates: fixes and small changes
+*11 Dec 2026*
+
+The **How it works** slides in My Practice keep the same size in the desktop app and web player, with Back, Next and Close in the same places. The longest explanations are shorter, and Changes on the beat has a slide of its own for the timing check, so the slides fit without scrolling.
+
 ## v5.57.0 · Minor updates: strumming checks the chord on beat 1 of each bar
 *11 Dec 2026*
 

@@ -10,6 +10,7 @@
 //   node web/make.js                      (it measures web/out as it is)
 //   npm run practice-steady               everything (about 12 minutes)
 //   npm run practice-steady -- chucking noodle-free home      only those (exercise ids, or home)
+//   npm run practice-steady -- slides     just the tour and every exercise's How it works slides
 //   npm run practice-steady -- --pc       only the PC size (or --phone)
 //   npm run practice-steady -- --json out.json                the results, for the UI review page
 // It stops with exit code 1 if anything jumps or spills over. Needs Playwright (as practice-fit).
@@ -17,6 +18,7 @@ const { chromium, devices } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { launchBrowser } = require('./ui-review/browser');
 
 const ROOT = path.join(__dirname, '..', 'web', 'out');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webmanifest': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
@@ -53,7 +55,7 @@ function parseArgs(argv) {
   const jsonAt = argv.indexOf('--json');
   const json = jsonAt >= 0 ? argv[jsonAt + 1] : null;
   const rest = argv.filter((a, i) => jsonAt < 0 || (i !== jsonAt && i !== jsonAt + 1));
-  let sizes = SIZES;
+  let sizes = [...SIZES];
   if (rest.includes('--pc')) sizes = SIZES.filter((s) => s[0] === 'PC');
   if (rest.includes('--phone')) sizes = SIZES.filter((s) => s[0] === 'iPhone');
   return { json, sizes, only: rest.filter((a) => !a.startsWith('--')) };
@@ -259,15 +261,73 @@ async function measureHome(page) {
   return out;
 }
 
+async function measureSlides(page, ids) {
+  return page.evaluate((ids) => {
+    const dialog = document.getElementById('prHelpDialog');
+    const close = document.getElementById('prHelpClose');
+    const next = document.getElementById('prSlideNext');
+    const back = document.getElementById('prSlideBack');
+    const content = document.getElementById('prHelpContent');
+    const instrument = document.getElementById('prInstrument');
+    const parts = { dialog, Close: close, Back: back, Next: next };
+    const state = window.ukemusicPracticeState;
+    const result = { id: 'slides', title: 'How it works slides', jumps: [], spills: [] };
+    const first = {};
+    const check = (label) => {
+      const outer = dialog.getBoundingClientRect();
+      for (const [name, part] of Object.entries(parts)) {
+        const { left, top, right, bottom } = part.getBoundingClientRect();
+        const edges = [left, top, right, bottom];
+        first[name] ??= edges;
+        if (edges.some((edge, j) => Math.abs(edge - first[name][j]) > 1)) result.jumps.push(`${label}: ${name} moved or changed size`);
+        if (left < Math.max(0, outer.left) - 1 || top < Math.max(0, outer.top) - 1 ||
+            right > Math.min(innerWidth, outer.right) + 1 || bottom > Math.min(innerHeight, outer.bottom) + 1 ||
+            right <= left || bottom <= top) result.spills.push(`${label}: ${name} does not fit`);
+      }
+    };
+    const checkDeck = (id) => {
+      if (dialog.open) close.click();
+      window.ukemusicPractice(id);
+      document.getElementById('prHelpButton').click();
+      if (!dialog.open) throw new Error(`Could not open How it works for ${id || 'the tour'}`);
+      for (let i = 0; i < state.slides.length; i += 1) {
+        const label = `${id ? `${id} (${instrument.value})` : 'Tour'}, slide ${i + 1} (${state.slides[i].title})`;
+        if (state.slide !== i) throw new Error(`${label} didn't open`);
+        check(label);
+        if (content.scrollWidth > content.clientWidth + 1) result.spills.push(`${label}: the slide is too wide`);
+        if (content.clientHeight <= 0 || content.scrollHeight > content.clientHeight + 1) result.spills.push(`${label}: the slide needs vertical scrolling (${content.scrollHeight - content.clientHeight} px)`);
+        next.click();
+      }
+      if (dialog.open) throw new Error('The last slide did not close');
+    };
+    checkDeck(null);
+    const originalInstrument = instrument.value;
+    const instruments = Array.from(instrument.options, (option) => option.value);
+    if (!instruments.length) throw new Error('No My Practice instruments found');
+    for (const option of instruments) {
+      window.ukemusicPracticeInstrument(option);
+      if (instrument.value !== option) throw new Error(`Could not select instrument ${option}`);
+      for (const id of ids) checkDeck(id);
+    }
+    window.ukemusicPracticeInstrument(originalInstrument);
+    return result;
+  }, ids);
+}
+
 async function main(argv = process.argv.slice(2)) {
   const { json, sizes, only } = parseArgs(argv);
+  const slidesOnly = only.length === 1 && only[0] === 'slides';
+  const checkSlides = !only.length || only.includes('slides');
+  if (checkSlides && sizes.length > 1) {
+    sizes.push(['Compact', 'Compact window (320×460)', { viewport: { width: 320, height: 460 } }]);
+  }
   if (!fs.existsSync(path.join(ROOT, 'index.html'))) { console.error('Build the web player first: node web/make.js'); process.exit(2); }
   const server = await serve(ROOT);
   const url = `http://127.0.0.1:${server.address().port}/`;
   const catalog = require('../src/practice-catalog').EXERCISES;
   const seen = new Set();
   const exercises = catalog.filter((e) => e.mode && !seen.has(e.id) && seen.add(e.id) && (!only.length || only.includes(e.id)));
-  const browser = await chromium.launch();
+  const browser = await launchBrowser(chromium);
   const results = [];
   for (const [key, label, options] of sizes) {
     const page = await (await browser.newContext(options)).newPage();
@@ -285,6 +345,18 @@ async function main(argv = process.argv.slice(2)) {
       s.progress.seen = Object.fromEntries(['tour', 'spider', 'change', 'oneminute', 'drill', 'strum', 'blues', 'notes', 'noodle', 'metronome', 'ear', 'beat', 'rhythm'].map((k) => [k, true]));
       s.save();
     });
+    if (checkSlides) {
+      try {
+        results.push({ size: key, ...await measureSlides(page, catalog.map((e) => e.id)) });
+      } catch (err) {
+        results.push({ size: key, id: 'slides', title: 'How it works', jumps: [], spills: [], error: err.message.split('\n')[0] });
+      }
+      console.log(`${label}: checked the tour and exercise slides`);
+    }
+    if (slidesOnly || key === 'Compact') {
+      await page.context().close();
+      continue;
+    }
     for (const e of exercises) {
       try { results.push({ size: key, ...await measureExercise(page, e.id, e.title) }); } catch (err) { results.push({ size: key, id: e.id, title: e.title, jumps: [], spills: [], error: err.message.split('\n')[0] }); }
     }

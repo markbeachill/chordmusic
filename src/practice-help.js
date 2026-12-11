@@ -4,7 +4,7 @@ const { name: APP_NAME } = require('./project');
 const MODES = {
   spider: { steps: ['Press Start. With Hear it once, then you, the app plays a Listen bar first (it isn’t counted); after it, every round is yours.', 'The red dot is the current note; blue is next. The number is your fretting finger. The arrow names the string to pluck.', 'Keep each note clear and your hand relaxed. Stop if anything hurts.'], goal: 'Play one relaxed round with every note clear and in time.' },
   change: { steps: ['Choose the chord you are coming from and the chord to learn.', 'Start slowly. Follow Now and Next, changing on the beat without stopping the strum.', 'Check that every string rings before increasing the tempo.'], goal: 'Make each change cleanly without a gap in the beat.' },
-  oneminute: { steps: ['Choose two chords and press Start. Three beeps give you time to put your hand on the first chord; the fourth, higher beep is go.', 'Change between them for one minute, strumming once on each chord. Each change counts once: C to F is one; back to C is another. A beep says ten seconds to go, and three beeps say stop.', 'Your hands are busy, so don’t press anything: 🎤 Use the microphone is ticked, so the app hears which chord you strum and counts each change (untick it to count in your head). To check it hears your chords, use Test the chord listener at the foot of My Practice. A friend can tap +1 for you. Check the total at the end.'], goal: 'Count only changes where every intended string rings clearly.' },
+  oneminute: { steps: ['Choose two chords and press Start. Three beeps give you time to put your hand on the first chord; the fourth, higher beep is go.', 'Change between them for one minute, strumming once on each chord. Each change counts once: C to F is one; back to C is another. A beep says ten seconds to go, and three beeps say stop.', 'Your hands are busy, so don’t press anything. Use the microphone to count clean changes, untick it to count them yourself, or ask a friend to tap +1. Test the chord listener checks what it hears.'], goal: 'Count only changes where every intended string rings clearly.' },
   drill: { steps: ['Choose your chord sequence and In turn or Mixed up.', 'In the Form it now bar, put down the chord. In the next bar, strum once and check every string.', 'Lift off, then prepare the next shape. Slow down if a string buzzes.'], goal: 'Form every shape and strum it cleanly on the next bar.' },
   strum: { steps: ['Start with one chord if changing chords makes the rhythm difficult.', 'Follow the arrows: down, up, a dot for a miss, and X for a muted stroke. Keep the hand moving through misses.', 'Use the count-in and a slow tempo, then add the chord sequence. With 🎤 Use the microphone ticked, the app plays only the click and hears each stroke, marked in the row under the strum: ✓ in time, ms early (−) or late (+), – missed, + an extra stroke.'], goal: 'Keep the pattern steady for four bars without losing the beat.' },
   blues: { steps: ['Choose the key and a comfortable tempo.', 'Follow the chords as they fill up along the strip; the band says the bar (Bar 5 of 12) and the round.', 'Try the optional quick change, turnaround or shuffle after the basic changes feel steady.'], goal: 'Play one complete 12-bar round without stopping at a chord change.' },
@@ -17,15 +17,15 @@ const EXTRA = {
   'spider-1234': 'It starts Step by step (under Sound): no click and no clock. The next note lights up when you play this one, or press Next note. Then Now try it in time.',
   'single-string': 'It starts Step by step (under Sound): no click and no clock. The next note lights up when you play this one, or press Next note. Then Now try it in time.',
   'c-major': 'It starts Step by step (under Sound): no click and no clock, and the band names each note. The next one lights up when you play it, or press Next note. Then Now try it in time.',
-  'change-beat': 'With 🎤 Use the microphone ticked, the app hears each strum and writes it in the box under it: the chord and ✓ when it was on time (F ✓), or how far off it was (F +90 is 90 ms late). A strum is clean when it’s the chord due, in time, with every string sounding. With Speed up set to When it’s clean, five clean in a row moves the tempo up, then partly back (60, 64, 62, 66…). The first time on each device it asks for a short timing check: the app times its own clicks through the microphone.',
+  'change-beat': 'With 🎤 Use the microphone ticked, the boxes show each chord and its timing. F +90 means F was 90 ms late. The first run checks your mic timing. Set Speed up to When it’s clean to go faster after five clean strums.',
   'island': 'Say “down, down-up, up-down-up”. Keep moving through the two missed strokes.',
-  'learn-strum': 'Four steps, one after another: Listen (the app plays it louder), Muted (rest your fretting hand lightly across the strings and copy the movement: only the rhythm sounds), On one chord, then With the changes. Choose any strum under Pattern, including My strums. Speed up (under Speed) makes each round a little faster.',
+  'learn-strum': 'Choose a Pattern. The steps are Listen, Muted, On one chord and With the changes. In Muted, rest your fretting hand on the strings.',
   'strum-switch': 'Two bars of each strum in turn. Look at the next strum before the change, and keep the hand moving down-up through it.',
   'chucking': 'X means a muted, percussive stroke. Practise dampening the strings before adding chord changes.',
   'ladder': 'Each rhythm lasts two bars. Keep the beat at the same speed when the number of strokes changes.',
   'dynamics': 'Alternate two soft bars and two louder bars. Change the touch rather than gripping harder.',
   'barre': 'Use only enough pressure to sound the strings. Release and reset if the hand becomes tense.',
-  'ear': 'Listen with the answer hidden, play the phrase back, then compare with the answer. Repeat this phrase keeps the same notes; New phrase changes them. Choose 2–6 notes to set the difficulty.',
+  'ear': 'Use Repeat this phrase to try the same notes again, or New phrase to change them. Choose 2–6 notes to set the difficulty.',
   'four-string': 'Hold the whole chord while picking. Follow the picking-finger labels: p thumb, i index, m middle, a ring.',
   'pick-patterns': 'Hold the whole chord while picking; use the named picking fingers and keep the notes evenly spaced.',
   'arpeggios': 'Keep the chord shape held down so its notes can ring together.',
@@ -66,10 +66,10 @@ const SLIDES = {
 };
 const TOUR = [
   { title: 'Welcome to My Practice', text: 'Forty-four short exercises for the things songs need: clean chords, steady strumming, picking, scales and making things up. A few minutes most days beats an hour on Sunday.', pic: 'kinds' },
-  { title: 'Your routine', text: 'The instrument you play is at the top, for every exercise. Four tabs: Today, Exercises, Songs and History. Today is your routine: tick what to play, then Play my routine takes you through the ticked ones, one after another. + Add in Exercises puts an exercise in it (twice, if you want it with other chords). Songs is the songs you’re working on, each with its own steps.', pic: 'today' },
+  { title: 'Your routine', text: 'Four tabs: Today, Exercises, Songs and History. Pick your instrument at the top. In Today, tick what to play, then press Play my routine. Use + Add in Exercises to add one.', pic: 'today' },
   { title: 'Getting started', text: 'New to the instrument? Exercises starts with Getting started: a suggested order, one new thing at a time, from your first strum to your first tune. Nothing is locked: play whatever you like.', pic: 'path' },
-  { title: 'In an exercise', text: 'Start counts you in, then you play along. The band at the top says whose turn it is and which bar you’re on, the chords move along a strip, and the shapes sit beside the strum or the tab. ⚙ Settings has the chords, Sound, Speed (with Speed up), More for this exercise and My setup. Slow is good: − and + set the speed.', pic: 'buttons' },
-  { title: 'It listens, or you judge', text: 'With 🎤 Use the microphone ticked, the app hears what you play in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training, and marks it under each stroke or note. Strumming hears each stroke and its timing, and on beat 1 of each bar which chord you play. Without the microphone you’re the judge: press That was clean after a clean round. It remembers your best speed, and ticks the step in Getting started. Noodling and the metronome don’t listen and have nothing to press: a minute of either ticks its step.', pic: 'clean' },
+  { title: 'In an exercise', text: 'Press Start for a count-in. The band at the top shows whose turn it is and which bar you’re on. Open Settings to choose what to play and how it sounds. Use − and + to change the speed.', pic: 'buttons' },
+  { title: 'It listens, or you judge', text: 'Tick Use the microphone for feedback. Strumming checks timing and on beat 1 of each bar which chord you play. Or press That was clean. For noodling and the metronome, a minute of either ticks its step.', pic: 'clean' },
   { title: 'A little, most days', text: 'History shows your week, how a score or tempo has gone, and every day you practised. Your progress is kept on this device and goes with your songs through Dropbox; Keep your practice safe makes a backup.', pic: 'weekpic' }
 ];
 // which finger is which, where the screen is about to use the numbers or the letters
@@ -89,10 +89,12 @@ function slides(id, instrumentId = 'soprano') {
   if (!e) return TOUR.map((t) => ({ title: t.title, text: t.text, picture: pictures.named(t.pic) }));
   const base = MODES[e.mode];
   const look = SLIDES[e.mode];
+  const timingSlide = id === 'change-beat';
   return [
-    { title: e.title, text: e.aim + (EXTRA[id] ? ' ' + EXTRA[id] : ''), picture: pictures.forExercise(e, instrumentFamily(instrumentId)) },
+    { title: e.title, text: e.aim + (EXTRA[id] && !timingSlide ? ' ' + EXTRA[id] : ''), picture: pictures.forExercise(e, instrumentFamily(instrumentId)) },
     ...handSlides(e),
     ...stepsFor(id, e.mode).map((text, i) => ({ title: look.steps[i][0], text, picture: pictures.named(look.steps[i][1], ...(look.steps[i][1] === 'strum' && e.set?.prStrum && e.set.prStrum !== 'ladder' ? [e.set.prStrum] : look.steps[i][1] === 'drill' ? [instrumentFamily(instrumentId)] : [])) })),   // 5.53.0: the drill's chords for the instrument
+    ...(timingSlide ? [{ title: 'Check your timing', text: EXTRA[id], picture: pictures.named('tempo') }] : []),
     { title: 'The goal', text: GOAL[id] || base.goal, picture: pictures.named(look.goal) }
   ];
 }

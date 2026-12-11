@@ -121,6 +121,8 @@ then open the address it prints (usually http://localhost:3000). Ctrl+C stops it
 
 ## Website check
 
+The publishing build checks that every My Practice slide fits without scrolling and that its buttons stay in place. Keep each slide to one idea and a short paragraph. Run `npm run practice-steady -- slides` locally after building the web player. It measures the rendered slides at desktop, iPhone and compact window sizes.
+
 ```
 npm run build:web
 npm run site-check
