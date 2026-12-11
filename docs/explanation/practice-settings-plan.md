@@ -34,7 +34,7 @@ Practice should pick up where the player left off. A setting follows the exercis
 2. Today, Exercises and song steps all open on it. Desktop copies the web: open on the player's instrument unless started from a song.
 3. A song can have its own instrument, set on purpose (for example baritone). It applies to that song's practice only and never changes the global instrument or exercise settings.
 4. Practice history is tagged with the instrument.
-5. Decided 2026-12-10: all ukes count as one family for saving practice settings. Catch: the hardest chord change differs between soprano and baritone, so the exercises that pick a hardest switch must use the song's or player's actual tuning, not the saved family.
+5. Decided 2026-12-10, changed 2026-12-11 (5.59.0): the baritone keeps its own saved practice settings, as the guitar does; soprano, concert, tenor and low G share one set. (2026-12-10 had all ukes as one family, but a baritone visit then saved its G-family chords for the soprano.) Original note: Catch: the hardest chord change differs between soprano and baritone, so the exercises that pick a hardest switch must use the song's or player's actual tuning, not the saved family.
 6. Decided 2026-12-10: the instrument choice should be saved across devices. Nothing syncs settings today (Dropbox holds songs and set lists only), so this needs a sync route first.
 
 ## UI (kept tight, no explanatory wording)

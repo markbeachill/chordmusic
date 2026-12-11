@@ -358,6 +358,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     instrumentFamily: (id) => practiceCatalog.instrumentFamily(id),
     exerciseFor: (ex, instrumentId) => practiceCatalog.exerciseFor(ex, instrumentId),
     chordChips: (instrumentId) => practiceCatalog.chordChips(instrumentId),   // 5.53.0
+    separateBaritone: (preferences) => practiceCatalog.separateBaritone(preferences),   // 5.59.0
     planText: (bars) => practiceCatalog.planText(bars),
     strumStepBars: (pattern, chords, options) => practiceCatalog.strumStepBars(pattern, chords, options),   // 4.99.5; 5.35.0 options
     switchBars: (a, b, chords, n) => practiceCatalog.switchBars(a, b, chords, n),

@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.59.0 · Minor updates: fixes and small changes
+*11 Dec 2026*
+
+In My Practice, the **baritone ukulele keeps its own exercise settings**, as the guitar does. Before, every ukulele shared one set, so opening an exercise on a baritone could make a soprano, concert or tenor open it on the baritone's chords (Chord shapes drill on G Em C D, the blues in E, Barre chords on C to F), and the other way round. Settings you had already saved are split once: the baritone keeps your speeds and other choices but starts on its own chords, and the ukulele goes back to its own.
+
 ## v5.58.0 · Minor updates: fixes and small changes
 *11 Dec 2026*
 

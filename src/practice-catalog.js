@@ -383,6 +383,33 @@ function exerciseFor(ex, instrumentId) {
   return { ...ex, ...o, set: { ...set, ...(o.set || {}) } };
 }
 
+// 5.59.0 (Mark, 11 Dec: "Baritone fully separate"): the baritone keeps its own saved exercise
+// settings, as the guitar does. Since 5.45 every ukulele shared one set, so opening an exercise on a
+// baritone saved its G-family chords for the soprano too (and the soprano's C family for the baritone).
+// Once, on load: each shared exercise's settings are copied for the baritone without the chords and
+// keys (so it starts on its own), and the baritone's starting chords are taken out of the shared ones
+// (so a soprano goes back to C Am F G, C to F, the blues in C, G to Bb).
+const CHORD_SETTING_IDS = ['prChords', 'prDrillSet', 'prPickChords', 'prFromRoot', 'prFromType', 'prToRoot', 'prToType', 'prProgKey', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
+function separateBaritone(preferences) {
+  if (!preferences || typeof preferences !== 'object' || preferences._baritoneOwn) return false;
+  for (const key of Object.keys(preferences)) {
+    const ex = EXERCISES.find((e) => e.id === key);
+    const saved = preferences[key];
+    if (!ex || !saved || typeof saved !== 'object') continue;
+    const bariKey = `${key}@baritone`;
+    if (!preferences[bariKey]) preferences[bariKey] = Object.fromEntries(Object.entries(saved).filter(([k]) => !CHORD_SETTING_IDS.includes(k)));
+    const uke = ex.set || {};
+    const bari = exerciseFor(ex, 'baritone').set || {};
+    const cleaned = { ...saved };
+    for (const k of CHORD_SETTING_IDS) {
+      if (k in bari && k in cleaned && String(cleaned[k]) === String(bari[k]) && String(bari[k]) !== String(uke[k] ?? '')) delete cleaned[k];
+    }
+    preferences[key] = cleaned;
+  }
+  preferences._baritoneOwn = true;
+  return true;
+}
+
 // ── 4.99.5: Learn a strum, and Strum switch ──
 /** The strum with every stroke as a chuck (X): the hand's movement, on muted strings */
 function mutedPattern(pattern) {
@@ -426,7 +453,7 @@ function switchBars(a, b, chords = ['C'], n = 16) {
   });
 }
 
-module.exports = {
+module.exports = { separateBaritone, CHORD_SETTING_IDS,
   instrumentFamily, exerciseFor, chordChips,
   mutedPattern, STRUM_STEPS, strumStepBars, switchBars,
   planText,

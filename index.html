@@ -6021,6 +6021,7 @@
 
 
 
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -10866,24 +10867,17 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         }
         const prFamily = () => PL.instrumentFamily(prInstrument());
         // Your own changes to an exercise, kept for each instrument family; saved under the instrument
-        // the exercise was opened for (pr.prefFamily), even if it's since changed. 5.45.0 (Mark): every
-        // ukulele (baritone too) is one family for these; guitar is the other. The exercises' starting
-        // chords and a song's hardest changes still go by the instrument's own tuning (prFamily).
-        const prSaveFamily = (family = prFamily()) => (family === 'guitar' ? 'guitar' : 'uke');
+        // the exercise was opened for (pr.prefFamily), even if it's since changed. 5.59.0 (Mark: baritone
+        // fully separate): ukulele (and low G), baritone and guitar each keep their own, so opening an
+        // exercise on one never changes what another opens on (5.45 shared one set for every ukulele).
+        const prSaveFamily = (family = prFamily()) => (family === 'guitar' || family === 'baritone' ? family : 'uke');
         const prPrefKey = (id, family = pr.prefFamily || prSaveFamily()) => (family === 'uke' ? id : `${id}@${family}`);
-        // 5.45.0: settings kept for the baritone before (id@baritone) are the ukulele's now, unless it has its own
+        // 5.59.0 (UI checklist 10: old saved settings onto the new rule): once, the shared settings are
+        // split: the baritone gets a copy without the chords and keys, and the baritone's starting chords
+        // come out of the ukulele's (src/practice-catalog.js separateBaritone)
         function prMigrateFamilies(progress) {
-          const prefs = progress?.preferences;
-          if (!prefs) return false;
-          let moved = false;
-          for (const key of Object.keys(prefs)) {
-            const m = key.match(/^(.*)@baritone$/);
-            if (!m) continue;
-            if (!prefs[m[1]]) prefs[m[1]] = prefs[key];
-            delete prefs[key];
-            moved = true;
-          }
-          return moved;
+          if (progress && !progress.preferences) progress.preferences = {};   // a fresh start is already split
+          return PL.separateBaritone(progress?.preferences);
         }
         const prExerciseFor = (e) => PL.exerciseFor(e, prInstrument());
         function prLibrary() { return chordLibraryFor(prInstrument()); }
