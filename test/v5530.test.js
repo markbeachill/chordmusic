@@ -45,7 +45,7 @@ test('baritone and guitar get G-family chord sets with no barre chords; the dril
 });
 
 test('the microphone says what it hears: strokes in strumming, chords only where it checks them', () => {
-  assert.match(js, /e\.id === 'change-beat' \|\| e\.mode === 'oneminute' \? LISTEN_CHORDS : LISTEN_STROKES/);
+  assert.match(js, /e\.id === 'change-beat' \|\| e\.mode === 'oneminute' \? LISTEN_CHORDS : STRUM4\.includes\(e\.mode\) \? LISTEN_BARS : LISTEN_STROKES/);   // 5.57.0: strumming checks beat 1
   assert.match(js, /It doesn’t check which chord you play/);
 });
 

@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.57.0 · Minor updates: strumming checks the chord on beat 1 of each bar
+*11 Dec 2026*
+
+With 🎤 Use the microphone ticked, strumming, chord switching, the shape drill and the blues now check **which chord** you play on beat 1 of each bar, as Changes on the beat does (from Mark's practice feedback: the Island strum never said a chord was wrong). The chord heard shows in the first box under the strum, in red when it isn't the chord due, and a line says how many were right ("Chords on beat 1: 5 of 6 right · bar 4 sounded like C, F was due"). Listen bars aren't checked. The microphone's tooltip and the tour say so. Needs a real-instrument try.
+
 ## v5.56.0 · Minor updates: Chord switching starts with two bars on each chord
 *11 Dec 2026*
 

@@ -3345,6 +3345,18 @@
           sink.gain.value = 0;
           sink.connect(ctx.destination);
           const ear = { stream, ctx, onStroke: null, node: null };
+          // 5.57.0 (Mark's practice feedback: does it hear the chord?): the notes as well, a long look as the
+          // chord ear has (prEarStart), so beat 1 of each bar can be checked for the chord due
+          const spectrum = ctx.createAnalyser();
+          spectrum.fftSize = ctx.sampleRate > 60000 ? 16384 : 8192;
+          spectrum.smoothingTimeConstant = 0;
+          source.connect(spectrum);
+          const db = new Float32Array(spectrum.frequencyBinCount);
+          ear.chroma = () => {
+            spectrum.getFloatFrequencyData(db);
+            const mags = CE.fromDecibels(db);
+            return { mags, chroma: CE.chromaOf(mags, ctx.sampleRate), rate: ctx.sampleRate };
+          };
           const deliver = (stroke) => {
             // the context's clock to the page's (as the chord ear does), then the music's
             const perf = performance.now() - (ctx.currentTime - stroke.time) * 1000;
@@ -3406,9 +3418,55 @@
             const clickLike = stroke.decay !== null && stroke.decay !== undefined && stroke.decay < 0.3 && (stroke.zcr ?? 0) < 0.08;
             if (state.clickLevel && clickLike && stroke.peak < state.clickLevel * 1.5 && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.06)) { state.ignoredClicks += 1; return; }
             state.heard.push({ ...stroke, time });
+            prStrumChordCheck(state, time, stroke.perf);   // 5.57.0
           };
           state.timer = setInterval(() => prRhythmGrade(state), 250);
           if (state.ear.picture) prPictureFeed(() => pr.rhythm === state, state, PSIM.rhythmHeard(state.expected));   // 5.48.0
+        }
+        /** 5.57.0 (Mark's practice feedback: the Island strum never says if the chord was wrong): the first
+         * stroke near beat 1 of each bar is checked for the chord due then, as Changes on the beat does.
+         * Its notes are taken 0.2 s after the strum, once the strings ring. Not on Listen bars. */
+        function prStrumChordCheck(state, time, perf) {
+          const ear = state.ear;
+          if (!ear?.chroma || !pr.schedule?.bars) return;
+          const bars = pr.schedule.bars;
+          let index = -1;
+          bars.forEach((b, i) => { if (b.time - 0.12 <= time) index = i; });
+          const bar = bars[index];
+          if (!bar?.chord || !CE.isKnownChord(bar.chord) || pr.rhythmListenBars?.has(index)) return;
+          const beat = 60 / (pr.schedule.tempo || prTempo());
+          if (time - bar.time > beat * 0.4) return;   // beat 1, a little either side
+          if (!state.expected.some((x) => x.bar === index)) return;   // a bar with nothing to strum (the drill's "form it" bar)
+          state.chords = state.chords || [];
+          if (state.chords.some((c) => c.bar === index)) return;   // the first strum of the bar only
+          const shift = prSoundShift();
+          const due = bar.chord;
+          const names = [...new Set(bars.map((b) => b.chord).filter((c) => c && CE.isKnownChord(c)))];
+          const listenFor = names.map((c) => CE.shiftChord(c, shift));
+          const entry = { bar: index, due, name: undefined, right: null };
+          state.chords.push(entry);
+          const wait = Math.max(0, 200 - (performance.now() - perf));
+          const t = setTimeout(() => {
+            ear.timers?.delete(t);
+            if (pr.rhythm !== state) return;
+            const heard = ear.chroma();
+            const result = CE.identify(heard.chroma, listenFor);
+            const name = result.name ? names[listenFor.indexOf(result.name)] ?? null : null;
+            entry.name = name;
+            entry.right = name === null ? null : name === due;
+            pr.strumHeardKey = '';   // draw it now
+          }, wait);
+          ear.timers = ear.timers || new Set();
+          ear.timers.add(t);
+        }
+        /** 5.57.0: the chords heard, bar by bar: "Chords on beat 1: 5 of 6 right", and the last one that wasn't */
+        function prStrumChordLine(state) {
+          const list = (state.chords || []).filter((c) => c.name !== undefined);
+          if (!list.length) return '';
+          const right = list.filter((c) => c.right).length;
+          const unsure = list.filter((c) => c.name === null).length;
+          const wrong = [...list].reverse().find((c) => c.right === false);
+          return `Chords on beat 1: ${right} of ${list.length} right${unsure ? ` · not sure ${unsure}` : ''}${wrong ? ` · bar ${wrong.bar + 1} sounded like ${wrong.name}, ${wrong.due} was due` : ''}`;
         }
         function prRhythmGrade(state, { done = false } = {}) {
           if (!player?.playing && !done) return;
@@ -3426,6 +3484,7 @@
         }
         function prStrokeEarStop(ear) {
           if (!ear) return;
+          for (const t of ear.timers || []) clearTimeout(t);   // 5.57.0
           try { ear.node?.disconnect(); } catch (_e) { /* gone */ }
           for (const track of ear.stream.getTracks()) track.stop();
           ear.ctx.close().catch(() => {});
@@ -3497,7 +3556,8 @@
             pr.pickReportText = prStrumReport(state);
             report = `<p class="pr-lane-tip"><button type="button" class="link-button" data-copy-report>Copy a detailed report</button></p>`;
           }
-          box.innerHTML = `${turn}<span class="pr-heard-title">${escapeHtmlText(title)}</span>${STRUM4.includes(pr.mode) ? '' : rows.join('')}${said ? `<p class="pr-lane-say" data-tone="${said.tone}">${escapeHtmlText(said.text)}</p>` : line ? `<p class="pr-lane-last">${escapeHtmlText(line)}</p>` : ''}${scoreLine}${tip ? `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>` : ''}${report}`;
+          const chordLine = prStrumChordLine(state);   // 5.57.0
+          box.innerHTML = `${turn}<span class="pr-heard-title">${escapeHtmlText(title)}</span>${STRUM4.includes(pr.mode) ? '' : rows.join('')}${chordLine ? `<p class="pr-lane-last">${escapeHtmlText(chordLine)}</p>` : ''}${said ? `<p class="pr-lane-say" data-tone="${said.tone}">${escapeHtmlText(said.text)}</p>` : line ? `<p class="pr-lane-last">${escapeHtmlText(line)}</p>` : ''}${scoreLine}${tip ? `<p class="pr-lane-tip">${escapeHtmlText(tip)}</p>` : ''}${report}`;
           if (done) state.past = all.slice(-200);
         }
 
@@ -3513,7 +3573,8 @@
           (pr.schedule?.bars || []).forEach((b, i) => { if (b.time <= t) index = i; });
           const asked = (state?.expected || []).filter((s) => s.bar === index);
           const listen = pr.rhythmListenBars?.has(index);
-          const key = `${index}|${(state?.graded || []).filter((g) => g.bar === index).length}|${(state?.extra || []).length}|${listen}`;
+          const chordHeard = (state?.chords || []).find((c) => c.bar === index && c.name !== undefined);   // 5.57.0
+          const key = `${index}|${(state?.graded || []).filter((g) => g.bar === index).length}|${(state?.extra || []).length}|${listen}|${chordHeard ? chordHeard.name : ''}`;
           if (pr.strumHeardKey === key) return;
           pr.strumHeardKey = key;
           row.classList.toggle('listen', Boolean(listen));
@@ -3537,6 +3598,12 @@
               else if (g.accentOk === false || g.chuckOk === false) marks[c] = { text: '✓?', tone: 'weak' };
               else if (Math.abs(even) <= band) marks[c] = { text: '✓', tone: 'ok' };
               else marks[c] = { text: `${even < 0 ? '−' : '+'}${Math.round(Math.abs(even) * 100) * 10}`, tone: 'off' };
+            }
+            // 5.57.0: the chord heard on beat 1 goes in the first box, as Changes on the beat shows it; a wrong one in red
+            if (chordHeard && marks[0]) {
+              const chord = chordHeard.name ?? '?';
+              if (chordHeard.right === false) marks[0] = { text: chord, tone: 'miss' };
+              else marks[0] = { text: `${chord} ${marks[0].text || ''}`.trim(), tone: marks[0].tone || (chordHeard.name === null ? 'weak' : 'ok') };
             }
           }
           cells.forEach((cell, k) => {
@@ -4571,9 +4638,11 @@
         // other chord exercises hear each stroke and its timing.
         const LISTEN_CHORDS = 'The microphone hears which chord you strum: it counts your changes and says whether each strum was in time';
         const LISTEN_STROKES = 'The microphone hears each strum and whether it was in time. It doesn’t check which chord you play.';
+        // 5.57.0: strumming checks the chord on beat 1 of each bar too
+        const LISTEN_BARS = 'The microphone hears each strum and whether it was in time, and on beat 1 of each bar which chord you play.';
         function prListenTitle(e) {
           const row = practiceEl.querySelector('.pr-listen-row');
-          if (row) row.title = e.id === 'change-beat' || e.mode === 'oneminute' ? LISTEN_CHORDS : LISTEN_STROKES;
+          if (row) row.title = e.id === 'change-beat' || e.mode === 'oneminute' ? LISTEN_CHORDS : STRUM4.includes(e.mode) ? LISTEN_BARS : LISTEN_STROKES;
         }
         function prListenShow() {
           const on = $p('prListen').checked;
