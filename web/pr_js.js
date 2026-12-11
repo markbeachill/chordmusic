@@ -261,6 +261,7 @@
           'down-up': { prChords: ['C Am F G', 'G Em C D'], prTempo: ['70'] },
           island: { prTempo: ['80'] },
           'shape-drill': { prBars: ['8'] },
+          'chord-change': { prEvery: ['bar'], prTempo: ['70'] },   // 5.56.0: every 2 bars at 60 to start
           'spider-1234': { prSound: ['once'] }, 'c-major': { prSound: ['once'] }, 'single-string': { prPerBeat: ['2'], prSound: ['once'] }   // 5.55.0: Step by step first
         };
         const SETTINGS_V2_DROP = ['prPickOpen', 'prAutoFaster', 'prNotesToo', 'prPickClick', 'prBand', 'prInRow', 'prLeftHanded'];
@@ -888,6 +889,9 @@
           for (const row of practiceEl.querySelectorAll('.pr-strum-extra')) row.hidden = !['learn-strum', 'strum-switch', 'metronome-strum'].includes(e.id); // 4.99.5
           // 5.3: Changes on the beat: the click on 1 (off by default), and listening, as in One-minute changes
           for (const row of practiceEl.querySelectorAll('.pr-beat-extra')) row.hidden = e.id !== 'change-beat';
+          // 5.56.0: every 2 bars is for Chord switching and Barre chords; Changes on the beat listens bar by bar
+          const everyTwo = $p('prEvery')?.querySelector?.('option[value="two"]');
+          if (everyTwo) everyTwo.hidden = e.id === 'change-beat';
           const listenRow = practiceEl.querySelector('.pr-listen-row');
           if (listenRow) listenRow.hidden = !(e.mode === 'oneminute' || STRUM4.includes(e.mode));   // 5.5: strumming too; 5.36.0: every chord exercise
           for (const row of practiceEl.querySelectorAll('.pr-rhythm-extra')) row.hidden = !STRUM4.includes(e.mode) || e.id === 'change-beat';   // 5.36.0: the chord changes listen stroke by stroke too
@@ -926,6 +930,7 @@
             if (reset !== 'song') prApplySettings(prPick(prSongSaved(song.title, song.key), pr.ctx.own));
           }
           prSetupApply();   // 5.40.0
+          if (e.id === 'change-beat' && $p('prEvery')?.value === 'two') $p('prEvery').value = 'bar';   // 5.56.0
           prSpiderMoveFromTicks();
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
@@ -1071,6 +1076,7 @@
           if (e.mode === 'noodle') parts.push(values.prNoodleKey && 'key ' + values.prNoodleKey, PL.NOODLE_SETS[values.prNoodleNotes]?.name);
           if (e.mode === 'notes') parts.push(values.prNotesKind === 'picking' ? values.prPickChords : values.prScaleRoot && 'key ' + values.prScaleRoot);
           if (e.id === 'change-beat') parts.push({ bar: 'every bar', half: 'every 2 beats', beat: 'every beat' }[values.prEvery] || 'every bar');
+          if (e.id === 'chord-change' && values.prEvery && values.prEvery !== 'two') parts.push({ bar: 'every bar', half: 'every 2 beats', beat: 'every beat' }[values.prEvery]);   // 5.56.0
           if (e.mode !== 'oneminute' && values.prTempo) parts.push(values.prTempo + ' bpm');
           return parts.filter(Boolean).join(' · ') || e.aim;
         }
@@ -1943,7 +1949,7 @@
             const n = endless ? 32 : Math.max(2, count);
             const every = $p('prEvery').value;   // 5.3: every bar, every 2 beats or every beat
             const pattern = $p('prChangeStrum').value;
-            const barList = Array.from({ length: n }, (_, i) => ({ chords: every === 'beat' ? [from, to, from, to] : every === 'half' ? [from, to] : [i % 2 ? to : from], pattern }));
+            const barList = Array.from({ length: n }, (_, i) => ({ chords: every === 'beat' ? [from, to, from, to] : every === 'half' ? [from, to] : [(every === 'two' ? Math.floor(i / 2) : i) % 2 ? to : from], pattern }));   // 5.56.0: every 2 bars, a whole bar to get there
             return { kind: 'chords', pattern, beats: strumBeats(pattern), barList, from, to, endless };
           }
           if (mode === 'drill') {

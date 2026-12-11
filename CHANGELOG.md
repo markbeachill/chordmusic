@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.56.0 · Minor updates: Chord switching starts with two bars on each chord
+*11 Dec 2026*
+
+Chord switching now opens with **every 2 bars** at 60 bpm, so you have a whole bar to get to the next chord before it's due (from Mark's practice feedback). The Change list has a new **every 2 bars** choice for Chord switching and Barre chords; once it's easy, pick every bar. Changes on the beat keeps every bar, every 2 beats and every beat. An old saved Chord switching setting that was never changed (every bar at 70) moves to the new start.
+
 ## v5.55.0 · Step by step: the notes first, the timing second
 *11 Dec 2026*
 

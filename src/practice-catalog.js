@@ -31,13 +31,14 @@ const EXERCISES = [
   // Chords
   // 5.53.0 (Mark's practice feedback): twice round by default: once round was four strums
   { id: 'shape-drill', cat: 'chords', level: 'Beginner', title: 'Chord shapes drill', aim: 'A chord comes up: form it in one bar, strum it on the next.', mode: 'drill', set: { prDrillSet: 'C Am F G', prTempo: 70, prBars: '16' } },
-  { id: 'chord-change', cat: 'chords', level: 'Beginner', title: 'Chord switching', aim: 'Back and forth between two chords, in time.', mode: 'change', set: { prFromRoot: 'C', prFromType: '', prToRoot: 'F', prToType: '', prTempo: 70 } },
+  // 5.56.0 (Mark's practice feedback: more lead-in): every 2 bars to start, so there's a whole bar to get to the next chord; and 60 bpm
+  { id: 'chord-change', cat: 'chords', level: 'Beginner', title: 'Chord switching', aim: 'Back and forth between two chords, in time: two bars on each to start.', mode: 'change', set: { prFromRoot: 'C', prFromType: '', prToRoot: 'F', prToType: '', prEvery: 'two', prTempo: 60 } },
   // 5.3: one strum on beat 1, change in the rest of the bar, strum the new chord on the next 1: the change in time, not just fast
   { id: 'change-beat', cat: 'chords', level: 'Improver', title: 'Changes on the beat', aim: 'One strum on beat 1, change, strum the next chord on the next beat 1. Then every 2 beats, then every beat.', mode: 'change', set: { prFromRoot: 'C', prFromType: '', prToRoot: 'F', prToType: '', prChangeStrum: 'D', prEvery: 'bar', prClickOne: false, prTempo: 60 } },
   { id: 'one-minute', cat: 'chords', level: 'Improver', title: 'One-minute changes', aim: 'How many clean changes in 60 seconds? Your scores are kept.', mode: 'oneminute', set: { prFromRoot: 'C', prFromType: '', prToRoot: 'F', prToType: '' } },
   { id: 'progressions', cat: 'chords', level: 'Improver', title: 'Common progressions', aim: 'I–V–vi–IV, the 50s, ii–V–I and more, in any key.', mode: 'strum', set: { prProgression: 'pop', prProgKey: 'C', prTempo: 80 } },
   { id: 'progression-memory', cat: 'chords', level: 'Improver', title: 'Progressions from memory', aim: 'Just the key and the numbers (I–V–vi–IV in D) with a backing: find the chords yourself. They show on the next time round.', mode: 'strum', memory: true, set: { prProgression: 'pop', prProgKey: 'C', prStrum: 'D>DDD', prTempo: 70, prBars: '8', prMemoryNew: true, prMemoryMinor: true, prMemoryReveal: '1' } },
-  { id: 'barre', cat: 'chords', level: 'Intermediate', title: 'Barre chords', aim: 'Into Bb from G: flatten one finger, keep the others relaxed.', mode: 'change', set: { prToRoot: 'Bb', prToType: '', prFromRoot: 'G', prFromType: '', prTempo: 60 } },
+  { id: 'barre', cat: 'chords', level: 'Intermediate', title: 'Barre chords', aim: 'Into Bb from G: flatten one finger, keep the others relaxed.', mode: 'change', set: { prToRoot: 'Bb', prToType: '', prFromRoot: 'G', prFromType: '', prEvery: 'bar', prTempo: 60 } },
   { id: 'blues', cat: 'chords', level: 'Intermediate', title: '12-bar blues', aim: 'The blues in a key, with the shuffle.', mode: 'blues', set: { prTempo: 90 } },
   { id: 'arpeggios', cat: 'chords', level: 'Improver', title: 'Chord arpeggios', aim: 'The notes of each chord one at a time, instead of strummed.', mode: 'notes', set: { prNotesKind: 'picking', prPickPattern: 'updown', prPickChords: 'C Am F G', prPerBeat: '2', prTempo: 60 } },
   // Rhythm
