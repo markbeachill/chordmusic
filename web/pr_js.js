@@ -3466,11 +3466,12 @@
           if (!ear?.chroma || !pr.schedule?.bars) return;
           const bars = pr.schedule.bars;
           let index = -1;
-          bars.forEach((b, i) => { if (b.time - 0.12 <= time) index = i; });
+          const drill = pr.mode === 'drill';   // 5.61.1: the drill's one strum may come any time in its bar
+          bars.forEach((b, i) => { if (b.time - (drill ? DRILL_EARLY : 0.12) <= time) index = i; });
           const bar = bars[index];
           if (!bar?.chord || !CE.isKnownChord(bar.chord) || pr.rhythmListenBars?.has(index)) return;
           const beat = 60 / (pr.schedule.tempo || prTempo());
-          if (time - bar.time > beat * 0.4) return;   // beat 1, a little either side
+          if (time - bar.time > (drill ? bar.duration - DRILL_LATE : beat * 0.4)) return;   // beat 1, a little either side
           if (!state.expected.some((x) => x.bar === index)) return;   // a bar with nothing to strum (the drill's "form it" bar)
           state.chords = state.chords || [];
           if (state.chords.some((c) => c.bar === index)) return;   // the first strum of the bar only
@@ -3501,16 +3502,40 @@
           const right = list.filter((c) => c.right).length;
           const unsure = list.filter((c) => c.name === null).length;
           const wrong = [...list].reverse().find((c) => c.right === false);
-          return `Chords on beat 1: ${right} of ${list.length} right${unsure ? ` · not sure ${unsure}` : ''}${wrong ? ` · bar ${wrong.bar + 1} sounded like ${wrong.name}, ${wrong.due} was due` : ''}`;
+          return `${pr.mode === 'drill' ? 'Chords heard' : 'Chords on beat 1'}: ${right} of ${list.length} right${unsure ? ` · not sure ${unsure}` : ''}${wrong ? ` · bar ${wrong.bar + 1} sounded like ${wrong.name}, ${wrong.due} was due` : ''}`;
+        }
+        /** 5.61.1 (Mark: the Chord shapes drill didn't hear the strum at all): the drill asks for one strum
+         * in the bar after the shape goes down, with no rush, but it was marked as a stroke due on beat 1
+         * within about 0.18 s, so a strum a moment later was "Nothing heard". Now the first sound from just
+         * before the bar to near its end is that bar's strum (moved onto beat 1, so it isn't timed); any
+         * more in the bar are extras. */
+        const DRILL_EARLY = 0.3;
+        const DRILL_LATE = 0.1;
+        function prDrillHeard(expected, heard, barLen) {
+          const out = [...heard];
+          const taken = new Set();
+          for (const s of expected) {
+            const k = heard.findIndex((h, i) => !taken.has(i) && h.time >= s.time - DRILL_EARLY && h.time < s.time + barLen - DRILL_LATE);
+            if (k < 0) continue;
+            taken.add(k);
+            out[k] = { ...heard[k], time: s.time, heardAt: heard[k].time };
+          }
+          return out;
         }
         function prRhythmGrade(state, { done = false } = {}) {
           if (!player?.playing && !done) return;
           const now = done ? (pr.userStopped && Number.isFinite(state.lastTime) ? state.lastTime - 0.15 : Infinity) : prSongTimeAt(performance.now()) - 0.15;   // 5.29.0: Stop part way doesn't count the rest as missed
-          const due = state.expected.filter((s) => s.time < now);
+          const drill = pr.mode === 'drill';
+          const barLen = (60 / (pr.schedule?.tempo || 80)) * (pr.ex?.beats || 4);
+          let heard = state.heard.filter((h) => h.time < now + 0.1);
+          if (drill) heard = prDrillHeard(state.expected, heard, barLen);
+          // 5.61.1: the drill's strum is marked once heard, or missed at the bar's end
+          const struck = (s) => drill && heard.some((h) => h.heardAt !== undefined && h.time === s.time);
+          const due = state.expected.filter((s) => struck(s) || (s.time < now && (!drill || s.time + barLen - DRILL_LATE < now)));
           // 5.29.0: a stroke counts as played within ~half an eighth of its place (was 70 ms, so a steady
           // player a little fast lost strokes); how even it was is against the bar's own steady beat
           const eighth = 60 / (pr.schedule?.tempo || 80) / 2;
-          const result = SE.gradeRhythm({ expected: due, heard: state.heard.filter((h) => h.time < now + 0.1), window: Math.min(0.18, eighth * 0.45) });
+          const result = SE.gradeRhythm({ expected: due, heard, window: Math.min(0.18, eighth * 0.45) });
           state.lastTime = prSongTimeAt(performance.now());
           state.graded = result.strokes;
           state.extra = result.extra;
@@ -3580,12 +3605,13 @@
           const all = [...state.past, ...graded];
           const heardAll = graded.filter((s) => s.result === 'hit').length;
           const title = done ? `Heard ${heardAll} of ${graded.length} strokes` : (state.result?.quiet ? 'It’s quiet here: move nearer the microphone' : 'Hearing your strum');
-          const tip = SE.rhythmAdvice(all);
+          const drill = pr.mode === 'drill';   // 5.61.1: one strum a shape, not timed
+          const tip = drill ? '' : SE.rhythmAdvice(all);
           // 5.29.0 (as picking): a word on the last bar, the score with what it's made of, and the report
           const band = (Number($p('prBand').value) || 60) / 1000;
-          const said = info ? SE.strumBarPrompt(info, { band }) : null;
+          const said = info ? (drill ? (info.hits ? { text: 'Heard it ✓ Lift off and get ready for the next shape', tone: 'good' } : { text: 'No strum heard in that bar: strum once while the shape is down, a little firmer', tone: 'miss' }) : SE.strumBarPrompt(info, { band })) : null;
           const sc = SE.strumScore(graded, { band });
-          const scoreLine = sc ? `<p class="pr-lane-score" title="Score = strokes played and within ${Math.round(band * 1000)} ms of your own steady beat, out of 10">Played ${sc.played}% · Even ${sc.even}% → Score ${sc.score}/10 <small>(${sc.good} of ${sc.strokes} played and even)</small></p>` : '';
+          const scoreLine = sc && drill ? `<p class="pr-lane-score">Shapes strummed: ${sc.good} of ${sc.strokes}</p>` : sc ? `<p class="pr-lane-score" title="Score = strokes played and within ${Math.round(band * 1000)} ms of your own steady beat, out of 10">Played ${sc.played}% · Even ${sc.even}% → Score ${sc.score}/10 <small>(${sc.good} of ${sc.strokes} played and even)</small></p>` : '';
           let report = '';
           if (done && graded.length) {
             pr.pickReportText = prStrumReport(state);

@@ -16,7 +16,7 @@ test('the stroke ear also takes the notes, and each stroke can check the chord',
 
 test('only the first strum near beat 1, not on Listen bars or bars with nothing to strum, against the chords of the exercise', () => {
   assert.match(js, /pr\.rhythmListenBars\?\.has\(index\)\) return;/);
-  assert.match(js, /if \(time - bar\.time > beat \* 0\.4\) return;/);
+  assert.match(js, /if \(time - bar\.time > \(drill \? bar\.duration - DRILL_LATE : beat \* 0\.4\)\) return;/);   // 5.61.1: the drill, anywhere in its bar
   assert.match(js, /if \(state\.chords\.some\(\(c\) => c\.bar === index\)\) return;/);
   assert.match(js, /if \(!state\.expected\.some\(\(x\) => x\.bar === index\)\) return;/);
   assert.match(js, /CE\.identify\(heard\.chroma, listenFor\)/);
@@ -24,7 +24,7 @@ test('only the first strum near beat 1, not on Listen bars or bars with nothing 
 
 test('the chord heard shows in the first box (red when wrong) and as a line; timers stop with the ear', () => {
   assert.match(js, /if \(chordHeard\.right === false\) marks\[0\] = \{ text: chord, tone: 'miss' \};/);
-  assert.match(js, /Chords on beat 1: \$\{right\} of \$\{list\.length\} right/);
+  assert.match(js, /\$\{pr\.mode === 'drill' \? 'Chords heard' : 'Chords on beat 1'\}: \$\{right\} of \$\{list\.length\} right/);
   assert.match(js, /for \(const t of ear\.timers \|\| \[\]\) clearTimeout\(t\);/);
 });
 

@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.61.1 · Minor updates: the Chord shapes drill hears your strum
+*11 Dec 2026*
+
+**My Practice → Chord shapes drill:** with the microphone on, the drill now hears the strum. It used to expect the strum exactly on beat 1 of the bar, so a strum a moment later (while the shape was still settling) was marked "Nothing heard". Now one strum anywhere in the strum bar counts, from just before it starts to just before it ends, as the exercise says: no rush. The box under the strum shows ✓ as soon as it's heard, the chord it heard is checked, and the line under it says "Heard it" or "No strum heard in that bar". The score is "Shapes strummed: 3 of 4" rather than timing. Other exercises are unchanged.
+
 ## v5.61.0 · Minor updates: tab fits the Stage PDF's columns; choose the columns and biggest text
 *11 Dec 2026*
 
