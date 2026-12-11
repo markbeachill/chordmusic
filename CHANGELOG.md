@@ -2,6 +2,16 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.61.0 · Minor updates: tab fits the Stage PDF's columns; choose the columns and biggest text
+*11 Dec 2026*
+
+**Stage PDF, 1 page and 2 pages:**
+- **Tab fits the column.** A tab block used to print as wide as it was written, so a row of four bars was too wide for a column: it ran off the edge or wrapped into a jumble, and a song with tab never went to two columns. Now each row of tab is split at its bar lines to fit the page or the column at the size being tried, and the chord names above it and the words under it are split with it. A long tab block can also go on in the next column or page, as words do. Other printed copies split tab the same way, chords and words included.
+- **Columns:** As fits (two columns only when one won't fit, as before), Two columns or One column. If the song won't go on the pages in the columns you chose, it uses the other number and the export says so.
+- **Biggest:** As big as fits (as before), or 24, 20, 18 or 16 pt, so a short song doesn't come out huge.
+
+Both are on the ribbon (Export → Stage on 1 or 2 pages, next to Chords and Smallest) and in Settings → Export. Settings you saved before stay as they were.
+
 ## v5.60.0 · Minor updates: fixes and small changes
 *11 Dec 2026*
 

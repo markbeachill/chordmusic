@@ -87,6 +87,9 @@ function normalizeOptions(options = {}) {
     // words, say where they are in the line as written (data-at on a chord; data-pad, data-shift, data-from on the words)
     editable: options.editable === true,
     maxLineChars: options.maxLineChars || 0,
+    // 5.61: tab is in a fixed-width font, so it has its own width in characters (the Stage PDF
+    // on 1 or 2 pages sets it to what fits a column); 0: as maxLineChars
+    tabMaxChars: options.tabMaxChars || 0,
     rhythmNotation: options.rhythmNotation || 'raw', // 'raw' or 'arrows' (plain style)
     strumStyle: options.strumStyle || 'plain',       // src/strum-box.js: comic, clean, compact, plain
     beatsPerBar: Number(options.beatsPerBar) || 4,    // the song's time signature
@@ -386,7 +389,7 @@ function renderGroupAsTable(group, options, state) {
   }
 
   if (group.length === 1 && firstNode.type === 'tab') {
-    return renderTabHtml(firstNode.content, options.maxLineChars);
+    return renderTabHtml(firstNode.content, options.tabMaxChars || options.maxLineChars);
   }
 
   const parts = [];
@@ -588,7 +591,7 @@ function renderGroup(group, options, state) {
   }
 
   if (group.length === 1 && firstNode.type === 'tab') {
-    return renderTabHtml(firstNode.content, options.maxLineChars);
+    return renderTabHtml(firstNode.content, options.tabMaxChars || options.maxLineChars);
   }
 
   const parts = [];

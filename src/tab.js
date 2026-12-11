@@ -411,19 +411,42 @@ function blankTab(instrumentId, bars = 2, barWidth = 16) {
 function wrapTab(text, maxChars) {
   const model = parseTab(text);
   if (!maxChars || !model.systems.length) return text;
+  const items = model.items;
+  // 5.61: the chord names written on the line above a system, and the words on the line below
+  // it, line up with its columns: when the system is split, they're split with it, so each
+  // piece keeps its own chords and words (they used to stay one long line, as wide as before)
+  const isText = (it) => it && it.kind === 'text' && it.text.trim() !== '' && !/^\s*(```|~~~)/.test(it.text);
+  const chordsOnly = (it) => it.text.trim().split(/\s+/).every((w) => /^([A-G][#b\u266f\u266d]?[a-z0-9+#\u00b0\u00f8()]*(\/[A-G][#b]?)?|N\.?C\.?|[|%x\d]+)$/.test(w));
+  const above = new Map();
+  const below = new Map();
+  items.forEach((it, i) => {
+    if (it.kind !== 'system') return;
+    // the line under a system is its words, unless it's only chords and another system follows
+    // (then it's that system's chord line)
+    const next = items[i + 1];
+    if (isText(next) && !(chordsOnly(next) && items[i + 2] && items[i + 2].kind === 'system')) below.set(i, i + 1);
+  });
+  items.forEach((it, i) => {
+    if (it.kind === 'system' && isText(items[i - 1]) && ![...below.values()].includes(i - 1)) above.set(i, i - 1);
+  });
+  const taken = new Set([...above.values(), ...below.values()]);
   const out = [];
-  for (const item of model.items) {
+  items.forEach((item, i) => {
     if (item.kind === 'text') {
-      out.push(item.text);
-      continue;
+      if (!taken.has(i)) out.push(item.text);
+      return;
     }
     const { system } = item;
     const prefixWidth = Math.max(...system.lines.map((l) => l.label.length + 1));
     const room = maxChars - prefixWidth;
     const body = system.lines[0].body;
+    const top = above.has(i) ? items[above.get(i)].text : null;
+    const foot = below.has(i) ? items[below.get(i)].text : null;
     if (body.length <= room) {
+      if (top !== null) out.push(top);
       system.lines.forEach((l) => out.push(`${l.label}${l.separator}${l.body}`));
-      continue;
+      if (foot !== null) out.push(foot);
+      return;
     }
     // Break points: bar lines present in every string line
     const cuts = [];
@@ -440,11 +463,21 @@ function wrapTab(text, maxChars) {
       cuts.push([start, end]);
       start = end;
     }
+    // a chord or words line, cut at the same columns (the last piece takes what's left over)
+    const pad = ' '.repeat(prefixWidth);
+    const slice = (line, a, b, last) => {
+      const from = prefixWidth + a;
+      const piece = last ? line.slice(from) : line.slice(from, prefixWidth + b);
+      return piece.trim() ? `${pad}${piece}`.replace(/\s+$/, '') : '';
+    };
     cuts.forEach(([a, b], n) => {
+      const last = n === cuts.length - 1;
       if (n > 0) out.push('');
+      if (top !== null) { const t = slice(top, a, b, last); if (t) out.push(t); }
       system.lines.forEach((l) => out.push(`${l.label}${l.separator}${l.body.slice(a, b)}`));
+      if (foot !== null) { const f = slice(foot, a, b, last); if (f) out.push(f); }
     });
-  }
+  });
   return out.join('\n');
 }
 

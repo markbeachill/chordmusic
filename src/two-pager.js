@@ -218,6 +218,8 @@
       n += Math.max(0, Math.round(h / lh) - 1);
     }
     for (const el of probe.querySelectorAll('table, pre, .tab-block')) if (el.getBoundingClientRect().width > colW + 1) n += 1;
+    // 5.61: and each row of tab, which comes in more rows as the text grows (src fitTabs)
+    n += variant.querySelectorAll('[data-tp-tab]').length;
     return n;
   }
 
@@ -248,9 +250,149 @@
    *   pages 1 (5.7: "Stage PDF, 1 page"): always one page; past every lever the text goes below
    *           minPx (down to floorPx), and small says so
    */
-  function fit({ W, H, minPx = 16, maxPx = 20, pages: limit = 2, floorPx = 8, growPx = maxPx, spreadEm = 0.6 } = {}) {
+  // 5.61: tab, fitted to the column. A tab block is printed in a fixed-width font, as wide as it
+  // was written: in a column (or at a bigger size) a row of four bars was wider than the column,
+  // and the browser either let it run off or scaled the whole block down. Now each tab block is
+  // split at its bar lines into rows that fit the column at the size being tried, the chord names
+  // on the line above a row and the words on the line below going with it (as src/tab.js wrapTab
+  // does for other prints). And each piece is a line of its own, so a long block can go on in the
+  // next column or page, as words do.
+  const TAB_STRING = /^(\s*[A-Ga-g][#♯b♭]?\s*[|:])(.*)$/;
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const tabLineHtml = (line) => {
+    const m = line.match(TAB_STRING);
+    if (!m) return esc(line);
+    const body = esc(m[2]).replace(/-+/g, (d) => `<span class="tab-dash">${d}</span>`).replace(/[0-9]+/g, (d) => `<span class="tab-fret">${d}</span>`);
+    return `<span class="tab-string">${esc(m[1])}</span>${body}`;
+  };
+  const chordsOnly = (t) => t.trim().split(/\s+/).every((w) => /^([A-G][#b♯♭]?[a-z0-9+#°ø()]*(\/[A-G][#b]?)?|N\.?C\.?|[|%x\d]+)$/.test(w));
+  /** Tab text split at bar lines into rows of at most `chars` characters: [{ lines, gap }, …] */
+  function tabPieces(text, chars) {
+    const items = [];
+    for (const line of text.split('\n')) {
+      const m = line.match(TAB_STRING);
+      if (m) {
+        const last = items[items.length - 1];
+        if (last && last.kind === 'system') last.lines.push({ label: m[1], body: m[2] });
+        else items.push({ kind: 'system', lines: [{ label: m[1], body: m[2] }] });
+      } else items.push({ kind: 'text', text: line });
+    }
+    const isText = (it) => it && it.kind === 'text' && it.text.trim() !== '';
+    const below = new Map();
+    const above = new Map();
+    items.forEach((it, i) => {
+      const next = items[i + 1];
+      if (it.kind === 'system' && isText(next) && !(chordsOnly(next.text) && items[i + 2] && items[i + 2].kind === 'system')) below.set(i, i + 1);
+    });
+    const belowSet = new Set(below.values());
+    items.forEach((it, i) => { if (it.kind === 'system' && isText(items[i - 1]) && !belowSet.has(i - 1)) above.set(i, i - 1); });
+    const taken = new Set([...belowSet, ...above.values()]);
+    // each piece: { lines, gap } (gap: a blank line above it, as written or between split rows)
+    const pieces = [];
+    let loose = [];
+    let gap = false;
+    const flush = () => { if (loose.some((l) => l.trim())) { pieces.push({ lines: loose, gap }); gap = false; } loose = []; };
+    items.forEach((it, i) => {
+      if (it.kind === 'text') {
+        if (taken.has(i)) return;
+        if (it.text.trim()) loose.push(it.text); else { flush(); gap = true; }
+        return;
+      }
+      flush();
+      const pre = Math.max(...it.lines.map((l) => l.label.length));
+      const room = Math.max(8, chars - pre);
+      const body = it.lines[0].body;
+      const cuts = [];
+      let a = 0;
+      while (a < body.length) {
+        let b = Math.min(body.length, a + room);
+        if (b < body.length) {
+          for (let c = b; c > a; c -= 1) if (it.lines.every((l) => l.body[c - 1] === '|')) { b = c; break; }
+        }
+        cuts.push([a, b]);
+        a = b;
+      }
+      if (!cuts.length) cuts.push([0, 0]);
+      const top = above.has(i) ? items[above.get(i)].text : null;
+      const foot = below.has(i) ? items[below.get(i)].text : null;
+      const pad = ' '.repeat(pre);
+      const cut = (line, x, y, last) => {
+        const piece = last ? line.slice(pre + x) : line.slice(pre + x, pre + y);
+        return piece.trim() ? `${pad}${piece}`.replace(/\s+$/, '') : null;
+      };
+      cuts.forEach(([x, y], n) => {
+        const last = n === cuts.length - 1;
+        const out = [];
+        if (top !== null) { const t = cut(top, x, y, last); if (t) out.push(t); }
+        for (const l of it.lines) out.push(`${l.label}${l.body.slice(x, y)}`);
+        if (foot !== null) { const f = cut(foot, x, y, last); if (f) out.push(f); }
+        pieces.push({ lines: out, gap: gap || n > 0 });
+        gap = false;
+      });
+    });
+    flush();
+    return pieces;
+  }
+
+  // the tab blocks of each version, as written: { key, text } (taken once, before any fitting)
+  let tabKeys = 0;
+  function markTabs(variant) {
+    for (const pre of [...variant.querySelectorAll('.line-group > pre.tab')]) {
+      const group = pre.parentElement;
+      if (group.children.length !== 1 || group.dataset.tpTab) continue;
+      tabKeys += 1;
+      tabSource.set(String(tabKeys), { text: pre.textContent, group: group.cloneNode(false), pre: pre.cloneNode(false) });
+      group.dataset.tpTab = String(tabKeys);
+      group.dataset.tpTabFirst = '1';
+    }
+  }
+  const tabSource = new Map();
+  // how wide a character of tab is now (the size, the font, View → Tab → Size), in px
+  function tabCharW(probe) {
+    const pre = document.createElement('pre');
+    pre.className = 'tab';
+    pre.style.cssText = 'position:absolute;visibility:hidden;margin:0;padding:0;border:0';
+    pre.textContent = '-'.repeat(40);
+    probe.append(pre);
+    const w = pre.getBoundingClientRect().width / 40;
+    pre.remove();
+    return w || 10;
+  }
+  // every tab block of a version split again into rows that fit `width`
+  function fitTabs(variant, width, probe) {
+    if (!variant || !variant.querySelector('[data-tp-tab]')) return;
+    const chars = Math.max(10, Math.floor((width - 2) / tabCharW(probe)));
+    if (variant.dataset.tpTabChars === String(chars)) return;
+    variant.dataset.tpTabChars = String(chars);
+    for (const first of [...variant.querySelectorAll('[data-tp-tab-first]')]) {
+      const key = first.dataset.tpTab;
+      const src = tabSource.get(key);
+      const groups = tabPieces(src.text, chars).map(({ lines, gap }, i) => {
+        const g = src.group.cloneNode(false);
+        g.dataset.tpTab = key;
+        if (i) g.classList.add(gap ? 'tp-tab-more' : 'tp-tab-next'); else g.dataset.tpTabFirst = '1';
+        const p = src.pre.cloneNode(false);
+        p.innerHTML = lines.map(tabLineHtml).join('\n');
+        g.append(p);
+        return g;
+      });
+      groups.slice(0, -1).forEach((g) => g.classList.add('tp-tab-cont'));
+      const old = [...variant.querySelectorAll(`[data-tp-tab="${key}"]`)];
+      first.replaceWith(...groups);
+      for (const o of old) if (o !== first) o.remove();
+    }
+  }
+
+  function fit({ W, H, minPx = 16, maxPx = 20, pages: limit = 2, floorPx = 8, growPx = maxPx, spreadEm = 0.6, cols: wantCols = 'auto', capPx = 0 } = {}) {
+    // 5.61: Biggest (Export → Stage on 1 or 2 pages): the text grows no bigger than capPx
+    if (capPx > 0) {
+      const cap = Math.max(minPx, capPx);
+      maxPx = Math.min(maxPx, cap);
+      growPx = Math.min(growPx, cap);
+    }
     ownFormat = undefined;
     const variants = [...document.querySelectorAll('.tp-variant')];
+    variants.forEach(markTabs);
     const probe = document.createElement('div');
     probe.className = 'tp-probe';
     document.body.append(probe);
@@ -258,9 +400,19 @@
     const find = (step) => variants.find((v) => Number(v.dataset.cols) === step.cols && v.dataset.once === step.once && chordsOf(v) === step.chords) || null;
     const hasOnce = variants.some((v) => v.dataset.once === '1');
     const hasIn = variants.some((v) => chordsOf(v) === 'in');
-    const steps = stepsFor(limit, { hasOnce, hasIn });
-    const pagesAt = (step, px) => {
+    const allSteps = stepsFor(limit, { hasOnce, hasIn });
+    // 5.61: Columns chosen (Export → Stage on 1 or 2 pages): only the layouts with that many
+    // columns, unless none of them fits (then every layout, and colsChanged says so)
+    const forced = Number(wantCols) === 1 || Number(wantCols) === 2 ? Number(wantCols) : 0;
+    let steps = forced ? allSteps.filter((st) => st.cols === forced) : allSteps;
+    const colWOf = (step) => (step.cols === 2 ? Math.floor((W - GUTTER) / 2) : W);
+    // the size, and the tab split again to fit the column at it
+    const sizeTo = (px, step) => {
       setSize(px, step);
+      fitTabs(find(step), colWOf(step), probe);
+    };
+    const pagesAt = (step, px) => {
+      sizeTo(px, step);
       const { pages, over } = pack(find(step), { W, H, cols: step.cols, probe });
       return pages.length + (over ? 1 : 0);
     };
@@ -275,17 +427,16 @@
     };
     // 5.12: the biggest text from px up to growPx that still goes on n pages with no more lines
     // broken than at px
-    const colWOf = (step) => (step.cols === 2 ? Math.floor((W - GUTTER) / 2) : W);
     // the top of the page (title, chord shapes, strum): what's taller for its size than at the
     // start has broken onto another line
-    const headShape = (step, size) => {
-      setSize(size, step);
+    const headShape = (step, px2) => {
+      sizeTo(px2, step);
       const { head } = blocksOf(find(step));
-      return head.length ? heights(head, W, probe).map((h) => h / size) : [];
+      return head.length ? heights(head, W, probe).map((h) => h / px2) : [];
     };
     const grow = (step, px, n) => {
       const head0 = headShape(step, px);
-      setSize(px, step);
+      sizeTo(px, step);
       const base = breaksIn(find(step), colWOf(step), probe);
       const headOk = (size) => headShape(step, size).every((r, i) => r <= head0[i] * 1.06 + 0.5 / size);
       const ok = (size) => headOk(size) && pagesAt(step, size) <= n && breaksIn(find(step), colWOf(step), probe) <= base;
@@ -300,8 +451,8 @@
     };
     // The first layout (in the order above) that fits on `n` pages at the smallest size, with
     // the biggest text that still fits
-    const fitIn = (n) => {
-      for (const step of steps) {
+    const fitIn = (n, list = steps) => {
+      for (const step of list) {
         if (!find(step)) continue;
         if (pagesAt(step, minPx) > n) continue;
         let px = biggest(step, minPx, maxPx, n);
@@ -313,14 +464,27 @@
     };
     let chosen = fitIn(limit);
     let small = false;
+    let colsChanged = false;
+    if (!chosen && forced) {
+      // the columns asked for won't go on the pages at the smallest size: the other number of
+      // columns, if that would (1 page: the levers come first, below)
+      const other = fitIn(limit, allSteps);
+      if (other) { chosen = other; colsChanged = true; }
+    }
     if (!chosen && limit === 1) {
       // 5.7: one page whatever it takes: every lever, then text below the smallest size
-      let best = null;
-      for (const step of steps.slice(-2)) {
-        if (!find(step) || pagesAt(step, floorPx) > 1) continue;
-        const px = biggest(step, floorPx, minPx, 1);
-        if (!best || px > best.px) best = { ...step, px };
-      }
+      const smallest = (list) => {
+        let best = null;
+        for (const step of list.slice(-2)) {
+          if (!find(step) || pagesAt(step, floorPx) > 1) continue;
+          const px = biggest(step, floorPx, minPx, 1);
+          if (!best || px > best.px) best = { ...step, px };
+        }
+        return best;
+      };
+      let best = smallest(steps);
+      // 5.61: not even then in the columns asked for: the other number, if that goes on one page
+      if (!best && forced) { best = smallest(allSteps); if (best) colsChanged = true; }
       if (best) { chosen = best; small = true; }
     }
     if (!chosen) {
@@ -335,7 +499,7 @@
       chosen = best;
       small = limit === 1;
     }
-    setSize(chosen.px, chosen);
+    sizeTo(chosen.px, chosen);
     // 5.12: the room left at the foot of the page shared out between the lines (--tp-spread: a
     // gap under each line, as a share of the text size), as much as keeps the same number of
     // pages: on two pages, parts move over to the second page as the first one opens out
@@ -400,12 +564,13 @@
       }
     }
     return {
+      wantCols: forced || 'auto', colsChanged: colsChanged && chosen.cols !== forced,
       cols: chosen.cols, once: chosen.once === '1', spacing: chosen.spacing, px: chosen.px, pages: pages.length, fits: pages.length <= limit,
       limit, chordsIn: chosen.chords === 'in', diagrams: chosen.diagrams || 'normal', headings: chosen.headings || 'normal', small, spread
     };
   }
 
-  const api = { fit, pack, stepsFor, breaksIn, blocksOf, GUTTER };
+  const api = { fit, pack, stepsFor, breaksIn, blocksOf, tabPieces, GUTTER };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.UkeTwoPager = api;
 })(typeof window !== 'undefined' ? window : globalThis);

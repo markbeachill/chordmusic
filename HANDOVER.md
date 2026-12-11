@@ -1,6 +1,6 @@
 # ChordMusic (formerly ukemusic) — AI Context Handover Document
 
-**Version:** 5.60.0
+**Version:** 5.61.0
 **Date:** 2026-12-11
 **Purpose:** Complete project context for continuing development in a new AI session
 
