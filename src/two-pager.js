@@ -109,7 +109,9 @@
   }
 
   /** Lay a version out in pages: [{ head: [nodes], cols: [[nodes]...] }] */
-  function pack(variant, { W, H, cols, probe }) {
+  function pack(variant, { W, H, cols, probe, longPart = LONG_PART }) {
+    // eslint-disable-next-line no-shadow
+    const LONG_PART = longPart; // 5.61: less on one page (LONG_PART_ONE_PAGE)
     const { head, parts } = blocksOf(variant);
     const colW = cols === 2 ? Math.floor((W - GUTTER) / 2) : W;
     const headH = head.length ? heights(head, W, probe).reduce((a, b) => a + b, 0) : 0;
@@ -162,6 +164,10 @@
 
   // 5.12: a part may break between its lines when it's taller than this share of a column
   const LONG_PART = 0.35;
+  // 5.61: on one page, a shorter part may break too (at least 4 lines a side, as before), so the
+  // second column fills up rather than ending with room to spare while the first is full (the text
+  // is then as big as the room allows)
+  const LONG_PART_ONE_PAGE = 0.18;
 
   // 5.12: a part split so its first piece fits in `room`: { first, rest }, or null when fewer
   // than two lines (besides its heading) would fit on either side
@@ -307,7 +313,11 @@
       while (a < body.length) {
         let b = Math.min(body.length, a + room);
         if (b < body.length) {
-          for (let c = b; c > a; c -= 1) if (it.lines.every((l) => l.body[c - 1] === '|')) { b = c; break; }
+          let at = -1;
+          for (let c = b; c > a; c -= 1) if (it.lines.every((l) => l.body[c - 1] === '|')) { at = c; break; }
+          // no bar line in reach: between notes (a dash on every string), never through a number
+          if (at < 0) for (let c = b; c > a + 1; c -= 1) if (it.lines.every((l) => !/[0-9]/.test(l.body[c - 1] || '') || !/[0-9]/.test(l.body[c] || ''))) { at = c; break; }
+          if (at > a) b = at;
         }
         cuts.push([a, b]);
         a = b;
@@ -348,20 +358,33 @@
   }
   const tabSource = new Map();
   // how wide a character of tab is now (the size, the font, View → Tab → Size), in px
+  // (and how much narrower a part is than its column: the part names in the margin take room)
   function tabCharW(probe) {
+    const section = document.createElement('div');
+    section.className = 'song-section';
+    const group = document.createElement('div');
+    group.className = 'line-group';
     const pre = document.createElement('pre');
     pre.className = 'tab';
-    pre.style.cssText = 'position:absolute;visibility:hidden;margin:0;padding:0;border:0';
+    pre.style.cssText = 'display:inline-block;margin:0;padding:0;border:0';
     pre.textContent = '-'.repeat(40);
-    probe.append(pre);
+    group.append(pre);
+    section.append(group);
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:absolute;visibility:hidden;width:2000px';
+    holder.append(section);
+    probe.append(holder);
     const w = pre.getBoundingClientRect().width / 40;
-    pre.remove();
-    return w || 10;
+    const cs = getComputedStyle(section);
+    const inset = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    holder.remove();
+    return { w: w || 10, inset };
   }
   // every tab block of a version split again into rows that fit `width`
   function fitTabs(variant, width, probe) {
     if (!variant || !variant.querySelector('[data-tp-tab]')) return;
-    const chars = Math.max(10, Math.floor((width - 2) / tabCharW(probe)));
+    const { w, inset } = tabCharW(probe);
+    const chars = Math.max(10, Math.floor((width - inset - 4) / w));
     if (variant.dataset.tpTabChars === String(chars)) return;
     variant.dataset.tpTabChars = String(chars);
     for (const first of [...variant.querySelectorAll('[data-tp-tab-first]')]) {
@@ -405,6 +428,8 @@
     // columns, unless none of them fits (then every layout, and colsChanged says so)
     const forced = Number(wantCols) === 1 || Number(wantCols) === 2 ? Number(wantCols) : 0;
     let steps = forced ? allSteps.filter((st) => st.cols === forced) : allSteps;
+    let longPart = LONG_PART;
+    const longPartOf = () => longPart;
     const colWOf = (step) => (step.cols === 2 ? Math.floor((W - GUTTER) / 2) : W);
     // the size, and the tab split again to fit the column at it
     const sizeTo = (px, step) => {
@@ -413,7 +438,7 @@
     };
     const pagesAt = (step, px) => {
       sizeTo(px, step);
-      const { pages, over } = pack(find(step), { W, H, cols: step.cols, probe });
+      const { pages, over } = pack(find(step), { W, H, cols: step.cols, probe, longPart: longPartOf(step) });
       return pages.length + (over ? 1 : 0);
     };
     // the biggest text (half-pixel steps) from lo to hi at which a step goes on `limit` pages
@@ -499,6 +524,16 @@
       chosen = best;
       small = limit === 1;
     }
+    // 5.61: one page in two columns: the layout is chosen as before, then shorter parts may go on in
+    // the next column too, so the second column fills and the text grows into the room
+    if (limit === 1 && chosen.cols === 2 && !small) {
+      longPart = LONG_PART_ONE_PAGE;
+      if (pagesAt(chosen, chosen.px) <= 1) {
+        let px = biggest(chosen, chosen.px, Math.max(chosen.px, maxPx), 1);
+        if (px >= maxPx && growPx > maxPx) px = grow(chosen, px, 1);
+        chosen = { ...chosen, px: Math.max(px, chosen.px) };
+      } else longPart = LONG_PART;
+    }
     sizeTo(chosen.px, chosen);
     // 5.12: the room left at the foot of the page shared out between the lines (--tp-spread: a
     // gap under each line, as a share of the text size), as much as keeps the same number of
@@ -507,7 +542,7 @@
     if (spreadEm > 0) {
       const layoutOf = (em) => {
         document.documentElement.style.setProperty('--tp-spread', String(em));
-        const { pages: ps, over } = pack(find(chosen), { W, H, cols: chosen.cols, probe });
+        const { pages: ps, over } = pack(find(chosen), { W, H, cols: chosen.cols, probe, longPart: longPartOf(chosen) });
         if (over) return -1;
         // one column: the same number of pages; two: the same number of columns used, too
         return ps.length * 10 + ps[ps.length - 1].cols.length;
@@ -524,7 +559,7 @@
       spread = Math.floor(lo * 100) / 100;
       document.documentElement.style.setProperty('--tp-spread', String(spread));
     }
-    const { pages, colW } = pack(find(chosen), { W, H, cols: chosen.cols, probe });
+    const { pages, colW } = pack(find(chosen), { W, H, cols: chosen.cols, probe, longPart: longPartOf(chosen) });
     probe.remove();
     // the pages themselves, in place of the versions
     const book = document.createElement('div');

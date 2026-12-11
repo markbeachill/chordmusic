@@ -386,6 +386,9 @@ function convertTab(text, toInstrument, options = {}) {
         const extra = digits.length - room;
         rows.forEach((r) => r.splice(p.column + room, 0, ...'-'.repeat(extra)));
       }
+      // 5.61: a two-digit fret right before the next note ran into it ("10-8" came out "108"):
+      // keep a dash between them
+      if (/[0-9]/.test(row[p.column + digits.length] || '')) rows.forEach((r) => r.splice(p.column + digits.length, 0, '-'));
       for (let c = 0; c < digits.length; c += 1) row[p.column + c] = digits[c];
       const mark = { 'hammer-on': 'h', 'pull-off': 'p', 'slide up': '/', 'slide down': '\\', bend: 'b' }[p.technique];
       if (mark && row[p.column - 1] === '-') row[p.column - 1] = mark;

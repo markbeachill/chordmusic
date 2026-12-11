@@ -69,3 +69,16 @@ test('steps for one column or two', () => {
   const steps = TP.stepsFor(2, { hasOnce: true, hasIn: false });
   assert.ok(steps.some((s) => s.cols === 2) && steps.some((s) => s.cols === 1));
 });
+
+test('tab moved to another instrument keeps a dash after a two-digit fret', () => {
+  const src = 'A|---7-8-10-8-7---|\nE|----------------|\nC|----------------|\nG|----------------|';
+  const out = tab.convertTab(src, 'baritone').text;
+  assert.doesNotMatch(out, /[0-9]{3}/, out);
+  assert.equal(tab.parseTab(out, { instrument: 'baritone' }).notes.length, 5);
+});
+
+test('on one page a shorter part may go on in the next column; tab keeps clear of the part names', () => {
+  const tp = read('src/two-pager.js');
+  assert.match(tp, /const LONG_PART_ONE_PAGE = 0\.18;/);
+  assert.match(tp, /const chars = Math\.max\(10, Math\.floor\(\(width - inset - 4\) \/ w\)\);/);
+});

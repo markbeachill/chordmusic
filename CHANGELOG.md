@@ -9,6 +9,9 @@ Dates come from Git tags where available, or from when the entry first appears i
 - **Tab fits the column.** A tab block used to print as wide as it was written, so a row of four bars was too wide for a column: it ran off the edge or wrapped into a jumble, and a song with tab never went to two columns. Now each row of tab is split at its bar lines to fit the page or the column at the size being tried, and the chord names above it and the words under it are split with it. A long tab block can also go on in the next column or page, as words do. Other printed copies split tab the same way, chords and words included.
 - **Columns:** As fits (two columns only when one won't fit, as before), Two columns or One column. If the song won't go on the pages in the columns you chose, it uses the other number and the export says so.
 - **Biggest:** As big as fits (as before), or 24, 20, 18 or 16 pt, so a short song doesn't come out huge.
+- **One page in two columns fills both columns.** Once the layout is chosen, a verse may go on in the next column (at least two lines on each side), so the second column no longer stops part-way down while the first is full, and the text grows into the room.
+- A tab row with no bar lines is split between notes, never through a fret number, and tab keeps clear of part names in the margin.
+- **Tab moved to another instrument** (ukulele tab on a baritone, say) keeps a dash after a two-digit fret: "10-8" used to come out "108".
 
 Both are on the ribbon (Export → Stage on 1 or 2 pages, next to Chords and Smallest) and in Settings → Export. Settings you saved before stay as they were.
 
