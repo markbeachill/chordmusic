@@ -32,7 +32,9 @@ Settings saved with the old starting values move to the new ones; values you cho
 ## v5.59.0 · Minor updates: fixes and small changes
 *11 Dec 2026*
 
-In My Practice, the **baritone ukulele keeps its own exercise settings**, as the guitar does. Before, every ukulele shared one set, so opening an exercise on a baritone could make a soprano, concert or tenor open it on the baritone's chords (Chord shapes drill on G Em C D, the blues in E, Barre chords on C to F), and the other way round. Settings you had already saved are split once: the baritone keeps your speeds and other choices but starts on its own chords, and the ukulele goes back to its own.
+**My Practice** keeps separate exercise settings for the baritone ukulele, including chords, keys and speed, as it does for guitar. High-G and low-G ukuleles still share theirs. Before, every ukulele shared one set, so opening an exercise on a baritone could leave a soprano, concert or tenor on the baritone's chords (Chord shapes drill on G Em C D, the blues in E, Barre chords on C to F). Those baritone chords now come out of the ukulele's settings once, so it goes back to its own; chords you chose yourself stay.
+
+The baritone **Chord shapes drill** starts with G, Em, C and D and uses those again if you clear the chord box, and **Strumming to the metronome** starts on G, Em, C and D on a baritone. Adding a song's drill to **Today** keeps the song's chords and order with that copy; the regular drill keeps the order you chose for it. An exercise starts at the speed you set for it, not the speed you finished on last time.
 
 ## v5.58.0 · Minor updates: fixes and small changes
 *11 Dec 2026*

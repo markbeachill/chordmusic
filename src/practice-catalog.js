@@ -49,7 +49,7 @@ const EXERCISES = [
   // 4.99.5: any strum (the library's, or one of My strums) learnt in steps; two strums in turn
   { id: 'learn-strum', cat: 'rhythm', level: 'Beginner', title: 'Learn a strum', aim: 'Any strum, the library\'s or your own, in steps: hear it, copy it on muted strings, on one chord, then with the changes.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prStrumSteps: true, prProgression: '', prChords: 'C Am F G', prClick: true, prTempo: 70 } },
   { id: 'strum-switch', cat: 'rhythm', level: 'Improver', title: 'Strum switch', aim: 'Two strums in turn, two bars each: change the strum without losing the beat.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prStrumB: 'D>UDUDUDU', prProgression: '', prChords: 'C Am F G', prTempo: 70 } },
-  { id: 'metronome-strum', cat: 'rhythm', level: 'Beginner', title: 'Strumming to the metronome', aim: 'Any strum, any chords, locked to the click.', mode: 'strum', set: { prClick: true, prTempo: 80 } },
+  { id: 'metronome-strum', cat: 'rhythm', level: 'Beginner', title: 'Strumming to the metronome', aim: 'Any strum, any chords, locked to the click.', mode: 'strum', set: { prChords: 'C Am F G', prClick: true, prTempo: 80 } },
   { id: 'chucking', cat: 'rhythm', level: 'Improver', title: 'Chucking (muted strums)', aim: 'The percussive chuck on 2 and 4.', mode: 'strum', set: { prStrum: 'D-X-D-X-', prProgression: '', prChords: 'C Am F G', prTempo: 75 } },
   { id: 'ladder', cat: 'rhythm', level: 'Intermediate', title: 'Rhythm ladder', aim: 'Quarters, eighths, triplets, sixteenths, then syncopation: two bars each.', mode: 'strum', set: { prStrum: 'ladder', prProgression: '', prChords: 'C', prDynamics: false, prTempo: 60 } },
   { id: 'dynamics', cat: 'rhythm', level: 'Improver', title: 'Soft and loud', aim: 'Two bars soft, two bars loud: control, not just speed.', mode: 'strum', set: { prStrum: 'D-DU-UDU', prProgression: '', prChords: 'C Am F G', prDynamics: true, prTempo: 75 } },
@@ -383,33 +383,6 @@ function exerciseFor(ex, instrumentId) {
   return { ...ex, ...o, set: { ...set, ...(o.set || {}) } };
 }
 
-// 5.59.0 (Mark, 11 Dec: "Baritone fully separate"): the baritone keeps its own saved exercise
-// settings, as the guitar does. Since 5.45 every ukulele shared one set, so opening an exercise on a
-// baritone saved its G-family chords for the soprano too (and the soprano's C family for the baritone).
-// Once, on load: each shared exercise's settings are copied for the baritone without the chords and
-// keys (so it starts on its own), and the baritone's starting chords are taken out of the shared ones
-// (so a soprano goes back to C Am F G, C to F, the blues in C, G to Bb).
-const CHORD_SETTING_IDS = ['prChords', 'prDrillSet', 'prPickChords', 'prFromRoot', 'prFromType', 'prToRoot', 'prToType', 'prProgKey', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
-function separateBaritone(preferences) {
-  if (!preferences || typeof preferences !== 'object' || preferences._baritoneOwn) return false;
-  for (const key of Object.keys(preferences)) {
-    const ex = EXERCISES.find((e) => e.id === key);
-    const saved = preferences[key];
-    if (!ex || !saved || typeof saved !== 'object') continue;
-    const bariKey = `${key}@baritone`;
-    if (!preferences[bariKey]) preferences[bariKey] = Object.fromEntries(Object.entries(saved).filter(([k]) => !CHORD_SETTING_IDS.includes(k)));
-    const uke = ex.set || {};
-    const bari = exerciseFor(ex, 'baritone').set || {};
-    const cleaned = { ...saved };
-    for (const k of CHORD_SETTING_IDS) {
-      if (k in bari && k in cleaned && String(cleaned[k]) === String(bari[k]) && String(bari[k]) !== String(uke[k] ?? '')) delete cleaned[k];
-    }
-    preferences[key] = cleaned;
-  }
-  preferences._baritoneOwn = true;
-  return true;
-}
-
 // ── 4.99.5: Learn a strum, and Strum switch ──
 /** The strum with every stroke as a chuck (X): the hand's movement, on muted strings */
 function mutedPattern(pattern) {
@@ -453,7 +426,7 @@ function switchBars(a, b, chords = ['C'], n = 16) {
   });
 }
 
-module.exports = { separateBaritone, CHORD_SETTING_IDS,
+module.exports = {
   instrumentFamily, exerciseFor, chordChips,
   mutedPattern, STRUM_STEPS, strumStepBars, switchBars,
   planText,

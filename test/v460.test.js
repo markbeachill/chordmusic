@@ -51,7 +51,7 @@ test('Free Practice follows your instrument; it isn\'t kept with an exercise', (
 });
 
 test('your changes and one-minute scores are kept for each instrument', () => {
-  assert.match(html, /const prPrefKey = \(id, family = pr\.prefFamily \|\| prSaveFamily\(\)\) => \(family === 'uke' \? id : `\$\{id\}@\$\{family\}`\);/);   // 5.45.0: every ukulele one family
+  assert.match(html, /const prPrefKey = \(id, family = pr\.prefFamily \|\| prFamily\(\)\) => \{/);
   assert.match(html, /pr\.progress\.preferences\[prPrefKey\(pr\.exId\)\] = ctx \? \{ \.\.\.saved, \.\.\.prOmit\(all, ctx\.own\) \} : all;/);   // 5.43.0: a song's values apart
   assert.match(html, /label: `\$\{ex\.from\}>\$\{ex\.to\}\$\{prFamily\(\) === 'uke' \? '' : ` \(\$\{prFamily\(\)\}\)`\}`/);
 });
