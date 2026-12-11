@@ -370,12 +370,12 @@ The exercise itself is four parts, top to bottom, that stay where they are while
 | Where you open it | What it keeps |
 |---|---|
 | **Exercises** | the exercise's settings, as you leave them: it opens the same way next time, from anywhere |
-| **Today** (a routine item) | its own chords; everything else is the exercise's |
+| **Today** (a routine item) | its own chords and, for the Chord shapes drill, their order |
 | **A song's step** | the song's chords and tempo, for that song; everything else is the exercise's. It plays on the song's instrument |
 | **My setup** and **the instrument** | the same for every exercise |
 | Not kept | the volume, and how far Speed up took the tempo in a session |
 
-Each exercise keeps one set of settings for ukulele (high G, low G and baritone) and one for guitar. All of it is in your practice (practice.json): with Dropbox, your phone and computer share it, one exercise at a time, so a change on each is kept. None of the resets touch your history, songs, set lists, routine or My setup.
+High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar each keep their own settings. For a routine item, settings such as tempo follow the exercise and the instrument you are playing. With Dropbox, your phone and computer share these settings through your practice file (practice.json). Resetting an exercise keeps your history, songs, set lists, routine and My setup.
 
 ### The microphone
 

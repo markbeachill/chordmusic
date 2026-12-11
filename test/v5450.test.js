@@ -34,15 +34,6 @@ test('5.45.0: kept in practice.json; a song uses its own', () => {
   assert.equal(run.steps[0].songInstrument, 'guitar');
 });
 
-test('5.45.0: every ukulele is one family for saved settings; the baritone\'s move over', () => {
-  assert.match(js, /const prSaveFamily = \(family = prFamily\(\)\) => \(family === 'guitar' \? 'guitar' : 'uke'\);/);
-  const fn = eval(`(${js.match(/function prMigrateFamilies\(progress\) \{[\s\S]*?\n        \}/)[0]})`);
-  const p = { preferences: { 'a@baritone': { x: 1 }, b: { y: 1 }, 'b@baritone': { y: 2 }, 'c@guitar': { z: 1 } } };
-  assert.equal(fn(p), true);
-  assert.deepEqual(p.preferences, { a: { x: 1 }, b: { y: 1 }, 'c@guitar': { z: 1 } });
-  assert.equal(fn(p), false);
-});
-
 test('5.45.0: history says the instrument', () => {
   const data = PP.emptyProgress();
   PP.logSession(data, 'downs', { date: '2026-12-10', seconds: 60, instrument: 'guitar' });

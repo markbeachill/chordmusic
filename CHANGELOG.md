@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.59.0 · Minor updates: fixes and small changes
+*11 Dec 2026*
+
+**My Practice** remembers separate exercise settings for baritone ukulele, including chords, keys and speed. The baritone **Chord shapes drill** starts with G, Em, C and D and uses those again if you clear the chord box. Adding a song's drill to **Today** keeps the song's chords and order with that copy. The regular drill keeps the order you chose for it.
+
 ## v5.58.0 · Minor updates: fixes and small changes
 *11 Dec 2026*
 

@@ -6021,6 +6021,10 @@
 
 
 
+
+
+
+
     <div id="karaoke" class="karaoke" hidden role="dialog" aria-label="Karaoke view">
       <div class="karaoke-bar">
         <div class="k-heading-block">
@@ -10865,26 +10869,12 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           for (const o of options) o.textContent = NL.pickPatternName(o.value, tuning) || o.textContent;
         }
         const prFamily = () => PL.instrumentFamily(prInstrument());
-        // Your own changes to an exercise, kept for each instrument family; saved under the instrument
-        // the exercise was opened for (pr.prefFamily), even if it's since changed. 5.45.0 (Mark): every
-        // ukulele (baritone too) is one family for these; guitar is the other. The exercises' starting
-        // chords and a song's hardest changes still go by the instrument's own tuning (prFamily).
-        const prSaveFamily = (family = prFamily()) => (family === 'guitar' ? 'guitar' : 'uke');
-        const prPrefKey = (id, family = pr.prefFamily || prSaveFamily()) => (family === 'uke' ? id : `${id}@${family}`);
-        // 5.45.0: settings kept for the baritone before (id@baritone) are the ukulele's now, unless it has its own
-        function prMigrateFamilies(progress) {
-          const prefs = progress?.preferences;
-          if (!prefs) return false;
-          let moved = false;
-          for (const key of Object.keys(prefs)) {
-            const m = key.match(/^(.*)@baritone$/);
-            if (!m) continue;
-            if (!prefs[m[1]]) prefs[m[1]] = prefs[key];
-            delete prefs[key];
-            moved = true;
-          }
-          return moved;
-        }
+        // Save under the tuning family the exercise was opened for, even if the instrument menu
+        // has since changed. An old unsuffixed setting stays with standard ukulele.
+        const prPrefKey = (id, family = pr.prefFamily || prFamily()) => {
+          if (family === 'uke') return id;
+          return `${id}@${family === 'baritone' ? 'baritone-dgbe' : family}`;
+        };
         const prExerciseFor = (e) => PL.exerciseFor(e, prInstrument());
         function prLibrary() { return chordLibraryFor(prInstrument()); }
         function prTuning() { return window.ukemusic.instrument(prInstrument()).strings; }
@@ -10909,7 +10899,6 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           } catch (_err) {
             pr.progress = { version: 1, exercises: {}, days: {}, routines: PP.defaults() };
           }
-          if (prMigrateFamilies(pr.progress)) prSaveProgress();
           return pr.progress;
         }
         // 5.21: the web player's Back up everything keeps practice in the same file as the songs,
@@ -11056,7 +11045,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         const CHANGE_IDS = ['prFromRoot', 'prFromType', 'prToRoot', 'prToType'];
         // 5.44.0 (rule 4): what a routine item keeps of its own: its chords (or key); the rest of it
         // follows the exercise's last-used settings
-        const ITEM_IDS = [...CHANGE_IDS, 'prChords', 'prProgression', 'prProgKey', 'prDrillSet', 'prPickChords', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
+        const ITEM_IDS = [...CHANGE_IDS, 'prChords', 'prProgression', 'prProgKey', 'prDrillSet', 'prDrillOrder', 'prPickChords', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
         // 5.44.0: a song's step, by what it practises (not its wording, which has the chords' names in it)
         const prSongStepKey = (st) => PLN.practisesKey(st);   // 5.47.0: the same words as a step's switch (src/practice-plan.js)
         function prSaveSettings() {
@@ -11272,7 +11261,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         // changes for Am → F and again for C → G7, say): each copy keeps its own settings
         function prAddItem(id, minutes = 3) {
           const items = prMyItems();
-          const saved = pr.progress.preferences?.[prPrefKey(id, prSaveFamily())];
+          const saved = pr.progress.preferences?.[prPrefKey(id, prFamily())];
           const item = { key: PLN.newKey(id), id, minutes: id === 'one-minute' ? 1 : minutes, on: true, ...(saved ? { settings: prPick(saved, ITEM_IDS) } : {}) };
           items.push(item);
           prSaveProgress();
@@ -11655,7 +11644,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
           if (!(e.set && e.set.prSpeedUp)) $p('prSpeedUp').value = STRUM4.includes(e.mode) ? 'off' : 'each';   // 5.42.1 (Mark): picking speeds up after each round; strumming and the chord exercises start with it off
           if (e.set && e.set.prProgression !== undefined) prApplyProgression();
-          pr.prefFamily = prSaveFamily();
+          pr.prefFamily = prFamily();
           const saved = pr.progress?.preferences?.[prPrefKey(e.id)];
           if (reset !== true) prApplySettings(prMigrate(pr.ctx ? saved : settings || saved, e.mode, e.id));   // 5.46.0: reset 'song' keeps the exercise's
           if (pr.ctx && !song) prApplySettings(settings);   // an item's chords are its own, reset or not
@@ -11676,10 +11665,6 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // 5.1: counting by listening is one choice for every exercise and instrument, kept when you change it
           const listen = pr.progress?.preferences?.micListen;
           if (typeof listen === 'boolean') $p('prListen').checked = listen;
-          if (reset !== true && !saved && !(song && pr.ctx.own.includes('prTempo'))) {
-            const last = pr.progress?.exercises?.[e.id]?.last_tempo;
-            if (last && e.mode !== 'oneminute') $p('prTempo').value = String(last);
-          }
           pr.restoring = false;
           pr.baseTempo = prTempo();
           if (keepGoing && $p('prBars').querySelector('option[value="0"]')) {
@@ -11806,7 +11791,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         function prSettingsDescription(id, settings) {
           const e = PL.EXERCISES.find((item) => item.id === id);
           if (!e) return '';
-          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prSaveFamily())], e.mode, id) || {};
+          const saved = prMigrate(pr.progress?.preferences?.[prPrefKey(id, prFamily())], e.mode, id) || {};
           const values = { ...prExerciseFor(e).set, ...saved, ...prPick(settings, ITEM_IDS) };   // 5.44.0: the item's chords, with the exercise's settings as they are now
           const parts = []; // (the instrument is yours, not the routine's: 4.60)
           if (['change','oneminute'].includes(e.mode)) parts.push((values.prFromRoot || 'C') + (values.prFromType || '') + ' → ' + (values.prToRoot || 'F') + (values.prToType || ''));
@@ -12697,10 +12682,11 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
           if (mode === 'drill') {
             const set = chordList($p('prDrillSet').value);
+            const chords = set.length ? set : chordList(pr.exDef.set.prDrillSet);
             const n = Math.max(1, Math.round((endless ? 32 : count) / 2));
-            const order = set.length ? $p('prDrillOrder').value : 'mix';
+            const order = $p('prDrillOrder').value;
             // in turn: whole rounds of the chords as typed
-            const picks = PL.drillChords(set.length ? set : T.EASY_CHORDS, order === 'order' && !endless ? Math.ceil(n / set.length) * set.length : n, order);
+            const picks = PL.drillChords(chords, order === 'order' && !endless ? Math.ceil(n / chords.length) * chords.length : n, order);
             const barList = [];
             for (const c of picks) {
               barList.push({ chords: ['N.C.'], pattern: 'D', label: 'form', target: c });
@@ -12714,7 +12700,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prStrumOwnRow').hidden = pattern !== 'own';
           if (pattern === 'own') pattern = $p('prStrumOwn').value.trim() || 'D-DU-UDU';
           const list = chordList($p('prChords').value);
-          const chords = list.length ? list : T.EASY_CHORDS;
+          const chords = list.length ? list : chordList(pr.exDef.set?.prChords || PL.chordChips(prInstrument()).chords[0]);
           const dynamics = $p('prDynamics').checked;
           const barList = [];
           const patternB = $p('prStrumB').value;   // 4.99.5: Strum switch
