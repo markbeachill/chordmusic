@@ -279,6 +279,13 @@
 .practice-bar:has(.pr-routine-bar:not([hidden])) #prToday { display: none; }
 .practice-bar .pr-instrument { flex: none; min-width: 0; max-width: 12em; font-size: 15px; padding: 6px 8px; }   /* 5.45.0: one instrument, at the top */
 @media (max-width: 600px) { .practice-bar .pr-instrument { max-width: 7.5em; font-size: 14px; padding: 4px; } }
+/* 5.60.0 (the 5.58 review: on a phone the exercise's name was cut to "Spid… walk"): in an exercise, the
+   name has a row of its own under the buttons, so it is never squeezed by the instrument and the buttons */
+@media (max-width: 600px) {
+  .practice[data-view="player"] .practice-bar { flex-wrap: wrap; row-gap: 4px; }
+  .practice[data-view="player"] .practice-bar .pr-heading { order: 10; flex: 1 1 100%; }
+  .practice[data-view="player"] .practice-bar .pr-title { display: block; -webkit-line-clamp: unset; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 .practice .practice-controls { padding-bottom: 0; }
 .practice .pr-go { padding: 10px 0 14px; margin-top: auto; }
 .pr-routine-bar #prRoutineText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -454,6 +461,8 @@
 .practice .pr-mobile-go .primary { flex: 0 1 280px; background: var(--accent); color: #fff; border-color: var(--accent); font-size: 18px; }
 .pr-mobile-tempo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pr-mobile-tempo #prMobileTempo { min-width: 68px; text-align: center; }
+/* 5.60.0: Step by step has no speed: the tempo keeps its room (nothing moves) but isn't shown */
+.pr-mobile-tempo[hidden] { display: flex; visibility: hidden; }
 .practice[data-view="home"] .pr-mobile-go { display: none; }
 
 /* Keep the header and navigation in place. Only the slide itself can scroll. */

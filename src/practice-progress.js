@@ -19,9 +19,25 @@ function normalise(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid practice backup');
   const object = (x) => x && typeof x === 'object' && !Array.isArray(x);
   if (!object(data.exercises) || !object(data.days) || !Array.isArray(data.routines)) throw new Error('Invalid practice backup');
+  const preferences = object(data.preferences) ? { ...data.preferences } : {};
+  const stamps = object(data.stamps) ? { ...data.stamps } : {};
+  // Older apps fold @baritone into standard ukulele. A different key keeps the two apart
+  // when a player still uses one of those apps on another device.
+  for (const key of Object.keys(preferences)) {
+    if (!key.endsWith('@baritone')) continue;
+    const target = key.replace(/@baritone$/, '@baritone-dgbe');
+    const stamp = `preferences/${target}`;
+    if (!Object.hasOwn(preferences, target) && !Object.hasOwn(stamps, stamp)) {
+      preferences[target] = preferences[key];
+      const legacyStamp = stamps[`preferences/${key}`];
+      if (legacyStamp) stamps[stamp] = legacyStamp;
+    }
+    delete preferences[key];
+  }
   return { ...emptyProgress(), ...data, version: 2,
     recent: [...new Set((Array.isArray(data.recent) ? data.recent : []).filter((x) => typeof x === 'string'))].slice(0, 3),
-    preferences: object(data.preferences) ? data.preferences : {},
+    preferences,
+    ...(Object.keys(stamps).length ? { stamps } : {}),
     // 5.43.0: a song's own values in its practice (its chords, its tempo), by song title then step
     songSettings: object(data.songSettings) ? data.songSettings : {},
     // 4.99.6: Practise a song: the last six songs' plans (src/song-practice.js)

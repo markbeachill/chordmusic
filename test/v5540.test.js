@@ -31,8 +31,8 @@ test('the "ands": soft clicks between the beats in the last count-in bar only', 
 });
 
 test('strumming and Chord switching get a Listen bar, once; not where it would give the game away or there is one already', () => {
-  assert.match(js, /const prHearsFirst = \(ex\) => ex\.kind === 'chords' && !ex\.passage && !ex\.steps && !ex\.noodle && !ex\.drill && !ex\.chart && !ex\.switched && !ex\.ladder/);
-  assert.match(js, /\['strum', 'change'\]\.includes\(pr\.mode\) && pr\.exId !== 'change-beat' && !pr\.exDef\?\.memory/);
+  assert.match(js, /const prHearsFirst = \(ex\) => ex\.kind === 'chords' && !ex\.passage && !ex\.steps && !ex\.noodle && !ex\.drill && !ex\.switched && !ex\.ladder/);
+  assert.match(js, /\['strum', 'change', 'blues'\]\.includes\(pr\.mode\) && pr\.exId !== 'change-beat' && !pr\.exDef\?\.memory/);
   assert.match(js, /barList: \[\{ \.\.\.first, label: 'Listen', level: 'loud', step: 'listen' \}, \.\.\.ex\.barList\], listenBars: 1/);
   assert.match(js, /prStart\(\{ fromBar: ex\.listenBars \|\| 0, fromNote: ex\.listenCount \|\| 0, countIn: false \}\)/);
 });
