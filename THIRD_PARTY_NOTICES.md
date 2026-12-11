@@ -2,6 +2,12 @@
 
 ukemusic uses the following sounds, data, software and fonts. Help → About in the app lists them too.
 
+## @audio/decode-aac (test kit only)
+
+The separate `sound-tests/` research kit uses `@audio/decode-aac` 1.6.0 to decode supplied M4A/AAC recordings locally. Its AAC decoder is based on FAAD2 and is licensed under GPL-2.0; its ALAC path is Apache-2.0. It is a development dependency and is excluded from the packaged ChordMusic app. The complete licence text is installed at `node_modules/@audio/decode-aac/LICENSE`.
+
+The kit also uses [PitchPlease](https://github.com/markusstrasser/pitchplease) (MIT), [Guitar Audio Kit](https://github.com/kretoffer/guitar-audio-kit) (MIT), and [Spotify Basic Pitch](https://github.com/spotify/basic-pitch-ts) (Apache-2.0) with their bundled assets. These are development dependencies.
+
 ## chords-db
 
 Ukulele chord fingerings in `src/chords.json` and `src/chords-baritone.json` (other than the hand-checked shapes in `tools/hand-checked/`), and the guitar chord fingerings in `src/chords-guitar.json`, are derived from chords-db, https://github.com/tombatossals/chords-db, by David Rubert, used under the MIT licence:

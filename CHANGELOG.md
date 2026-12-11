@@ -2,6 +2,20 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.63.1 · Minor updates: the microphone no longer hears strokes in a quiet room
+*11 Dec 2026*
+
+Since 5.62.0 the microphone turns a quiet sound up so it can hear a soft strum. In a quiet room it also turned up a breath, a chair or a hand brushing the strings, and counted them as strokes before you began to play. It now counts a sound only when it is at least as loud as a uke played some way from the microphone. A very soft strum still counts, but not one quieter than the room's own sounds.
+
+The sound detection test kit can now score itself on the baritone Island strum recording: it carries the 85 measured strokes, so each method's missed and extra strokes and its chord labels are counted.
+
+## v5.63.0 · Sound detection test kit: compare what the microphone hears
+*11 Dec 2026*
+
+There is now a separate research kit for trying sound detection methods. It keeps timestamped observations and summaries as JSON, with the recording's fingerprint, software version and source revision. It includes ChordMusic’s production baseline, PitchPlease, Guitar Audio Kit, Basic Pitch, and three detectors that combine FluxTracker timing with neural, harmonic or chroma pitch analysis. Both supplied ukulele recordings have been run through all seven methods.
+
+The recordings are a 24.41-second baritone ukulele Island strum in G and a 24.85-second standard ukulele recording of the open strings A–E–C–G. The kit includes a short report comparing what each method heard. The strum has a reference count of 85 strokes. Comparing the exact timing still needs hand-marked stroke times.
+
 ## v5.62.0 · Minor updates: the microphone hears more of your strum
 *11 Dec 2026*
 

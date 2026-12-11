@@ -63,3 +63,7 @@ site/sitemap.xml
 
 # git bundles used to move commits to a local clone; never commit them
 *.bundle
+
+# 5.63.0: the sound test kit. Its runs can be made again from the recordings, so only the folder is kept
+sound-tests/results/*
+!sound-tests/results/.gitkeep
