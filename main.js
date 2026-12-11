@@ -69,6 +69,8 @@ const DEFAULT_CONFIG = {
     stage_fit: true,
     stage_two_chords: 'format', // 4.54: the two-page Stage copy: chords as the Stage format, 'above' or 'in' the words
     stage_two_min: 12,          // 4.54: its smallest text, in points
+    stage_two_cols: 'auto',     // 5.61: its columns: 'auto' (two when one won't fit), '1' or '2'
+    stage_two_max: 'fit',       // 5.61: its biggest text, in points, or 'fit' (as big as fits)
     stage_format: 'auto',   // 4.70: Auto (chords above on screen, in the words in print); 4.52–4.69 Compact
     session_size: 'fit',   // 4.73: Session screen text: 'fit' each song, or the 'same' size for every song
     session_same: 4.5,      // 4.73: that same size, in % of the screen's height
@@ -964,9 +966,11 @@ function registerIpc() {
       if (twoPager) {
         const source = await fsp.readFile(path.join(__dirname, 'src', 'two-pager.js'), 'utf8');
         await printWindow.webContents.executeJavaScript(`${source}\n;0`);
-        const maxPx = await printWindow.webContents.executeJavaScript("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stage-size')) || 18");
         const minPx = await printWindow.webContents.executeJavaScript("Number(document.documentElement.dataset.tpMin) || 16");
-        lastTwoPager = await printWindow.webContents.executeJavaScript(`UkeTwoPager.fit({ W: Math.min(document.documentElement.clientWidth, ${contentWidth}), H: ${contentHeight - 8}, minPx: ${minPx}, maxPx: ${maxPx}, growPx: ${Math.max(maxPx, STAGE_GROW_PX)}, pages: ${pageLimit} })`);
+        // 5.61: Columns (auto, 1, 2) and Biggest (px; 0: as big as fits) from Export → Stage on 1 or 2 pages
+        const { cols, capPx } = await printWindow.webContents.executeJavaScript("({ cols: document.documentElement.dataset.tpCols || 'auto', capPx: Number(document.documentElement.dataset.tpMax) || 0 })");
+        const maxPx = await printWindow.webContents.executeJavaScript("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stage-size')) || 18");
+        lastTwoPager = await printWindow.webContents.executeJavaScript(`UkeTwoPager.fit({ W: Math.min(document.documentElement.clientWidth, ${contentWidth}), H: ${contentHeight - 8}, minPx: ${minPx}, maxPx: ${maxPx}, growPx: ${Math.max(maxPx, STAGE_GROW_PX)}, capPx: ${capPx}, cols: ${JSON.stringify(String(cols))}, pages: ${pageLimit} })`);
         log.info('main', `Stage PDF, ${pageLimit} page${pageLimit === 1 ? '' : 's'}: ${JSON.stringify(lastTwoPager)}`);
         return await print();
       }
