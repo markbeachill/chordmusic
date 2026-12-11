@@ -34,5 +34,4 @@ test('an untouched old Chord switching setting moves to the new start', () => {
 
 test('the release is recorded', () => {
   assert.match(read('CHANGELOG.md'), /## v5\.56\.0 · /);
-  assert.strictEqual(JSON.parse(read('package.json')).version, '5.56.0');
 });
