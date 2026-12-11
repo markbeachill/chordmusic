@@ -3612,6 +3612,26 @@
                     </select>
                   </div>
                 </div>
+                <div class="rib-col">
+                  <div class="rib-field" title="Two columns only when one won't fit (As fits), or always one or two">
+                    <label for="ribTwoCols">Columns</label>
+                    <select id="ribTwoCols" data-config-path="export.stage_two_cols">
+                      <option value="auto">As fits</option>
+                      <option value="2">Two columns</option>
+                      <option value="1">One column</option>
+                    </select>
+                  </div>
+                  <div class="rib-field" title="How big the text may grow on a short song">
+                    <label for="ribTwoMax">Biggest</label>
+                    <select id="ribTwoMax" data-config-path="export.stage_two_max">
+                      <option value="fit">As big as fits</option>
+                      <option value="24">24 pt</option>
+                      <option value="20">20 pt</option>
+                      <option value="18">18 pt</option>
+                      <option value="16">16 pt</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               <span class="rib-label" data-scope-label="all">Stage on 1 or 2 pages</span>
             </div>
@@ -4376,7 +4396,22 @@
                             <option value="13">13 pt</option>
                             <option value="14">14 pt</option>
                           </select>
+                          <label for="export-stage_two_cols">Columns</label>
+                          <select id="export-stage_two_cols" data-config-path="export.stage_two_cols">
+                            <option value="auto">As fits</option>
+                            <option value="2">Two columns</option>
+                            <option value="1">One column</option>
+                          </select>
+                          <label for="export-stage_two_max">Biggest text</label>
+                          <select id="export-stage_two_max" data-config-path="export.stage_two_max">
+                            <option value="fit">As big as fits</option>
+                            <option value="24">24 pt</option>
+                            <option value="20">20 pt</option>
+                            <option value="18">18 pt</option>
+                            <option value="16">16 pt</option>
+                          </select>
                         </div>
+                        <p class="help"><strong>Columns:</strong> As fits uses two columns only when one won't fit; Two columns or One column always does (unless the song won't go on the pages that way at all, and the export says so). <strong>Biggest text</strong> stops a short song coming out huge. Tab is split at its bar lines to fit the page or the column, its chord names and words going with it.</p>
                         <p class="help"><strong>2 pages</strong> fits the song on two pages or fewer, with the text as big as will go (but no smaller than the smallest size here). <strong>1 page</strong> always fits it on one page. Each tries, in this order, stopping as soon as it fits: the text as big as will go; then the gaps closed up (no blank lines, less space between parts); then two columns a page; then a repeated chorus printed once ("as before"). 1 page then goes on: the chords in the words (unless you chose Above the words), smaller chord diagrams, the part names as small labels in the margin, and last of all smaller text than the smallest size, and the export says so. A part is never split across columns or pages unless it's taller than a whole column. The words are bold, so the smaller sizes stay easy to read.</p>
                       </div>
                       <div class="field">
@@ -6266,6 +6301,8 @@
             stage_fit: true,
             stage_two_chords: 'format',
             stage_two_min: 12,
+            stage_two_cols: 'auto',
+            stage_two_max: 'fit',
             stage_format: 'auto',
             session_size: 'fit',   // 4.73: Session screen text: 'fit' each song, or the 'same' size for every song
             session_same: 4.5,      // 4.73: that same size, in % of the screen's height
@@ -7640,6 +7677,13 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
       .tp-cols { display: flex; align-items: flex-start; }
       .tp-cols-2 { background: linear-gradient(#b9b9b9, #b9b9b9) center / 1px 100% no-repeat; min-height: 40%; }
       .tp-col > :first-child, .tp-head > :first-child { margin-top: 0 !important; }
+      /* 5.61: tab is split to fit (src/tab.js wrapTab), never wrapped by the browser mid-row; a
+         block's later rows (src/two-pager.js splitTabs) keep the blank line's gap above them */
+      html[data-two-pager] .tab { white-space: pre; }
+      html[data-two-pager] .tp-tab-more { margin-top: calc(var(--stage-size) * 0.7); }
+      html[data-two-pager] .tp-tab-next { margin-top: 0 !important; }
+      html[data-two-pager] .tp-tab-next pre.tab, html[data-two-pager] .tp-tab-more pre.tab { margin-top: 0; }
+      html[data-two-pager] .tp-tab-cont pre.tab { margin-bottom: 0; }
       .song-section.tp-piece + .song-section.tp-piece { margin-top: 0 !important; }
       /* 5.17.1: a run of lines in a song with no part names (src/two-pager.js): its blank line is its gap */
       html[data-tp-spacing="normal"] .song-section.tp-loose { margin-top: 0 !important; }
@@ -7694,6 +7738,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
               options.tune = { ...(options.tune || {}), shift: semitones, key: keyAfter(semitones)?.name || '', keyGuessed: songKey()?.guessed === true };
               if (options.layout === 'lines') options.maxLineChars = maxLineChars('stage');
               options = stageRenderOptions(options, cfg);
+              // 5.61: tab printed as written: src/two-pager.js splits it at its bar lines to fit the
+              // column at each size it tries
+              options.tabMaxChars = 100000;
               if (cols === 2 && options.maxLineChars) {
                 // narrower columns, but the text may be smaller: as many letters as fit at the smallest size
                 options.maxLineChars = options.layout === 'lines'
@@ -7704,13 +7751,23 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             }
           }
           const title = semitones ? `${state.song.title} — ${keyLabel(semitones)}` : state.song.title;
-          return buildPreviewDocument(markup, docCss(true, `${EXPORT_CSS}\n${TWO_PAGER_CSS}`), 'light', title, `${docAttrs(cfg, { stage: true })} data-two-pager data-tp-min="${minPx}"`);
+          return buildPreviewDocument(markup, docCss(true, `${EXPORT_CSS}\n${TWO_PAGER_CSS}`), 'light', title, `${docAttrs(cfg, { stage: true })} data-two-pager data-tp-min="${minPx}" data-tp-cols="${twoPagerCols(config)}" data-tp-max="${twoPagerMaxPx(config)}"`);
         }
         window.ukemusicTwoPagerHtml = (opts = {}) => twoPagerDocument(state.transpose, effectiveConfig(), opts); // for tests
         // the smallest text for the two-pager: Settings → Stage copies → Two pages (in points; 12pt = 16px)
         function twoPagerMinPx(config = effectiveConfig()) {
           const pt = Number(config?.export?.stage_two_min) || 12;
           return Math.round(Math.max(9, Math.min(18, pt)) * (96 / 72) * 2) / 2;
+        }
+        // 5.61: Columns: 'auto' (two only when one won't fit), '1' or '2'
+        function twoPagerCols(config = effectiveConfig()) {
+          const c = String(config?.export?.stage_two_cols || 'auto');
+          return ['1', '2'].includes(c) ? c : 'auto';
+        }
+        // 5.61: Biggest: how big the text may grow, in px (0: as big as fits, up to 40px)
+        function twoPagerMaxPx(config = effectiveConfig()) {
+          const pt = Number(config?.export?.stage_two_max) || 0;
+          return pt ? Math.round(Math.max(12, Math.min(30, pt)) * (96 / 72) * 2) / 2 : 0;
         }
 
         function lyricsDocument(forPrint, printStyle = 'standard') {
@@ -8028,6 +8085,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const two = state.lastTwoPager;
             let twoNote = two && !two.fits ? ` The Stage PDF, 2 pages needed ${two.pages} pages even at the smallest text: choose chords in the words, a smaller smallest text (ribbon → Export → Stage on 1 or 2 pages), or Stage PDF, 1 page.` : '';
             twoNote += onePagerNote(state.lastOnePager);
+            twoNote += colsNote(two, '2 pages') + colsNote(state.lastOnePager, '1 page');
             showToast(
               `Export complete — ${written.length} file${written.length === 1 ? '' : 's'} saved`,
               { detail: (written.length === 1 ? `exports\\${written[0]}` : `in this song's exports folder${(choice.formats.includes('learn_sheet') || choice.formats.includes('pick_sheet')) ? ' (learn and pick sheets in its learn folder)' : ''}`) + twoNote, action: 'Open folder', onAction: openExports }
@@ -8461,6 +8519,11 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (!one.fits) return ` The Stage PDF, 1 page still needed ${one.pages} pages, even with the text at ${pt} pt: this song is too long for one page.`;
           if (one.small) return ` The Stage PDF, 1 page fitted on one page, but the text is small (${pt} pt).`;
           return '';
+        }
+        // 5.61: the Columns chosen couldn't be kept (the song won't go on the pages that way)
+        function colsNote(r, which) {
+          if (!r || !r.colsChanged) return '';
+          return ` The Stage PDF, ${which} used ${r.cols === 2 ? 'two columns' : 'one column'}: the song won't fit on ${r.limit === 1 ? 'one page' : 'two pages'} in ${r.wantCols === 2 ? 'two columns' : 'one column'}.`;
         }
         // Gig folder and usual formats (4.22)
         function refreshExportPlaces() {
