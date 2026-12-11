@@ -49,7 +49,7 @@ test('in the app, both alike: the Listen bar, no every other round, the get-read
   }
   for (const src of [js, read('index.html')]) {
     assert.ok(src.includes("const listen = model.map((n) => ({ ...n, round: 0, first: true, listen: true }));"), 'the Listen bar');
-    assert.ok(src.includes('prStart({ fromBar: 0, fromNote: ex.listenCount || 0, countIn: false });'), 'not again when it goes round');
+    assert.ok(src.includes('prStart({ fromBar: ex.listenBars || 0, fromNote: ex.listenCount || 0, countIn: false });'), 'not again when it goes round');   // 5.54.0: strumming's Listen bar too
     assert.ok(src.includes("else if (id === 'prSound' && value === 'demo') el.value = 'once';"), 'old settings move to Hear it once');
     assert.ok(src.includes("pr.pickExpected = PE.expectedNotes(notes, schedule, { heard: (n) => !n.rest && !(hearIt && appPlays(n)) });"));
     assert.ok(src.includes("who = 'ready';"), 'the get-ready band');

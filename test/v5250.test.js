@@ -77,7 +77,7 @@ test('the click setting, the finger in words, the trimmed board, in both apps', 
   // and a run that can't listen says why
   assert.match(js, /\(Boolean\(prDelay\(\)\) \|\| \$p\('prCountIn'\)\.checked\)/);
   assert.match(js, /\(prPickKind\(\) && !\$p\('prCountIn'\)\.checked\)/);
-  assert.match(js, /'Not listening: tick Count in one bar/);
+  assert.match(js, /'Not listening: tick Count in( one bar)?/);
   // the tab gives way to the count; on a wide screen the fretboard and the count with what was heard sit side by side
   assert.match(js, /\$p\('prTab'\)\.hidden = on \|\|/);
   assert.match(read('web/pr_css.css'), /\.practice(\[data-mode="notes"\]|:is\(\[data-mode="notes"\], \[data-mode="spider"\]\))\.pr-picking \.practice-stage \{ grid-template-columns:/);

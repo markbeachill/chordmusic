@@ -2,6 +2,12 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.54.0 · Minor updates: hear the strum before you play it
+*11 Dec 2026*
+
+- **Strumming and Chord switching start with a Listen bar:** the app strums the first bar for you (louder), then every bar is yours, as in Learn a strum and the picking exercises. It plays only before the first round. With the microphone on, it's the only strum you hear before your turn, so you know what to copy.
+- **A two-bar count-in for strumming and the chord exercises:** the first bar to hear the speed, the second to get ready. When the strum goes down-up (eighths), the second bar has soft clicks on the "ands": 1 & 2 & 3 & 4 &. The band counts 1 2 3 4 in each bar.
+
 ## v5.53.0 · Minor updates: easier first steps in My Practice
 *11 Dec 2026*
 

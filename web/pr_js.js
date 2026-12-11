@@ -1896,7 +1896,20 @@
           String(P.text).split(/\r?\n/).forEach((l, i) => { words[i + 1] = l.replace(/\[[^\]]*\]/g, '').replace(/\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim(); });
           return { kind: 'chords', pattern: barList[0].pattern, beats, barList, passage: { ...P, words }, endless: false };
         }
+        // 5.54.0 (Mark's practice feedback: not enough to hear the rhythm at the start): strumming and
+        // Chord switching start with a Listen bar, as Learn a strum and picking do: the app strums the
+        // first bar (louder), then every bar is yours. Only before the first round. Not where the bar
+        // would give the game away (Progressions from memory) or already has its own (Learn a strum, the
+        // ladder, Strum switch, Changes on the beat), nor in a song's passage.
+        const prHearsFirst = (ex) => ex.kind === 'chords' && !ex.passage && !ex.steps && !ex.noodle && !ex.drill && !ex.chart && !ex.switched && !ex.ladder
+          && ['strum', 'change'].includes(pr.mode) && pr.exId !== 'change-beat' && !pr.exDef?.memory;
         function prExercise() {
+          const ex = prExerciseBars();
+          if (!prHearsFirst(ex) || !ex.barList.length) return ex;
+          const first = ex.barList[0];
+          return { ...ex, barList: [{ ...first, label: 'Listen', level: 'loud', step: 'listen' }, ...ex.barList], listenBars: 1 };
+        }
+        function prExerciseBars() {
           if (pr.passage && pr.mode === 'strum') return prPassageExercise();
           const count = Number($p('prBars').value);
           const endless = count === 0;
@@ -1962,7 +1975,7 @@
             const n = endless ? 32 : Math.max(4, Math.ceil(count / 4) * 4);
             barList.push(...PL.switchBars(pattern, patternB, chords, n));
             if (dynamics) barList.forEach((b, i) => { b.level = Math.floor(i / 2) % 2 ? 'loud' : 'soft'; });
-            return { kind: 'chords', pattern, beats: strumBeats(pattern), barList, endless };
+            return { kind: 'chords', pattern, beats: strumBeats(pattern), barList, endless, switched: true };
           }
           if (pattern === 'ladder') {
             const rounds = endless ? 4 : Math.max(1, Math.ceil(count / (PL.LADDER.length * 2)));
@@ -1974,7 +1987,7 @@
             for (let i = 0; i < n; i += 1) barList.push({ chords: [chords[i % chords.length]], pattern });
           }
           if (dynamics) barList.forEach((b, i) => { b.level = Math.floor(i / 2) % 2 ? 'loud' : 'soft'; });
-          return { kind: 'chords', pattern: barList[0].pattern, beats: strumBeats(barList[0].pattern), barList, endless };
+          return { kind: 'chords', pattern: barList[0].pattern, beats: strumBeats(barList[0].pattern), barList, endless, ladder: pattern === 'ladder' };
         }
 
         function prSpiderExercise(rounds) {
@@ -2597,6 +2610,14 @@
         // 5.53.0 (Mark's practice feedback: the island strum's timing was really difficult): an exercise
         // plays straight, so the up-strokes are where a beginner plays them (the Feel setting's "auto"
         // swings the island strum, about 60 ms late at 80 bpm); a song's practice keeps the song's feel
+        // 5.54.0 (Mark's practice feedback: the count-in felt like 4, too short to settle): strumming and
+        // the chord exercises count in two bars, the first to hear the speed, the second with soft clicks
+        // on the "ands" when the strum is in eighths (1 & 2 & 3 & 4 &)
+        function prCountInShape(ex, fromBar = 0) {
+          if (!STRUM4.includes(pr.mode) || ex.noodle) return {};
+          const pattern = String(ex.barList?.[fromBar]?.pattern || ex.pattern || '').replace(/[^A-Za-z-]/g, '');
+          return { countInBars: 2, countInAnds: pattern.length >= (ex.beats || 4) * 2 };
+        }
         const prSwing = () => (pr.ctx && pr.ctx.song ? (state.config?.playback?.swing || 'auto') : 'straight');
         async function prStart({ fromBar = 0, fromNote = 0, demo = false, countIn = $p('prCountIn').checked } = {}) {
           if (!player) return;
@@ -2652,7 +2673,7 @@
             pr.from = fromBar;
             const text = PL.planText(ex.barList.slice(fromBar));
             const ir = window.ukemusic.parseSong(text, { useDelimiters: false });
-            schedule = window.ukemusic.buildSchedule(ir, { library: prLibrary(), instrument, tempo: prTempo(), beatsPerBar: ex.beats, countIn, swing: prSwing() });
+            schedule = window.ukemusic.buildSchedule(ir, { library: prLibrary(), instrument, tempo: prTempo(), beatsPerBar: ex.beats, countIn, ...prCountInShape(ex, fromBar), swing: prSwing() });
             if (Object.keys(ex.shapes || {}).length) schedule = { ...schedule, events: T.applyShuffle(schedule, ex.shapes, instrument) };
             const levels = ex.barList.slice(fromBar).map((b) => b.level || null);
             if (levels.some(Boolean)) schedule = { ...schedule, events: PL.applyDynamics(schedule, levels) };
@@ -2695,13 +2716,13 @@
           if (!pr.rhythmOn && !demo && prRhythmMode() && $p('prListen').checked) {   // 5.29.0: strumming too
             $p('prRhythm').hidden = false;
             $p('prRhythm').textContent = !prDelay() && !$p('prCountIn').checked
-              ? 'Not listening: tick Count in one bar (it measures the microphone’s timing), or check the timing.'
+              ? 'Not listening: tick Count in (it measures the microphone’s timing), or check the timing.'
               : 'Not listening: the microphone couldn’t start here.';
           }
           if (!pr.pickOn && !demo && prPickKind() && $p('prListen').checked) {
             $p('prRhythm').hidden = false;
             $p('prRhythm').textContent = !prDelay() && !$p('prCountIn').checked
-              ? 'Not listening: tick Count in one bar (it measures the microphone’s timing), or check the timing.'
+              ? 'Not listening: tick Count in (it measures the microphone’s timing), or check the timing.'
               : 'Not listening: the microphone couldn’t start here.';
           }
           prUpdateMobile();
@@ -2716,7 +2737,7 @@
               if ((ex.endless || pr.routine) && !pr.userStopped && !demo) {
                 if (ex.kind === 'chords') pr.barBase += ex.barList.length - fromBar;
                 if (prSpeedEach(ex)) prSpeedStepUp({ restart: false });   // 5.40.0: round again, a step faster
-                prStart({ fromBar: 0, fromNote: ex.listenCount || 0, countIn: false });   // 5.33.0: round and round: the Listen bar only once
+                prStart({ fromBar: ex.listenBars || 0, fromNote: ex.listenCount || 0, countIn: false });   // 5.33.0: round and round: the Listen bar only once (5.54.0: strumming's too)
                 if (through) { pr.cleanReady = true; $p('prClean').disabled = false; }   // (after Start, which clears it)
                 return;
               }
@@ -2880,8 +2901,10 @@
           }
           if (t < schedule.countInDuration) {
             prDrawBeats(ex.beats, Math.floor(t / beat));
-            $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) + 1}`;
-            if (STRUM4.includes(pr.mode)) prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) + 1, beat: Math.floor(t / beat) % (ex.beats || 4) });
+            const per = ex.beats || 4;   // 5.54.0: two bars: each counted 1 2 3 4; the last says get ready
+            const countBar = Math.floor(t / beat / per), countBars = Math.round(schedule.countInDuration / beat / per) || 1;
+            $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) % per + 1}`;
+            if (STRUM4.includes(pr.mode)) prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) % per + 1, countFirst: countBar < countBars - 1, beat: Math.floor(t / beat) % per });
             const b = ex.barList[pr.from];
             if (ex.noodle) prDrawNoodle(ex, b.chords[0], null);
             else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? (ex.barList[pr.from + 2]?.target || '') : prNextChange(ex, pr.from), ex.drill ? { caption: 'Get ready' } : {});
@@ -3205,7 +3228,7 @@
           if (!events.some((e) => e.kind === 'click' && e.time >= (schedule.countInDuration || 0))) out = { ...out, events: [...events, ...T.addClicks(schedule).filter((e) => e.kind === 'click' && e.time >= (schedule.countInDuration || 0))].sort((a, b) => a.time - b.time) };
           pr.rhythmExpected = SE.expectedStrokes(schedule).filter((s) => !listenBar(s.barIndex));
           pr.rhythmListenBars = new Set((schedule.bars || []).map((_, i) => i).filter(listenBar));   // 5.29.0: whose turn
-          pr.rhythmClicks = out.events.filter((e) => e.kind === 'click').map((e) => e.time);
+          pr.rhythmClicks = out.events.filter((e) => e.kind === 'click' && !e.sub).map((e) => e.time);   // 5.54.0: not the count-in's soft "ands"
           return out;
         }
         /** The microphone, every stroke: an AudioWorklet where there is one */
@@ -3426,7 +3449,7 @@
         /** 5.35.0: section 1 for strumming: whose turn (the band), the chords as a karaoke strip (the chord
          * now filling up bar by bar to the change, the next one waiting beside it, two more after) and the
          * beat. barNo: the bar in ex.barList (-1 before Start); into: how far through it (0 to 1) */
-        function prStrumTop(ex, barNo, { into = 0, beat = -1, countIn = 0, where = '' } = {}) {
+        function prStrumTop(ex, barNo, { into = 0, beat = -1, countIn = 0, countFirst = false, where = '' } = {}) {
           if ($p('prFourTop').hidden || !ex?.barList?.length) return;
           const list = ex.barList;
           if (!pr.strumRuns || pr.strumRuns.list !== list) {
@@ -3469,7 +3492,7 @@
           let who = '', text = '';
           if (countIn) {
             who = 'count';
-            text = `Count-in ${countIn}: ${list[pr.from || 0]?.step === 'listen' ? 'my turn first, then yours' : 'get ready'}`;
+            text = `Count-in ${countIn}: ${countFirst ? 'hear the speed' : list[pr.from || 0]?.step === 'listen' ? 'my turn first, then yours' : 'get ready'}`;   // 5.54.0: two bars
           } else if (playing) {
             const mine = list[at]?.step === 'listen';
             const next = list[at + 1];
