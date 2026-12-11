@@ -26,7 +26,7 @@
  * (on a log scale, so a soft note counts as much as a loud one), above what the last quarter of a
  * second has been doing. A string still ringing doesn't rise, so it doesn't hide the next note, as
  * it does for the strum ear's edge. Self-contained: the worklet runs its source. */
-function fluxTracker({ sampleRate = 48000, size = 1024, hop = 256, minGap = 0.06, minFlux = 1.5, gate = 0.0015, lift = 1.5, lag = 2, top = 9000, tilt = 0.2 } = {}) {
+function fluxTracker({ sampleRate = 48000, size = 1024, hop = 256, minGap = 0.06, minFlux = 1.5, gate = 0.0015, lift = 1.5, lag = 2, top = 9000, tilt = 0.2, strict = false, rel = 0 } = {}) {
   const N = size;
   const win = new Float32Array(N);
   for (let i = 0; i < N; i += 1) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1));
@@ -42,6 +42,7 @@ function fluxTracker({ sampleRate = 48000, size = 1024, hop = 256, minGap = 0.06
   const recent = [];       // the last three hops: { flux, time, rms }
   let last = -1;
   let lastFlux = 0;
+  let strong = 0;          // 5.62.0: the strongest found of late (fading by half in 2 s), for rel
   let floor = 0.001;       // the room's loudness, between notes
   let hops = 0;
   // the onset is about a third of the way into the frame where the flux peaks (measured, test/v5221)
@@ -89,14 +90,17 @@ function fluxTracker({ sampleRate = 48000, size = 1024, hop = 256, minGap = 0.06
     if (recent.length === 3 && hops > 4) {
       const [a, b, c] = recent;
       const mean = history.length ? history.reduce((x, y) => x + y, 0) / history.length : 0;
-      if (b.flux > a.flux && b.flux >= c.flux && b.flux > Math.max(minFlux, mean * lift) && Math.max(b.rms, c.rms) > Math.max(gate, floor * 2.5) && (b.time - last >= minGap || b.flux > lastFlux * 1.5)) {
-        // (a much stronger one soon after a faint one is the note: both go, and the grader takes the stronger)
+      if (b.flux > a.flux && b.flux >= c.flux && b.flux > Math.max(minFlux, mean * lift, strong * rel) && Math.max(b.rms, c.rms) > Math.max(gate, floor * 2.5) && (b.time - last >= minGap || (!strict && b.flux > lastFlux * 1.5))) {
+        // (a much stronger one soon after a faint one is the note: both go, and the grader takes the stronger;
+        // 5.62.0: not for strums (strict), whose strings sound one after another and would count twice)
         last = b.time;
         lastFlux = b.flux;
+        strong = Math.max(strong, b.flux);
         out.push({ time: b.time, peak: Math.max(b.rms, c.rms), flux: b.flux, decay: null, zcr: 0 });
       }
     }
     floor = rms < floor ? floor * 0.8 + rms * 0.2 : floor * 1.0005;
+    strong *= Math.pow(0.5, hop / (sampleRate * 2));
     history.push(flux);
     if (history.length > 48) history.shift();
     return out;
