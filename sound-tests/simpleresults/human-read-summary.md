@@ -18,6 +18,18 @@ Each recording ran through all 18 pairs of onset detector and recognizer. The to
 
 The recordings have no hand-marked attack times, so the counts and labels describe what each pair reported. They cannot establish which pair was most accurate.
 
+## Scored against the 85 measured strokes (5.63.1)
+
+sound001 now has reference stroke times, so `node sound-tests/stages.js sound001 both` scores it (within 50 ms, each stroke used once):
+
+| Attack finder | Strokes found | Extra |
+| --- | ---: | ---: |
+| Production | 76 of 85 | 3 |
+| FluxTracker alone | 80 of 85 | 7 |
+| Waveform edge alone | 38 of 85 | 0 |
+
+Chord labels at the 85 reference times: production 84, Flux Chroma 83, Flux Neural 76, Guitar Audio Kit 54, Flux Harmonic 49. FluxTracker alone has no turn-up for quiet sound: on the same recording 40 dB quieter it finds none, while production still finds most. The 23 production attacks before five seconds in sound002 were the room's own sounds turned up 30 times. 5.63.1 fixes this in the app (2 remain).
+
 | Detector | How it listens |
 | --- | --- |
 | **01 · ChordMusic production baseline** | Uses the app’s strum detector and chord listener. |

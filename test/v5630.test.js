@@ -102,7 +102,8 @@ test('sound001 and the runner interface are registered without feeding labels to
 });
 
 test('5.63.0: version, release notes, handover and test command', () => {
-  assert.equal(require('../package.json').version, '5.63.0');
+  const [maj, min] = require('../package.json').version.split('.').map(Number);
+  assert.ok(maj > 5 || (maj === 5 && min >= 63));
   const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
   assert.match(read('CHANGELOG.md'), /^## v5\.63\.0 · /m);
   assert.match(read('HANDOVER.md'), /^\| 5\.63\.0 \|/m);

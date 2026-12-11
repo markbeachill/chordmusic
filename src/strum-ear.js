@@ -29,7 +29,7 @@ const STRUM_FLUX = { minFlux: 3, lift: 2, minGap: 0.07, strict: true, rel: 0.12 
  * about 25 ms after it began, so the stroke is opened then, measured from the blocks already gone
  * (recent), and goes on as one the edge found. Either may find a stroke; the second within minGap is
  * the same one. */
-function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 0.002, flux = null } = {}) {
+function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 0.002, flux = null, minPeak = 0.003 } = {}) {
   const state = {
     floor: 0.0005,        // the room's edge level, between strokes
     history: [],          // the edge level of the last 16 blocks (about 40 ms)
@@ -92,6 +92,12 @@ function onsetTracker({ sampleRate = 48000, minGap = 0.07, hop = 128, minEdge = 
   // open for the blocks still to come (as hopDone does)
   function openAt(time, done) {
     if (time - state.last < minGap || time <= state.last) return;
+    // 5.63.1: the flux hears the sound turned up (up to 30 times), so in a quiet room it also heard a breath,
+    // a chair or a hand on the strings as strokes (23 in the 5 s before a recording began): a stroke the
+    // flux found must itself be at least minPeak loud (about -50 dB, a uke very far off) as it came in
+    let came = 0;
+    for (const b of state.recent) if (b.time >= time - hop / sampleRate) came = Math.max(came, b.rms);
+    if (came < minPeak) return;
     if (state.open) done.push(finish(state.open, time - state.open.time >= 0.06 + 0.003));
     state.last = time;
     const r = state.recent;

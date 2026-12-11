@@ -93,7 +93,8 @@ Useful evaluation needs independently checked ground truth: onset timestamps, no
 ## Present limitations
 
 - The first recording contains one known chord, so it can test consistency and onset timing but not chord discrimination.
-- Its 85-stroke count does not include independently published stroke timestamps, so event precision/recall cannot yet be calculated honestly.
+- `fluxOnsets` (FluxTracker alone, behind detect03, 05, 06 and 07) leaves out the production turn-up of quiet sound, so those methods hear less than the app when a recording is quiet.
+- Since 5.63.1 sound001 carries its 85 strokes as `referenceEvents`, so `node sound-tests/stages.js sound001 both` scores missed and extra strokes and chord labels. Those times were measured by spectral flux fitted to the Island pattern, not marked by ear, so they lean slightly towards flux-based onset methods. sound002 and sound003 still have no marked times.
 - Model note events, held chord frames and candidate strum attacks measure different things. Compare like events when evaluating timing.
 - The three methods share ChordMusic code for onsets and/or chord labelling. Results isolate parts of the pipeline; they are not three wholly independent systems.
 - Microphone gain, room sound, instrument overtones and ringing strings can change results. Keep the source SHA-256 with every run.

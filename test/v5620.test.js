@@ -66,9 +66,11 @@ test('Island strum on a ringing baritone, 90 to 200 bpm, loud and at a tenth: ev
   }
 });
 
-test('a quiet microphone (a hundredth of the level) still hears the strokes; a quiet room alone is not a stroke', () => {
+// 5.63.1: a fiftieth (about -34 dB), not a hundredth: a stroke the flux finds must itself be at least
+// minPeak loud, so that a quiet room's own sounds aren't strokes (test/v5631)
+test('a quiet microphone (a fiftieth of the level) still hears the strokes; a quiet room alone is not a stroke', () => {
   const asked = pattern('D-DU-UDU', 120, 2);
-  const heard = worklet(sounds(asked, { length: asked[asked.length - 1].time + 1, level: 0.01 }));
+  const heard = worklet(sounds(asked, { length: asked[asked.length - 1].time + 1, level: 0.02 }));
   assert.ok(found(asked, heard) >= asked.length - 1, `${found(asked, heard)} of ${asked.length}`);
   const room = new Float32Array(RATE * 3);
   for (let i = 0; i < room.length; i += 1) room[i] = noise() * 0.0005;
