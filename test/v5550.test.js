@@ -40,7 +40,7 @@ test('it moves on when it hears the right string, names a wrong one, or on Next 
 });
 
 test('at the end: the same exercise in time; Stop and leaving end it', () => {
-  assert.match(js, /if \(step\.done\) \{ prStepEnd\(\); \$p\('prSound'\)\.value = 'once'; prChanged\(\); prStart\(\); return; \}/);
+  assert.match(js, /if \(step\.done\) \{ prStepEnd\(\); \$p\('prSound'\)\.value = 'once'; prGoalShow\(\); prChanged\(\); prStart\(\); return; \}/);
   assert.match(js, /function prStop\(\) \{\n\s*if \(pr\.step\) \{ prStepEnd\(\);/);
   assert.match(js, /function prCancelAttempt\(\) \{\n\s*prStepEnd\(\);/);
 });
