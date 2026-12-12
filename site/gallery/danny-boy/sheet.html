@@ -386,7 +386,7 @@ header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var
 .top a:hover { text-decoration: underline; }
 .top a[aria-current] { color: var(--teal-ink); font-weight: 700; }
 .top .mobile-nav { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .top nav.links { display: none; }
   .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
@@ -415,7 +415,7 @@ header.top { --bg: var(--bg-color, #fff); --ink: var(--text-color, #111); --teal
 <!-- site-navigation:header -->
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="../../"><img src="../../img/icon-64.png" alt="">ChordMusic</a>
+    <a class="brand" href="../../"><img src="../../img/icon-64.png" alt=""><span class="brand-name">ChordMusic</span></a>
     <nav class="links" aria-label="Site navigation"><a class="opt" href="../../songs.html">Make a sheet playable</a><a class="opt" href="../../practise.html">Practise a song</a><a class="opt" href="../../print.html">Print a song</a><a class="opt" href="../../clubs.html">Play with others</a><a class="opt" href="../../help.html">Help</a></nav>
     <div class="top-buttons"><a class="btn primary small" href="../../app/">Open in your browser</a><a class="btn small os-download" href="../../#get">Download</a></div>
     <div class="mobile-nav">
@@ -424,6 +424,7 @@ header.top { --bg: var(--bg-color, #fff); --ink: var(--text-color, #111); --teal
       <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="../../songs.html">Make a sheet playable</a><a class="opt" href="../../practise.html">Practise a song</a><a class="opt" href="../../print.html">Print a song</a><a class="opt" href="../../clubs.html">Play with others</a><a class="opt" href="../../help.html">Help</a><span class="menu-more"><a class="opt" href="../../user-guide.html">User guide</a><a class="opt" href="../../features.html">All features</a><a class="opt" href="../../#get">Download the desktop app (Windows, Mac, Linux)</a></span></nav></details>
     </div>
   </div>
+  <nav class="journey-strip" aria-label="What you came to do"><a class="journey" href="../../songs.html">Make a sheet playable</a><a class="journey" href="../../practise.html">Practise a song</a><a class="journey" href="../../print.html">Print a song</a><a class="journey" href="../../clubs.html">Play with others</a><a class="journey" href="../../help.html">Help</a></nav>
 </header>
 <!-- /site-navigation:header -->
 <h1 class="song-title">Danny Boy</h1><p class="sheet-summary">An example chord sheet from ChordMusic, with chord shapes and strumming. <a href="../../gallery.html">See more examples</a>.</p><p class="song-artist">Frederic Weatherly, 1913</p>
