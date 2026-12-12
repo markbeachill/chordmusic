@@ -29,15 +29,18 @@ function siteHeader(current = '', base = '') {
   const link = (n) => `<a class="opt" href="${base}${n.href}"${(n.href === current || n.href + 'index.html' === current) ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`;
   const links = NAV.map(link).join('');
   const more = MORE_NAV.map(link).join('');
-  const open = `<a class="btn primary small" href="${base}app/">Try it free</a>`;
+  // 5.67 (Mark): the desktop app billed as high as the browser: two buttons, Download named for this computer
+  const open = `<a class="btn primary small" href="${base}app/">Open in your browser</a>`;
+  const get = `<a class="btn small os-download" href="${base || './'}#get">Download</a>`;
   return `<header class="top">
   <div class="wrap">
     <a class="brand" href="${base || './'}"><img src="${base}img/icon-64.png" alt="">ChordMusic</a>
     <nav class="links" aria-label="Site navigation">${links}</nav>
-    <div class="top-buttons">${open}</div>
+    <div class="top-buttons">${open}${get}</div>
     <div class="mobile-nav">
-      <a class="btn primary small" href="${base}app/">Try it free</a>
-      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation">${links}<span class="menu-more">${more}<a class="opt" href="${base || './'}#get">Download</a></span></nav></details>
+      <a class="btn primary small" href="${base}app/">Open in browser</a>
+      <a class="btn small os-download" href="${base || './'}#get">Download</a>
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation">${links}<span class="menu-more">${more}<a class="opt" href="${base || './'}#get">Download the desktop app (Windows, Mac, Linux)</a></span></nav></details>
     </div>
   </div>
 </header>`;
@@ -105,6 +108,10 @@ const THEME_SCRIPT = `<script>
   };
   openTopic();
   addEventListener('hashchange', openTopic);
+  // 5.67: name the Download buttons for this computer (a phone or tablet keeps the plain word)
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) && navigator.maxTouchPoints < 2 ? 'Mac' : /Linux/.test(ua) && !/Android/.test(ua) ? 'Linux' : '';
+  if (os) for (const a of document.querySelectorAll('.os-download')) a.textContent = \`Download for \${os}\`;
   const root = document.documentElement;
   try { const t = localStorage.getItem('ukemusic-site-theme'); if (t) root.dataset.theme = t; } catch (_e) { /* not kept */ }
   document.getElementById('theme').addEventListener('click', () => {
@@ -359,10 +366,10 @@ const PAGES = [
     blurb: 'Pick what the sheet is for: learning it, fingerpicking, just playing, a gig (Stage PDF on 1 or 2 pages) or a club night songbook. Each with a real example.',
     h1: 'Print a song',
     lede: 'Pick what the sheet is for. Every one is made from the same song, in the key you play and for your instrument.',
-    action: ['#which', 'Which sheet do I need?'], more: ['app/', 'Try it free'],
+    action: ['#which', 'Which sheet do I need?'], more: ['app/', 'Open in your browser'],
     sections: () => [
       { id: 'which', h2: 'Which sheet do you need?', html: printChooser },
-      { id: 'how', h2: 'How to print one', html: () => steps3([['Open the song', 'In your browser or the desktop app.'], ['Choose the sheet', 'In the desktop app, Export makes it as a PDF. In your browser, print the sheet, or save it as a PDF from the print window.'], ['Print it, or keep the PDF', 'For a tablet, the <a href="clubs.html#music-stand">Music stand</a> shows the song on screen instead.']]) },
+      { id: 'how', h2: 'How to print one', intro: 'The Stage PDF on 1 or 2 pages, songbook PDFs and exporting every song at once need the <a href="./#get">desktop app for Windows, Mac or Linux</a>. The rest works in your browser too.', html: () => steps3([['Open the song', 'In your browser or the desktop app.'], ['Choose the sheet', 'In the desktop app, Export makes it as a PDF. In your browser, print the sheet, or save it as a PDF from the print window.'], ['Print it, or keep the PDF', 'For a tablet, the <a href="clubs.html#music-stand">Music stand</a> shows the song on screen instead.']]) },
       { id: 'looks', h2: 'Make it look the way you like', features: [topic('perform.html', 'Stage copies', { h3: 'Where the chords go' }), topic('chord-sheets.html', 'Every format')] }
     ]
   },
@@ -374,7 +381,7 @@ const PAGES = [
     lede: 'At a gig, a club night or a class: the songs on your tablet, on the room\'s TV or on paper, in the night\'s order and keys. Free for everyone, with nothing to sign up for.',
     action: ['#gig', 'At a gig'], more: ['#club-night', 'At a club night'],
     sections: () => [
-      { id: 'gig', h2: 'At a gig', intro: 'Put the night\'s songs in a setlist, then read them from a tablet or print them. To print, see <a href="print.html#stage-pdf">Stage PDF on 1 or 2 pages</a>.',
+      { id: 'gig', h2: 'At a gig', intro: 'Put the night\'s songs in a setlist, then read them from a tablet or print them. To print, see <a href="print.html#stage-pdf">Stage PDF on 1 or 2 pages</a>. The <a href="./#get">desktop app</a> adds a gig check of a setlist\'s keys and capos, and the Session screen on a second screen or TV.',
         features: [relink(topic('perform.html', 'Music stand', { id: 'music-stand' }), '#stage-copies', 'print.html#stage-pdf'), topic('perform.html', 'How to use the Music stand')] },
       { id: 'club-night', h2: 'At a club night', features: [topic('perform.html', 'The Session screen', { id: 'session-screen' }), topic('perform.html', 'Setlists and songbooks', { id: 'setlists' })],
         html: () => TOPICS.find((p) => p.file === 'perform.html').compare.split('href="#stage-copies"').join('href="print.html#stage-pdf"') },
@@ -552,7 +559,7 @@ ${p.course ? courseSection() : ''}
 <section class="closing"><div class="wrap">
   <h2>Try it now</h2>
   <p>Free, with no account. Open it in your browser on a phone, tablet or computer, or download it for Windows, Mac or Linux.</p>
-  <div class="cta"><a class="btn primary" href="app/">Open in your browser</a><a class="btn" href="./#get">Download</a></div>
+  <div class="cta"><a class="btn primary" href="app/">Open in your browser</a><a class="btn os-download" href="./#get">Download</a></div>
 </div></section>`;
 }
 

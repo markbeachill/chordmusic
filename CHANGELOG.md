@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.67.0 · The desktop app is as easy to find as the browser
+*12 Dec 2026*
+
+The top bar has two buttons again: Open in your browser, and Download, which says which computer it is for (Download for Windows, Mac or Linux). On a phone the bar shows Open in browser, and the menu has Download the desktop app. The home page has the same two buttons under the paste box, so the desktop app is on the first screen. Print a song and Play with others say which features need the desktop app: the Stage PDF on 1 or 2 pages, songbook PDFs, exporting every song at once, the gig check and the Session screen.
+
 ## v5.66.0 · The website, organised by what you came to do
 *12 Dec 2026*
 

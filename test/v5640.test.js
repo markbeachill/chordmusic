@@ -11,12 +11,12 @@ const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
 const home = read('site/index.html');
 
-test('the top bar (5.66: the journeys, and Try it free)', () => {
+test('the top bar (5.66: the journeys; 5.67: Open in your browser and Download)', () => {
   assert.deepEqual(pages.NAV.map((n) => n.href), ['songs.html', 'practise.html', 'print.html', 'clubs.html', 'help.html']);
   const header = pages.siteHeader('help.html');
   assert.match(header, /href="help\.html" aria-current="page">Help/);
-  assert.match(header, /<div class="top-buttons"><a class="btn primary small" href="app\/">Try it free<\/a><\/div>/);
-  assert.match(pages.siteHeader('', '../'), /href="\.\.\/app\/">Try it free/);
+  assert.match(header, /<div class="top-buttons"><a class="btn primary small" href="app\/">Open in your browser<\/a><a class="btn small os-download" href="\.\/#get">Download<\/a><\/div>/);
+  assert.match(pages.siteHeader('', '../'), /href="\.\.\/app\/">Open in your browser/);
   assert.match(header, /class="menu-more">[\s\S]*href="\.\/#get">Download/);
   assert.ok(home.includes('<header class="top">'));
 });
