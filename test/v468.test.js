@@ -23,8 +23,10 @@ test('every section has a heading, one line and a colour (4.95: no icons on the 
 
 test('home page: the cards, linking to each section\'s page, and the shared styles', () => {
   // 4.99.13: four routes (what you want to do), each with its links
-  assert.strictEqual((home.match(/<div class="tone-[a-z]+"><h3(?: id="[^"]+")?>[^<]+<\/h3>/g) || []).length, FEATURES.ROUTES.length);
-  for (const r of FEATURES.ROUTES) for (const [, href] of r.go) assert.ok(home.includes(`href="${href}">`), href);
+  // 5.64: the new home page has four cards under What it does, each linking its page
+  const four = home.slice(home.indexOf('<div class="four" id="features">'), home.indexOf('<section id="listens">'));
+  assert.strictEqual((four.match(/<h3><a href="[a-z-]+\.html(#[a-z-]+)?">[^<]+<\/a><\/h3>/g) || []).length, 4);
+  for (const href of ['play-along.html', 'practise.html', 'play-along.html#on-screen', 'print.html']) assert.ok(four.includes(`href="${href}">`), href);
   assert.ok(home.includes(FEATURES.CSS), 'the styles come from web/features.js');
   assert.strictEqual(pages.withFeatures(home, 'home'), home, 'run node web/make.js');
   assert.strictEqual((home.match(/id="features"/g) || []).length, 1, 'one section with that id');

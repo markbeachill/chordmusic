@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChordMusic on a phone or tablet: the user guide for the web player</title>
+<meta name="description" content="How to use ChordMusic on an iPhone, iPad or Android phone or tablet, step by step and with pictures from a phone.">
+<link rel="canonical" href="https://markbeachill.github.io/chordmusic/old/user-guide-phone.html">
+<link rel="icon" href="../img/icon-64.png">
+<style>
+
+/* 4.95: the website's style (AGENTS.md, "The website's style"): a manual and a download page.
+   Four text sizes (28, 20, 16, 14px), the system font, lines and space instead of decoration. */
+:root {
+  --bg: #ffffff;
+  --paper: #f6f7f6;
+  --ink: #1f2523;
+  --muted: #56615d;
+  --line: #d8dedb;
+  --teal: #1e50b4;
+  --teal-ink: #18428f;
+  --teal-soft: #e8f0ff;
+  --chord: #b22222;
+  --head: #1a5276;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+    --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+  --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--teal-ink); text-underline-offset: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+code { font-family: var(--mono); }
+.wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
+main p, main li { max-width: 70ch; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+h3 { font-size: 16px; line-height: 1.4; margin: 20px 0 4px; }
+.muted, .intro { color: var(--muted); }
+.intro { margin: 0 0 16px; }
+
+/* The top of every page */
+html { scroll-padding-top: 64px; }
+header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--bg); }
+.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; text-decoration: none; }
+.top .brand img { width: 24px; height: 24px; }
+.top nav.links { margin-left: auto; display: flex; gap: 4px 16px; }
+.top a { color: var(--ink); text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top a[aria-current] { color: var(--teal-ink); font-weight: 700; }
+.top .mobile-nav { display: none; }
+@media (max-width: 900px) {
+  .top nav.links { display: none; }
+  .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .top .site-menu summary { cursor: pointer; list-style: none; }
+  .top .site-menu summary::-webkit-details-marker { display: none; }
+  .top .site-menu summary::after { content: ""; border: solid currentColor; border-width: 0 1px 1px 0; padding: 3px; transform: rotate(45deg); margin-top: -3px; }
+  .top .site-menu[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+  .top .site-menu nav { position: absolute; top: 100%; right: 16px; width: min(280px, 100% - 32px); max-height: calc(100dvh - 64px); overflow: auto; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); }
+  .top .site-menu a { display: flex; align-items: center; min-height: 44px; }
+}
+.page-links { max-width: 70ch; margin: 16px 0; font-size: 14px; }
+.page-links summary { cursor: pointer; font-weight: 700; }
+.page-links ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 4px 0 0; }
+.page-links a { display: inline-block; padding-block: 3px; }
+@media print { header.top { display: none; } }
+.top .site-menu .menu-more { display: block; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 16px; }
+.btn:hover { border-color: var(--teal); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #08201d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #08201d; } }
+.btn small { font-weight: 400; font-size: 14px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 0; }
+.cta .note { font-size: 14px; color: var(--muted); }
+.straight-in { font-size: 16px; margin: 12px 0 0; }
+.next-pages { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The start of a page */
+.hero, .page-hero { padding: 22px 0 14px; }
+.lede { margin: 0; }
+figure { margin: 0; }
+.shot { border: 1px solid var(--line); background: var(--paper); }
+.hero .for-who, .quick-note { margin: 6px 0; }
+.quick-note { font-size: 14px; color: var(--muted); }
+.song-demo { max-width: 540px; margin-top: 12px; }
+#choose p { margin: 4px 0; }
+.topic { border-top: 1px solid var(--line); margin: 0; }
+.topic > summary { padding: 9px 0; color: var(--teal-ink); }
+.topic > :not(summary):last-child { margin-bottom: 12px; }
+.install-help { margin: 0; }
+.install-help summary { font-size: 14px; color: var(--teal-ink); }
+/* 5.51: How it works shows the desktop window on a computer and the phone picture on a phone */
+.how-shots { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
+.how-shots .song-demo { margin-top: 0; flex: 1 1 540px; }
+.how-shots .phone-demo { flex: 0 1 200px; }
+@media (max-width: 600px) { .how-shots .song-demo { display: none; } .how-shots .phone-demo { flex-basis: min(70%, 280px); } }
+/* How a song is written (folded on the home page) */
+.write { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .write { grid-template-columns: 1fr; } }
+.pane { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; }
+.pane .label { font-size: 14px; color: var(--muted); margin-bottom: 8px; display: block; }
+.typed { font: 16px/1.6 var(--mono); white-space: pre; margin: 0; }
+.typed .ch, .sheet .ch { color: var(--chord); font-weight: 700; }
+.typed .hd { color: var(--head); font-weight: 700; }
+.typed .st { color: var(--muted); }
+.sheet { font: 16px/1.3 var(--mono); white-space: pre; margin: 0; }
+.sheet .sec { font-family: var(--sans); font-weight: 700; color: var(--head); display: block; margin: 4px 0 6px; white-space: normal; }
+.shapes { display: flex; gap: 16px; margin-bottom: 12px; }
+.shapes svg { width: 48px; height: auto; color: var(--ink); }
+.shapes figure { text-align: center; font-weight: 700; font-size: 14px; color: var(--chord); }
+.legend { margin: 12px 0 0; padding-left: 20px; }
+.legend li { margin: 2px 0; }
+/* 5.52: the two ways to use it, equally strong: the desktop app and the web player */
+.two-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; max-width: 70ch; margin: 16px 0 0; }
+@media (max-width: 600px) { .two-ways { grid-template-columns: 1fr; } }
+.two-ways .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; width: 100%; min-height: 56px; padding: 6px 16px; line-height: 1.3; }
+.two-ways .way p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+figcaption, .caption { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+
+/* Sections */
+section { padding: 18px 0; border-top: 1px solid var(--line); }
+
+/* A feature: the heading and words, then the picture under them */
+.feature { margin: 0 0 40px; }
+.feature:last-child { margin-bottom: 0; }
+.feature .text p { margin: 0 0 10px; }
+.feature ul { margin: 0 0 10px; padding-left: 20px; }
+.feature li { margin: 2px 0; }
+.feature .text h3 { margin-top: 0; font-size: 20px; }
+.feature figure, .feature > .shot { margin-top: 12px; }
+.feature.text-only ul { columns: 2; column-gap: 40px; }
+@media (max-width: 760px) { .feature.text-only ul { columns: 1; } }
+.phones { display: flex; gap: 16px; }
+.phones .shot { width: min(46%, 260px); }
+
+/* Text in two columns (lists side by side), and plain lists */
+.grid, .who, .versions, .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .grid, .grid.three, .who, .versions, .choose { grid-template-columns: 1fr; } }
+.card h3 { margin: 12px 0 4px; }
+.card p { margin: 0 0 8px; }
+.card ul, .card ol { margin: 0 0 8px; padding-left: 20px; }
+.versions .tag { font-size: 14px; color: var(--teal-ink); font-weight: 600; }
+.versions .card .btn, .choose .card .btn { margin-top: 4px; }
+.facts { margin: 0; padding-left: 20px; }
+.facts li { margin: 0 0 6px; }
+.facts li strong { margin-right: 4px; }
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 0 0 6px; }
+.note-box, .callout { border-left: 3px solid var(--teal); padding: 2px 0 2px 14px; margin: 16px 0 0; }
+.note-box p, .callout p { margin: 0 0 8px; }
+.callout { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* Download */
+.version { color: var(--muted); margin: 0 0 12px; }
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 32px; margin-bottom: 16px; }
+@media (max-width: 760px) { .dl { grid-template-columns: 1fr; } }
+.dl .card { display: flex; flex-direction: column; gap: 8px; }
+.dl .os { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; margin-top: 12px; }
+.dl .os svg { width: 20px; height: 20px; }
+.dl .card.here .os { color: var(--teal-ink); }
+@media (max-width: 760px) { .dl .card.here { order: -1; } }
+.dl .files { display: flex; flex-direction: column; gap: 8px; }
+.dl .files .btn { justify-content: space-between; }
+.dl .tip { font-size: 14px; color: var(--muted); margin: 0; }
+pre.cmd { border: 1px solid var(--line); padding: 12px 14px; font: 14px/1.6 var(--mono); overflow-x: auto; margin: 10px 0 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* The footer */
+footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer .ref { flex: 1 1 100%; }
+footer a { color: var(--muted); }
+.theme { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+/* features-css:start (made by web/pages.js from web/features.js: change it there) */
+.tone-teal { --tone: var(--teal-ink); }
+.tone-coral { --tone: #a83a24; }
+.tone-amber { --tone: #8a5a06; }
+.tone-blue { --tone: #234d84; }
+:root[data-theme="dark"] .tone-coral { --tone: #ffb19f; }
+:root[data-theme="dark"] .tone-amber { --tone: #f2cd85; }
+:root[data-theme="dark"] .tone-blue { --tone: #a9c6f0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tone-coral { --tone: #ffb19f; }
+  :root:not([data-theme="light"]) .tone-amber { --tone: #f2cd85; }
+  :root:not([data-theme="light"]) .tone-blue { --tone: #a9c6f0; }
+}
+.f-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 40px; margin: 0 0 16px; }
+@media (max-width: 700px) { .f-list { grid-template-columns: 1fr; } }
+.f-list h3 { margin: 12px 0 2px; }
+.f-list h3 a { color: var(--tone); }
+.f-routes h3 { color: var(--tone); }
+.f-list p.f-go { margin: 4px 0 0; color: var(--ink); }
+.f-list p { margin: 0; color: var(--muted); }
+.f-both { margin: 0 0 16px; color: var(--muted); }
+.f-both b { color: var(--ink); }
+table.features { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+table.features th, table.features td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.features thead th { font-size: 14px; position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 2px solid var(--ink); }
+table.features thead th small { display: block; font-weight: 400; color: var(--muted); }
+table.features td { text-align: center; width: 24%; }
+table.features .mark { font-weight: 700; }
+table.features td.yes .mark { color: var(--tone, var(--teal-ink)); }
+table.features td.no .mark { color: var(--muted); }
+table.features td small { display: block; color: var(--muted); font-size: 14px; line-height: 1.35; }
+table.features tbody th { font-weight: 400; }
+table.features tr.section th { padding: 24px 10px 6px; border-bottom: 2px solid var(--tone, var(--line)); }
+table.features tr.section a { color: var(--tone, var(--ink)); font-size: 20px; font-weight: 700; text-decoration: none; }
+table.features tr.section a:hover { text-decoration: underline; }
+@media (max-width: 600px) { table.features { font-size: 14px; } table.features th, table.features td { padding: 6px 4px; } table.features td { width: 25%; } }
+/* features-css:end */
+
+/* documents (4.95: in the website's style, AGENTS.md) */
+.doc-wrap { max-width: 760px; padding: 22px 0 32px; }
+.doc { min-width: 0; max-width: 760px; overflow-wrap: anywhere; }
+.guide-contents { min-width: 0; display: none; }
+@media (min-width: 1100px) {
+  .doc-wrap.with-sidebar { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 0 32px; max-width: 1012px; }
+  .with-sidebar .doc-intro { grid-column: 2; }
+  .guide-contents-mobile { display: none; }
+  .guide-contents { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: 16px; border-right: 1px solid var(--line); }
+  .guide-contents .page-links { margin: 0; }
+  .guide-contents .page-links ul { display: block; }
+  .with-sidebar .doc { grid-column: 2; }
+}
+.doc .lede { color: var(--muted); margin: 0 0 24px; }
+.doc h1 { margin: 0 0 8px; }
+.doc h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc h3 { margin: 24px 0 6px; scroll-margin-top: 16px; }
+.doc h4 { margin: 18px 0 4px; }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li { margin: 4px 0; }
+.doc code { font-family: var(--mono); background: var(--paper); padding: 0 4px; overflow-wrap: anywhere; }
+.doc pre { max-width: 100%; font: 14px/1.5 var(--mono); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+.doc table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.doc th { font-weight: 700; }
+.doc figure { margin: 12px 0 20px; }
+.doc figure img { border: 1px solid var(--line); }
+.doc figure.narrow img { width: min(100%, 360px); }
+.source { margin-top: 40px; font-size: 14px; color: var(--muted); }
+/* 4.69: sections fold away (an accordion) */
+.doc details.fold { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+.doc details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
+.doc details.fold > summary::-webkit-details-marker { display: none; }
+.doc details.fold > summary::after { content: "+"; margin-left: auto; flex: none; color: var(--teal-ink); font-weight: 700; }
+.doc details.fold[open] > summary::after { content: "−"; }
+.doc details.fold > summary h2 { margin: 0; padding: 0; border: 0; }
+.doc details.fold > summary:hover h2 { color: var(--teal-ink); }
+.doc .fold-body { padding: 0 0 16px; }
+.doc .fold-all { margin: 0 0 10px; text-align: right; }
+.doc details.fold > summary h2 .ver { flex: none; min-width: 5.5em; font-variant-numeric: tabular-nums; }
+.doc .release-date { flex: none; min-width: 7.8em; font-size: 14px; font-weight: 400; color: var(--muted); }
+.doc .headline { min-width: 0; }
+@media (max-width: 640px) {
+  .doc details.fold > summary h2:has(.headline) { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+  .doc h2:has(.release-date) .headline { flex-basis: 100%; }
+}
+.doc details.fold > summary h2:has(.headline) { display: flex; gap: 12px; align-items: baseline; font-size: 16px; }
+.doc .headline { font-weight: 400; }
+.doc .headline.minor { color: var(--muted); }
+.doc .fold-all button { font: inherit; font-size: 14px; color: var(--teal-ink); background: none; border: 0; cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.old-site-note { margin: 0; padding: 8px 16px; border-bottom: 1px solid #becaca; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<p class="old-site-note">This is the previous ChordMusic website, kept for reference. <a href="../user-guide-phone.html">Go to the new website</a>.</p>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../img/icon-64.png" alt="">ChordMusic</a>
+    <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html">User guide</a><a href="./#get">Download</a></nav>
+    <div class="mobile-nav">
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html">User guide</a><span class="menu-more"><a class="opt" href="learn.html">Learn by heart</a><a class="opt" href="teach.html">Teach</a><a class="opt" href="chord-sheets.html">Chord sheets</a><a class="opt" href="features.html">Features</a></span></nav></details>
+      <a href="./#get">Download</a>
+    </div>
+  </div>
+</header>
+<main class="wrap doc-wrap with-sidebar">
+  <div class="doc doc-intro"><h1 id="guide-the-chordmusic-guide-for-phones-and-tablets">The ChordMusic guide for phones and tablets</h1>
+<p>How to use ChordMusic's web player on an iPhone, iPad or Android phone or tablet: step by step, with pictures from an iPhone. On an iPad or a tablet it's the same, with more room. Using the desktop app on a computer? See the <a href="user-guide.html">main user guide</a>.</p></div><div class="guide-contents"><nav class="page-links" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#guide-putting-it-on-your-home-screen">Putting it on your Home Screen</a></li><li><a href="#guide-your-songs">Your songs</a></li><li><a href="#guide-adding-a-song">Adding a song</a></li><li><a href="#guide-a-song">A song</a></li><li><a href="#guide-playing-it-on-another-instrument">Playing it on another instrument</a></li><li><a href="#guide-playing-along">Playing along</a></li><li><a href="#guide-strums">Strums</a></li><li><a href="#guide-learning-a-song-by-heart">Learning a song by heart</a></li><li><a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a></li><li><a href="#guide-changing-a-song">Changing a song</a></li><li><a href="#guide-my-practice">My Practice</a></li><li><a href="#guide-setlists">Setlists</a></li><li><a href="#guide-the-music-stand-on-a-tablet">The Music stand, on a tablet</a></li><li><a href="#guide-downloading-and-printing">Downloading and printing</a></li><li><a href="#guide-keeping-your-songs-safe">Keeping your songs safe</a></li><li><a href="#guide-where-next">Where next</a></li></ul></nav></div><div class="guide-contents-mobile"><nav class="page-links" aria-label="On this page"><details><summary>On this page</summary><ul><li><a href="#guide-putting-it-on-your-home-screen">Putting it on your Home Screen</a></li><li><a href="#guide-your-songs">Your songs</a></li><li><a href="#guide-adding-a-song">Adding a song</a></li><li><a href="#guide-a-song">A song</a></li><li><a href="#guide-playing-it-on-another-instrument">Playing it on another instrument</a></li><li><a href="#guide-playing-along">Playing along</a></li><li><a href="#guide-strums">Strums</a></li><li><a href="#guide-learning-a-song-by-heart">Learning a song by heart</a></li><li><a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a></li><li><a href="#guide-changing-a-song">Changing a song</a></li><li><a href="#guide-my-practice">My Practice</a></li><li><a href="#guide-setlists">Setlists</a></li><li><a href="#guide-the-music-stand-on-a-tablet">The Music stand, on a tablet</a></li><li><a href="#guide-downloading-and-printing">Downloading and printing</a></li><li><a href="#guide-keeping-your-songs-safe">Keeping your songs safe</a></li><li><a href="#guide-where-next">Where next</a></li></ul></details></nav></div>
+  <article class="doc">
+
+<p><strong>The guides:</strong> <a href="user-guide.html">the user guide</a> (the desktop app) · this guide, for phones and tablets · <a href="guide.html">How to write songs</a> (everything you can type in a song) · <a href="chordpro.html">ChordMusic and ChordPro</a></p>
+<p>Choose your default guitar, high-G ukulele, low-G ukulele or baritone when you first open the player. An edition link offers to switch the setup you already use. On <strong>Songs</strong>, open a public-domain song’s <strong>More</strong> menu and choose <strong>Copy to my library</strong> to add that song to Your songs.</p>
+<h2 id="guide-putting-it-on-your-home-screen">Putting it on your Home Screen</h2>
+<p>The web player runs in the browser: there's nothing to install from an app store, and no account.</p>
+<ol><li>Open the <a href="https://markbeachill.github.io/chordmusic/app/">web player</a> in <strong>Safari</strong> (iPhone and iPad) or <strong>Chrome</strong> (Android).</li><li><strong>iPhone and iPad:</strong> press <strong>Share</strong>, then <strong>Add to Home Screen</strong>. <strong>Android:</strong> press <strong>⋮</strong>, then <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li><li>Open ChordMusic from its new icon. It works without a connection from then on.</li></ol>
+<p>On an iPhone or iPad, the Home Screen app keeps its own songs, separate from Safari's. Use one or the other, and keep a backup (see <a href="#guide-keeping-your-songs-safe">Keeping your songs safe</a>).</p>
+<h2 id="guide-your-songs">Your songs</h2>
+<p>The first time, ChordMusic asks what you play: ukulele (high or low G), baritone ukulele or guitar. Chord shapes, playback and My Practice follow your answer; change it any time in <strong>Settings</strong>.</p>
+<figure class="narrow"><img src="../img/guide/iphone-L1.jpg" alt="Songs: what do you play?, New song, and the songs that come with ChordMusic" loading="lazy"><figcaption>Songs: what do you play?, New song, and the songs that come with ChordMusic</figcaption></figure>
+<ul><li><strong>Songs</strong> and <strong>My Practice</strong> are the two tabs at the top.</li><li>The songs that come with ChordMusic are out of copyright, ready to play. Tap one to open it.</li><li><strong>Find</strong> (at the top of the list) searches titles, artists, tags and keys.</li><li><strong>Setlists</strong> (above the list) holds your setlists (see <a href="#guide-setlists">Setlists</a>).</li></ul>
+<h2 id="guide-adding-a-song">Adding a song</h2>
+<p>Pick <strong>Ukulele</strong>, <strong>Guitar</strong> or <strong>Both</strong> on your first visit. You can change the starting setup in Settings. Use <strong>Instrument</strong> on a song to change the shapes you see for that song on this device.</p>
+<p>Tap <strong>+ New song</strong>. It asks how:</p>
+<figure class="narrow"><img src="../img/guide/iphone-L4.jpg" alt="New song: paste from a website, write your own, or add songs from files" loading="lazy"><figcaption>New song: paste from a website, write your own, or add songs from files</figcaption></figure>
+<ul><li><strong>Paste from a website:</strong> in the browser, copy a chord sheet from any website (from the title to the last chord), then come back and paste it in. ChordMusic moves the chords into the words and finds the parts. Check the title, then <strong>Add the song</strong>.</li><li><strong>Write your own:</strong> give it a title, then type the words with the chords in square brackets (see <a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a>).</li><li><strong>Add songs from files:</strong> song files (ChordMusic, ChordPro, or chords above the words), a zipped songs folder from the desktop app, or a backup. For ChordPro, see <a href="chordpro.html">ChordMusic and ChordPro</a>.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-L6.jpg" alt="Paste from a website: paste the sheet, and give it a title" loading="lazy"><figcaption>Paste from a website: paste the sheet, and give it a title</figcaption></figure>
+<h2 id="guide-a-song">A song</h2>
+<p>A song opens as the sheet to play from. From the top:</p>
+<figure class="narrow"><img src="../img/guide/iphone-S1.jpg" alt="A song open: Edit, Settings and Download at the top, the key and capo, the sheet, and the player at the bottom" loading="lazy"><figcaption>A song open: Edit, Settings and Download at the top, the key and capo, the sheet, and the player at the bottom</figcaption></figure>
+<ul><li><strong>‹</strong> goes back to your songs. <strong>✎ Edit</strong> changes the song (see <a href="#guide-changing-a-song">Changing a song</a>). <strong>Settings</strong> has this song's playing choices; <strong>⤓</strong> downloads it (see <a href="#guide-downloading-and-printing">Downloading and printing</a>).</li><li><strong>Key</strong> (<strong>−</strong> and <strong>+</strong>) moves the song up or down; <strong>Capo</strong> plays it with a capo and shows the shapes to finger.</li><li><strong>Jump to section</strong> goes to a verse or chorus. Tick <strong>Repeat it</strong> beside it, and <strong>Play</strong> plays that section round and round until <strong>Stop</strong>: for the part you keep getting wrong.</li><li><strong>Song overview</strong> shows the song's chord shapes, its tune and its strum.</li><li>The <strong>player</strong> at the bottom, on one row: <strong>Play</strong>, <strong>Karaoke</strong>, <strong>Learn</strong>, <strong>⋯</strong> and the tempo (<strong>−</strong> and <strong>+</strong>). <strong>⋯</strong> shows the rest: <strong>Restart</strong>, <strong>Strum or pick</strong>, <strong>Music stand</strong>, <strong>+ Setlist</strong> and <strong>Session screen</strong>.</li><li><strong>More</strong> (in your songs) says whether the web player works offline on this device.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-S4.jpg" alt="The key moved up a tone, with a capo on the first fret" loading="lazy"><figcaption>The key moved up a tone, with a capo on the first fret</figcaption></figure>
+<p>The key, capo, instrument, tempo and other playing choices are kept on this device for this song; they don't change the song itself. <strong>Settings → Reset playing choices</strong> puts them back.</p>
+<figure class="narrow"><img src="../img/guide/iphone-S10.jpg" alt="Settings for this song: playing choices, and how the song looks" loading="lazy"><figcaption>Settings for this song: playing choices, and how the song looks</figcaption></figure>
+<h2 id="guide-playing-it-on-another-instrument">Playing it on another instrument</h2>
+<p><strong>Instrument</strong> (on a song) draws another instrument's shapes for the same chords: the song sounds the same, and the shapes are new. To keep the shapes your fingers know, choose the instrument and move the <strong>Key</strong> instead:</p>
+<table class="guide-table"><thead><tr><th>You know</th><th>Now playing</th><th>Press</th><th>What you get</th></tr></thead><tbody><tr><td>Ukulele</td><td>Baritone or guitar</td><td><strong>Key −</strong> five times</td><td>C D7 F becomes G A7 C: your C, D7 and F shapes</td></tr><tr><td>Baritone or guitar</td><td>Ukulele</td><td><strong>Key +</strong> five times</td><td>G C D7 becomes C F G7</td></tr><tr><td>Baritone</td><td>Guitar, or back</td><td>nothing</td><td>the same shapes on the top four strings</td></tr></tbody></table>
+<p>It then sounds five semitones lower (or higher) than written. <strong>?</strong> beside Instrument shows this table. With all features, <strong>Bari, uke shapes</strong> and <strong>Uke, bari shapes</strong> do it for you and keep the chord names you know, with what each sounds as under its diagram. More in the main guide: <a href="user-guide.html#guide-switching-instruments">Switching instruments</a>.</p>
+<h2 id="guide-playing-along">Playing along</h2>
+<p>Tap <strong>Play</strong>. ChordMusic plays the song on a real ukulele (or guitar) the way it's written, and the sheet follows: the line lights up, with the chord, the strum and the next shapes in the player.</p>
+<figure class="narrow"><img src="../img/guide/iphone-P2.jpg" alt="Playing: the line lit, the chord and the strum, the next shapes" loading="lazy"><figcaption>Playing: the line lit, the chord and the strum, the next shapes</figcaption></figure>
+<ul><li>Tap a line to play from there. <strong>Pause</strong> stops where you are; <strong>Restart</strong> goes back to the start.</li><li><strong>−</strong> and <strong>+</strong> change the tempo.</li><li><strong>Strum or pick</strong> plays the song strummed, or picked in a standard pattern.</li><li><strong>Karaoke</strong> plays it full screen, with big words that light up as you sing.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-P3.jpg" alt="Karaoke: big words lit as they're sung, with the chord above" loading="lazy"><figcaption>Karaoke: big words lit as they're sung, with the chord above</figcaption></figure>
+<h2 id="guide-strums">Strums</h2>
+<p><strong>Strum or pick</strong> (on a song, with all features) chooses the strum it plays: the song's own, one from the strum library, or one of <strong>My strums</strong>. <strong>Build a strum…</strong>, at the end of that menu, builds your own: pick a stroke (down, up, chuck, muted, bass, rest, or an accent), tap the slots of the bar to place it, and <strong>Hear it</strong>. Give it a name and <strong>Save to My strums</strong> (kept on this device), or <strong>Use for this song</strong>. More in the main guide: <a href="user-guide.html#guide-strums-the-library-and-the-builder">Strums: the library and the builder</a>.</p>
+<p>Under the song’s <strong>Settings</strong>, use <strong>Common diagrams</strong> to show or hide them for this song, or follow the all-songs default.</p>
+<h2 id="guide-learning-a-song-by-heart">Learning a song by heart</h2>
+<p>Tap <strong>Learn</strong> in the player.</p>
+<figure class="narrow"><img src="../img/guide/iphone-R1.jpg" alt="Learn this song: play from memory, Next chord?, the learn sheet, chord patterns, picking and the circle of fifths" loading="lazy"><figcaption>Learn this song: play from memory, Next chord?, the learn sheet, chord patterns, picking and the circle of fifths</figcaption></figure>
+<ul><li><strong>Play with fewer chords:</strong> karaoke with the chords fading. Each part shows its chords the first time it comes, then a <strong>?</strong> (tap it to see the chord). Choose <strong>Chord numbers</strong> or <strong>No chords</strong> when you're ready.</li><li><strong>Next chord?</strong> A quiz on each change: you're playing C, what comes next? Hear each answer before you choose.</li><li><strong>Learn sheet:</strong> one page with the chords and how each feels, the parts and the hardest changes. Print it or save it as a PDF.</li><li><strong>Chord patterns</strong>, <strong>Pick</strong> (fingerpicking) and the <strong>Circle of fifths</strong>.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-R2.jpg" alt="From memory: the chords shown the first time, then as question marks" loading="lazy"><figcaption>From memory: the chords shown the first time, then as question marks</figcaption></figure>
+<h3 id="guide-practise-this-song">Practise this song</h3>
+<p>Tap <strong>Practise this song</strong> beside Learn. Under <strong>Practise shapes and chord changes</strong>, you can drill the song’s shapes or work on one change, with finger tips and a choice of One-minute changes or To a beat.</p>
+<p>The full plan is in My Practice from the song: its shapes, its two hardest changes, its strum in steps, then its chords in order. My Practice keeps it under <strong>Songs</strong>. <strong>Practise</strong> beside a song in the song list does the same. Tap a song under <strong>Songs</strong> for its page: each step has a switch (off: skipped) and <strong>▶</strong> to play just that one, with <strong>▶ Practise all</strong> at the top and the song's button by its title: <strong>Back to the song</strong> when you came from it, <strong>Open the song</strong> from the list. Tap <strong>Songs</strong> at the top to go back to the list. With all features, <strong>Edit</strong> on the song's page shows the plan and lets you change it there: <strong>Steps</strong>, a row per step (its minutes, speed and note; move it up or down, or remove it), <strong>+ Add step</strong>, <strong>Text</strong> for the whole plan, and <strong>Start again with automatic choices</strong> at the top: see <a href="user-guide.html#guide-a-songs-own-practice-plan">A song's own practice plan</a>. The plan is kept with the song: in your backups, and through Dropbox with the desktop app.</p>
+<h2 id="guide-writing-a-song-the-basics">Writing a song: the basics</h2>
+<p>If you already have an AI reply for this song, choose <strong>Edit → Help from an AI chat</strong>, then <strong>Paste what the chat wrote</strong>. Review the suggested changes to the song, settings and notes before choosing what to keep. <a href="https://markbeachill.github.io/chordmusic/songs.html#ai">Adding songs and using AI Helper</a>.</p>
+<p>A song is plain text: the words, with each chord in square brackets just before the word where it changes. A few more marks give the parts and the strum:</p>
+<pre class="guide-code">{D-DU-UDU}
+[[Verse 1]]
+I [C]come from Alabama
+with my [G7]banjo on my [C]knee</pre>
+<ul><li><code>[C]word</code>: the chord changes on that word.</li><li><code>[[Verse 1]]</code>, <code>[[Chorus]]</code> on a line of their own: a part of the song, by name.</li><li><code>{D-DU-UDU}</code> on a line of its own: the strum, D for down and U for up, - for a gap. It holds until the next one.</li><li><code>{tempo: 112}</code> and <code>{time: 4/4}</code> at the top: the song's own tempo and time, kept in the song (<strong>Details</strong> changes them there). <code>{x_display: strum-plus}</code> shows the strum again under each section's heading.</li><li>In <strong>✎ Edit</strong>, the buttons above the words put in a chord <code>[ ]</code>, a heading <code>[[ ]]</code> or a strum <code>{ }</code>; <strong>?</strong> opens How to write songs.</li></ul>
+<p>Paste a chord sheet from a website and ChordMusic writes most of this for you. Everything else you can type (bars, repeats, tab, the tune, picking patterns, key changes) is in <a href="guide.html">How to write songs</a>, with examples; songs from other apps in ChordPro are covered in <a href="chordpro.html">ChordMusic and ChordPro</a>.</p>
+<h2 id="guide-changing-a-song">Changing a song</h2>
+<p>Tap <strong>✎ Edit</strong>. Changes save on this device as you type: there's no Save button.</p>
+<figure class="narrow"><img src="../img/guide/iphone-E1.jpg" alt="Editing: the words and chords, with buttons for a chord, a heading and a strum" loading="lazy"><figcaption>Editing: the words and chords, with buttons for a chord, a heading and a strum</figcaption></figure>
+<ul><li><strong>Words &amp; chords:</strong> the song as text. The buttons above it put in a chord <code>[ ]</code>, a heading <code>[[ ]]</code> or a strum <code>{ }</code>.</li><li><strong>Details:</strong> the capo, tempo, time and tags; <strong>Make a copy</strong>, or <strong>Remove from this device</strong>. The tempo and time are the <code>{tempo}</code> and <code>{time}</code> lines at the top of the song's words: changing them here changes those lines.</li><li><strong>Notes:</strong> your notes on the song.</li><li><strong>Done</strong> goes back to the sheet.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-E2.jpg" alt="Details: the song's capo, tempo, time and tags" loading="lazy"><figcaption>Details: the song's capo, tempo, time and tags</figcaption></figure>
+<h2 id="guide-my-practice">My Practice</h2>
+<p>Tap <strong>My Practice</strong> at the top. It has 44 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes.</p>
+<figure class="narrow"><img src="../img/phone-practice-today.webp" alt="My Practice on a phone: the instrument at the top, the tabs Today, Exercises, Songs and History, and a routine" loading="lazy"><figcaption>My Practice on a phone: the instrument at the top, the tabs Today, Exercises, Songs and History, and a routine</figcaption></figure>
+<ul><li><strong>The bar at the top</strong>: <strong>←</strong> back, the instrument you play (every exercise opens on it, and it's the same as <strong>Your instrument</strong> on the song list), <strong>?</strong> How it works, <strong>Setup mic</strong> (see what the microphone hears, and <strong>Check timing</strong>), <strong>⚙</strong> an exercise's settings, and <strong>✕</strong>.</li><li>Four tabs: <strong>Today</strong> (your routine: tick what to play, then <strong>Play my routine</strong>), <strong>Exercises</strong> (every exercise: <strong>+ Add</strong> puts one in your routine, again for another copy with other chords; <strong>Getting started</strong> first, for a beginner), <strong>Songs</strong> (the songs you're working on, each with its steps) and <strong>History</strong> (your week, a trend and every day; <strong>Keep your practice safe</strong> has the backup and <strong>Reset all exercise settings</strong>).</li><li>The app suggests things to add under your routine; tap <strong>Add</strong> or <strong>Not now</strong>.</li></ul>
+<p><strong>In an exercise</strong>, from the top: a band says whose turn it is (<strong>🔊 My turn: listen</strong>, or <strong>🎸 Your turn: play</strong>) and the bar; the chords move along a strip; the shapes sit beside the strum boxes, or the fretboard beside the tab; under them, what the microphone heard (✓ in time, ms early or late, – missed); then how it went. <strong>−</strong>, the tempo, <strong>+</strong> and <strong>Start</strong> stay at the foot of the screen.</p>
+<figure class="narrow"><img src="../img/phone-practice-exercise.webp" alt="An exercise on a phone: the band, the chord strip, the strum and what was heard, with Start and the tempo at the foot" loading="lazy"><figcaption>An exercise on a phone: the band, the chord strip, the strum and what was heard, with Start and the tempo at the foot</figcaption></figure>
+<ul><li><strong>⚙</strong> opens the settings, which take the screen: the exercise's chords or strum, <strong>Sound</strong> (Hear it once, then you; Play along; Click only), <strong>Speed</strong> (tempo, bars and <strong>Speed up</strong>: after each round, when it's clean, or off), <strong>More for this exercise</strong>, <strong>Reset this exercise</strong> (it asks first, and <strong>Undo</strong> is there for a few seconds), and <strong>My setup</strong>, the same for every exercise (left-handed, volume, I use headphones, the click, how strict the microphone is).</li><li>Each exercise opens as you last left it, from Today, a song or Exercises. A routine item keeps its own chords; a song's step keeps the song's chords and tempo.</li><li><strong>🎤 Use the microphone</strong> hears you in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training. Noodling and the metronome don't listen: press <strong>✓ That was clean</strong> yourself.</li><li><strong>Learn a strum</strong> takes any strum (the library's, or one of My strums) in steps: listen, copy it on muted strings, on one chord, then with the changes.</li><li><strong>How it works</strong> shows, in pictures, what an exercise does and which finger is which.</li></ul>
+<figure class="narrow"><img src="../img/phone-practice-settings.webp" alt="An exercise's settings on a phone" loading="lazy"><figcaption>An exercise's settings on a phone</figcaption></figure>
+<p>With Dropbox, your routine, song plans, settings, instrument and history are the same on your phone and your computer.</p>
+<p>More: the <a href="https://markbeachill.github.io/chordmusic/practice-guide.html">My Practice guide</a>, and the full <a href="user-guide.html#guide-my-practice">user guide's My Practice</a>.</p>
+<h2 id="guide-setlists">Setlists</h2>
+<p>A setlist is the songs for a gig, a jam or a club night, in order.</p>
+<ul><li><strong>Setlists</strong> (above your songs) → <strong>+ New setlist</strong>, or <strong>+ Setlist</strong> in a song's player to add it to one.</li><li>A setlist's <strong>Music stand</strong> reads it song after song; <strong>Session screen</strong> shows it on a TV for the room.</li></ul>
+<h2 id="guide-the-music-stand-on-a-tablet">The Music stand, on a tablet</h2>
+<p>Your songs on an iPad or tablet on your music stand, instead of paper: one steady text size, a page at a time. Tap <strong>Music stand</strong> in a song's player, or on a setlist.</p>
+<figure><img src="../img/music-stand.webp" alt="The Music stand on an iPad on its side" loading="lazy"><figcaption>The Music stand on an iPad on its side</figcaption></figure>
+<ul><li>Tap the <strong>right half</strong> for the next page, and then the next song; the <strong>left half</strong> to go back.</li><li>Tap the <strong>top</strong>, or <strong>☰ Menu</strong>, for the menu: <strong>Close</strong>, the songs to jump to, the text size, and <strong>?</strong> for the instructions.</li><li>A Bluetooth page-turner pedal works too.</li></ul>
+<h2 id="guide-downloading-and-printing">Downloading and printing</h2>
+<p>Tap <strong>⤓</strong> on a song.</p>
+<figure class="narrow"><img src="../img/guide/iphone-X1.jpg" alt="Download: print or save a PDF, or the song as a file, a web page, a Stage copy, words or ChordPro" loading="lazy"><figcaption>Download: print or save a PDF, or the song as a file, a web page, a Stage copy, words or ChordPro</figcaption></figure>
+<ul><li><strong>Print / Save PDF:</strong> the song to print, or to save as a PDF.</li><li><strong>Song file</strong>, <strong>Chord sheet web page</strong>, <strong>Stage copy</strong> (big and bold, for playing from), <strong>Lyrics only</strong> and <strong>ChordPro</strong>.</li><li>On an iPhone or iPad, files are saved to the <strong>Files</strong> app.</li></ul>
+<h2 id="guide-keeping-your-songs-safe">Keeping your songs safe</h2>
+<p>Your songs, and any you've added or changed, are kept in the browser on this device.</p>
+<ul><li><strong>More → Back up everything</strong> saves your songs, setlists, My Practice and settings in one file. Keep it somewhere safe: iCloud Drive, Google Drive or your computer. Below the button it says when you last did it; if you've changed songs and it's been a month, a reminder shows above your songs.</li><li><strong>More → Add songs from files</strong> brings a backup back, on this device or another. Before anything changes you see what's in it, and you choose whether to bring back the setlists, practice and settings too.</li><li><strong>One song:</strong> <strong>⤓ → Back up this song (.zip)</strong>, or <strong>…</strong> beside the song → <strong>Back up this song</strong>, saves just that song with its details, notes and practice plan. Add songs from files brings it back.</li><li>Deleting the Home Screen icon, or clearing the browser's website data, deletes the songs on this device. Back up first.</li><li>A song you delete (<strong>…</strong> beside it, or Edit → Details → Remove from this device) goes to <strong>Recently deleted</strong>, below the song list, for 30 days: <strong>Bring back</strong> puts it back. Straight after deleting, <strong>Undo</strong> does the same.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-L11.jpg" alt="The end of your songs: backing up, and adding ChordMusic to the Home Screen" loading="lazy"><figcaption>The end of your songs: backing up, and adding ChordMusic to the Home Screen</figcaption></figure>
+<h3 id="guide-what-updates-keep">What updates keep</h3>
+<p>When ChordMusic is updated, or the copy it keeps for using it offline is refreshed, only ChordMusic itself changes: its screens, sounds and starter songs. <strong>Everything of yours stays as it was</strong>:</p>
+<ul><li>your songs, the ones you've added and the ones you've changed (a starter song you've changed is your own copy, and a new version of it from the website doesn't replace it);</li><li>your set lists;</li><li>your settings (your instrument, the look, the features shown, your tempo for each song);</li><li>your My Practice history;</li><li>your Dropbox connection.</li></ul>
+<h3 id="guide-when-you-can-lose-them">When you can lose them</h3>
+<p>Everything of yours is kept in the browser, on this device only. It can be lost when:</p>
+<ul><li><strong>you clear the browser's website data</strong> or history (for this website or for all of them), or delete ChordMusic's Home Screen icon;</li><li><strong>you use a private window</strong>: what you do there is forgotten when the window is closed;</li><li><strong>on an iPhone or iPad, in Safari, you don't open ChordMusic for a few weeks</strong>: Safari may delete what a website keeps when it isn't used. ChordMusic asks the browser to keep it, and ChordMusic on the Home Screen keeps it.</li></ul>
+<p>Each browser and each device keeps its own copy: songs changed on your phone aren't on your tablet, or in another browser on the same phone, unless you use Dropbox.</p>
+<h3 id="guide-your-safety-net">Your safety net</h3>
+<ul><li><strong>Dropbox</strong> (<strong>More → Dropbox…</strong>) keeps your songs, set lists and My Practice (your routine, song plans and history) in Dropbox and the same on every device.</li><li><strong>More → Back up everything</strong> saves your songs, setlists, My Practice and settings in one file. Do it now and then, and before you clear the browser's data. My Practice's <strong>Keep your practice safe</strong> makes the same file.</li><li>Settings are kept only on this device, and so is My Practice without Dropbox: Back up everything is how to keep them safe.</li></ul>
+<h3 id="guide-with-the-desktop-app">With the desktop app</h3>
+<ul><li><strong>Songs from the desktop app:</strong> on the computer, the library's <strong>Phone and tablet…</strong> saves your songs in one file. Open it here with <strong>More → Add songs from files</strong>.</li><li><strong>Back to the desktop:</strong> <strong>Back up everything</strong> here, then on the computer <strong>Phone and tablet… → Bring in songs from the web player</strong>.</li><li><strong>One set of songs everywhere:</strong> keep the desktop app's songs folder in Dropbox and connect with <strong>More → Dropbox…</strong>. See <a href="https://markbeachill.github.io/chordmusic/dropbox.html">Sharing songs through Dropbox</a>.</li></ul>
+<figure class="narrow"><img src="../img/guide/iphone-D1.jpg" alt="Songs in Dropbox: connect to the desktop app's songs folder" loading="lazy"><figcaption>Songs in Dropbox: connect to the desktop app's songs folder</figcaption></figure>
+<h2 id="guide-where-next">Where next</h2>
+<ul><li><a href="user-guide.html">The main user guide</a>, for the desktop app.</li><li><a href="guide.html">How to write songs</a>: everything you can type in a song.</li><li><a href="chordpro.html">ChordMusic and ChordPro</a>: what it reads from ChordPro files and writes back.</li><li><a href="https://markbeachill.github.io/chordmusic/phone.html">Phone and tablet</a>: more on the Home Screen app and its songs.</li></ul>
+    <p class="source">This page is made from <a href="https://github.com/markbeachill/chordmusic/blob/main/docs/user-guide-phone.md">docs/user-guide-phone.md</a> in the ChordMusic repository.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
+    <span class="ref">Guides: <a href="user-guide.html">User guide</a> · <a href="user-guide-phone.html">Phone guide</a> · <a href="practice-guide.html">My Practice guide</a> · <a href="guide.html">How to write songs</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="chordpro.html">ChordPro</a></span>
+    <span class="ref">Pages: <a href="learn.html">Learn by heart</a> · <a href="teach.html">Teach</a> · <a href="chord-sheets.html">Chord sheets</a> · <a href="phone.html">Phone and tablet</a> · <a href="dropbox.html">Shared Dropbox folder</a> · <a href="instruments.html">Instruments</a> · <a href="features.html">Compare features</a> · <a href="gallery.html">Gallery</a> · <a href="changes.html">What's new</a></span>
+    <span class="ref">More: <a href="songs.html#songbook">ChordMusic Songbook</a> · <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a></span>
+    <button class="theme" id="theme" type="button">Light / dark</button>
+  </div>
+</footer>
+<script>
+(() => {
+  // 4.69: a link to a section (from the contents, or another page) opens it
+  const openTarget = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    for (let x = el; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  const all = document.getElementById('foldAll');
+  if (all) all.addEventListener('click', () => {
+    const folds = [...document.querySelectorAll('details.fold')];
+    const open = !folds.every((d) => d.open);
+    for (const d of folds) d.open = open;
+    all.textContent = open ? 'Close every section' : 'Open every section';
+  });
+})();
+(() => {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('ukemusic-site-theme'); if (t) root.dataset.theme = t; } catch (_e) { /* not kept */ }
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('ukemusic-site-theme', root.dataset.theme); } catch (_e) { /* not kept */ }
+  });
+})();
+</script>
+</body>
+</html>

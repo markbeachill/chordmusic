@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.64.0 · A new website: what the app does, out in the open
+*12 Dec 2026*
+
+The website is new. The home page starts with what makes ChordMusic different: it knows how long each chord lasts, so it can play your songs with you, listen as you practise and print them. Then four things it does (play along, practise songs and exercises, read it on screen, print it), the microphone, your practice history, the instruments, the songs to start with, who it's for, the questions people ask and the downloads. Nothing is folded away behind a click.
+
+The top bar has six pages: Practise, Play along, Add songs, Print, Instruments and Help, with Open in your browser and Download beside them. Practise covers practising songs as well as exercises. Print covers sheets to practise from as well as Stage copies for a gig. New pages: Clubs and teachers, Help and About.
+
+The previous website is kept at old/, with a link at the foot of every page, and asks search engines to leave it out. Its old addresses (learn.html, perform.html, teach.html, chord-sheets.html) take you to the new page that has the same things.
+
 ## v5.63.1 · Minor updates: the microphone no longer hears strokes in a quiet room
 *11 Dec 2026*
 

@@ -9,28 +9,27 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 
 test('the home page says what is different, mentions the Songbook and shows a phone picture', () => {
   const home = read('site/index.html');
-  const hero = home.split('<section id="how">')[0];
-  assert.match(hero, /Chord sheets that play along with you/);
-  assert.match(hero, /AI Helper<\/a> fills in the timing/);
-  assert.match(hero, /ChordMusic Songbook/);
-  assert.match(hero, /href="guitar\.html">Guitar Edition[\s\S]*href="ukulele\.html">Ukulele Edition/);
+  // 5.64: the new home page: the hero, then the timing section with AI Helper; nothing folded away
+  const hero = home.split('<section id="what-it-does">')[0];
+  assert.match(hero, /Chord sheets that play along, and listen back/);
+  assert.match(hero, /AI Helper<\/a> gets an AI chat to fill in the timing/);
+  assert.match(home, /ChordMusic Songbook/);
+  assert.match(home, /href="guitar\.html">Guitar Edition[\s\S]*href="ukulele\.html">Ukulele Edition/);
   assert.match(home, /src="img\/phone-playing\.webp"/);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'img', 'phone-playing.webp')));
-  for (const s of ['Karaoke', 'The Music stand', 'The Session screen', 'Stage copies', 'Fingerpicking', 'Also', 'What you type, and what you get']) {
-    assert.match(home, new RegExp(`<details class="topic"><summary>${s}`), s);
-  }
-  assert.match(home, /img\/session\.webp/);
-  assert.match(home, /<a href="#what-it-does">What do you want to do\?<\/a>/);
+  assert.doesNotMatch(home, /<details class="topic">/);
+  for (const s of ['Karaoke', 'Music stand', 'Session screen', 'Stage copies']) assert.ok(home.includes(s), s);
+  assert.match(home, /<a href="#what-it-does">What it does<\/a>/);
 });
 
 test('every page reaches the whole site from the footer, and the phone menu has the task pages', () => {
   const footer = pages.siteFooter();
-  for (const f of ['user-guide.html', 'user-guide-phone.html', 'practice-guide.html', 'learn.html', 'teach.html', 'chord-sheets.html', 'dropbox.html', 'phone.html', 'chordpro.html', 'how-learn-works.html', 'songs.html#songbook']) {
+  for (const f of ['user-guide.html', 'user-guide-phone.html', 'practice-guide.html', 'practise.html', 'play-along.html', 'print.html', 'clubs.html', 'help.html', 'about.html', 'old/', 'dropbox.html', 'phone.html', 'chordpro.html', 'how-learn-works.html', 'songs.html#songbook']) {
     assert.ok(footer.includes(`href="${f}"`), f);
   }
   assert.ok(read('site/index.html').includes(`<!-- footer-links -->${pages.footerLinks()}<!-- /footer-links -->`));
   const menu = pages.siteHeader().split('class="site-menu"')[1];
-  for (const f of ['learn.html', 'teach.html', 'chord-sheets.html', 'features.html']) assert.ok(menu.includes(`href="${f}"`), f);
+  for (const f of ['practise.html', 'play-along.html', 'print.html', 'clubs.html', 'user-guide.html', 'features.html']) assert.ok(menu.includes(`href="${f}"`), f); // 5.64
 });
 
 test('the practice page has who it is for, the songs and questions, and a title from the catalogue', () => {
@@ -44,8 +43,8 @@ test('the practice page has who it is for, the songs and questions, and a title 
 });
 
 test('songs, teach, features and the edition pages keep their small print', () => {
-  assert.match(pages.SONGS_PAGE.body(), /Most chord sheets leave out the timing[\s\S]*<h2>Then what\?<\/h2>/);
-  assert.ok(pages.PAGES.find((p) => p.file === 'teach.html').note.includes('no student accounts'));
+  assert.match(pages.SONGS_PAGE.body(), /<h2>Why the timing matters<\/h2>[\s\S]*<h2>Then what\?<\/h2>/); // 5.64
+  assert.ok(pages.TOPICS.find((p) => p.file === 'teach.html').note.includes('no student accounts')); // 5.64: kept as a topic of clubs.html
   assert.match(pages.FEATURES_PAGE.body(), /What it isn&#39;t|What it isn't/);
   for (const p of pages.EDITION_PAGES) assert.doesNotMatch(p.body(), /ukemusic/);
 });

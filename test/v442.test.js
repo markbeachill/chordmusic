@@ -43,24 +43,28 @@ const ROOT = path.join(__dirname, '..');
 
 test('the website: a page for each purpose and Your songs, built with the doc pages', () => {
   const pages = require('../web/pages');
-  assert.deepStrictEqual(pages.PAGES.map((p) => p.file), ['learn.html', 'practise.html', 'perform.html', 'teach.html', 'chord-sheets.html']);
+  // 5.64: the new website's task pages (learn, perform, teach and chord-sheets now move to these)
+  assert.deepStrictEqual(pages.PAGES.map((p) => p.file), ['practise.html', 'play-along.html', 'print.html', 'clubs.html']);
   assert.strictEqual(pages.SONGS_PAGE.file, 'songs.html');
   for (const p of pages.PAGES) {
-    for (const k of ['h1', 'lede', 'action', 'firstSteps', 'features']) assert.ok(p[k] && p[k].length, `${p.file}: ${k}`);
-    for (const f of p.features) if (f.img) assert.ok(fs.existsSync(path.join(ROOT, 'site', 'img', f.img)), f.img);
+    for (const k of ['h1', 'lede', 'action']) assert.ok(p[k] && p[k].length, `${p.file}: ${k}`);
+    const sections = p.sections();
+    assert.ok(sections.length, `${p.file}: sections`);
+    for (const s of sections) for (const f of s.features || []) if (f.img) assert.ok(fs.existsSync(path.join(ROOT, 'site', 'img', f.img)), f.img);
   }
   assert.ok(fs.readFileSync(path.join(ROOT, 'web', 'make.js'), 'utf8').includes("require('./pages.js').build()"));
   const ignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
-  for (const f of ['learn.html', 'practise.html', 'perform.html', 'teach.html', 'chord-sheets.html', 'songs.html', 'how-learn-works.html', 'phone.html']) assert.ok(ignore.includes(`site/${f}`), f);
-  const header = pages.siteHeader('perform.html');
-  assert.ok(header.includes('href="perform.html" aria-current="page"') && header.includes('href="./#get"'));
+  for (const f of ['learn.html', 'practise.html', 'perform.html', 'teach.html', 'chord-sheets.html', 'play-along.html', 'print.html', 'clubs.html', 'help.html', 'about.html', 'songs.html', 'how-learn-works.html', 'phone.html']) assert.ok(ignore.includes(`site/${f}`), f);
+  const header = pages.siteHeader('print.html');
+  assert.ok(header.includes('href="print.html" aria-current="page"') && header.includes('href="./#get"'));
 });
 
 test('the front page: what it does, browser or computer, and every link goes somewhere', () => {
   const site = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-  assert.ok(site.includes('id="what-it-does"') && site.includes('id="choose"') && site.includes('<section id="get">') && site.includes('id="download"'));
+  assert.ok(site.includes('id="what-it-does"') && site.includes('<section id="get">') && site.includes('id="download"'));
   const local = [...site.matchAll(/href="([a-z-]+\.html)(#[^"]*)?"/g)].map((m) => m[1]);
-  const made = [...require('../web/pages').EDITION_PAGES.map((p) => p.file), ...require('../web/pages').PAGES.map((p) => p.file), 'songs.html', require('../web/pages').PHONE_PAGE.file, require('../web/pages').INSTRUMENTS_PAGE.file, require('../web/pages').FEATURES_PAGE.file, require('../web/pages').DROPBOX_PAGE.file, require('../web/pages').GALLERY_PAGE.file, require('../web/pages').PRACTICE_GUIDE_PAGE.file, ...require('../web/docs').PAGES.map((p) => p.html)];
+  const P = require('../web/pages');
+  const made = [...P.EDITION_PAGES.map((p) => p.file), ...P.PAGES.map((p) => p.file), 'songs.html', P.PHONE_PAGE.file, P.INSTRUMENTS_PAGE.file, P.FEATURES_PAGE.file, P.DROPBOX_PAGE.file, P.GALLERY_PAGE.file, P.PRACTICE_GUIDE_PAGE.file, P.HELP_PAGE.file, P.ABOUT_PAGE.file, ...P.REDIRECTS.map((r) => r.file), ...require('../web/docs').PAGES.map((p) => p.html)];
   for (const f of new Set(local)) assert.ok(made.includes(f), `${f} is linked but not made`);
   for (const img of [...site.matchAll(/src="img\/([^"]+)"/g)].map((m) => m[1])) assert.ok(fs.existsSync(path.join(ROOT, 'site', 'img', img)), img);
 });

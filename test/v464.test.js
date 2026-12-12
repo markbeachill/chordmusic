@@ -12,7 +12,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const pages = require('../web/pages');
 
 test('the home page and README say what it\'s for, and link to the instruments page', () => {
-  assert.match(read('site/index.html'), /<p class="for-who"><a href="instruments\.html">For ukulele, baritone ukulele and guitar, left- or right-handed<\/a><\/p>/);
+  // 5.64: the new home page names the instruments under the hero buttons
+  assert.match(read('site/index.html'), /<p class="instruments"><a href="instruments\.html">Ukulele with a high or low G · Baritone ukulele · Guitar · Left-handed<\/a><\/p>/);
   const readme = read('README.md');
   assert.match(readme, /<b>For ukulele \(high or low G\), baritone ukulele and guitar, left- or right-handed<\/b>: <a href="https:\/\/markbeachill\.github\.io\/chordmusic\/instruments\.html">/);
 });

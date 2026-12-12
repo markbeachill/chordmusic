@@ -128,6 +128,8 @@ test('the explanation docs, and the website page made from the short one', () =>
   assert.strictEqual(docs.href('learning-a-song.md', 'docs/explanation'), `${require('../src/project').repoUrl}/blob/main/docs/explanation/learning-a-song.md`);
   assert.strictEqual(docs.href('how-learn-works.md', 'docs/explanation'), 'how-learn-works.html', 'the paper links to the page on the site');
   assert.strictEqual(docs.href('CHORDPRO.md'), 'chordpro.html', 'links from the root documents as before');
-  const site = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-  assert.ok(site.includes('id="learn"') && site.includes('href="how-learn-works.html"') && fs.existsSync(path.join(ROOT, 'site', 'img', 'learn.webp')));
+  // 5.64: the learning section moved from the home page to the Practise page
+  const practise = require('../web/pages').PAGES.find((p) => p.file === 'practise.html');
+  const learn = practise.sections().find((s) => s.id === 'learn');
+  assert.ok(learn && JSON.stringify(learn).includes('how-learn-works.html') && fs.existsSync(path.join(ROOT, 'site', 'img', 'learn.webp')));
 });

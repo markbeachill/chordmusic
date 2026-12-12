@@ -47,7 +47,7 @@ test('features: what the web player lacks is marked, not hidden', () => {
 test('home page and README tables are up to date with web/features.js', () => {
   assert.strictEqual(pages.withFeatures(home, 'home'), home, 'run node web/make.js');
   assert.strictEqual(pages.withFeatures(readme, 'readme'), readme, 'run node web/make.js');
-  assert.match(home, /<div class="f-list f-routes">/);  // 4.99.13: the four routes // 4.68: cards on the home page; 4.95: a plain list
+  assert.match(home, /href="features\.html"/);  // 5.64: the home page links the All features page (the routes list is gone)
   assert.match(readme, /\| Paste a chord sheet from any website \| ✓ \| ✓ \|/);
 });
 
@@ -58,9 +58,10 @@ test('home page: structured data lists each app\'s features', () => {
 
 test('the start: what it is, free, offline, no account (4.95: plain words)', () => {
   const h1 = 'ChordMusic: chord sheets, play-along and practice';
-  assert.ok(home.includes(`<h1>${h1}</h1>`));
   assert.ok(readme.includes(h1));
-  assert.match(home, /Works offline\. No account and no adverts\./);
+  // 5.64: the new home page puts it in one line under the hero
+  assert.ok(home.includes('<h1>Chord sheets that play along, and listen back</h1>'));
+  assert.match(home, /Free and open source · No account · No adverts · Works offline/);
 });
 
 test('site: the homepage links to the feature comparison and Add songs', () => {
@@ -72,7 +73,7 @@ test('site: the homepage links to the feature comparison and Add songs', () => {
 
 test('songs page: paste from a website first, then the other ways in', () => {
   const src = read('web/pages.js');
-  const i = src.indexOf("title: 'Add songs from the web'");
+  const i = src.indexOf("file: 'songs.html'"); // 5.64: now titled 'Add your songs'
   assert.ok(i > 0);
   const page = src.slice(i);
   const order = ['Paste from a website', 'Get the song ready to play with AI Helper', 'More ways in', 'Your club'].map((t) => page.indexOf(t));

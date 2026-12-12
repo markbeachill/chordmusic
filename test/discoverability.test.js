@@ -59,7 +59,8 @@ test('every page has a canonical address and a description; the sitemap lists th
   assert.match(home, /<link rel="canonical" href="https:\/\/markbeachill\.github\.io\/chordmusic\/">/);
   assert.match(home, /<meta property="og:image" content="https:\/\//);
   const xml = pages.sitemap();
-  for (const p of ['', 'practice/', 'app/', 'practise.html', 'learn.html', 'guide.html']) assert.ok(xml.includes(`<loc>${pages.SITE_URL}${p}</loc>`), p || 'home');
+  for (const p of ['', 'practice/', 'app/', 'practise.html', 'play-along.html', 'guide.html']) assert.ok(xml.includes(`<loc>${pages.SITE_URL}${p}</loc>`), p || 'home');
+  assert.ok(!xml.includes(`<loc>${pages.SITE_URL}learn.html</loc>`), '5.64: learn.html is now a redirect, not in the sitemap');
   assert.ok(!/practice\/index\.html/.test(xml));
 });
 

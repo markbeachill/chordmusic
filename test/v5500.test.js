@@ -7,19 +7,21 @@ const catalog = require('../src/practice-catalog');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
 
-test('the home page offers three starting points before showing a playback example', () => {
+test('the home page offers a way to start before showing a playback example', () => {
+  // 5.64: the new home page: two buttons (browser, download), then the picture of a song playing
   const home = read('site/index.html');
-  const hero = home.split('<section id="how">')[0];
-  assert.match(hero, /href="app\/#song=amazing-grace"[\s\S]*href="app\/#practice"[\s\S]*href="songs\.html"/);
-  assert.match(home, /<a href="#how">How it works<\/a>/);
-  assert.match(home, /<section id="how">[\s\S]*?<h2>How it works<\/h2>[\s\S]*?Press <strong>Play<\/strong>[\s\S]*?img\/playing\.webp/);
+  const hero = home.split('<section id="timing">')[0];
+  assert.match(hero, /href="app\/#song=amazing-grace"[\s\S]*id="getApp" href="#get"[\s\S]*img\/playing\.webp/);
+  assert.match(hero, /<a href="#what-it-does">What it does<\/a>/);
+  assert.match(home, /<section id="practice">/);
   assert.doesNotMatch(home, /<h2>The main features<\/h2>/);
-  assert.match(home, /<a id="heroDownload" href="#get">/);
+  assert.match(home, /<span id="heroDownload">Download<\/span>/);
 });
 
-test('the shared navigation has a direct route to My Practice and keeps guide links relative', () => {
+test('the shared navigation has a direct route to practice and keeps guide links relative', () => {
+  // 5.64: the top bar's Practise page leads to My Practice; the guides are in the menu
   const nav = pages.siteHeader('practice/index.html', '../');
-  assert.match(nav, /href="\.\.\/practice\/" aria-current="page">My Practice/);
+  assert.match(nav, /href="\.\.\/practise\.html">Practise/);
   assert.match(nav, /href="\.\.\/user-guide\.html">User guide/);
 });
 

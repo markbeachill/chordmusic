@@ -24,6 +24,11 @@ site/features.html
 site/dropbox.html
 site/gallery.html
 site/practice-guide.html
+site/play-along.html
+site/print.html
+site/clubs.html
+site/help.html
+site/about.html
 *.AppImage
 *.dmg
 *.exe
