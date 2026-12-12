@@ -9,10 +9,12 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 const home = read('site/index.html');
 
 test('Get it names both ways: the browser and the desktop app', () => {
-  // 5.66: the hero is the paste box; Get it has the two buttons side by side
+  // 5.66: the hero is the paste box; 5.67: the two buttons sit under it, and Get it keeps the browser button
   const get = home.split('<section id="get">')[1];
-  const cta = get.split('<div class="cta">')[1].split('</div>')[0];
-  assert.match(cta, /<a class="btn primary" href="app\/">Use it in your browser<\/a>/);
+  assert.match(get.split('<div class="cta">')[1].split('</div>')[0], /<a class="btn" href="app\/">Use it in your browser<\/a>/);
+  const hero = home.split('<section id="next">')[0];
+  const cta = hero.split('<div class="cta get-row">')[1].split('</div>')[0];
+  assert.match(cta, /<a class="btn" href="app\/">Open in your browser<\/a>/);
   assert.match(cta, /<a class="btn" id="getApp" href="#download"><span id="heroDownload">Download the desktop app<\/span> <small id="getAppFor">Windows, Mac and Linux<\/small><\/a>/);
   assert.match(home, /<a id="playSong" href="app\/#song=amazing-grace">try Amazing Grace<\/a>/);
   assert.doesNotMatch(home, />Play Amazing Grace</);

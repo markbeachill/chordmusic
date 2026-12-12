@@ -257,11 +257,16 @@ footer a { color: var(--muted); }
    menu with the two ways in as buttons, a centred start, then sections with the words beside the
    picture on a computer and under it on a phone. Still the four text sizes and no decoration. */
 .top .top-buttons { display: flex; gap: 8px; margin-left: 16px; }
+/* 5.67: two buttons in the bar, so the bar is wider and the menu words never wrap */
+.top .wrap { width: min(1180px, 100% - 32px); }
+.top nav.links a { white-space: nowrap; }
+.top .mobile-nav .os-download { display: none; }
+@media (min-width: 560px) { .top .mobile-nav .os-download { display: inline-flex; } }
 .btn.small { min-height: 34px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
 .top .btn.primary, .top .btn.primary:hover { color: #fff; text-decoration: none; }
 :root[data-theme="dark"] .top .btn.primary { color: #08201d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .top .btn.primary { color: #08201d; } }
-@media (max-width: 1080px) {
+@media (max-width: 1220px) {
   .top nav.links, .top .top-buttons { display: none; }
   .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
@@ -277,6 +282,7 @@ footer a { color: var(--muted); }
 .home-hero { padding: 48px 0 8px; text-align: center; }
 .home-hero .lede { max-width: 62ch; margin: 0 auto; }
 .home-hero .cta { justify-content: center; margin-top: 20px; }
+.home-hero .get-row { margin-top: 14px; }
 .home-hero .trust { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .home-hero .instruments { margin: 4px auto 0; font-size: 14px; }
 .home-hero p { max-width: none; }
@@ -390,10 +396,11 @@ table.features tr.section a:hover { text-decoration: underline; }
   <div class="wrap">
     <a class="brand" href="./"><img src="img/icon-64.png" alt="">ChordMusic</a>
     <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a></nav>
-    <div class="top-buttons"><a class="btn primary small" href="app/">Try it free</a></div>
+    <div class="top-buttons"><a class="btn primary small" href="app/">Open in your browser</a><a class="btn small os-download" href="./#get">Download</a></div>
     <div class="mobile-nav">
-      <a class="btn primary small" href="app/">Try it free</a>
-      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a><span class="menu-more"><a class="opt" href="user-guide.html">User guide</a><a class="opt" href="features.html">All features</a><a class="opt" href="./#get">Download</a></span></nav></details>
+      <a class="btn primary small" href="app/">Open in browser</a>
+      <a class="btn small os-download" href="./#get">Download</a>
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a><span class="menu-more"><a class="opt" href="user-guide.html">User guide</a><a class="opt" href="features.html">All features</a><a class="opt" href="./#get">Download the desktop app (Windows, Mac, Linux)</a></span></nav></details>
     </div>
   </div>
 </header>
@@ -408,6 +415,7 @@ table.features tr.section a:hover { text-decoration: underline; }
       <div class="paste-row"><button class="btn primary" type="submit" id="pastePlay">Play it</button><span>or <a id="playSong" href="app/#song=amazing-grace">try Amazing Grace</a> · <a href="songs.html#songbook">pick a song from the Songbook</a></span></div>
       <p class="paste-note" id="pasteNote">It opens in your browser, with nothing to install. Your song stays on your device.</p>
     </form>
+    <div class="cta get-row"><span class="note">Or open the whole app:</span><a class="btn" href="app/">Open in your browser</a><a class="btn" id="getApp" href="#download"><span id="heroDownload">Download the desktop app</span> <small id="getAppFor">Windows, Mac and Linux</small></a></div>
     <p class="trust">Free and open source · No account · No adverts · Works offline</p>
     <nav class="page-links home-links" aria-label="On this page"><ul><li><a href="#next">What happens next</a></li><li><a href="#what-it-does">What you can do</a></li><li><a href="#listens">It listens</a></li><li><a href="#get">Get it</a></li></ul></nav>
   </div></div>
@@ -460,7 +468,7 @@ table.features tr.section a:hover { text-decoration: underline; }
   <section id="get">
     <div class="wrap" id="download">
       <h2>Get it</h2>
-      <div class="cta"><a class="btn primary" href="app/">Use it in your browser</a><a class="btn" id="getApp" href="#download"><span id="heroDownload">Download the desktop app</span> <small id="getAppFor">Windows, Mac and Linux</small></a></div>
+      <div class="cta"><a class="btn" href="app/">Use it in your browser</a><span class="note">or pick the download for your computer below.</span></div>
       <p class="instruments"><a href="instruments.html">Ukulele with a high or low G · Baritone ukulele · Guitar · Left-handed</a></p>
       <p id="web">In your browser there's nothing to install, on a phone, tablet or computer. The desktop app adds songs kept in folders, songbook PDFs and a second screen for the group.</p>
       <p class="version" id="version">The latest version is on the releases page.</p>
@@ -552,6 +560,8 @@ npm run package      # make an installer for this computer, in dist/</pre>
     } catch (_e) { return ''; }
   };
   const chip = os === 'mac' ? macChip() : '';
+  // 5.67: every Download button on the page (the top bar's too) says which computer it's for
+  if (os) for (const a of document.querySelectorAll('.os-download')) a.textContent = `Download for ${names[os]}`;
   if (os) {
     document.querySelector(`.dl .card[data-os="${os}"]`).classList.add('here');
     document.getElementById('heroDownload').textContent = `Download for ${names[os]}`;

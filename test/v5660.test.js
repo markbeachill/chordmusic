@@ -46,5 +46,4 @@ test('the Print page asks which sheet you need, with an example of each', () => 
 test('the release is recorded', () => {
   assert.match(read('CHANGELOG.md'), /^## v5\.66\.0 · /m);
   assert.match(read('HANDOVER.md'), /^\| 5\.66\.0 \|/m);
-  assert.equal(JSON.parse(read('package.json')).version, '5.66.0');
 });
