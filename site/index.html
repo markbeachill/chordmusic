@@ -313,6 +313,38 @@ footer .promise { flex: 1 1 100%; color: var(--ink); font-weight: 600; }
 .with-phone { display: grid; gap: 24px; }
 .with-phone figure { max-width: 220px; margin: 0 auto; }
 @media (min-width: 860px) { .with-phone { grid-template-columns: 1fr 220px; align-items: start; } }
+/* 5.66: the home page paste box, the three steps, the four journeys; the Print page's chooser */
+.paste-box { max-width: 720px; margin: 20px auto 8px; text-align: left; }
+.paste-box label { display: block; font-weight: 700; margin-bottom: 4px; }
+.paste-box textarea { width: 100%; box-sizing: border-box; font: 14px/1.45 var(--mono, ui-monospace, monospace); border: 2px solid var(--teal); border-radius: 6px; padding: 12px; background: var(--bg); color: var(--ink); resize: vertical; }
+.paste-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.paste-note { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.steps3 { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 16px 32px; counter-reset: step; }
+.steps3 li { counter-increment: step; }
+.steps3 li strong::before { content: counter(step) "  "; color: var(--teal-ink); }
+.steps3 p { margin: 4px 0 0; }
+.journeys { display: grid; gap: 32px; }
+.journeys img { width: 100%; height: 240px; object-fit: cover; object-position: top; }
+.journeys h3 { margin: 12px 0 4px; }
+.journeys p { margin: 0; }
+@media (min-width: 860px) { .steps3 { grid-template-columns: repeat(3, 1fr); } .journeys { grid-template-columns: 1fr 1fr; } }
+table.chooser { width: 100%; border-collapse: collapse; }
+table.chooser td { border-bottom: 1px solid var(--line); padding: 16px 12px 16px 0; vertical-align: top; }
+table.chooser td.thumb { width: 140px; }
+table.chooser td.thumb img { width: 140px; height: auto; }
+table.chooser h3 { margin: 0 0 4px; }
+table.chooser p { margin: 4px 0; }
+@media (max-width: 600px) { table.chooser td.thumb, table.chooser td.thumb img { width: 80px; } }
+/* 5.65: a page heading with its own list of what's on the page, in two columns beside it */
+.hero-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; margin-top: 20px; }
+.hero-list h2 { font-size: 16px; margin: 0 0 4px; }
+.hero-list ul { list-style: none; padding: 0; margin: 0; }
+.hero-list li { padding: 3px 0; }
+@media (min-width: 860px) { .page-hero.with-list .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: start; } .hero-list { margin-top: 8px; border-left: 1px solid var(--line); padding-left: 24px; } }
+.pdf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pdf-pair a { display: block; }
+.pdf-pair a span { display: block; margin-top: 4px; }
+.pdf-pair figcaption { grid-column: 1 / -1; }
 /* features-css:start (made by web/pages.js from web/features.js: change it there) */
 .tone-teal { --tone: var(--teal-ink); }
 .tone-coral { --tone: #a83a24; }
@@ -357,48 +389,46 @@ table.features tr.section a:hover { text-decoration: underline; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./"><img src="img/icon-64.png" alt="">ChordMusic</a>
-    <nav class="links" aria-label="Site navigation"><a class="opt" href="practise.html">Practise</a><a class="opt" href="play-along.html">Play along</a><a class="opt" href="songs.html">Add songs</a><a class="opt" href="print.html">Print</a><a class="opt" href="instruments.html">Instruments</a><a class="opt" href="help.html">Help</a></nav>
-    <div class="top-buttons"><a class="btn primary small" href="app/">Open in your browser</a><a class="btn small" href="./#get">Download</a></div>
+    <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a></nav>
+    <div class="top-buttons"><a class="btn primary small" href="app/">Try it free</a></div>
     <div class="mobile-nav">
-      <a class="btn primary small" href="app/">Open in browser</a>
-      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="practise.html">Practise</a><a class="opt" href="play-along.html">Play along</a><a class="opt" href="songs.html">Add songs</a><a class="opt" href="print.html">Print</a><a class="opt" href="instruments.html">Instruments</a><a class="opt" href="help.html">Help</a><span class="menu-more"><a class="opt" href="user-guide.html">User guide</a><a class="opt" href="features.html">All features</a><a class="opt" href="clubs.html">Clubs and teachers</a><a class="opt" href="changes.html">What's new</a><a class="opt" href="./#get">Download</a></span></nav></details>
+      <a class="btn primary small" href="app/">Try it free</a>
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a><span class="menu-more"><a class="opt" href="user-guide.html">User guide</a><a class="opt" href="features.html">All features</a><a class="opt" href="./#get">Download</a></span></nav></details>
     </div>
   </div>
 </header>
 
 <main>
   <div class="hero home-hero"><div class="wrap">
-    <h1>Chord sheets that play along, and listen back</h1>
-    <p class="lede">ChordMusic knows how long each chord lasts, so it can play your songs with you, listen as you practise, and print them to practise from or play from. For ukulele, baritone and guitar.</p>
-    <div class="cta">
-      <a class="btn primary" id="playSong" href="app/#song=amazing-grace">Open in your browser</a>
-      <a class="btn" id="getApp" href="#get"><span id="heroDownload">Download</span> <small id="getAppFor">Windows, Mac and Linux</small></a>
-    </div>
+    <h1>Paste a chord sheet. Hear it play.</h1>
+    <p class="lede">Copy a song from any chord website and paste it here. ChordMusic plays it with you on ukulele or guitar, listens while you practise, and prints it.</p>
+    <form class="paste-box" id="pasteForm" action="app/" method="get">
+      <label for="pasteSheet">Your chord sheet</label>
+      <textarea id="pasteSheet" rows="7" spellcheck="false" placeholder="Paste a song here: the title, then the words with the chords above them or in [square brackets]"></textarea>
+      <div class="paste-row"><button class="btn primary" type="submit" id="pastePlay">Play it</button><span>or <a id="playSong" href="app/#song=amazing-grace">try Amazing Grace</a> · <a href="songs.html#songbook">pick a song from the Songbook</a></span></div>
+      <p class="paste-note" id="pasteNote">It opens in your browser, with nothing to install. Your song stays on your device.</p>
+    </form>
     <p class="trust">Free and open source · No account · No adverts · Works offline</p>
-    <p class="instruments"><a href="instruments.html">Ukulele with a high or low G · Baritone ukulele · Guitar · Left-handed</a></p>
-    <figure class="hero-shot"><img class="shot" src="img/playing.webp" width="1634" height="1034" alt="The Wild Rover playing in ChordMusic: the line being sung lit, the chord and its strum, and the next chord shapes"><figcaption>The Wild Rover playing: the line, the chord and the strum light up as they come.</figcaption></figure>
-    <nav class="page-links home-links" aria-label="On this page"><ul><li><a href="#timing">Why timing</a></li><li><a href="#what-it-does">What it does</a></li><li><a href="#listens">It listens</a></li><li><a href="#practice">Your practice</a></li><li><a href="#instruments">Instruments</a></li><li><a href="#songs">Songs</a></li><li><a href="#who">Who it's for</a></li><li><a href="#questions">Questions</a></li><li><a href="#get">Download</a></li></ul></nav>
+    <nav class="page-links home-links" aria-label="On this page"><ul><li><a href="#next">What happens next</a></li><li><a href="#what-it-does">What you can do</a></li><li><a href="#listens">It listens</a></li><li><a href="#get">Get it</a></li></ul></nav>
   </div></div>
 
-  <section id="timing"><div class="wrap">
-    <div class="feature">
-      <div class="text">
-        <h2>Chord sheets tell you which chords. Not for how long.</h2>
-        <p>Most chord sheets on the web leave out how many bars each chord lasts, the strum and the tempo. ChordMusic keeps them in the song, and that's what lets it play along, check your changes and build your practice.</p>
-        <p>Got a sheet from a website? Paste it in, and <a href="songs.html#ai">AI Helper</a> gets an AI chat to fill in the timing. You check the answer before you use it.</p>
-        <p><a href="songs.html">Add your songs</a></p>
-      </div>
-      <figure><img class="shot" src="img/editor.webp" loading="lazy" width="1634" height="1034" alt="A song typed with its time, tempo and strum, and the finished chord sheet beside it"><figcaption>The song with its timing written in, and the sheet it makes.</figcaption></figure>
-    </div>
+  <section id="next"><div class="wrap">
+    <h2>What happens next</h2>
+    <ol class="steps3">
+      <li><strong>It reads the chords</strong><p>Your song opens as a sheet, with the chord diagrams for your instrument.</p></li>
+      <li><strong>It fills in the timing</strong><p>Most chord sheets leave out the bars, the strum and the tempo. <a href="songs.html#ai">AI Helper</a> gets an AI chat to fill them in, and you check the answer by ear.</p></li>
+      <li><strong>It plays, and listens</strong><p>Real recorded sounds, karaoke words, any key or speed, and a microphone that hears your changes.</p></li>
+    </ol>
+    <figure class="hero-shot"><img class="shot" src="img/playing.webp" loading="lazy" width="1634" height="1034" alt="The Wild Rover playing in ChordMusic: the line being sung lit, the chord and its strum, and the next chord shapes"><figcaption>The Wild Rover playing: the line, the chord and the strum light up as they come.</figcaption></figure>
   </div></section>
 
   <section id="what-it-does"><div class="wrap">
-    <h2>What it does</h2>
-    <div class="four" id="features">
-      <div><a href="play-along.html"><img class="shot" src="img/karaoke.webp" loading="lazy" width="1634" height="1034" alt="Karaoke: big words lit as they're sung, with the chord shapes for now, next and then"></a><h3><a href="play-along.html">Play along</a></h3><p>Real ukulele or guitar sounds, karaoke, any key, slower or faster, and a loop for the hard part.</p></div>
-      <div><a href="practise.html"><img class="shot" src="img/practice-today.webp" loading="lazy" width="1360" height="860" alt="My Practice on Today: a routine of exercises and songs"></a><h3><a href="practise.html">Practise songs and exercises</a></h3><p>A plan made from each song, <span class="ex-count">44</span> exercises, and one routine for both.</p></div>
-      <div><a href="play-along.html#on-screen"><img class="shot" src="img/music-stand.webp" loading="lazy" width="1360" height="1020" alt="The Music stand on an iPad: a song with its chord shapes across the top"></a><h3><a href="play-along.html#on-screen">Read it on screen</a></h3><p>The Music stand on a tablet with a page-turner pedal, and the Session screen on a TV for the group.</p></div>
-      <div><a href="print.html"><img class="shot" src="img/learn.webp" loading="lazy" width="1360" height="860" alt="A learn sheet for Danny Boy: its chords, its parts and its hardest changes"></a><h3><a href="print.html">Print it</a></h3><p>Sheets to practise from (learn sheets, pick sheets, chord diagrams) and Stage copies to play from.</p></div>
+    <h2>Then, whatever you came to do</h2>
+    <div class="journeys" id="features">
+      <div><a href="practise.html"><img class="shot" src="img/practice-today.webp" loading="lazy" width="1360" height="860" alt="My Practice on Today: a routine of exercises and songs"></a><h3><a href="practise.html">Practise a song</a></h3><p>Play along slowly, loop the hard part, then play it from memory. A plan made from each song, and <span class="ex-count">44</span> exercises in the same routine. <a href="app/#practice">Open My Practice</a>.</p></div>
+      <div><a href="print.html"><img class="shot" src="gallery/wild-rover/stage1.webp" loading="lazy" width="360" height="509" alt="The Wild Rover as a Stage PDF on one page"></a><h3><a href="print.html">Print a song</a></h3><p>A sheet to learn from, a pick sheet, a chord sheet, or a Stage PDF for the gig on one page or two.</p></div>
+      <div><a href="clubs.html"><img class="shot" src="img/music-stand.webp" loading="lazy" width="1360" height="1020" alt="The Music stand on an iPad: a song with its chord shapes across the top"></a><h3><a href="clubs.html">Play with others</a></h3><p>The Music stand on a tablet with a pedal, the Session screen on the TV, setlists, songbooks and a beginner course.</p></div>
+      <div><a href="songs.html"><img class="shot" src="img/editor.webp" loading="lazy" width="1634" height="1034" alt="A song typed with its time, tempo and strum, and the finished chord sheet beside it"></a><h3><a href="songs.html">Make a sheet playable</a></h3><p>Why chord sheets from the web don't play, how AI Helper fills in the timing, and songs that are ready to play.</p></div>
     </div>
     <p class="more"><a href="features.html">Compare all features</a>, in the web player and the desktop app.</p>
   </div></section>
@@ -406,84 +436,21 @@ table.features tr.section a:hover { text-decoration: underline; }
   <section id="listens"><div class="wrap">
     <div class="feature">
       <div class="text">
-        <h2>It listens as you play</h2>
-        <p>Tick <b>🎤 Use the microphone</b> in an exercise and ChordMusic hears:</p>
-        <ul>
-          <li>every stroke of your strum, in time, early or late</li>
-          <li>which chord you played, and whether each change is on the beat</li>
-          <li>your picking, note by note, and the string it heard if it's the wrong one</li>
-          <li>a phrase you play back in ear training</li>
-        </ul>
-        <p>Each round ends with a score and a tip. It works best in a quiet room, and the sound never leaves your device.</p>
-        <div class="cta"><a class="btn primary" href="app/#practice">Try an exercise</a><a class="btn" href="practise.html#microphone">How it listens</a></div>
+        <h2>It hears how you played</h2>
+        <p>Tick <b>🎤 Use the microphone</b> and ChordMusic hears your chords, every stroke of your strum, and whether each change was on the beat. The sound is worked out on your device as you play: it isn't recorded or sent anywhere.</p>
+        <p><a href="practise.html#microphone">How the microphone helps you practise</a></p>
       </div>
-      <figure><img class="shot" src="img/strum-heard.webp" loading="lazy" width="1360" height="860" alt="The island strum mid-round: the strum boxes, and what the microphone heard under them, with the score"><figcaption>The island strum: what the microphone heard, under each stroke.</figcaption></figure>
-    </div>
-  </div></section>
-
-  <section id="practice"><div class="wrap">
-    <div class="feature">
-      <div class="text">
-        <h2>Practise songs and exercises, in one routine</h2>
-        <p><span class="ex-count">44</span> exercises in six groups: warm-ups and finger work, chords and changes, strumming and rhythm, fingerpicking, scales and melody, and improvising. Each plays on a moving fretboard with a metronome.</p>
-        <p>Any song becomes practice too: <b>Practise this song</b> makes a plan from its shapes, its hardest changes and its strum. Then learn it by heart as the chords fade away.</p>
-        <p>Your routine, history, days in a row and best tempos are kept, and go with you to every device through Dropbox.</p>
-        <div class="cta"><a class="btn" href="practise.html">Practise</a><a class="btn" href="practice/">See every exercise</a></div>
-      </div>
-      <figure><img class="shot" src="img/practice-history.webp" loading="lazy" width="1360" height="860" alt="My Practice History: time practised by day, days in a row and best tempos"><figcaption>History: your week, your best tempos and one-minute change scores.</figcaption></figure>
-    </div>
-  </div></section>
-
-  <section id="instruments"><div class="wrap">
-    <div class="feature">
-      <div class="text">
-        <h2>Made for your instrument</h2>
-        <p>Ukulele with a high or low G, baritone ukulele and guitar, left- or right-handed. Your instrument sets the chord diagrams, the sound and the exercises, and a song written for one plays on all of them.</p>
-        <p>Play baritone and know ukulele shapes? It shows the names you know and what each sounds as.</p>
-        <p><a href="instruments.html">How instruments work</a></p>
-      </div>
-      <figure><img class="shot" src="img/shapes-sounds.webp" loading="lazy" width="1634" height="1034" alt="Ukulele shapes on a baritone: the shape names you know, and what each sounds as"><figcaption>Your ukulele shapes on a baritone, and what each sounds as.</figcaption></figure>
-    </div>
-  </div></section>
-
-  <section id="songs"><div class="wrap">
-    <h2>Songs to start with</h2>
-    <ul class="facts">
-      <li><strong>16 public-domain songs</strong>come with it, with their words, chords and strums: Amazing Grace, Danny Boy, Scarborough Fair, The Wild Rover and more.</li>
-      <li><strong>A beginner course</strong>of six of them, from two chords to three: <a href="clubs.html#beginner-songs">the six songs in teaching order</a>.</li>
-      <li><strong>The ChordMusic Songbook</strong>has many more, ready to play: <a href="songs.html#songbook">add songs from the Songbook</a>.</li>
-      <li><strong>Your own songs</strong>from any chord website, a ChordPro songbook, or typed with the chords in square brackets.</li>
-    </ul>
-    <div class="cta"><a class="btn primary" href="app/#song=amazing-grace">Try a song</a><a class="btn" href="songs.html">Add your songs</a></div>
-  </div></section>
-
-  <section id="who"><div class="wrap">
-    <h2>Who it's for</h2>
-    <div class="grid">
-      <div><h3><a href="practise.html">Learners</a></h3><p>Practise the songs you want to play, and hear how it went.</p></div>
-      <div><h3><a href="clubs.html">Clubs and song leaders</a></h3><p>The Session screen on the TV, setlists and songbooks for the night.</p></div>
-      <div><h3><a href="clubs.html#teaching">Teachers</a></h3><p>A beginner course, learn sheets and the hardest changes for every song.</p></div>
-      <div><h3><a href="print.html#play">Players at a gig</a></h3><p>Stage copies on one or two pages, and the Music stand with a pedal.</p></div>
-    </div>
-  </div></section>
-
-  <section id="promises"><div class="wrap">
-    <h2>Free, and yours</h2>
-    <div class="grid three">
-      <div><h3>Free for good</h3><p>No paid version, no adverts and no account.</p></div>
-      <div><h3>Your songs stay with you</h3><p>On your computer or in your browser, and in Dropbox only if you choose.</p></div>
-      <div><h3>Open source</h3><p>See how it works, suggest a change, or build your own copy. <a href="about.html">About ChordMusic</a>.</p></div>
+      <figure><img class="shot" src="img/strum-heard.webp" loading="lazy" width="1360" height="860" alt="A strumming exercise: each stroke heard, on the beat or early or late"><figcaption>Every stroke heard, on the beat or not.</figcaption></figure>
     </div>
   </div></section>
 
   <section id="questions"><div class="wrap">
     <h2>Questions</h2>
     <div class="with-phone"><div>
-    <h3>Is it really free?</h3><p>Yes. It's free and open source, with no paid version and no adverts.</p>
-    <h3>Do I need an account?</h3><p>No. Open it and play.</p>
-    <h3>Will it work on my phone?</h3><p>Yes. The web player runs in any current browser on a phone, tablet or computer, and works offline once opened.</p>
-    <h3>Which ukulele does it support?</h3><p>Soprano, concert and tenor with a high or low G, and baritone. Guitar too.</p>
-    <h3>Why does Windows or my Mac warn me when I install it?</h3><p>The installers aren't code-signed, so your computer asks once. The steps are under each download below.</p>
+    <h3>Is it really free?</h3><p>Yes. It's free and open source, with no paid version, no adverts and no account.</p>
+    <h3>Which instruments?</h3><p><a href="instruments.html">Ukulele with a high or low G, baritone ukulele and guitar, left- or right-handed.</a></p>
+    <h3>Will it work on my phone?</h3><p>Yes. It runs in any current browser on a phone, tablet or computer, and works offline once opened.</p>
+    <h3>Where do my songs go?</h3><p>They stay on your device: in your browser, or in a folder on your computer. In Dropbox only if you choose.</p>
     <p><a href="help.html">More questions and the guides</a></p>
     </div>
     <figure><img class="shot" src="img/phone-playing.webp" loading="lazy" width="780" height="1688" alt="ChordMusic in a phone's browser: a song playing with its chords lit"><figcaption>In a phone's browser.</figcaption></figure>
@@ -492,9 +459,11 @@ table.features tr.section a:hover { text-decoration: underline; }
 
   <section id="get">
     <div class="wrap" id="download">
-      <h2>Download the desktop app</h2>
+      <h2>Get it</h2>
+      <div class="cta"><a class="btn primary" href="app/">Use it in your browser</a><a class="btn" id="getApp" href="#download"><span id="heroDownload">Download the desktop app</span> <small id="getAppFor">Windows, Mac and Linux</small></a></div>
+      <p class="instruments"><a href="instruments.html">Ukulele with a high or low G · Baritone ukulele · Guitar · Left-handed</a></p>
+      <p id="web">In your browser there's nothing to install, on a phone, tablet or computer. The desktop app adds songs kept in folders, songbook PDFs and a second screen for the group.</p>
       <p class="version" id="version">The latest version is on the releases page.</p>
-      <p id="web">Or <a href="app/">use it in your browser</a>: nothing to install. The desktop app adds songs kept in folders, songbook PDFs and a second screen for the group.</p>
       <div class="dl">
         <div class="card" data-os="win">
           <div class="os"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg>Windows</div>
@@ -532,14 +501,25 @@ npm run package      # make an installer for this computer, in dist/</pre>
   <div class="wrap">
     <span class="promise">Free and open source · No account · No adverts · Works offline</span>
     <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-file" data-path="THIRD_PARTY_NOTICES.md" href="https://github.com/markbeachill/chordmusic/blob/main/THIRD_PARTY_NOTICES.md">Thanks and third-party notices</a> · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
-    <!-- footer-links --><span class="ref">Use it: <a href="practise.html">Practise</a> · <a href="play-along.html">Play along</a> · <a href="songs.html">Add songs</a> · <a href="print.html">Print</a> · <a href="instruments.html">Instruments</a> · <a href="clubs.html">Clubs and teachers</a> · <a href="phone.html">Phone and tablet</a> · <a href="dropbox.html">Shared Dropbox folder</a></span>
-    <span class="ref">Guides: <a href="help.html">Help</a> · <a href="user-guide.html">User guide</a> · <a href="user-guide-phone.html">Phone guide</a> · <a href="practice-guide.html">My Practice guide</a> · <a href="practice/">Every exercise</a> · <a href="guide.html">How to write songs</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="chordpro.html">ChordPro</a></span>
-    <span class="ref">More: <a href="features.html">All features</a> · <a href="gallery.html">Gallery</a> · <a href="changes.html">What's new</a> · <a href="about.html">About</a> · <a href="songs.html#songbook">ChordMusic Songbook</a> · <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a> · <a href="old/">Previous website</a></span><!-- /footer-links -->
+    <!-- footer-links --><span class="ref">Guides: <a href="user-guide.html">User guide</a> · <a href="user-guide-phone.html">Phone guide</a> · <a href="practice-guide.html">My Practice guide</a> · <a href="practice/">Every exercise</a> · <a href="guide.html">How to write songs</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="chordpro.html">ChordPro</a></span>
+    <span class="ref">More: <a href="features.html">All features</a> · <a href="instruments.html">Instruments</a> · <a href="phone.html">Phone and tablet</a> · <a href="dropbox.html">Shared Dropbox folder</a> · <a href="gallery.html">Gallery</a> · <a href="changes.html">What's new</a> · <a href="about.html">About</a> · <a href="songs.html#songbook">ChordMusic Songbook</a> · <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a> · <a href="old/">Previous website</a></span><!-- /footer-links -->
     <button class="theme" id="theme" type="button">Light / dark</button>
   </div>
 </footer>
 
 <script>
+(() => {
+  // 5.66: the paste box: the sheet is kept for the web player (this site only) and app/#paste opens it
+  const pasteForm = document.getElementById('pasteForm');
+  if (pasteForm) pasteForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = document.getElementById('pasteSheet').value;
+    if (!text.trim()) { document.getElementById('pasteNote').textContent = 'Paste a chord sheet in the box first, or try Amazing Grace.'; document.getElementById('pasteSheet').focus(); return; }
+    try { localStorage.setItem('chordmusic-pasted-sheet', text); } catch (_e) { /* private mode: the web player opens empty */ }
+    location.href = 'app/#paste';
+  });
+  if (location.hash === '#paste') setTimeout(() => document.getElementById('pasteSheet').focus(), 0);
+})();
 (() => {
   // Where this site lives: OWNER.github.io/REPO/ (GitHub Pages). Set REPO_OVERRIDE to use the site elsewhere.
   const REPO_OVERRIDE = '';

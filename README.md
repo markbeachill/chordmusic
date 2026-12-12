@@ -59,7 +59,7 @@
 | A song opens as the sheet to play from; ✎ Edit words & chords to change it, or write your own | ✓ | ✓ |
 | Drag a chord to the right word on the sheet: Edit chords on the sheet (while editing: the Write tab, or right-click the sheet) | ✓ While editing | ✓ |
 | Find songs by title, artist, tag or key | ✓ | ✓ Several libraries too |
-| **[Play along](https://markbeachill.github.io/chordmusic/play-along.html)** | | |
+| **[Play along](https://markbeachill.github.io/chordmusic/practise.html#play-along)** | | |
 | It plays along with you: the chords and the strum, or picking | ✓ | ✓ |
 | Karaoke: the words light up as it plays | ✓ | ✓ |
 | Any key, with a capo; slower or faster | ✓ | ✓ |
@@ -92,11 +92,11 @@
 | Songbook PDFs of a setlist, with a cover and contents | — | ✓ |
 | Your club's logo and an "Updated" date on sheets | ✓ | ✓ |
 | Export every song at once | — | ✓ |
-| **[Read from a tablet](https://markbeachill.github.io/chordmusic/play-along.html#music-stand)** | | |
+| **[Read from a tablet](https://markbeachill.github.io/chordmusic/clubs.html#music-stand)** | | |
 | Music stand: read song after song on an iPad or laptop, a tap to turn the page | ✓ | ✓ |
 | One steady text size, chords above the words: pages, never smaller text | ✓ | ✓ |
 | A Bluetooth page-turner pedal, or the arrow keys | ✓ | ✓ |
-| **[Play together](https://markbeachill.github.io/chordmusic/play-along.html#on-screen)** | | |
+| **[Play together](https://markbeachill.github.io/chordmusic/clubs.html#club-night)** | | |
 | Setlists: the night's songs in order, for the Music stand, the Session screen or a songbook PDF | ✓ | ✓ |
 | Gig check: a setlist's keys and capos, and what to look at before the gig | — | ✓ |
 | The Session screen: big words and chords for a group | ✓ On this device | ✓ On a second screen or TV |

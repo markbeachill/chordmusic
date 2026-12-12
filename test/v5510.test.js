@@ -9,27 +9,28 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 
 test('the home page says what is different, mentions the Songbook and shows a phone picture', () => {
   const home = read('site/index.html');
-  // 5.64: the new home page: the hero, then the timing section with AI Helper; nothing folded away
+  // 5.66: the paste box, then what happens next with AI Helper; nothing folded away
   const hero = home.split('<section id="what-it-does">')[0];
-  assert.match(hero, /Chord sheets that play along, and listen back/);
-  assert.match(hero, /AI Helper<\/a> gets an AI chat to fill in the timing/);
+  assert.match(hero, /Paste a chord sheet\. Hear it play\./);
+  assert.match(hero, /AI Helper<\/a> gets an AI chat to fill them in/);
   assert.match(home, /ChordMusic Songbook/);
   assert.match(home, /href="guitar\.html">Guitar Edition[\s\S]*href="ukulele\.html">Ukulele Edition/);
   assert.match(home, /src="img\/phone-playing\.webp"/);
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'img', 'phone-playing.webp')));
   assert.doesNotMatch(home, /<details class="topic">/);
-  for (const s of ['Karaoke', 'Music stand', 'Session screen', 'Stage copies']) assert.ok(home.includes(s), s);
-  assert.match(home, /<a href="#what-it-does">What it does<\/a>/);
+  for (const s of ['karaoke', 'Music stand', 'Session screen', 'Stage PDF']) assert.ok(home.includes(s), s);
+  assert.match(home, /<a href="#what-it-does">What you can do<\/a>/);
 });
 
 test('every page reaches the whole site from the footer, and the phone menu has the task pages', () => {
-  const footer = pages.siteFooter();
-  for (const f of ['user-guide.html', 'user-guide-phone.html', 'practice-guide.html', 'practise.html', 'play-along.html', 'print.html', 'clubs.html', 'help.html', 'about.html', 'old/', 'dropbox.html', 'phone.html', 'chordpro.html', 'how-learn-works.html', 'songs.html#songbook']) {
+  // 5.66: the top bar has the journeys; the footer has the reference pages; together, the whole site
+  const footer = pages.siteHeader() + pages.siteFooter();
+  for (const f of ['user-guide.html', 'user-guide-phone.html', 'practice-guide.html', 'practise.html', 'songs.html', 'print.html', 'clubs.html', 'help.html', 'about.html', 'old/', 'dropbox.html', 'phone.html', 'instruments.html', 'chordpro.html', 'how-learn-works.html', 'songs.html#songbook']) {
     assert.ok(footer.includes(`href="${f}"`), f);
   }
   assert.ok(read('site/index.html').includes(`<!-- footer-links -->${pages.footerLinks()}<!-- /footer-links -->`));
   const menu = pages.siteHeader().split('class="site-menu"')[1];
-  for (const f of ['practise.html', 'play-along.html', 'print.html', 'clubs.html', 'user-guide.html', 'features.html']) assert.ok(menu.includes(`href="${f}"`), f); // 5.64
+  for (const f of ['songs.html', 'practise.html', 'print.html', 'clubs.html', 'help.html', 'user-guide.html', 'features.html']) assert.ok(menu.includes(`href="${f}"`), f); // 5.66
 });
 
 test('the practice page has who it is for, the songs and questions, and a title from the catalogue', () => {

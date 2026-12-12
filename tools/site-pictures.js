@@ -299,7 +299,7 @@ async function desktop() {
       await page.evaluate(() => { window.ukemusicExportDialog(); });
       await page.waitForSelector('#exportDialog[open]');
       await page.evaluate(() => {
-        const wanted = ['sheet_pdf', 'sheet_stage', 'sheet_stage2', 'sheet_html', 'sheet_md', 'sheet_cho', 'lyrics_pdf', 'lyrics_txt', 'learn_sheet', 'pick_sheet'];
+        const wanted = ['sheet_pdf', 'sheet_stage', 'sheet_stage2', 'sheet_stage1', 'sheet_html', 'sheet_md', 'sheet_cho', 'lyrics_pdf', 'lyrics_txt', 'learn_sheet', 'pick_sheet'];
         for (const b of document.querySelectorAll('#exportForm input[name="format"]')) b.checked = wanted.includes(b.value);
         const current = document.querySelector('input[name="exportScope"][value="current"]'); if (current) current.checked = true;
       });
@@ -462,6 +462,7 @@ async function finish(base) {
     const files = (t) => ({
       'sheet.pdf': ['exports', 'Song', `${t}_uke.pdf`], 'stage.pdf': ['exports', 'Stage', `${t}_uke (stage).pdf`],
       'stage2.pdf': ['exports', 'Stage', `${t}_uke (stage, two pages).pdf`],
+      'stage1.pdf': ['exports', 'Stage', `${t}_uke (stage, one page).pdf`], // 5.65: Stage PDF, 1 page
       'lyrics.pdf': ['exports', 'Lyrics', `${t} (lyrics).pdf`], 'lyrics-stage.pdf': ['exports', 'Stage', `${t} (lyrics) (stage).pdf`],
       'learn.pdf': ['learn', `${t} (learn).pdf`], 'pick.pdf': ['learn', `${t} (pick).pdf`],
       'sheet.html': ['exports', 'Song', `${t}_uke.html`], 'song.cho': ['exports', 'Song', `${t}_uke.cho`], 'song.md': ['exports', 'Song', `${t}_uke.md`],

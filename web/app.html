@@ -1572,7 +1572,8 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     $('pasteSongDialog').showModal();
     setTimeout(() => $('pasteText').focus(), 50);
   });
-  $('pasteSongCancel').addEventListener('click', () => $('pasteSongDialog').close());
+  let pastedFromSite = false;   // 5.66: the sheet came from the website's paste box
+  $('pasteSongCancel').addEventListener('click', () => { pastedFromSite = false; $('pasteSongDialog').close(); });
   $('pasteText').addEventListener('input', () => {
     // a ChordPro {title: …}, or else the first line, as the title (if none typed yet)
     if ($('pasteTitle').dataset.typed) return;
@@ -1595,6 +1596,8 @@ window.__k = { learnOpts: () => (karaokeView.learn ? karaokeView.learn.opts : nu
     $('pasteSongDialog').close();
     delete $('pasteTitle').dataset.typed;
     await createSong(title, read.text, { ...(read.settings || {}), song: { ...song, instrument: myInstrument() } }, read.notes || '');
+    // 5.66: from the website's paste box, the song opens ready to play (not in the editor)
+    if (pastedFromSite) { pastedFromSite = false; await closeEditor(); toast(`${title} added. Press Play to hear it. If the timing is wrong, Edit → Help from an AI chat fills it in.`); }
   });
   $('newSongForm').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -4281,6 +4284,16 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
       openSong(id);
     } catch (error) { toast(`That song couldn’t be brought in from the Songbook (${error.message}).`); }
   }
+  const PASTE_KEY = 'chordmusic-pasted-sheet';
+  function openPasted(text) {
+    pastedFromSite = true;
+    $('pasteText').value = text; $('pasteTitle').value = ''; $('pasteSongError').textContent = '';
+    delete $('pasteTitle').dataset.typed;
+    $('pasteText').dispatchEvent(new Event('input'));
+    $('pasteSongDialog').showModal();
+    const title = $('pasteTitle').value.trim();
+    if (title && !titleTaken(title) && !/[\\/:*?"<>|]/.test(title)) $('pasteSongForm').requestSubmit();
+  }
   function openFromLink() {
     if (linkOpened) return;
     const h = location.hash;
@@ -4289,6 +4302,17 @@ ${SHEET_CSS_TEXT}${stageCss}${stage ? STAGE_CSS : ''}.shorthand-key{margin-top:1
       linkOpened = true;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (_e) { /* fine */ }
       openFromSongbook(songbookUrl);
+      return;
+    }
+    // 5.66: the website's home page paste box: it keeps the pasted sheet (localStorage, this site only)
+    // and opens app/#paste; the sheet goes through Paste from a website, added straight away when it
+    // has a title that's free, otherwise the dialog opens filled in
+    if (/^#paste$/i.test(h)) {
+      linkOpened = true;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (_e) { /* fine */ }
+      let text = '';
+      try { text = localStorage.getItem(PASTE_KEY) || ''; localStorage.removeItem(PASTE_KEY); } catch (_e) { /* private mode */ }
+      if (text.trim()) setTimeout(() => openPasted(text), 0);
       return;
     }
     if (/^#practice$/i.test(h)) { linkOpened = true; setTimeout(() => { const b = $('libPractice'); if (b) b.click(); }, 0); return; }
