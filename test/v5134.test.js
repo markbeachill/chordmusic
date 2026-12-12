@@ -34,9 +34,9 @@ test('the same site navigation includes a compact menu and works from nested pag
   const home = read('site/index.html');
   assert.match(home, /header\.top\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0/);
   assert.match(home, /scroll-padding-top:/);
-  assert.match(siteHeader('teach.html'), /<details class="site-menu"><summary>Menu<\/summary>/);
+  assert.match(siteHeader('clubs.html'), /<details class="site-menu"><summary>Menu<\/summary>/);
   assert.match(siteHeader('', '../../'), /href="\.\.\/\.\.\/user-guide\.html"/);
-  assert.match(home, /class="page-links"[\s\S]*?href="#what-it-does"/);
+  assert.match(home, /class="page-links[^"]*"[\s\S]*?href="#what-it-does"/); // 5.64
 });
 
 test('a page introduction links below to stable, unique heading targets', () => {

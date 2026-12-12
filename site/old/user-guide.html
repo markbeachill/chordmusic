@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChordMusic user guide: how to use the ukulele app, step by step</title>
+<meta name="description" content="How to use ChordMusic, step by step and with pictures: songs, reading and editing, playing along, learning, My Practice, gigs and printing.">
+<link rel="canonical" href="https://markbeachill.github.io/chordmusic/old/user-guide.html">
+<link rel="icon" href="../img/icon-64.png">
+<style>
+
+/* 4.95: the website's style (AGENTS.md, "The website's style"): a manual and a download page.
+   Four text sizes (28, 20, 16, 14px), the system font, lines and space instead of decoration. */
+:root {
+  --bg: #ffffff;
+  --paper: #f6f7f6;
+  --ink: #1f2523;
+  --muted: #56615d;
+  --line: #d8dedb;
+  --teal: #1e50b4;
+  --teal-ink: #18428f;
+  --teal-soft: #e8f0ff;
+  --chord: #b22222;
+  --head: #1a5276;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+    --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+  --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--teal-ink); text-underline-offset: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+code { font-family: var(--mono); }
+.wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
+main p, main li { max-width: 70ch; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+h3 { font-size: 16px; line-height: 1.4; margin: 20px 0 4px; }
+.muted, .intro { color: var(--muted); }
+.intro { margin: 0 0 16px; }
+
+/* The top of every page */
+html { scroll-padding-top: 64px; }
+header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--bg); }
+.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; text-decoration: none; }
+.top .brand img { width: 24px; height: 24px; }
+.top nav.links { margin-left: auto; display: flex; gap: 4px 16px; }
+.top a { color: var(--ink); text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top a[aria-current] { color: var(--teal-ink); font-weight: 700; }
+.top .mobile-nav { display: none; }
+@media (max-width: 900px) {
+  .top nav.links { display: none; }
+  .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .top .site-menu summary { cursor: pointer; list-style: none; }
+  .top .site-menu summary::-webkit-details-marker { display: none; }
+  .top .site-menu summary::after { content: ""; border: solid currentColor; border-width: 0 1px 1px 0; padding: 3px; transform: rotate(45deg); margin-top: -3px; }
+  .top .site-menu[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+  .top .site-menu nav { position: absolute; top: 100%; right: 16px; width: min(280px, 100% - 32px); max-height: calc(100dvh - 64px); overflow: auto; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); }
+  .top .site-menu a { display: flex; align-items: center; min-height: 44px; }
+}
+.page-links { max-width: 70ch; margin: 16px 0; font-size: 14px; }
+.page-links summary { cursor: pointer; font-weight: 700; }
+.page-links ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 4px 0 0; }
+.page-links a { display: inline-block; padding-block: 3px; }
+@media print { header.top { display: none; } }
+.top .site-menu .menu-more { display: block; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 16px; }
+.btn:hover { border-color: var(--teal); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #08201d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #08201d; } }
+.btn small { font-weight: 400; font-size: 14px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 0; }
+.cta .note { font-size: 14px; color: var(--muted); }
+.straight-in { font-size: 16px; margin: 12px 0 0; }
+.next-pages { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The start of a page */
+.hero, .page-hero { padding: 22px 0 14px; }
+.lede { margin: 0; }
+figure { margin: 0; }
+.shot { border: 1px solid var(--line); background: var(--paper); }
+.hero .for-who, .quick-note { margin: 6px 0; }
+.quick-note { font-size: 14px; color: var(--muted); }
+.song-demo { max-width: 540px; margin-top: 12px; }
+#choose p { margin: 4px 0; }
+.topic { border-top: 1px solid var(--line); margin: 0; }
+.topic > summary { padding: 9px 0; color: var(--teal-ink); }
+.topic > :not(summary):last-child { margin-bottom: 12px; }
+.install-help { margin: 0; }
+.install-help summary { font-size: 14px; color: var(--teal-ink); }
+/* 5.51: How it works shows the desktop window on a computer and the phone picture on a phone */
+.how-shots { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
+.how-shots .song-demo { margin-top: 0; flex: 1 1 540px; }
+.how-shots .phone-demo { flex: 0 1 200px; }
+@media (max-width: 600px) { .how-shots .song-demo { display: none; } .how-shots .phone-demo { flex-basis: min(70%, 280px); } }
+/* How a song is written (folded on the home page) */
+.write { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .write { grid-template-columns: 1fr; } }
+.pane { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; }
+.pane .label { font-size: 14px; color: var(--muted); margin-bottom: 8px; display: block; }
+.typed { font: 16px/1.6 var(--mono); white-space: pre; margin: 0; }
+.typed .ch, .sheet .ch { color: var(--chord); font-weight: 700; }
+.typed .hd { color: var(--head); font-weight: 700; }
+.typed .st { color: var(--muted); }
+.sheet { font: 16px/1.3 var(--mono); white-space: pre; margin: 0; }
+.sheet .sec { font-family: var(--sans); font-weight: 700; color: var(--head); display: block; margin: 4px 0 6px; white-space: normal; }
+.shapes { display: flex; gap: 16px; margin-bottom: 12px; }
+.shapes svg { width: 48px; height: auto; color: var(--ink); }
+.shapes figure { text-align: center; font-weight: 700; font-size: 14px; color: var(--chord); }
+.legend { margin: 12px 0 0; padding-left: 20px; }
+.legend li { margin: 2px 0; }
+/* 5.52: the two ways to use it, equally strong: the desktop app and the web player */
+.two-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; max-width: 70ch; margin: 16px 0 0; }
+@media (max-width: 600px) { .two-ways { grid-template-columns: 1fr; } }
+.two-ways .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; width: 100%; min-height: 56px; padding: 6px 16px; line-height: 1.3; }
+.two-ways .way p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+figcaption, .caption { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+
+/* Sections */
+section { padding: 18px 0; border-top: 1px solid var(--line); }
+
+/* A feature: the heading and words, then the picture under them */
+.feature { margin: 0 0 40px; }
+.feature:last-child { margin-bottom: 0; }
+.feature .text p { margin: 0 0 10px; }
+.feature ul { margin: 0 0 10px; padding-left: 20px; }
+.feature li { margin: 2px 0; }
+.feature .text h3 { margin-top: 0; font-size: 20px; }
+.feature figure, .feature > .shot { margin-top: 12px; }
+.feature.text-only ul { columns: 2; column-gap: 40px; }
+@media (max-width: 760px) { .feature.text-only ul { columns: 1; } }
+.phones { display: flex; gap: 16px; }
+.phones .shot { width: min(46%, 260px); }
+
+/* Text in two columns (lists side by side), and plain lists */
+.grid, .who, .versions, .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .grid, .grid.three, .who, .versions, .choose { grid-template-columns: 1fr; } }
+.card h3 { margin: 12px 0 4px; }
+.card p { margin: 0 0 8px; }
+.card ul, .card ol { margin: 0 0 8px; padding-left: 20px; }
+.versions .tag { font-size: 14px; color: var(--teal-ink); font-weight: 600; }
+.versions .card .btn, .choose .card .btn { margin-top: 4px; }
+.facts { margin: 0; padding-left: 20px; }
+.facts li { margin: 0 0 6px; }
+.facts li strong { margin-right: 4px; }
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 0 0 6px; }
+.note-box, .callout { border-left: 3px solid var(--teal); padding: 2px 0 2px 14px; margin: 16px 0 0; }
+.note-box p, .callout p { margin: 0 0 8px; }
+.callout { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* Download */
+.version { color: var(--muted); margin: 0 0 12px; }
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 32px; margin-bottom: 16px; }
+@media (max-width: 760px) { .dl { grid-template-columns: 1fr; } }
+.dl .card { display: flex; flex-direction: column; gap: 8px; }
+.dl .os { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; margin-top: 12px; }
+.dl .os svg { width: 20px; height: 20px; }
+.dl .card.here .os { color: var(--teal-ink); }
+@media (max-width: 760px) { .dl .card.here { order: -1; } }
+.dl .files { display: flex; flex-direction: column; gap: 8px; }
+.dl .files .btn { justify-content: space-between; }
+.dl .tip { font-size: 14px; color: var(--muted); margin: 0; }
+pre.cmd { border: 1px solid var(--line); padding: 12px 14px; font: 14px/1.6 var(--mono); overflow-x: auto; margin: 10px 0 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* The footer */
+footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer .ref { flex: 1 1 100%; }
+footer a { color: var(--muted); }
+.theme { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+/* features-css:start (made by web/pages.js from web/features.js: change it there) */
+.tone-teal { --tone: var(--teal-ink); }
+.tone-coral { --tone: #a83a24; }
+.tone-amber { --tone: #8a5a06; }
+.tone-blue { --tone: #234d84; }
+:root[data-theme="dark"] .tone-coral { --tone: #ffb19f; }
+:root[data-theme="dark"] .tone-amber { --tone: #f2cd85; }
+:root[data-theme="dark"] .tone-blue { --tone: #a9c6f0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tone-coral { --tone: #ffb19f; }
+  :root:not([data-theme="light"]) .tone-amber { --tone: #f2cd85; }
+  :root:not([data-theme="light"]) .tone-blue { --tone: #a9c6f0; }
+}
+.f-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 40px; margin: 0 0 16px; }
+@media (max-width: 700px) { .f-list { grid-template-columns: 1fr; } }
+.f-list h3 { margin: 12px 0 2px; }
+.f-list h3 a { color: var(--tone); }
+.f-routes h3 { color: var(--tone); }
+.f-list p.f-go { margin: 4px 0 0; color: var(--ink); }
+.f-list p { margin: 0; color: var(--muted); }
+.f-both { margin: 0 0 16px; color: var(--muted); }
+.f-both b { color: var(--ink); }
+table.features { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+table.features th, table.features td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.features thead th { font-size: 14px; position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 2px solid var(--ink); }
+table.features thead th small { display: block; font-weight: 400; color: var(--muted); }
+table.features td { text-align: center; width: 24%; }
+table.features .mark { font-weight: 700; }
+table.features td.yes .mark { color: var(--tone, var(--teal-ink)); }
+table.features td.no .mark { color: var(--muted); }
+table.features td small { display: block; color: var(--muted); font-size: 14px; line-height: 1.35; }
+table.features tbody th { font-weight: 400; }
+table.features tr.section th { padding: 24px 10px 6px; border-bottom: 2px solid var(--tone, var(--line)); }
+table.features tr.section a { color: var(--tone, var(--ink)); font-size: 20px; font-weight: 700; text-decoration: none; }
+table.features tr.section a:hover { text-decoration: underline; }
+@media (max-width: 600px) { table.features { font-size: 14px; } table.features th, table.features td { padding: 6px 4px; } table.features td { width: 25%; } }
+/* features-css:end */
+
+/* documents (4.95: in the website's style, AGENTS.md) */
+.doc-wrap { max-width: 760px; padding: 22px 0 32px; }
+.doc { min-width: 0; max-width: 760px; overflow-wrap: anywhere; }
+.guide-contents { min-width: 0; display: none; }
+@media (min-width: 1100px) {
+  .doc-wrap.with-sidebar { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 0 32px; max-width: 1012px; }
+  .with-sidebar .doc-intro { grid-column: 2; }
+  .guide-contents-mobile { display: none; }
+  .guide-contents { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: 16px; border-right: 1px solid var(--line); }
+  .guide-contents .page-links { margin: 0; }
+  .guide-contents .page-links ul { display: block; }
+  .with-sidebar .doc { grid-column: 2; }
+}
+.doc .lede { color: var(--muted); margin: 0 0 24px; }
+.doc h1 { margin: 0 0 8px; }
+.doc h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc h3 { margin: 24px 0 6px; scroll-margin-top: 16px; }
+.doc h4 { margin: 18px 0 4px; }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li { margin: 4px 0; }
+.doc code { font-family: var(--mono); background: var(--paper); padding: 0 4px; overflow-wrap: anywhere; }
+.doc pre { max-width: 100%; font: 14px/1.5 var(--mono); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+.doc table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.doc th { font-weight: 700; }
+.doc figure { margin: 12px 0 20px; }
+.doc figure img { border: 1px solid var(--line); }
+.doc figure.narrow img { width: min(100%, 360px); }
+.source { margin-top: 40px; font-size: 14px; color: var(--muted); }
+/* 4.69: sections fold away (an accordion) */
+.doc details.fold { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+.doc details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
+.doc details.fold > summary::-webkit-details-marker { display: none; }
+.doc details.fold > summary::after { content: "+"; margin-left: auto; flex: none; color: var(--teal-ink); font-weight: 700; }
+.doc details.fold[open] > summary::after { content: "−"; }
+.doc details.fold > summary h2 { margin: 0; padding: 0; border: 0; }
+.doc details.fold > summary:hover h2 { color: var(--teal-ink); }
+.doc .fold-body { padding: 0 0 16px; }
+.doc .fold-all { margin: 0 0 10px; text-align: right; }
+.doc details.fold > summary h2 .ver { flex: none; min-width: 5.5em; font-variant-numeric: tabular-nums; }
+.doc .release-date { flex: none; min-width: 7.8em; font-size: 14px; font-weight: 400; color: var(--muted); }
+.doc .headline { min-width: 0; }
+@media (max-width: 640px) {
+  .doc details.fold > summary h2:has(.headline) { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+  .doc h2:has(.release-date) .headline { flex-basis: 100%; }
+}
+.doc details.fold > summary h2:has(.headline) { display: flex; gap: 12px; align-items: baseline; font-size: 16px; }
+.doc .headline { font-weight: 400; }
+.doc .headline.minor { color: var(--muted); }
+.doc .fold-all button { font: inherit; font-size: 14px; color: var(--teal-ink); background: none; border: 0; cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.old-site-note { margin: 0; padding: 8px 16px; border-bottom: 1px solid #becaca; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<p class="old-site-note">This is the previous ChordMusic website, kept for reference. <a href="../user-guide.html">Go to the new website</a>.</p>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../img/icon-64.png" alt="">ChordMusic</a>
+    <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html" aria-current="page">User guide</a><a href="./#get">Download</a></nav>
+    <div class="mobile-nav">
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html" aria-current="page">User guide</a><span class="menu-more"><a class="opt" href="learn.html">Learn by heart</a><a class="opt" href="teach.html">Teach</a><a class="opt" href="chord-sheets.html">Chord sheets</a><a class="opt" href="features.html">Features</a></span></nav></details>
+      <a href="./#get">Download</a>
+    </div>
+  </div>
+</header>
+<main class="wrap doc-wrap with-sidebar">
+  <div class="doc doc-intro"><h1 id="guide-the-chordmusic-user-guide">The ChordMusic user guide</h1>
+<p><strong>The guides:</strong> this user guide · <a href="user-guide-phone.html">for phones and tablets</a> · <a href="guide.html">How to write songs</a> (everything you can type in a song) · <a href="chordpro.html">ChordMusic and ChordPro</a></p></div><div class="guide-contents"><nav class="page-links" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#guide-getting-started">Getting started</a></li><li><a href="#guide-the-home-screen-songs-and-my-practice">The home screen: Songs and My Practice</a></li><li><a href="#guide-adding-a-song">Adding a song</a></li><li><a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a></li><li><a href="#guide-a-song-reading-and-editing">A song: reading and editing</a></li><li><a href="#guide-saving-and-taking-changes-back">Saving, and taking changes back</a></li><li><a href="#guide-key-capo-instrument-and-tempo">Key, capo, instrument and tempo</a></li><li><a href="#guide-how-the-sheet-looks">How the sheet looks</a></li><li><a href="#guide-playing-along">Playing along</a></li><li><a href="#guide-learning-a-song-by-heart">Learning a song by heart</a></li><li><a href="#guide-fingerpicking">Fingerpicking</a></li><li><a href="#guide-my-practice">My Practice</a></li><li><a href="#guide-setlists">Setlists</a></li><li><a href="#guide-reading-at-a-gig-music-stand-and-session-screen">Reading at a gig: Music stand and Session screen</a></li><li><a href="#guide-printing-and-exporting">Printing and exporting</a></li><li><a href="#guide-settings-and-the-simple-view">Settings and the simple view</a></li><li><a href="#guide-on-a-phone-or-tablet">On a phone or tablet</a></li><li><a href="#guide-keeping-your-songs-safe-and-moving-them">Keeping your songs safe, and moving them</a></li><li><a href="#guide-where-next">Where next</a></li></ul></nav></div><div class="guide-contents-mobile"><nav class="page-links" aria-label="On this page"><details><summary>On this page</summary><ul><li><a href="#guide-getting-started">Getting started</a></li><li><a href="#guide-the-home-screen-songs-and-my-practice">The home screen: Songs and My Practice</a></li><li><a href="#guide-adding-a-song">Adding a song</a></li><li><a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a></li><li><a href="#guide-a-song-reading-and-editing">A song: reading and editing</a></li><li><a href="#guide-saving-and-taking-changes-back">Saving, and taking changes back</a></li><li><a href="#guide-key-capo-instrument-and-tempo">Key, capo, instrument and tempo</a></li><li><a href="#guide-how-the-sheet-looks">How the sheet looks</a></li><li><a href="#guide-playing-along">Playing along</a></li><li><a href="#guide-learning-a-song-by-heart">Learning a song by heart</a></li><li><a href="#guide-fingerpicking">Fingerpicking</a></li><li><a href="#guide-my-practice">My Practice</a></li><li><a href="#guide-setlists">Setlists</a></li><li><a href="#guide-reading-at-a-gig-music-stand-and-session-screen">Reading at a gig: Music stand and Session screen</a></li><li><a href="#guide-printing-and-exporting">Printing and exporting</a></li><li><a href="#guide-settings-and-the-simple-view">Settings and the simple view</a></li><li><a href="#guide-on-a-phone-or-tablet">On a phone or tablet</a></li><li><a href="#guide-keeping-your-songs-safe-and-moving-them">Keeping your songs safe, and moving them</a></li><li><a href="#guide-where-next">Where next</a></li></ul></details></nav></div>
+  <article class="doc">
+
+<p><strong>On a phone or tablet?</strong> See <a href="user-guide-phone.html">the guide for phones and tablets</a>: the web player, step by step, with pictures from a phone.</p>
+<p>How to use ChordMusic, step by step. It covers the desktop app (Windows, Mac and Linux) and the web player (any browser, on a phone, tablet or computer); where they differ, it says so. <a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a> shows what to type; everything else is in <a href="guide.html">How to write songs</a>.</p>
+<p>On a fresh install, choose your default guitar, high-G uke, low-G uke or baritone. You can play the public-domain songs straight away. Open <strong>Public-domain songs</strong> on the Songs page whenever you want. In a song’s <strong>More</strong> menu, choose <strong>Copy to my library</strong> and pick your own songs folder. Existing songs of the same name stay in place.</p>
+<h2 id="guide-getting-started">Getting started</h2>
+<ul><li><strong>In a browser:</strong> open the <a href="https://markbeachill.github.io/chordmusic/app/">web player</a>. Nothing to install, no account. On a phone or tablet, add it to your Home Screen (see <a href="#guide-on-a-phone-or-tablet">On a phone or tablet</a>).</li><li><strong>On your computer:</strong> download the desktop app from the <a href="https://markbeachill.github.io/chordmusic/#get">website</a> and install it.</li></ul>
+<p>The first time, ChordMusic asks what you play: ukulele (high or low G), baritone ukulele or guitar. Chord shapes, tab, playback and My Practice follow your answer. You can change it later in Settings.</p>
+<p>Playing a song on another instrument, or moving between a ukulele and a baritone? See <a href="#guide-switching-instruments">Switching instruments</a>.</p>
+<p>ChordMusic comes with songs that are out of copyright, ready to play. Open one and press <strong>Play</strong> to hear it.</p>
+<h2 id="guide-the-home-screen-songs-and-my-practice">The home screen: Songs and My Practice</h2>
+<p>The two tabs at the top are the two places in ChordMusic:</p>
+<ul><li><strong>Songs:</strong> your songs and setlists.</li><li><strong>My Practice:</strong> exercises with no song needed (see <a href="#guide-my-practice">My Practice</a>). <strong>Songs</strong> takes you back.</li></ul>
+<figure><img src="../img/library.webp" alt="The home screen: the Songs tab, with the songs as tiles and New song at the top" loading="lazy"><figcaption>The home screen: the Songs tab, with the songs as tiles and New song at the top</figcaption></figure>
+<p>On the desktop:</p>
+<ul><li><strong>Tiles</strong> or <strong>List</strong> (above the songs) shows the songs as tiles, or as a list with the artist, key, instrument, tags and when each was last changed. Tiles have a menu to sort them; in the list, click a column's heading.</li><li><strong>Find</strong> searches titles, artists, tags and keys. Click a tag on a song to see every song with it.</li><li><strong>⋯</strong> on a song: add it to a setlist, copy or move it to another library, or archive it (put it away; <strong>Archived songs</strong>, at the end of the list, brings it back: the &quot;· 3 archived&quot; link beside <strong>All songs</strong>, or <strong>Library → Archived songs…</strong>, opens it).</li><li><strong>Songs</strong> and <strong>Setlists</strong> under the library's name switch between the songs and your setlists.</li><li><strong>Library</strong> (beside Settings, at the top) shows this library's folder, with <strong>Open library folder</strong>. With all features on, it also lists your other libraries to switch to, and has New library, library packs, Import ChordPro files and <strong>Export every song</strong>.</li></ul>
+<h2 id="guide-adding-a-song">Adding a song</h2>
+<p>On first launch, choose <strong>Ukulele</strong>, <strong>Guitar</strong> or <strong>Both</strong> to set up ChordMusic. Change the starting setup in Settings. The song’s own Instrument choice stays with the song.</p>
+<p>Use <strong>Guide</strong> beside <strong>Library</strong> to open this guide in your browser.</p>
+<p>Press <strong>New song</strong>. It asks how:</p>
+<figure><img src="../img/guide/desktop-L4.jpg" alt="New song: paste from a website, write your own, or import a file" loading="lazy"><figcaption>New song: paste from a website, write your own, or import a file</figcaption></figure>
+<ul><li><strong>Paste from a website:</strong> copy a chord sheet from any website (from the title to the last chord), then paste it in. ChordMusic moves the chords into the words and finds the parts.</li><li><strong>Write your own:</strong> give it a title, then type the words with the chords in square brackets.</li><li><strong>Add from the Songbook:</strong> search the free <a href="https://markbeachill.github.io/chordmusic-songs/">ChordMusic Songbook</a> of public-domain songs by title or writer and add one, with its beats, tempo and strum already in the chart (a simpler <strong>Strummer</strong> version is offered first when there is one). It needs the internet.</li><li><strong>Import a file:</strong> a text or ChordPro (<code>.cho</code>) file from your computer. (Web player: <strong>Add songs from files</strong>, which also takes a zipped songs folder or a backup.) A club's ChordPro songbook can come in a whole folder at once: see <a href="chordpro.html">ChordMusic and ChordPro</a>.</li></ul>
+<figure><img src="../img/guide/desktop-L6.jpg" alt="Paste from a website: the sheet as copied on the left, as ChordMusic will have it on the right" loading="lazy"><figcaption>Paste from a website: the sheet as copied on the left, as ChordMusic will have it on the right</figcaption></figure>
+<p>After pasting, check the result: the chords should sit in the words, and the parts should have headings. Press <strong>Play</strong> and listen. Most sheets don't say how many bars each chord lasts, or the strum and tempo: <a href="https://markbeachill.github.io/chordmusic/songs.html#ai">Adding songs</a> has an AI prompt that fills them in.</p>
+<p>A new, pasted or imported song opens ready to edit. Press <strong>Save</strong> to keep it.</p>
+<h2 id="guide-writing-a-song-the-basics">Writing a song: the basics</h2>
+<p>Bringing work back from an AI chat? Open <strong>Write → AI Helper</strong>, then <strong>Bring back the answer</strong>. Review the suggested changes to the song, settings and notes before choosing what to keep. <a href="https://markbeachill.github.io/chordmusic/songs.html#ai">Adding songs and using AI Helper</a>.</p>
+<p>A song is plain text: the words, with each chord in square brackets just before the word where it changes. A few more marks give the parts and the strum:</p>
+<pre class="guide-code">{tempo: 112}
+{time: 4/4}
+{D-DU-UDU}
+[[Verse 1]]
+I [C]come from Alabama
+with my [G7]banjo on my [C]knee</pre>
+<ul><li><code>[C]word</code>: the chord changes on that word.</li><li><code>[[Verse 1]]</code>, <code>[[Chorus]]</code> on a line of their own: a part of the song, by name.</li><li><code>{D-DU-UDU}</code> on a line of its own: the strum, D for down and U for up, - for a gap. It holds until the next one.</li><li><code>{tempo: 112}</code> and <code>{time: 4/4}</code> at the top: the song's tempo and time. With the first strum, they're the song's own settings, kept in the song itself (see <a href="#guide-tempo-time-and-strum-in-the-song">Tempo, time and strum: in the song</a>).</li><li>On the desktop, the <strong>Write</strong> tab has buttons that put these in for you; <strong>How to write</strong> (F1) opens the full guide.</li></ul>
+<p>Paste a chord sheet from a website and ChordMusic writes most of this for you. Everything else you can type (bars, repeats, tab, the tune, picking patterns, key changes) is in <a href="guide.html">How to write songs</a>, with examples; songs from other apps in ChordPro are covered in <a href="chordpro.html">ChordMusic and ChordPro</a>.</p>
+<h2 id="guide-a-song-reading-and-editing">A song: reading and editing</h2>
+<p>A song opens as the sheet to play from. Down the left edge is a strip of the song's tabs: <strong>Details</strong> (artist, year, key, tempo, time, tags), <strong>Links</strong>, <strong>Exports</strong>, <strong>Notes</strong> and <strong>ChordPro</strong> fields. Click one and it opens in a column beside the sheet; it opens on the notes, if the song has any (a dot on <strong>Notes</strong> says so), or on the tab you last looked at.</p>
+<ul><li>Click the open tab again, or <strong>Hide</strong> at the bottom of the strip, and the sheet has the whole width. Any tab (or <strong>Show</strong>) brings the column back.</li><li>ChordMusic keeps it the way you left it, from song to song.</li></ul>
+<figure><img src="../img/guide/desktop-S1.jpg" alt="A song open as the sheet, with its notes beside it and the tools above it" loading="lazy"><figcaption>A song open as the sheet, with its notes beside it and the tools above it</figcaption></figure>
+<p>Along the top:</p>
+<ul><li><strong>‹ Songs</strong> and <strong>×</strong> close the song and go back to your songs.</li><li><strong>Saved</strong> (or <strong>Not saved</strong>) says whether there's anything to save.</li><li><strong>✎ Edit words &amp; chords</strong> (or F2) shows the words and chords beside the sheet, to change them. It turns into <strong>Done</strong>, which puts them away again.</li><li><strong>Play</strong>, <strong>Stop</strong> and <strong>Play from section</strong>.</li></ul>
+<p>Under that, the tabs hold the tools: <strong>File</strong>, <strong>Song</strong>, <strong>Display</strong>, <strong>Export</strong>, <strong>Play</strong>, <strong>Learn</strong> and <strong>Picking</strong>. The line under the tabs says what the button under your mouse does. The arrow at the right of the tabs hides the tools for more room; they stay hidden, next time too, until you click a tab or the arrow again.</p>
+<h3 id="guide-editing">Editing</h3>
+<p>Press <strong>✎ Edit words &amp; chords</strong>. The words and chords are on the left, the sheet on the right, kept in step: scroll one and the other follows, and click a line of the sheet to go to it in the words.</p>
+<figure><img src="../img/editor.webp" alt="Editing: the words and chords on the left, the sheet on the right, and the Write tab's tools" loading="lazy"><figcaption>Editing: the words and chords on the left, the sheet on the right, and the Write tab's tools</figcaption></figure>
+<ul><li>Type the words with the chords in square brackets (see <a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a>); <a href="guide.html">How to write songs</a> has everything else you can type.</li><li>The <strong>Write</strong> tab has buttons for what's harder to type (a chord, a heading, a strum, a bar line, tab), Undo and Redo, and <strong>How to write</strong> (F1), which opens <a href="guide.html">How to write songs</a> in the app.</li><li><strong>Words &amp; chords</strong> joins the top of the strip while you edit, and the column is always open; <strong>Done</strong> goes back to the tab you were reading (or to the sheet alone, if the column was hidden).</li></ul>
+<p><strong>Edit chords on the sheet</strong> lets you move chords with the mouse instead: turn it on with <strong>Write → On the sheet</strong>, the <strong>Edit chords</strong> box over the sheet, or a right-click on the sheet. Then drag a chord to the word where it's played, click a chord to change it or take it out, or click in the words to put one there.</p>
+<figure><img src="../img/chord-edit.webp" alt="Edit chords on the sheet: a chord's menu, with the song's other chords to choose from" loading="lazy"><figcaption>Edit chords on the sheet: a chord's menu, with the song's other chords to choose from</figcaption></figure>
+<h2 id="guide-saving-and-taking-changes-back">Saving, and taking changes back</h2>
+<p>Anything you change waits for <strong>Save</strong>, whether you're editing or not: the words and chords, and the song's settings (its key, tempo, picking pattern, instrument and the rest).</p>
+<ul><li>When something has changed, <strong>Save</strong> and <strong>Discard</strong> appear at the top, beside <strong>Not saved</strong>.</li><li><strong>Discard</strong> asks first, then takes the song back to how it was last saved.</li><li><strong>Done</strong> doesn't save: your changes stay until you Save or Discard them.</li><li>If you close a song with changes, ChordMusic asks whether to save them.</li><li>Every save keeps the one before. <strong>File → Earlier versions</strong> shows them, and puts one back.</li></ul>
+<p>Two things are never saved with the song: <strong>Practice speed</strong> (Play tab) and trying the song <strong>higher or lower</strong> (Song tab), until you keep that key.</p>
+<h2 id="guide-key-capo-instrument-and-tempo">Key, capo, instrument and tempo</h2>
+<p>The <strong>Song</strong> tab has the song's own settings:</p>
+<figure><img src="../img/guide/desktop-S10.jpg" alt="The Song tab: the key to play in, capo, instrument, tempo and time, and the strum" loading="lazy"><figcaption>The Song tab: the key to play in, capo, instrument, tempo and time, and the strum</figcaption></figure>
+<ul><li><strong>Key to play in:</strong> <strong>−</strong> and <strong>+</strong> move the song a semitone at a time, to try it higher or lower. <strong>Save this key as a version</strong> keeps it as a second key (&quot;Song (in F)&quot; in your songs); <strong>Make this the song's key</strong> rewrites the song in it.</li><li><strong>Capo:</strong> play with a capo; the sheet shows the shapes to finger. <strong>Suggest</strong> offers capo positions with easier shapes.</li><li><strong>Instrument:</strong> this song for another instrument. <strong>Default</strong> means it follows yours.</li><li><strong>Tempo and time,</strong> and <strong>The song's strum</strong>: they change the lines at the top of the song (see below).</li></ul>
+<h3 id="guide-tempo-time-and-strum-in-the-song">Tempo, time and strum: in the song</h3>
+<p>A song's tempo, time and strum are kept in the song itself, as the lines at its top: <code>{tempo: 84}</code>, <code>{time: 3/4}</code> and its first strum, like <code>{D&gt;DD}</code>. So what the sheet shows, what plays and what the buttons say always agree, and the song takes them with it when you share it or open it in another ChordPro app.</p>
+<ul><li><strong>Tempo</strong>, <strong>Time</strong> and <strong>The song's strum</strong> (Song tab), and the tempo and time on the <strong>Details</strong> tab, change those lines for you. Type a line yourself and the buttons follow it. Either way, it's the same song.</li><li><strong>The song's strum</strong> writes or changes the song's first strum line; <strong>None written</strong> takes it out, and then the song plays the strum in <strong>Settings → All songs</strong> until it comes to one of its own.</li><li>A song from before 4.99.28 kept these in its settings file. The first time you open it, they move into the song's text. The song as it was is kept in <strong>File → Earlier versions</strong>.</li></ul>
+<p><strong>The strum under every section.</strong> Put <code>{x_display: strum-plus}</code> at the top of a song and each section shows the strum it's played with, as a small reminder under its heading. It shows only where strums are shown at all, and not where a section has a strum of its own. More in <a href="guide.html#guide-the-songs-tempo-time-and-strum">How to write songs</a>.</p>
+<h3 id="guide-switching-instruments">Switching instruments</h3>
+<p>A song is written once, as chord names. The instrument decides the shapes drawn for them, the tab and the sound. So switching keeps the song's chords and key and changes the shapes: C is drawn 0003 on a ukulele, 2010 on a baritone and x32010 on a guitar. Nothing in the song itself changes, and switching back puts everything back.</p>
+<ul><li><strong>One song:</strong> <strong>Song → Instrument</strong> (the web player: the song's <strong>Settings</strong>). It's kept with the song when you <strong>Save</strong>; <strong>Default (…)</strong> at the top makes it follow yours again.</li><li><strong>Every song:</strong> <strong>Settings → Your instrument</strong> (the web player: <strong>Your instrument</strong>, under your songs).</li></ul>
+<p>Here is C–D7–F–C on each:</p>
+<table class="guide-table"><thead><tr><th>Instrument</th><th>The sheet shows</th><th>It sounds in</th></tr></thead><tbody><tr><td>Ukulele</td><td>C D7 F C, ukulele shapes</td><td>C</td></tr><tr><td>Baritone uke, or Guitar</td><td>C D7 F C, baritone or guitar shapes</td><td>C</td></tr><tr><td><strong>Bari, uke shapes</strong></td><td>C D7 F C, your ukulele shapes</td><td>G, a fourth lower</td></tr><tr><td>Guitar, with the key moved down 5</td><td>G A7 C G, guitar shapes</td><td>G</td></tr></tbody></table>
+<p><strong>Keeping the shapes you know, by hand.</strong> A baritone, and a guitar's top four strings, are tuned five semitones (a fourth) below a ukulele, so the same shape is a different chord on each. To keep the shapes your fingers know, choose the instrument, then move the key with <strong>Key to play in → −</strong> or <strong>+</strong> (the web player: <strong>Key −</strong> and <strong>+</strong>):</p>
+<table class="guide-table"><thead><tr><th>You know</th><th>Now playing</th><th>Press</th><th>What you get</th></tr></thead><tbody><tr><td>Ukulele</td><td>Baritone</td><td><strong>−</strong> five times</td><td>C D7 F becomes G A7 C: your C, D7 and F shapes</td></tr><tr><td>Ukulele</td><td>Guitar</td><td><strong>−</strong> five times</td><td>the same shapes on the top four strings; the other two add bass</td></tr><tr><td>Baritone or guitar</td><td>Ukulele</td><td><strong>+</strong> five times</td><td>G C D7 becomes C F G7: your G, C and D7 shapes</td></tr><tr><td>Baritone</td><td>Guitar, or back</td><td>nothing</td><td>the same shapes on the top four strings</td></tr><tr><td>Ukulele, high G</td><td>Low G, or back</td><td>nothing</td><td>the same shapes</td></tr></tbody></table>
+<p>The song then sounds five semitones lower (or higher) than written, which is usually fine to sing. A moved key is for trying out; <strong>Keys ▾ → Save this key as a version</strong> keeps it (the web player keeps it for that song on that device). <strong>Your shapes?</strong>, under the Instrument menu (the web player: <strong>?</strong> beside it), shows this table in the app.</p>
+<p><strong>Or let ChordMusic keep the names you know</strong> (with all features). The <strong>Instrument</strong> menu has <strong>Bari, uke shapes</strong> (your ukulele shapes on a baritone; it sounds a fourth lower) and <strong>Uke, bari shapes</strong> (your baritone or guitar shapes on a ukulele; it sounds a fourth higher). The sheet keeps the chord names you know, each diagram says what it sounds as (<strong>C</strong>, <em>sounds G</em>), and the line under the song gives the key it sounds in (&quot;Key C · sounds in G&quot;). More in <a href="https://github.com/markbeachill/chordmusic/blob/main/INSTRUMENTS.md#the-shapes-you-know-on-the-other-instrument-499">Instruments</a>.</p>
+<figure><img src="../img/shapes-sounds.webp" alt="Bari, uke shapes: the ukulele's chords and shapes, each saying what it sounds as on the baritone" loading="lazy"><figcaption>Bari, uke shapes: the ukulele's chords and shapes, each saying what it sounds as on the baritone</figcaption></figure>
+<p>A shape can be a slightly different chord on the other instrument: the ukulele's F shape (2010) on a baritone is C with its E at the bottom, and its D7 shape (2020) is an A7 with no A. For strumming along, that's fine.</p>
+<p><strong>Moving the key for other reasons:</strong> to sing it higher or lower, or for easier shapes on the instrument you've chosen (or try <strong>Capo → Suggest</strong>).</p>
+<h3 id="guide-strums-the-library-and-the-builder">Strums: the library and the builder</h3>
+<p>A song's strum is written in it as a line like <code>{D-DU-UDU}</code> (see <a href="#guide-writing-a-song-the-basics">Writing a song: the basics</a>). <strong>The song's strum</strong> (on the Song tab) writes or changes the first one, at the top of the song. Where a song has none, the strum in <strong>Settings → All songs</strong> plays.</p>
+<ul><li><strong>The strum library</strong> (<strong>Write → Strums</strong>, or <strong>Help → Strum Patterns</strong>) has 27 strums by time and style, each with how to play it and what it suits: hear one, add it to the song, or make it the default. Some are for a guitar or baritone: they play the chord's bass note on its own (<strong>B</strong>, and <strong>b</strong> for the other bass note), as in <strong>Alternating bass (boom-chick)</strong>.</li><li><strong>The strum builder</strong> (<strong>Song → Build a strum</strong>, <strong>Help → Strum Builder</strong>, or <strong>Build your own…</strong> in the library) builds your own. Choose the time (4/4, 3/4, 6/8 or 2/4) and how many slots a beat has (eighths for most strums), pick a stroke (down, up, chuck, muted, bass, other bass, rest, or an accent) and tap the slots to place it. The count (1 &amp; 2 &amp; …) is under the slots, and notes under the bar say how to play it: down on the numbers, up on the &quot;&amp;&quot;s. <strong>Hear it</strong> plays a few bars on the song's instrument.</li><li><strong>My strums:</strong> give it a name and <strong>Save to My strums</strong>. They're kept in your settings and show wherever you choose a strum: <strong>The song's strum</strong>, and My Practice. <strong>Use for this song</strong> makes it the song's strum, the <code>{…}</code> line at the top of the song; <strong>Add to the words</strong> puts it in the song as a <code>{…}</code> line above the cursor. Either way the song keeps the pattern itself, so it plays the same on another computer.</li></ul>
+<figure><img src="../img/strum-builder.webp" alt="The strum builder: Alternating bass (B-D-b-D-) built a slot at a time, with the count and how to play it" loading="lazy"><figcaption>The strum builder: Alternating bass (B-D-b-D-) built a slot at a time, with the count and how to play it</figcaption></figure>
+<h2 id="guide-how-the-sheet-looks">How the sheet looks</h2>
+<p>The <strong>Display</strong> tab changes how the song looks on screen and when printed: chord diagrams (which, where and how big), text size, how strums look, and the layout (chords above the words, in the words, or in columns).</p>
+<figure><img src="../img/guide/desktop-S6.jpg" alt="The Display tab: chord diagrams, text size, strum style and layout" loading="lazy"><figcaption>The Display tab: chord diagrams, text size, strum style and layout</figcaption></figure>
+<ul><li>Click a chord diagram on the sheet to choose another shape for that chord; it's kept with the song.</li><li><strong>Settings → All songs</strong> sets these for every song; Display changes them for this one. Under <strong>Chord diagrams</strong>, set whether to show or hide the common diagrams for this song, or follow the default.</li></ul>
+<h2 id="guide-playing-along">Playing along</h2>
+<p>Press <strong>Play</strong> (top right, or on the <strong>Play</strong> tab, or F5). ChordMusic plays the song on a real ukulele (or guitar) the way it's written, and the sheet follows: the line lights up, with the chord now, the strum and the next shapes above it.</p>
+<figure><img src="../img/playing.webp" alt="The Wild Rover playing: the line, the chord and the strum lit, the next shapes ready" loading="lazy"><figcaption>The Wild Rover playing: the line, the chord and the strum lit, the next shapes ready</figcaption></figure>
+<ul><li><strong>Play from section</strong> starts at a verse or chorus. With <strong>Start at the cursor</strong> ticked (Play tab), it starts at the line you last clicked.</li><li><strong>Tempo:</strong> <strong>−</strong> and <strong>+</strong>, or <strong>Tap tempo</strong>. This is the song's tempo: the <code>{tempo}</code> line at the top of the song, saved with it.</li><li><strong>Practice speed</strong> (Play tab): play slower without changing the song's tempo. <strong>Loop current section</strong> repeats the part you're on, and <strong>Speed up each loop</strong> adds a little each time round. <strong>Original key / full speed</strong> puts it all back.</li><li><strong>Sound</strong> and <strong>Feel</strong> (Play tab): the instrument's sound, and swing or shuffle.</li></ul>
+<figure><img src="../img/guide/desktop-P5.jpg" alt="The Play tab's practice choices: loop a section, a slower speed, speed up each loop" loading="lazy"><figcaption>The Play tab's practice choices: loop a section, a slower speed, speed up each loop</figcaption></figure>
+<p><strong>Karaoke</strong> (Play tab) plays the song full screen, with big words that light up as you sing, the chord above each word and the shapes down the side. Tap a line to start from there; <strong>Esc</strong> closes it.</p>
+<figure><img src="../img/karaoke.webp" alt="Karaoke: the words lit as they're sung, with the chord shapes for now, next and then" loading="lazy"><figcaption>Karaoke: the words lit as they're sung, with the chord shapes for now, next and then</figcaption></figure>
+<p>On the <strong>Song</strong> tab, <strong>Written key</strong> sets the key used for chord numbers and spelling. Leave it on <strong>Auto</strong> to use the guess, choose a key yourself, or press <strong>Suggest</strong> to see why ChordMusic picked it. <strong>Key to play in</strong> changes the pitch you hear.</p>
+<h2 id="guide-learning-a-song-by-heart">Learning a song by heart</h2>
+<p>The <strong>Learn</strong> tab helps you play a song without the sheet. Its buttons, from left to right:</p>
+<ul><li><strong>Play with fewer chords</strong> (From memory): karaoke with the chords fading. Each part shows its chords the first time it comes, then a <strong>?</strong>; next time try the numbers only, then nothing. The ones you peek at become your trouble spots.</li><li><strong>Next chord?</strong> A quiz on each change: you're playing C, what comes next? Hear each answer before you choose.</li><li><strong>Practise trouble spots:</strong> the places you peeked at or got wrong, looped slowly.</li><li><strong>Chord numbers</strong> show each chord by its place in the key. C–F–G and G–C–D are both I–IV–V. <strong>Play in new key</strong> offers the other keys of the same kind (major or minor) and starts karaoke in the one you choose, with chord numbers and a guide. Your saved key stays the same.</li><li><strong>Learn sheet:</strong> one page to print, with the chords and how each feels, the parts, the patterns, the hardest changes and the circle of fifths.</li><li><strong>Circle of fifths</strong> and <strong>Patterns:</strong> how the song is put together.</li></ul>
+<figure><img src="../img/learn-memory.webp" alt="Play from memory: the first verse with its chords, the rest to come as question marks" loading="lazy"><figcaption>Play from memory: the first verse with its chords, the rest to come as question marks</figcaption></figure>
+<figure><img src="../img/learn-quiz.webp" alt="Next chord?: four chords to choose from, each with a button to hear it" loading="lazy"><figcaption>Next chord?: four chords to choose from, each with a button to hear it</figcaption></figure>
+<h3 id="guide-practise-this-song">Practise this song</h3>
+<p>Choose <strong>Practise this song</strong> beside Learn. My Practice makes a plan from the song's chord shapes, hardest changes, strum and chords in order. If you have marked trouble spots, their changes come first. You can run the whole plan or choose a step.</p>
+<p>Open <strong>Practise shapes and chord changes</strong> to drill just the song's shapes or pick any change. The list shows the hardest first and explains what each finger does. Use <strong>One-minute changes</strong> to count clean changes or <strong>To a beat</strong> to practise in time with the click.</p>
+<figure><img src="../img/song-practice.webp" alt="Practise this song: the plan running in My Practice, on its first step, the song's chord shapes" loading="lazy"><figcaption>Practise this song: the plan running in My Practice, on its first step, the song's chord shapes</figcaption></figure>
+<figure><img src="../img/changes.webp" alt="Changes: the hardest first, with the two shapes and finger tips for each" loading="lazy"><figcaption>Changes: the hardest first, with the two shapes and finger tips for each</figcaption></figure>
+<h3 id="guide-a-song-s-own-practice-plan">A song's own practice plan</h3>
+<p>With all features, a song's page in My Practice (<strong>Songs</strong> → the song) has <strong>Edit</strong>: the plan <strong>Practise this song</strong> runs, step by step, and the plan as text to change, on the same page; <strong>Done</strong> saves it. (The song's <strong>Practice</strong> tab, beside Notes, opens My Practice on that song.) Until you change it, ChordMusic makes it from the song each time. Change any line and it's yours, saved as you type: kept in the song's folder (learn/practice-plan.txt), so it goes wherever the song goes, and never rewritten unless you press <strong>Start again with automatic choices</strong> (at the top of the plan). A club leader can write one for the group; an advanced player can make it harder. It goes with the song: through Dropbox to and from the web player, in library packs (so a club's songs come with the leader's plans), in the web player's backups and Songs for the web, and when you copy a song to another library.</p>
+<figure><img src="../img/guide/desktop-R14.jpg" alt="Edit on a song's page: the song's plan as steps, with a note on one, and the plan as text below" loading="lazy"><figcaption>Edit on a song's page: the song's plan as steps, with a note on one, and the plan as text below</figcaption></figure>
+<p><strong>Steps</strong> and <strong>Text</strong>, at the top, switch between two ways of changing it. In <strong>Steps</strong>, each step is a row: change its minutes, its <strong>Speed</strong> (60 for 60 bpm, or 70% of the song's; empty for the step's usual) and its note, move it up or down, or remove it. On a change step, a speed makes it changes to a beat (see below). <strong>+ Add step</strong> puts in another, at the end, and lights it for a moment. It offers the song's own steps: a change the plan already practises isn't offered again, a second <strong>Hard changes</strong> is the next two hardest, and sections with the same chords are one choice. <strong>Text</strong> shows the whole plan as text, with how to write it above, for writing or pasting one in: a club leader's way in.</p>
+<p>One line per step: the minutes, what to do, <strong>at</strong> a tempo (60, or 70% of the song's), and <strong>;</strong> a note shown in My Practice while you do that step. Words before the first step show when the plan starts; <strong>Then:</strong> is what it says at the end. <strong>#</strong> starts a line ChordMusic ignores.</p>
+<pre class="guide-code">Count three in every bar, and sing as you play.
+2 min  Shapes
+1 min  Trouble spots
+2 min  Change G7 to C at 60     ; the one we always rush
+3 min  Strum at 70%
+3 min  Section Chorus at 85%
+3 min  Exercise: Chucking
+3 min  Chords in order at 85%
+Then: the song from memory</pre>
+<table class="guide-table"><thead><tr><th>Step</th><th>What it practises</th></tr></thead><tbody><tr><td><strong>Shapes</strong></td><td>the song's chord shapes; <strong>Shapes C F G7</strong>: those</td></tr><tr><td><strong>Trouble spots</strong></td><td>the changes into your trouble spots, if you have any</td></tr><tr><td><strong>Hard changes 2</strong></td><td>the song's two hardest changes (any number up to 6)</td></tr><tr><td><strong>Change G7 to C</strong></td><td>that change</td></tr><tr><td><strong>… to a beat</strong></td><td>after a change step (<strong>Hard changes 2 to a beat</strong>): back and forth in time with the click, for the minutes written, in place of One-minute changes</td></tr><tr><td><strong>Strum</strong></td><td>the song's strum, in steps; <strong>Strum D-DU-UDU</strong>: that one</td></tr><tr><td><strong>Chords in order</strong></td><td>the song itself from its first chord (about 16 changes), as it plays: its bars, strum and timing</td></tr><tr><td><strong>Section Chorus</strong></td><td>that section, as the song plays it, with its words</td></tr><tr><td><strong>Exercise:</strong> <em>name</em></td><td>any My Practice exercise, by its name (<strong>+ Add step</strong> lists them)</td></tr></tbody></table>
+<p><strong>Trouble spots</strong>, <strong>Hard changes</strong> and <strong>Change</strong> steps are <strong>One-minute changes</strong>: a minute of changes for each pair, counted by listening, with tips after the minute and your score kept. Add <strong>to a beat</strong>, or a tempo (<strong>at 60</strong>), and the step is <strong>Changes on the beat</strong> instead: one strum on beat 1, change, one strum of the next chord on the next beat 1, in time with the click, for the minutes written.</p>
+<p><strong>How Hard changes picks its pairs.</strong> It scores every change in the song by how your fingers move (a finger going to a new string counts most, then a slide, a new finger, a lift and a barre; a finger that stays put helps) and takes the highest, the one played more often on a tie. Each pair is its own step of a minute, so the row shows them all: <strong>Hard change: Am → F · Hard change: Am → D</strong>. To practise a pair of your own choosing, use <strong>Change Am to F</strong>. More: <a href="https://github.com/markbeachill/chordmusic/blob/main/docs/explanation/learning-a-song.md#7-which-changes-are-hardest">Which changes are hardest</a>.</p>
+<p><strong>Shapes</strong>, <strong>Hard changes</strong>, <strong>Strum</strong> and <strong>Chords in order</strong> on their own follow the song: change its chords and they change too. Chords you write stay as written, in the song's own key; play the song in another key or with a capo and they move with it. A chord the song no longer has, or a line ChordMusic can't read, is marked under the text. <strong>+ Add step</strong> puts in a ready-made line, filled from the song: its own chords, each of its hardest changes, its strum and its sections, as well as every My Practice exercise.</p>
+<p>The <strong>learn sheet</strong> prints your plan, with its notes and how long it takes, in place of the usual steps for learning a song: a handout for the group.</p>
+<p><strong>Playing a passage.</strong> <strong>Section</strong> and <strong>Chords in order</strong> steps play that part of the song as the song does (a chord held for two bars stays held; two changes in a bar stay two), with its words, round and round. <strong>↺ Again</strong> starts it from the top, <strong>Slower</strong> takes 5 bpm off, and <strong>✓ That was clean</strong> marks a clean time round. The step's minutes are a guide: when they're up it doesn't move on by itself; press <strong>Next step</strong> when it's clean.</p>
+<p><strong>Running a plan.</strong> <strong>Practise this song</strong> (beside Learn, or <strong>Practise</strong> beside the song in your song list) first shows the song's page in My Practice: how many steps, about how long, and each step with a switch (switch one off to leave it out) and <strong>▶</strong> to play just that step, then <strong>▶ Practise all</strong> and <strong>Edit</strong>. <strong>Songs</strong> at the top goes back to the list of songs, and the button beside the song's title closes My Practice on the song: <strong>Back to the song</strong> when you came from it, <strong>Open the song</strong> when you came from the list. While it runs, the step is the heading (<strong>Hard change: Am → G7</strong>), and the line under it says the step, its time left and <strong>Step back</strong>, <strong>Next step</strong> and <strong>End plan</strong>. The help slides don't open in the middle of a plan; <strong>?</strong> has them. At the end: <strong>Play it from memory</strong>, <strong>Play it with the chords</strong>, or <strong>Do one step again</strong>, which comes back to the end afterwards.</p>
+<p>How Learn works things out, and how far to trust it: <a href="how-learn-works.html">How Learn works</a>.</p>
+<h2 id="guide-fingerpicking">Fingerpicking</h2>
+<p>The <strong>Picking</strong> tab plays a strummed song picked instead. (It's in the simple view for a song that has picking or tab.)</p>
+<ol><li>Under <strong>Start with</strong>, choose <strong>None: strummed</strong> or a picking pattern. To start strummed and pick only the chorus, put the cursor at the chorus and choose a pattern under <strong>Change picking here</strong>. At the next verse use <strong>Strum from here</strong>.</li><li>Press <strong>Play</strong>: the strip above the sheet shows each string as it's picked.</li><li><strong>Pick sheet</strong> makes a page to print: the pattern counted out, the chord boxes, and the song as tab with the words under it.</li><li><strong>Play the tune</strong> plays the song's tune quietly over the picking (when the tune is written in: see <a href="guide.html">How to write songs</a>).</li></ol>
+<figure><img src="../img/tune.webp" alt="Brahms' Lullaby picked, with its tune drawn as notes on a staff" loading="lazy"><figcaption>Brahms' Lullaby picked, with its tune drawn as notes on a staff</figcaption></figure>
+<p>A song with tab? <strong>Tab in steps</strong> teaches it in four steps: the chords strummed, the picking on open strings, both slowly, then both in time.</p>
+<figure><img src="../img/picking.webp" alt="Tab in steps: four steps to play, and the tab read as chord shapes" loading="lazy"><figcaption>Tab in steps: four steps to play, and the tab read as chord shapes</figcaption></figure>
+<h2 id="guide-my-practice">My Practice</h2>
+<p><strong>My Practice</strong> (the tab on the home screen, or in the web player) has 44 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes. It also runs the practice plans made from your songs.</p>
+<h3 id="guide-how-my-practice-is-laid-out">How My Practice is laid out</h3>
+<p>Everything is in one of two places: <strong>the four tabs</strong> (where you choose what to play) and <strong>an exercise</strong> (where you play it). <strong>← Back</strong> (or Esc) goes from an exercise to the tab you came from; <strong>✕ Close</strong> leaves My Practice.</p>
+<p><strong>The bar at the top</strong>, on every My Practice screen:</p>
+<ul><li><strong>← Back</strong>, then the title: My Practice, the exercise and its level, or the step of a plan you're running. While a plan or routine runs, <strong>◀ Step back</strong>, <strong>Next step ▶</strong> and <strong>End plan</strong> are here too.</li><li><strong>Instrument</strong>: the one you play now. Every exercise opens on it; a song's steps show the song's own instrument, greyed. Your choice goes with your practice to your other devices.</li><li>Today's practice time and days in a row, and <strong>⏱</strong> the time on this exercise.</li><li><strong>? How it works</strong>: slides with pictures for this exercise (or for My Practice, on the tabs).</li><li><strong>Setup mic</strong>: see what the microphone hears, and <strong>Check timing</strong>.</li><li><strong>⚙ Settings</strong> (in an exercise): this exercise's settings.</li><li><strong>✕ Close</strong>.</li></ul>
+<figure><img src="../img/practice-today.webp" alt="My Practice on Today: the instrument at the top, the four tabs, and a routine of four exercises" loading="lazy"><figcaption>My Practice on Today: the instrument at the top, the four tabs, and a routine of four exercises</figcaption></figure>
+<p>Four tabs, the same on a computer and a phone: <strong>Today</strong>, <strong>Exercises</strong>, <strong>Songs</strong> and <strong>History</strong>.</p>
+<ul><li><strong>Today</strong>: <strong>My routine</strong> is your own list of exercises and songs. Tick what to play today and press <strong>Play my routine</strong>: the ticked ones play one after another, top to bottom. An item finished today shows <strong>✓ done</strong> with the time, and the button then says <strong>Carry on</strong>. <strong>+ Add an exercise</strong> and <strong>+ Add a song</strong> go to the Exercises and Songs tabs; ↑ ↓ ✕ move or remove an item. <strong>Suggestions</strong> under the list (your slowest change, the next Getting started step, a song not in your routine): <strong>Add</strong> it, or <strong>Not now</strong> for a week. At the end of a routine, a panel says well done and what you could do next.</li><li><strong>Exercises</strong>: every exercise, by kind, with a picture and a line on what it's for. <strong>Getting started</strong> comes first until it's done: a suggested order for a beginner, one new thing at a time; nothing is locked. <strong>+ Add</strong> puts an exercise in your routine; add it again for a second copy with other chords (One-minute changes for Am → F and again for C → G7, say). <strong>Add and set it up…</strong> adds it and opens it. A card says how many copies are in your routine. At the foot: <strong>How My Practice works</strong> (six slides), <strong>My Practice guide, to print</strong>, and <strong>Test the chord listener</strong>.</li><li><strong>Songs</strong> (Songs I'm working on): each song you practise, with its page of steps. See <a href="#guide-practise-this-song">Practise this song</a> and <a href="#guide-a-song-s-own-practice-plan">A song's own practice plan</a>.</li><li><strong>History</strong>: your week, how a score or tempo has gone, and <strong>All history</strong>, day by day. <strong>Keep your practice safe</strong> is here: <strong>Back up everything</strong> (or <strong>Export practice backup</strong> on the desktop), <strong>Restore practice backup</strong>, and <strong>Reset all exercise settings</strong>.</li></ul>
+<figure><img src="../img/practice.webp" alt="The Exercises tab: Chords &amp; changes, each exercise a card with + Add" loading="lazy"><figcaption>The Exercises tab: Chords &amp; changes, each exercise a card with + Add</figcaption></figure>
+<figure><img src="../img/practice-song-page.webp" alt="A song's page in My Practice: its steps, each with a switch and ▶, then Practise all and Edit" loading="lazy"><figcaption>A song's page in My Practice: its steps, each with a switch and ▶, then Practise all and Edit</figcaption></figure>
+<figure><img src="../img/practice-history.webp" alt="History: the week, and Keep your practice safe open" loading="lazy"><figcaption>History: the week, and Keep your practice safe open</figcaption></figure>
+<h3 id="guide-an-exercise">An exercise</h3>
+<p>Opening an exercise from <strong>Exercises</strong> is trying it out: your routine isn't changed unless you press <strong>+ Add to my routine</strong>. <strong>Start</strong> (or Space) counts you in; <strong>Stop</strong> stops. On a computer the settings are on the left and the exercise on the right; on a phone the settings take the screen when you open ⚙, and <strong>−</strong>, the tempo, <strong>+</strong> and <strong>Start</strong> stay at the foot.</p>
+<p>The exercise itself is four parts, top to bottom, that stay where they are while you play:</p>
+<ol><li><strong>Whose turn and where you are.</strong> A band says <strong>🔊 My turn: listen</strong> (the app plays, nothing is marked) or <strong>🎸 Your turn: play</strong>, and the bar or round (<strong>Bar 5 of 12 · round 1/2</strong>). Under it, the chords as a strip: the chord now fills up towards the change, the next waits beside it (amber in a <strong>get-ready</strong> bar: fret it now, don't play), then the two after.</li><li><strong>The shapes</strong>, now and next, or <strong>the fretboard</strong> (where to play: the dot, the finger, the arrow to the string),</li><li>beside <strong>the strum boxes</strong> or <strong>the tab</strong> (when to play), with <strong>what was heard</strong> in a row right under them.</li><li><strong>How it went</strong>: a word on the last bar, the score and a tip.</li></ol>
+<figure><img src="../img/strum-heard.webp" alt="The island strum mid-round: the band, the chord strip, the shapes beside the strum boxes, what was heard under them, and the score" loading="lazy"><figcaption>The island strum mid-round: the band, the chord strip, the shapes beside the strum boxes, what was heard under them, and the score</figcaption></figure>
+<p><strong>⚙ Settings</strong>, top to bottom:</p>
+<ul><li>The exercise's own choices: the chords, the strum or pattern, the key.</li><li><strong>Sound</strong>: <strong>Hear it once, then you</strong> (a <strong>Listen</strong> bar first, not counted, then every round is yours), <strong>Play along</strong>, or <strong>Click only</strong>.</li><li><strong>Speed</strong>: the tempo (− and +), the bars or times round, and <strong>Speed up</strong>: <strong>After each round</strong> (a little faster every time round), <strong>When it's clean</strong> (only after clean bars in a row, or <strong>✓ That was clean</strong>), or <strong>Off</strong>. Speed up doesn't change the tempo you set: each session starts from it again.</li><li><strong>More for this exercise</strong>: the rest (soft and loud bars, the count-in, time to change chord, the order and so on).</li><li><strong>Reset this exercise</strong> puts its settings back to how it started, on this instrument. It asks first, and <strong>Undo</strong> is there for a few seconds after. On a song's step it's <strong>Back to song settings</strong>.</li><li><strong>My setup (every exercise)</strong>: left-handed diagrams, volume, <strong>I use headphones</strong> (the app plays along while it listens), <strong>Click</strong> (Normal, Quieter, Count-in only), <strong>On time is within</strong> (how strict the microphone is) and <strong>Check the microphone's timing again</strong>.</li></ul>
+<figure><img src="../img/practice-settings.webp" alt="An exercise's settings: Speed with Speed up, More for this exercise and My setup open" loading="lazy"><figcaption>An exercise's settings: Speed with Speed up, More for this exercise and My setup open</figcaption></figure>
+<h3 id="guide-what-s-kept-and-where">What's kept, and where</h3>
+<table class="guide-table"><thead><tr><th>Where you open it</th><th>What it keeps</th></tr></thead><tbody><tr><td><strong>Exercises</strong></td><td>the exercise's settings, as you leave them: it opens the same way next time, from anywhere</td></tr><tr><td><strong>Today</strong> (a routine item)</td><td>its own chords and, for the Chord shapes drill, their order</td></tr><tr><td><strong>A song's step</strong></td><td>the song's chords and tempo, for that song; everything else is the exercise's. It plays on the song's instrument</td></tr><tr><td><strong>My setup</strong> and <strong>the instrument</strong></td><td>the same for every exercise</td></tr><tr><td>Not kept</td><td>the volume, and how far Speed up took the tempo in a session</td></tr></tbody></table>
+<p>High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar each keep their own settings. For a routine item, settings such as tempo follow the exercise and the instrument you are playing. With Dropbox, your phone and computer share these settings through your practice file (practice.json). Resetting an exercise keeps your history, songs, set lists, routine and My setup.</p>
+<h3 id="guide-the-microphone">The microphone</h3>
+<p>With <strong>🎤 Use the microphone</strong> ticked, the app hears you in the strumming exercises, chord switching, barre chords, the chord shapes drill, Changes on the beat, One-minute changes, the 12-bar blues, the picking exercises, the scales and tunes, the finger exercises and ear training. Noodling and the metronome don't listen; there <strong>✓ That was clean</strong> marks a clean round yourself. (With the microphone on in strumming, That was clean is hidden: the score marks each round.)</p>
+<ul><li><strong>Setup mic</strong>, at the top, shows what it hears: press <strong>Start listening</strong> and strum. <strong>Check timing</strong> measures how late this device hears (Bluetooth most of all): the app plays 8 clicks and times them, so there's nothing to play; a dot for each click lights as it plays and turns green when heard. With headphones the microphone can't hear the clicks, so <strong>With headphones: play along</strong> asks you to chuck on each silent beat 1 instead. With <strong>Count in</strong> ticked (in More), the count-in measures it for that run.</li><li><strong>Copy a detailed report</strong>, after you stop, copies the run bar by bar: to keep, or to paste into an AI chat and ask what went wrong.</li><li>It can't tell a down-strum from an up-strum, or which finger picked a note: thumb, index and middle sound the same.</li><li>How well it hears depends on your instrument, the room and where the microphone is.</li></ul>
+<p><strong>Hearing your strum</strong> (every Strumming &amp; rhythm exercise): also in chord changes and the blues. Under each strum box, ✓ in time, how many ms early (−) or late (+), – missed, + an extra stroke, or ✓? for an accent or a chuck that didn't come out. A stroke counts within about half an eighth of its place, and how even it was is judged against your own steady beat in that bar. The score line reads, for example, <strong>Played 100% · Even 90% → Score 9/10</strong>.</p>
+<p><strong>Hearing your picking</strong> (picking, scales, tunes and the finger exercises): a note counts when it comes within half a note of its place, so a bar is judged on the notes you play, in order and evenly spaced. The tab says when (a line per string, the fret on the string to pick, the count above, the finger under each note) and the heard row under it marks each note: ✓ even, ms early or late, the string heard instead (or, in scales and tunes, a fret out), or – missed. <strong>A bar behind</strong> (or ahead) means you lost your place. The next chord lights up on the bar's last beat; <strong>Say the next chord</strong> calls it out too. Picking a chord gives you time to change: <strong>Time to change chord</strong> puts a get-ready bar (or 2 beats) before each new chord, and <strong>Start on open strings</strong> plays the pattern on open strings first.</p>
+<figure><img src="../img/pick-heard.webp" alt="The four-string pattern: the fretboard beside the tab, and what was heard under each note" loading="lazy"><figcaption>The four-string pattern: the fretboard beside the tab, and what was heard under each note</figcaption></figure>
+<p><strong>Changes on the beat</strong> (Chords) is the step after One-minute changes: one strum on beat 1, change during the bar, one strum of the next chord on the next beat 1; then every 2 beats, then every beat. Each strum is written in the box under it: the chord and ✓ on time (<strong>F ✓</strong>), or how far off (<strong>F +90</strong> is 90 ms late). A strum is clean when it's the chord due, in time and every string sounds; with Speed up on <strong>When it's clean</strong>, five clean in a row move the tempo up 4, then back 2 (60, 64, 62, 66…).</p>
+<figure><img src="../img/beat-heard.webp" alt="Changes on the beat: the chord heard in the box under the strum, three clean in a row" loading="lazy"><figcaption>Changes on the beat: the chord heard in the box under the strum, three clean in a row</figcaption></figure>
+<p><strong>One-minute changes:</strong> how many clean changes between two chords in a minute? Three beeps to get ready, a beep at ten seconds to go, three to stop. The microphone hears which of the two chords you strum and counts each change (strumming the same chord again doesn't count); or untick it and count in your head. The chords it hears line up beside the count, and after the minute it says what most often wasn't quite right. <strong>Test the chord listener</strong> (the foot of Exercises) lists the chord it hears for each strum.</p>
+<figure><img src="../img/one-minute.webp" alt="One-minute changes from C to F during the minute: the chords heard in a row, and the count" loading="lazy"><figcaption>One-minute changes from C to F during the minute: the chords heard in a row, and the count</figcaption></figure>
+<p><strong>Ear training</strong> plays in three parts: <strong>Listen: the phrase (hidden)</strong>, <strong>Your turn: play it back</strong> (each note marked right or wrong), then <strong>The answer: compare</strong>, with what you played under it.</p>
+<p><strong>Learn a strum</strong> (in Strumming &amp; rhythm) takes any strum, from the library or <strong>My strums</strong> (see <a href="#guide-strums-the-library-and-the-builder">Strums: the library and the builder</a>), in four steps: <strong>Listen</strong>, <strong>Muted</strong> (rest your fretting hand lightly across the strings and copy the movement), <strong>On one chord</strong>, then <strong>With the changes</strong>. <strong>Strum switch</strong> plays two strums in turn, two bars each.</p>
+<figure><img src="../img/learn-strum.webp" alt="Learn a strum: the second step, the strum as chucks on muted strings" loading="lazy"><figcaption>Learn a strum: the second step, the strum as chucks on muted strings</figcaption></figure>
+<p>More: the <a href="https://markbeachill.github.io/chordmusic/practice-guide.html">My Practice guide</a>, and the <a href="https://markbeachill.github.io/chordmusic/practice/">list of exercises</a>.</p>
+<h2 id="guide-setlists">Setlists</h2>
+<p>A setlist is the songs for a gig, a jam or a club night, in order, in the keys you play them.</p>
+<ul><li><strong>Desktop:</strong> the library's <strong>Setlists</strong> tab: <strong>New setlist</strong>, then add songs from the list beside it (or <strong>⋯ → Add to a setlist</strong> on a song, or <strong>File → Add to setlist</strong> in a song).</li><li><strong>Web player:</strong> <strong>Setlists</strong> in your songs, or <strong>+ Setlist</strong> on a song.</li></ul>
+<figure><img src="../img/setlist.webp" alt="A setlist called Club night, with the Session screen, Music stand and Songbook PDF buttons" loading="lazy"><figcaption>A setlist called Club night, with the Session screen, Music stand and Songbook PDF buttons</figcaption></figure>
+<p>From a setlist: <strong>Music stand</strong> to read it yourself, <strong>Session screen</strong> for the room, and (desktop) <strong>Songbook PDF</strong> for one PDF of the whole set. Setlists are text files in the songs folder's Setlists folder; with Dropbox, the web player shares them.</p>
+<p>Before a gig, <strong>Gig check</strong> (desktop) lists the set in order with each song's key and capo, and marks what to look at: a song no longer in the songs folder, one in the set twice, one written for another instrument, one that needs a page turn on the Session screen. Capo changes between songs are noted too. <strong>Next to look at</strong> goes through them; <strong>Open</strong> opens a song in the setlist's key.</p>
+<figure><img src="../img/guide/desktop-X4.jpg" alt="Gig check: each song's key and capo in order, with what to look at marked" loading="lazy"><figcaption>Gig check: each song's key and capo in order, with what to look at marked</figcaption></figure>
+<h2 id="guide-reading-at-a-gig-music-stand-and-session-screen">Reading at a gig: Music stand and Session screen</h2>
+<p>Which to use:</p>
+<ul><li><strong>The Music stand:</strong> you, reading on an iPad or laptop on your own stand. One steady text size; a long song turns a page.</li><li><strong>The Session screen:</strong> the whole room, on a TV or projector. Each song as big as it will go, on one screen.</li><li><strong>A Stage copy:</strong> paper (see <a href="#guide-printing-and-exporting">Printing and exporting</a>).</li></ul>
+<h3 id="guide-the-music-stand">The Music stand</h3>
+<p>Open it from a song (<strong>Play → Music stand</strong>) or a setlist (<strong>Music stand</strong>). The first time, it shows how:</p>
+<figure class="narrow"><img src="../img/music-stand-guide.webp" alt="The Music stand's first-time guide: the top for the menu, the left half to go back, the right half for the next page" loading="lazy"><figcaption>The Music stand's first-time guide: the top for the menu, the left half to go back, the right half for the next page</figcaption></figure>
+<ul><li>Tap (or click) the <strong>right half</strong> for the next page, and then the next song; the <strong>left half</strong> to go back.</li><li>Tap the <strong>top</strong>, or <strong>☰ Menu</strong> in the corner, for the menu: <strong>Close</strong>, the songs to jump to, a verse or chorus to go to, the text size (<strong>A−</strong> and <strong>A+</strong>), and <strong>?</strong> for the instructions.</li><li>A Bluetooth page-turner pedal and the arrow keys turn the pages too. <strong>Esc</strong> closes it.</li></ul>
+<figure><img src="../img/music-stand.webp" alt="The Music stand on an iPad on its side: two columns, with the chord shapes across the top" loading="lazy"><figcaption>The Music stand on an iPad on its side: two columns, with the chord shapes across the top</figcaption></figure>
+<h3 id="guide-the-session-screen">The Session screen</h3>
+<p>Open it from a song (<strong>Play → Session screen</strong>, with all features) or a setlist (<strong>Session screen</strong>). With a TV or projector plugged in, the song goes full screen there, and the laptop shows what's next. The arrow keys, a presentation clicker or a tap move to the next song.</p>
+<figure><img src="../img/session-setlist.webp" alt="The Session screen: song 2 of 5 in a setlist, in two columns" loading="lazy"><figcaption>The Session screen: song 2 of 5 in a setlist, in two columns</figcaption></figure>
+<h2 id="guide-printing-and-exporting">Printing and exporting</h2>
+<p><strong>Export → Export now</strong> (or Ctrl+E) makes files from the song, into its exports folder:</p>
+<figure><img src="../img/guide/desktop-X1.jpg" alt="Export: the kinds of file to make, the key, and the paper size" loading="lazy"><figcaption>Export: the kinds of file to make, the key, and the paper size</figcaption></figure>
+<ul><li><strong>Chord sheet PDF:</strong> the song to print, in your style.</li><li><strong>Stage PDF:</strong> big and bold, for playing from. Where its chords go (Auto, above, in the words, Heavy) is on the Export tab.</li><li><strong>Stage PDF, 2 pages:</strong> as big as fits on two pages (or one), so there's no page to turn.</li><li><strong>Stage PDF, 1 page:</strong> always one page. It closes the gaps, goes to two columns, prints a repeated chorus once, puts the chords in the words, makes the chord diagrams smaller and puts the part names in the margin. If that isn't enough it makes the text smaller, and says so. Settings for both: <strong>Export → Stage on 1 or 2 pages</strong>.</li><li><strong>More formats:</strong> a web page, words only, Markdown, ChordPro, and learn and pick sheets.</li><li>Tick <strong>Make these my usual</strong> to have the same ones ticked next time.</li></ul>
+<p><strong>Write → AI Helper</strong> opens the song’s <strong>AI Helper</strong> tab, beside Notes and Practice. It’s where an AI chat (Claude, ChatGPT, Gemini…) helps with the song. It shows what the song is missing for playing along: a strum, a tempo, the time, or chord lengths (when every chord plays one bar). Choose <strong>Fill in what's missing</strong>, a <strong>Full review</strong> (the chat first lists its changes in a table for you to say yes or no to), or <strong>Choose the jobs</strong> (timing, parts, chords, strums, practice notes). Every answer ends with a list of what the AI changed or guessed, so you can play along and check those spots yourself. <strong>Copy the prompt with the song</strong> copies the prompt with the song and its other files (its settings, notes and practice plan) to paste into the chat; for a chat that takes files, <strong>Save the song as a zip</strong> puts the song's files in its exports folder and <strong>Copy the prompt for the zip</strong> copies the prompt to paste with it. In the web player it's all under <strong>Edit → Help from an AI chat</strong>, and its <strong>Add songs from files</strong> opens the zip.</p>
+<p>When the chat gives you something back (a zip, the song's files, an edit list, <code>EDITS.txt</code>, or just its answer: paste it in), <strong>Bring back the answer</strong> (web player: <strong>Bring back from an AI chat</strong>) checks it against the song before anything changes. Paste the whole reply, including any <strong>Notes</strong> or <strong>Practice notes</strong> section. Tick <strong>Notes</strong> in the check to keep it with the song. A song pasted from the chat keeps your song's lines above <code>--START MUSIC--</code>. It says whether the words change, whether the chords change or move to another key, how many bars each part plays before and after, which settings change, whether any of your notes would be lost (they're kept), and whether ChordMusic can run the practice plan. Each file has a tick: anything to look at starts unticked. <strong>Use the ticked files</strong> puts them in the song; Save keeps the song and its settings, and the version before stays in its history. With an edit list, tick the rows you agreed with in the chat.</p>
+<p>A <strong>songbook</strong> is one PDF of a setlist, with a cover and contents: <strong>Songbook PDF</strong> on the setlist.</p>
+<figure><img src="../img/guide/desktop-X3.jpg" alt="Songbook PDF: the cover, contents and paper size" loading="lazy"><figcaption>Songbook PDF: the cover, contents and paper size</figcaption></figure>
+<figure><img src="../img/stage.webp" alt="A Stage copy of The Wild Rover: plain words with the chords in them" loading="lazy"><figcaption>A Stage copy of The Wild Rover: plain words with the chords in them</figcaption></figure>
+<p>The web player saves sheets from <strong>Download</strong> (⤓ on a song). See real files in the <a href="https://markbeachill.github.io/chordmusic/gallery.html">gallery</a>.</p>
+<h2 id="guide-settings-and-the-simple-view">Settings and the simple view</h2>
+<p><strong>Settings</strong> on the home screen is for all your songs. In a song, the ⚙ <strong>Settings</strong> at the right of the tabs also has <strong>This song</strong>: a setting there is kept with that song (untick <strong>Use default</strong> to give it its own value).</p>
+<figure><img src="../img/guide/desktop-G2.jpg" alt="Settings, all songs: the list of sections on the left" loading="lazy"><figcaption>Settings, all songs: the list of sections on the left</figcaption></figure>
+<p>The first three are the ones to look at first:</p>
+<ul><li><strong>Your instrument:</strong> what you play. New songs, chord shapes, tab and playback follow it.</li><li><strong>Features: the simple view.</strong> At first ChordMusic shows what someone new needs. Tick <strong>Show all features</strong> here (or press <strong>More features</strong> on the tabs) to see everything. <strong>What the simple view shows</strong>, at the end of Settings, chooses one feature at a time. Hidden isn't off: a song that uses a hidden feature plays and prints as before.</li><li><strong>Opening a song:</strong> tick it to have every song open with the words and chords showing.</li></ul>
+<p>Then <strong>Songs folder</strong>, <strong>Chord diagrams</strong> (including <strong>Left-handed</strong>), <strong>How the chord sheet looks</strong>, <strong>Fonts, colours and printing</strong>, <strong>Stage copies</strong>, <strong>Playback and karaoke</strong> and <strong>App appearance</strong>.</p>
+<h2 id="guide-on-a-phone-or-tablet">On a phone or tablet</h2>
+<p>The <a href="user-guide-phone.html">guide for phones and tablets</a> covers this step by step. In short: the web player is ChordMusic in the browser. It has the songs, playing along, karaoke, Learn, Picking, the Music stand, the Session screen, setlists and My Practice.</p>
+<figure class="narrow"><img src="../img/phone-library.webp" alt="The web player on a phone: your songs, with Songs and My Practice at the top" loading="lazy"><figcaption>The web player on a phone: your songs, with Songs and My Practice at the top</figcaption></figure>
+<ul><li><strong>Put it on your Home Screen:</strong> in Safari on an iPad or iPhone, <strong>Share → Add to Home Screen</strong>; in Chrome on Android, <strong>⋮ → Install app</strong>. Then open it from its icon: it works without a connection.</li><li><strong>A song:</strong> <strong>Key</strong>, <strong>Capo</strong> and <strong>Instrument</strong> under the title; <strong>Play</strong>, <strong>Karaoke</strong>, <strong>Music stand</strong> and <strong>Learn</strong> in the player bar. These choices are kept on the device.</li><li><strong>✎ Edit</strong> (✎ Edit words &amp; chords on a bigger screen) changes a song; changes save on the device as you type.</li></ul>
+<figure class="narrow"><img src="../img/phone-song.webp" alt="A song in the web player on a phone" loading="lazy"><figcaption>A song in the web player on a phone</figcaption></figure>
+<p>On an iPad or iPhone, the Home Screen app keeps its own songs, separate from Safari's. More: <a href="https://markbeachill.github.io/chordmusic/phone.html">Phone and tablet</a>.</p>
+<h2 id="guide-keeping-your-songs-safe-and-moving-them">Keeping your songs safe, and moving them</h2>
+<ul><li><strong>Desktop:</strong> your songs are folders in your songs folder (Settings → Songs folder): one folder per song, with the song as a text file. Back up that folder as you would any other.</li><li><strong>Web player:</strong> songs are kept in the browser on that device. <strong>More → Back up everything</strong> saves them all in one file, with setlists, practice and settings; keep it somewhere safe. Deleting the Home Screen icon or clearing the browser's data deletes them.</li><li><strong>Desktop to tablet and back:</strong> the library's <strong>Phone and tablet…</strong> saves your songs in one file for the web player (<strong>Add songs from files</strong> there), and brings back the songs you wrote or changed on the tablet.</li></ul>
+<figure><img src="../img/guide/desktop-D2.jpg" alt="Phone and tablet: songs to the web player, and back from it" loading="lazy"><figcaption>Phone and tablet: songs to the web player, and back from it</figcaption></figure>
+<ul><li><strong>One set of songs everywhere:</strong> keep the desktop app's songs folder in Dropbox, and connect the web player to it with <strong>More → Dropbox…</strong>. My Practice (<code>practice.json</code>, in the songs folder) comes along: practice from every device is merged, sessions from all of them and the routine as you last changed it. See <a href="https://markbeachill.github.io/chordmusic/dropbox.html">Sharing songs through Dropbox</a>, which also covers sharing with a club or band.</li></ul>
+<h2 id="guide-where-next">Where next</h2>
+<ul><li><a href="guide.html">How to write songs</a>: everything you can type in a song.</li><li><a href="chordpro.html">ChordMusic and ChordPro</a>: what it reads from ChordPro files and writes back.</li><li><a href="https://markbeachill.github.io/chordmusic/songs.html">Adding songs</a>, with AI prompts that fill in the timing a sheet leaves out.</li><li><a href="changes.html">What's new</a> in each version.</li><li>Questions and ideas: <a href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a>.</li></ul>
+    <p class="source">This page is made from <a href="https://github.com/markbeachill/chordmusic/blob/main/docs/user-guide.md">docs/user-guide.md</a> in the ChordMusic repository.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
+    <span class="ref">Guides: <a href="user-guide.html">User guide</a> · <a href="user-guide-phone.html">Phone guide</a> · <a href="practice-guide.html">My Practice guide</a> · <a href="guide.html">How to write songs</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="chordpro.html">ChordPro</a></span>
+    <span class="ref">Pages: <a href="learn.html">Learn by heart</a> · <a href="teach.html">Teach</a> · <a href="chord-sheets.html">Chord sheets</a> · <a href="phone.html">Phone and tablet</a> · <a href="dropbox.html">Shared Dropbox folder</a> · <a href="instruments.html">Instruments</a> · <a href="features.html">Compare features</a> · <a href="gallery.html">Gallery</a> · <a href="changes.html">What's new</a></span>
+    <span class="ref">More: <a href="songs.html#songbook">ChordMusic Songbook</a> · <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a></span>
+    <button class="theme" id="theme" type="button">Light / dark</button>
+  </div>
+</footer>
+<script>
+(() => {
+  // 4.69: a link to a section (from the contents, or another page) opens it
+  const openTarget = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    for (let x = el; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  const all = document.getElementById('foldAll');
+  if (all) all.addEventListener('click', () => {
+    const folds = [...document.querySelectorAll('details.fold')];
+    const open = !folds.every((d) => d.open);
+    for (const d of folds) d.open = open;
+    all.textContent = open ? 'Close every section' : 'Open every section';
+  });
+})();
+(() => {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('ukemusic-site-theme'); if (t) root.dataset.theme = t; } catch (_e) { /* not kept */ }
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('ukemusic-site-theme', root.dataset.theme); } catch (_e) { /* not kept */ }
+  });
+})();
+</script>
+</body>
+</html>

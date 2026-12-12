@@ -8,17 +8,19 @@ const pages = require('../web/pages');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
 const home = read('site/index.html');
 
-test('the hero names both ways: the desktop app and the browser, each with what makes it different', () => {
-  const ways = home.split('<div class="two-ways">')[1].split('<div class="cta">')[0];
-  assert.match(ways, /<a class="btn primary" id="getApp" href="#get"><span>Download the desktop app<\/span><small id="getAppFor">Windows, Mac and Linux<\/small><\/a>\s*<p>Works offline and keeps your songs in a folder on your computer\./);
-  assert.match(ways, /<a class="btn primary" id="playSong" href="app\/#song=amazing-grace"><span>Use it in your browser<\/span><small>Opens with Amazing Grace<\/small><\/a>\s*<p>Nothing to install\. Works on a phone or tablet too\.<\/p>/);
+test('the hero names both ways: the browser and the desktop app', () => {
+  // 5.64: the new hero has two buttons side by side: Open in your browser (Amazing Grace) and Download
+  const cta = home.split('<div class="cta">')[1].split('</div>')[0];
+  assert.match(cta, /<a class="btn primary" id="playSong" href="app\/#song=amazing-grace">Open in your browser<\/a>/);
+  assert.match(cta, /<a class="btn" id="getApp" href="#get"><span id="heroDownload">Download<\/span> <small id="getAppFor">Windows, Mac and Linux<\/small><\/a>/);
+  assert.match(home, /Or <a href="app\/">use it in your browser<\/a>: nothing to install/);
   assert.doesNotMatch(home, />Play Amazing Grace</);
 });
 
-test('the download button links this computer\'s file, the releases page until it is known; phones put the browser first', () => {
+test('the download button links this computer\'s file, the releases page until it is known; phones say it is for a computer', () => {
   assert.match(home, /getApp\.href = releases/);
   assert.match(home, /getApp\.href = file\[1\]\.browser_download_url/);
-  assert.match(home, /getElementById\('wayApp'\)\.before\(document\.getElementById\('wayWeb'\)\)/);
+  assert.match(home, /textContent = 'Download for a computer'/);
   assert.match(home, /\[hidden\] \{ display: none !important; \}/);
 });
 

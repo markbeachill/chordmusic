@@ -26,7 +26,7 @@ test('the pages: the system font, no web fonts, plain headings', () => {
   assert.ok(home.includes('--sans: system-ui,'));
   assert.ok(!/fonts\.googleapis/.test(home + read('web/pages.js') + read('web/docs.js')));
   assert.ok(!home.includes('class="eyebrow"') && !home.includes('id="doors"'));
-  assert.match(home, /<h1>ChordMusic: chord sheets, play-along and practice<\/h1>/);
+  assert.match(home, /<h1>Chord sheets that play along, and listen back<\/h1>/); // 5.64: the new home page
   assert.match(read('web/pages.js'), /h1: 'Playing at a gig or a club night',/);
   assert.match(read('web/pages.js'), /<figure><img class="shot" src="img\/\$\{f\.img\}"[^`]*<figcaption>\$\{esc\(f\.cap \|\| f\.alt \|\| ''\)\}<\/figcaption><\/figure>/);
 });
@@ -43,7 +43,7 @@ test('the user guide: a page of the website, in the menu, its pictures there', (
   const docs = require('../web/docs');
   const page = docs.PAGES.find((p) => p.html === 'user-guide.html');
   assert.ok(page && page.md === 'docs/user-guide.md' && page.fold === false);
-  assert.ok(require('../web/pages').NAV.some((n) => n.href === 'user-guide.html'));
+  assert.ok([...require('../web/pages').NAV, ...require('../web/pages').MORE_NAV].some((n) => n.href === 'user-guide.html') /* 5.64: in the menu's More */);
   assert.ok(read('.gitignore').includes('site/user-guide.html'));
   const guide = read('docs/user-guide.md');
   for (const h of ['## Getting started', '## Adding a song', '## A song: reading and editing', '## Saving, and taking changes back', '## Playing along', '## Learning a song by heart', '## My Practice', '## Setlists', '## Reading at a gig: Music stand and Session screen', '## Printing and exporting', '## Settings and the simple view', '## On a phone or tablet']) assert.ok(guide.includes(h), h);

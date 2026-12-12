@@ -42,7 +42,7 @@
 - **Add songs from the web:** paste a chord sheet from any website (or import your club's ChordPro songbook) and get the chord sheet, the shapes, the strum, Stage copies for gigs, and songbooks. Writing your own is just typing the words with the chords in square brackets.
 - **Free, offline, no account:** no adverts, nothing to pay, and your songs stay on your device.
 - **AI Helper:** after adding a song, use AI Helper to copy a prompt with the song, fill in missing timing or strum, and review what the chat sends back. See [Add songs from the web](https://markbeachill.github.io/chordmusic/songs.html#ai).
-- **Music to start with:** 16 public-domain songs with their words, chords and strums (Amazing Grace, Danny Boy, Scarborough Fair, The Wild Rover and more), each with a note of where it comes from. Six are beginner songs in teaching order, from two chords to three ([a course in six songs](https://markbeachill.github.io/chordmusic/teach.html#beginner-songs)).
+- **Music to start with:** 16 public-domain songs with their words, chords and strums (Amazing Grace, Danny Boy, Scarborough Fair, The Wild Rover and more), each with a note of where it comes from. Six are beginner songs in teaching order, from two chords to three ([a course in six songs](https://markbeachill.github.io/chordmusic/clubs.html#beginner-songs)).
 - **Try it now:** the [web player](https://markbeachill.github.io/chordmusic/app/) runs in any current browser on a phone, tablet or computer, and works offline once opened. The desktop app is for Windows, Mac and Linux ([download](https://github.com/markbeachill/chordmusic/releases/latest)).
 
 ## What it does
@@ -59,7 +59,7 @@
 | A song opens as the sheet to play from; ✎ Edit words & chords to change it, or write your own | ✓ | ✓ |
 | Drag a chord to the right word on the sheet: Edit chords on the sheet (while editing: the Write tab, or right-click the sheet) | ✓ While editing | ✓ |
 | Find songs by title, artist, tag or key | ✓ | ✓ Several libraries too |
-| **[Play along](https://markbeachill.github.io/chordmusic/practise.html)** | | |
+| **[Play along](https://markbeachill.github.io/chordmusic/play-along.html)** | | |
 | It plays along with you: the chords and the strum, or picking | ✓ | ✓ |
 | Karaoke: the words light up as it plays | ✓ | ✓ |
 | Any key, with a capo; slower or faster | ✓ | ✓ |
@@ -68,7 +68,7 @@
 | A strum library of 27 strums, with how to play each; build your own and keep it in My strums | ✓ | ✓ |
 | Loop a part | ✓ | ✓ |
 | Keep a song in several keys | — | ✓ |
-| **[Learn a song by heart](https://markbeachill.github.io/chordmusic/learn.html)** | | |
+| **[Learn a song by heart](https://markbeachill.github.io/chordmusic/practise.html#learn)** | | |
 | Play from memory, with fewer chords each time | ✓ | ✓ |
 | Quizzes on the changes and the chord numbers | ✓ | ✓ |
 | A learn sheet to print | ✓ Print | ✓ PDF |
@@ -83,7 +83,7 @@
 | Progressions from memory, major and minor | ✓ | ✓ |
 | Learn a strum in steps: hear it, copy it muted, on one chord, then with the changes | ✓ | ✓ |
 | Chords by key, a sheet to print | ✓ Print | ✓ PDF |
-| **[Print and share](https://markbeachill.github.io/chordmusic/chord-sheets.html)** | | |
+| **[Print and share](https://markbeachill.github.io/chordmusic/print.html)** | | |
 | Chord sheets with chord diagrams | ✓ Print or save a PDF | ✓ PDF |
 | Stage copies to print: big and easy to read at a gig | ✓ | ✓ One or two pages |
 | Pick sheets: tab for fingerpicking | ✓ | ✓ |
@@ -92,11 +92,11 @@
 | Songbook PDFs of a setlist, with a cover and contents | — | ✓ |
 | Your club's logo and an "Updated" date on sheets | ✓ | ✓ |
 | Export every song at once | — | ✓ |
-| **[Read from a tablet](https://markbeachill.github.io/chordmusic/perform.html#music-stand)** | | |
+| **[Read from a tablet](https://markbeachill.github.io/chordmusic/play-along.html#music-stand)** | | |
 | Music stand: read song after song on an iPad or laptop, a tap to turn the page | ✓ | ✓ |
 | One steady text size, chords above the words: pages, never smaller text | ✓ | ✓ |
 | A Bluetooth page-turner pedal, or the arrow keys | ✓ | ✓ |
-| **[Play together](https://markbeachill.github.io/chordmusic/perform.html)** | | |
+| **[Play together](https://markbeachill.github.io/chordmusic/play-along.html#on-screen)** | | |
 | Setlists: the night's songs in order, for the Music stand, the Session screen or a songbook PDF | ✓ | ✓ |
 | Gig check: a setlist's keys and capos, and what to look at before the gig | — | ✓ |
 | The Session screen: big words and chords for a group | ✓ On this device | ✓ On a second screen or TV |

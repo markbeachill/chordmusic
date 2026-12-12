@@ -14,7 +14,8 @@
 //   - one main heading (h1)
 //   - every picture has alt text
 //   - every link and file on the site that the page points to is there
-// and that the sitemap lists every page, and only pages that are there.
+// and that the sitemap lists every page, and only pages that are there (5.64: not the pages marked
+// noindex: the previous website in old/ and the old addresses that lead to new pages).
 // 4.95: and the website's own pages (not the web player in app/, nor the gallery's exported sheets)
 // keep to the website's style (AGENTS.md, "The website's style"): four text sizes, the system font,
 // no shadows, gradients, capital labels, eyebrows, feature cards or door tiles.
@@ -114,9 +115,12 @@ function checkSite(root) {
   if (!pages.length) return [`no pages in ${root}`];
   const seen = { title: new Map(), description: new Map() };
 
+  const hidden = new Set();   // 5.64: pages that ask search engines to leave them out (the previous site, moved pages)
   for (const file of pages) {
     const html = fs.readFileSync(file, 'utf8');
     const page = visible(html);
+    const noindex = /<meta name="robots" content="noindex"/i.test(html);
+    if (noindex) hidden.add(pageUrl(root, file));
     const head = page; // title, description and canonical: in the page itself, not in its scripts
 
     const title = (head.match(/<title>([\s\S]*?)<\/title>/i) || [])[1];
@@ -129,6 +133,7 @@ function checkSite(root) {
       const [min, max] = LIMITS[kind];
       if (text.length < min) add(file, `${kind} too short (${text.length} characters, at least ${min}): ${text}`);
       if (text.length > max) add(file, `${kind} too long (${text.length} characters, at most ${max}): ${text}`);
+      if (noindex) continue;   // the previous site's copy of a page may share its words with the new one
       if (seen[kind].has(text)) add(file, `the same ${kind} as ${seen[kind].get(text)}`);
       else seen[kind].set(text, path.relative(root, file).split(path.sep).join('/'));
     }
@@ -171,7 +176,8 @@ function checkSite(root) {
     const listed = [...fs.readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]).trim());
     const urls = new Set(pages.map((f) => pageUrl(root, f)));
     for (const url of listed) if (!urls.has(url)) add(sitemapFile, `lists ${url}, which isn't a page`);
-    for (const url of urls) if (!listed.includes(url)) add(sitemapFile, `doesn't list ${url}`);
+    for (const url of urls) if (!listed.includes(url) && !hidden.has(url)) add(sitemapFile, `doesn't list ${url}`);
+    for (const url of listed) if (hidden.has(url)) add(sitemapFile, `lists ${url}, which asks search engines to leave it out (noindex)`);
   }
   return problems;
 }

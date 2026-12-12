@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Learn works: learning a ukulele song by heart · ChordMusic</title>
+<meta name="description" content="What the Learn tab works out from a song, how it helps you practise, and how far to trust it.">
+<link rel="canonical" href="https://markbeachill.github.io/chordmusic/old/how-learn-works.html">
+<link rel="icon" href="../img/icon-64.png">
+<style>
+
+/* 4.95: the website's style (AGENTS.md, "The website's style"): a manual and a download page.
+   Four text sizes (28, 20, 16, 14px), the system font, lines and space instead of decoration. */
+:root {
+  --bg: #ffffff;
+  --paper: #f6f7f6;
+  --ink: #1f2523;
+  --muted: #56615d;
+  --line: #d8dedb;
+  --teal: #1e50b4;
+  --teal-ink: #18428f;
+  --teal-soft: #e8f0ff;
+  --chord: #b22222;
+  --head: #1a5276;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+    --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+  --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--teal-ink); text-underline-offset: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+code { font-family: var(--mono); }
+.wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
+main p, main li { max-width: 70ch; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+h3 { font-size: 16px; line-height: 1.4; margin: 20px 0 4px; }
+.muted, .intro { color: var(--muted); }
+.intro { margin: 0 0 16px; }
+
+/* The top of every page */
+html { scroll-padding-top: 64px; }
+header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--bg); }
+.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; text-decoration: none; }
+.top .brand img { width: 24px; height: 24px; }
+.top nav.links { margin-left: auto; display: flex; gap: 4px 16px; }
+.top a { color: var(--ink); text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top a[aria-current] { color: var(--teal-ink); font-weight: 700; }
+.top .mobile-nav { display: none; }
+@media (max-width: 900px) {
+  .top nav.links { display: none; }
+  .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .top .site-menu summary { cursor: pointer; list-style: none; }
+  .top .site-menu summary::-webkit-details-marker { display: none; }
+  .top .site-menu summary::after { content: ""; border: solid currentColor; border-width: 0 1px 1px 0; padding: 3px; transform: rotate(45deg); margin-top: -3px; }
+  .top .site-menu[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+  .top .site-menu nav { position: absolute; top: 100%; right: 16px; width: min(280px, 100% - 32px); max-height: calc(100dvh - 64px); overflow: auto; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); }
+  .top .site-menu a { display: flex; align-items: center; min-height: 44px; }
+}
+.page-links { max-width: 70ch; margin: 16px 0; font-size: 14px; }
+.page-links summary { cursor: pointer; font-weight: 700; }
+.page-links ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 4px 0 0; }
+.page-links a { display: inline-block; padding-block: 3px; }
+@media print { header.top { display: none; } }
+.top .site-menu .menu-more { display: block; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 16px; }
+.btn:hover { border-color: var(--teal); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #08201d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #08201d; } }
+.btn small { font-weight: 400; font-size: 14px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 0; }
+.cta .note { font-size: 14px; color: var(--muted); }
+.straight-in { font-size: 16px; margin: 12px 0 0; }
+.next-pages { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The start of a page */
+.hero, .page-hero { padding: 22px 0 14px; }
+.lede { margin: 0; }
+figure { margin: 0; }
+.shot { border: 1px solid var(--line); background: var(--paper); }
+.hero .for-who, .quick-note { margin: 6px 0; }
+.quick-note { font-size: 14px; color: var(--muted); }
+.song-demo { max-width: 540px; margin-top: 12px; }
+#choose p { margin: 4px 0; }
+.topic { border-top: 1px solid var(--line); margin: 0; }
+.topic > summary { padding: 9px 0; color: var(--teal-ink); }
+.topic > :not(summary):last-child { margin-bottom: 12px; }
+.install-help { margin: 0; }
+.install-help summary { font-size: 14px; color: var(--teal-ink); }
+/* 5.51: How it works shows the desktop window on a computer and the phone picture on a phone */
+.how-shots { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
+.how-shots .song-demo { margin-top: 0; flex: 1 1 540px; }
+.how-shots .phone-demo { flex: 0 1 200px; }
+@media (max-width: 600px) { .how-shots .song-demo { display: none; } .how-shots .phone-demo { flex-basis: min(70%, 280px); } }
+/* How a song is written (folded on the home page) */
+.write { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .write { grid-template-columns: 1fr; } }
+.pane { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; }
+.pane .label { font-size: 14px; color: var(--muted); margin-bottom: 8px; display: block; }
+.typed { font: 16px/1.6 var(--mono); white-space: pre; margin: 0; }
+.typed .ch, .sheet .ch { color: var(--chord); font-weight: 700; }
+.typed .hd { color: var(--head); font-weight: 700; }
+.typed .st { color: var(--muted); }
+.sheet { font: 16px/1.3 var(--mono); white-space: pre; margin: 0; }
+.sheet .sec { font-family: var(--sans); font-weight: 700; color: var(--head); display: block; margin: 4px 0 6px; white-space: normal; }
+.shapes { display: flex; gap: 16px; margin-bottom: 12px; }
+.shapes svg { width: 48px; height: auto; color: var(--ink); }
+.shapes figure { text-align: center; font-weight: 700; font-size: 14px; color: var(--chord); }
+.legend { margin: 12px 0 0; padding-left: 20px; }
+.legend li { margin: 2px 0; }
+/* 5.52: the two ways to use it, equally strong: the desktop app and the web player */
+.two-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; max-width: 70ch; margin: 16px 0 0; }
+@media (max-width: 600px) { .two-ways { grid-template-columns: 1fr; } }
+.two-ways .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; width: 100%; min-height: 56px; padding: 6px 16px; line-height: 1.3; }
+.two-ways .way p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+figcaption, .caption { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+
+/* Sections */
+section { padding: 18px 0; border-top: 1px solid var(--line); }
+
+/* A feature: the heading and words, then the picture under them */
+.feature { margin: 0 0 40px; }
+.feature:last-child { margin-bottom: 0; }
+.feature .text p { margin: 0 0 10px; }
+.feature ul { margin: 0 0 10px; padding-left: 20px; }
+.feature li { margin: 2px 0; }
+.feature .text h3 { margin-top: 0; font-size: 20px; }
+.feature figure, .feature > .shot { margin-top: 12px; }
+.feature.text-only ul { columns: 2; column-gap: 40px; }
+@media (max-width: 760px) { .feature.text-only ul { columns: 1; } }
+.phones { display: flex; gap: 16px; }
+.phones .shot { width: min(46%, 260px); }
+
+/* Text in two columns (lists side by side), and plain lists */
+.grid, .who, .versions, .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .grid, .grid.three, .who, .versions, .choose { grid-template-columns: 1fr; } }
+.card h3 { margin: 12px 0 4px; }
+.card p { margin: 0 0 8px; }
+.card ul, .card ol { margin: 0 0 8px; padding-left: 20px; }
+.versions .tag { font-size: 14px; color: var(--teal-ink); font-weight: 600; }
+.versions .card .btn, .choose .card .btn { margin-top: 4px; }
+.facts { margin: 0; padding-left: 20px; }
+.facts li { margin: 0 0 6px; }
+.facts li strong { margin-right: 4px; }
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 0 0 6px; }
+.note-box, .callout { border-left: 3px solid var(--teal); padding: 2px 0 2px 14px; margin: 16px 0 0; }
+.note-box p, .callout p { margin: 0 0 8px; }
+.callout { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* Download */
+.version { color: var(--muted); margin: 0 0 12px; }
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 32px; margin-bottom: 16px; }
+@media (max-width: 760px) { .dl { grid-template-columns: 1fr; } }
+.dl .card { display: flex; flex-direction: column; gap: 8px; }
+.dl .os { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; margin-top: 12px; }
+.dl .os svg { width: 20px; height: 20px; }
+.dl .card.here .os { color: var(--teal-ink); }
+@media (max-width: 760px) { .dl .card.here { order: -1; } }
+.dl .files { display: flex; flex-direction: column; gap: 8px; }
+.dl .files .btn { justify-content: space-between; }
+.dl .tip { font-size: 14px; color: var(--muted); margin: 0; }
+pre.cmd { border: 1px solid var(--line); padding: 12px 14px; font: 14px/1.6 var(--mono); overflow-x: auto; margin: 10px 0 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* The footer */
+footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer .ref { flex: 1 1 100%; }
+footer a { color: var(--muted); }
+.theme { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+/* features-css:start (made by web/pages.js from web/features.js: change it there) */
+.tone-teal { --tone: var(--teal-ink); }
+.tone-coral { --tone: #a83a24; }
+.tone-amber { --tone: #8a5a06; }
+.tone-blue { --tone: #234d84; }
+:root[data-theme="dark"] .tone-coral { --tone: #ffb19f; }
+:root[data-theme="dark"] .tone-amber { --tone: #f2cd85; }
+:root[data-theme="dark"] .tone-blue { --tone: #a9c6f0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tone-coral { --tone: #ffb19f; }
+  :root:not([data-theme="light"]) .tone-amber { --tone: #f2cd85; }
+  :root:not([data-theme="light"]) .tone-blue { --tone: #a9c6f0; }
+}
+.f-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 40px; margin: 0 0 16px; }
+@media (max-width: 700px) { .f-list { grid-template-columns: 1fr; } }
+.f-list h3 { margin: 12px 0 2px; }
+.f-list h3 a { color: var(--tone); }
+.f-routes h3 { color: var(--tone); }
+.f-list p.f-go { margin: 4px 0 0; color: var(--ink); }
+.f-list p { margin: 0; color: var(--muted); }
+.f-both { margin: 0 0 16px; color: var(--muted); }
+.f-both b { color: var(--ink); }
+table.features { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+table.features th, table.features td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.features thead th { font-size: 14px; position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 2px solid var(--ink); }
+table.features thead th small { display: block; font-weight: 400; color: var(--muted); }
+table.features td { text-align: center; width: 24%; }
+table.features .mark { font-weight: 700; }
+table.features td.yes .mark { color: var(--tone, var(--teal-ink)); }
+table.features td.no .mark { color: var(--muted); }
+table.features td small { display: block; color: var(--muted); font-size: 14px; line-height: 1.35; }
+table.features tbody th { font-weight: 400; }
+table.features tr.section th { padding: 24px 10px 6px; border-bottom: 2px solid var(--tone, var(--line)); }
+table.features tr.section a { color: var(--tone, var(--ink)); font-size: 20px; font-weight: 700; text-decoration: none; }
+table.features tr.section a:hover { text-decoration: underline; }
+@media (max-width: 600px) { table.features { font-size: 14px; } table.features th, table.features td { padding: 6px 4px; } table.features td { width: 25%; } }
+/* features-css:end */
+
+/* documents (4.95: in the website's style, AGENTS.md) */
+.doc-wrap { max-width: 760px; padding: 22px 0 32px; }
+.doc { min-width: 0; max-width: 760px; overflow-wrap: anywhere; }
+.guide-contents { min-width: 0; display: none; }
+@media (min-width: 1100px) {
+  .doc-wrap.with-sidebar { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 0 32px; max-width: 1012px; }
+  .with-sidebar .doc-intro { grid-column: 2; }
+  .guide-contents-mobile { display: none; }
+  .guide-contents { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: 16px; border-right: 1px solid var(--line); }
+  .guide-contents .page-links { margin: 0; }
+  .guide-contents .page-links ul { display: block; }
+  .with-sidebar .doc { grid-column: 2; }
+}
+.doc .lede { color: var(--muted); margin: 0 0 24px; }
+.doc h1 { margin: 0 0 8px; }
+.doc h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc h3 { margin: 24px 0 6px; scroll-margin-top: 16px; }
+.doc h4 { margin: 18px 0 4px; }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li { margin: 4px 0; }
+.doc code { font-family: var(--mono); background: var(--paper); padding: 0 4px; overflow-wrap: anywhere; }
+.doc pre { max-width: 100%; font: 14px/1.5 var(--mono); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+.doc table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.doc th { font-weight: 700; }
+.doc figure { margin: 12px 0 20px; }
+.doc figure img { border: 1px solid var(--line); }
+.doc figure.narrow img { width: min(100%, 360px); }
+.source { margin-top: 40px; font-size: 14px; color: var(--muted); }
+/* 4.69: sections fold away (an accordion) */
+.doc details.fold { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+.doc details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
+.doc details.fold > summary::-webkit-details-marker { display: none; }
+.doc details.fold > summary::after { content: "+"; margin-left: auto; flex: none; color: var(--teal-ink); font-weight: 700; }
+.doc details.fold[open] > summary::after { content: "−"; }
+.doc details.fold > summary h2 { margin: 0; padding: 0; border: 0; }
+.doc details.fold > summary:hover h2 { color: var(--teal-ink); }
+.doc .fold-body { padding: 0 0 16px; }
+.doc .fold-all { margin: 0 0 10px; text-align: right; }
+.doc details.fold > summary h2 .ver { flex: none; min-width: 5.5em; font-variant-numeric: tabular-nums; }
+.doc .release-date { flex: none; min-width: 7.8em; font-size: 14px; font-weight: 400; color: var(--muted); }
+.doc .headline { min-width: 0; }
+@media (max-width: 640px) {
+  .doc details.fold > summary h2:has(.headline) { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+  .doc h2:has(.release-date) .headline { flex-basis: 100%; }
+}
+.doc details.fold > summary h2:has(.headline) { display: flex; gap: 12px; align-items: baseline; font-size: 16px; }
+.doc .headline { font-weight: 400; }
+.doc .headline.minor { color: var(--muted); }
+.doc .fold-all button { font: inherit; font-size: 14px; color: var(--teal-ink); background: none; border: 0; cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.old-site-note { margin: 0; padding: 8px 16px; border-bottom: 1px solid #becaca; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<p class="old-site-note">This is the previous ChordMusic website, kept for reference. <a href="../how-learn-works.html">Go to the new website</a>.</p>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../img/icon-64.png" alt="">ChordMusic</a>
+    <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html">User guide</a><a href="./#get">Download</a></nav>
+    <div class="mobile-nav">
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html">User guide</a><span class="menu-more"><a class="opt" href="learn.html">Learn by heart</a><a class="opt" href="teach.html">Teach</a><a class="opt" href="chord-sheets.html">Chord sheets</a><a class="opt" href="features.html">Features</a></span></nav></details>
+      <a href="./#get">Download</a>
+    </div>
+  </div>
+</header>
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<h1 id="guide-how-learn-works">How Learn works</h1>
+<p class="lede">What the Learn tab works out from a song, how it helps you practise, and how far to trust it.</p>
+<nav class="page-links" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#guide-what-it-works-out-from-your-song">What it works out from your song</a></li><li><a href="#guide-how-it-helps-you-practise">How it helps you practise</a></li><li><a href="#guide-can-you-trust-it">Can you trust it?</a></li></ul></nav>
+<p>The <strong>Learn</strong> tab helps you get a song into your head and your fingers, so you can play it without the sheet. It's in the desktop app and in the web player (<strong>Learn</strong>, beside Karaoke). Here's what it does, in plain words.</p>
+<h2 id="guide-what-it-works-out-from-your-song">What it works out from your song</h2>
+<ul><li><strong>The key.</strong> It uses the key you set in Info → Written in. If you haven't set one, it makes a guess from the chords, the chord the song starts and ends on, and the chord most of its parts start on.</li><li><strong>The chords as numbers.</strong> In C, C is I (home), F is IV (away), G is V (wants to go home), Am is vi (the sad home). A song in numbers is the same in every key, so once you know it as &quot;one, five, six, four&quot; you know it anywhere.</li><li><strong>What each chord does.</strong> &quot;Home&quot;, &quot;tension&quot;, &quot;leads to five&quot;, or for a chord from outside the key, where it's borrowed from or where it's heading.</li><li><strong>The parts.</strong> Parts with the same chords get the same letter, and the words tell a verse from a chorus. So you see how little there really is to learn: &quot;9 parts, but only 4 chord patterns&quot;.</li><li><strong>Familiar patterns.</strong> Four-chord pop, the 50s progression, the three-chord trick and others, marked where they happen. Once you know one, you'll spot it in other songs.</li><li><strong>The circle of fifths.</strong> It's turned so the song's home chord is at the top. You see the chords it uses and how it moves.</li><li><strong>The hardest changes.</strong> It works out what each finger does going from one chord to the next, so you know which changes to practise first.</li></ul>
+<h2 id="guide-how-it-helps-you-practise">How it helps you practise</h2>
+<ul><li><strong>From memory:</strong> karaoke where the chords fade: first shown, then as numbers, then gone. Remembering something fixes it far better than reading it again.</li><li><strong>Next chord?:</strong> a quick quiz on each change in the song. You can hear each answer before you choose.</li><li><strong>Trouble:</strong> the chords you looked at, the answers you missed and the lines you marked, ready to loop slowly.</li><li><strong>Pick</strong> (its own tab): pick a strummed song instead: the chords stay, the strum becomes one of five standard picking patterns, from one string a beat to Travis picking, with a pick sheet laid out like a fingerstyle songbook. It's picking to sing along to: the tune is still your voice's job, and the song's first note (Info → First note) is sounded in the count-in. And for songs with their own tab, <strong>Tab in steps</strong>: When the tab sits on chord shapes, it says which, bar by bar (&quot;Hold C, pick g-C-E-A&quot;); a tune picked note by note is left as a tune. You learn it in layers: the chords strummed, then the picking on open strings, then both, slowly and then in time. From memory fades the tab like the chords.</li><li><strong>Learn sheet:</strong> one page (PDF and web page) with all of the above, to keep on your music stand.</li><li><strong>Come back to it.</strong> Playing a song again after a day, then after a week, keeps it far better than one long session.</li></ul>
+<h2 id="guide-can-you-trust-it">Can you trust it?</h2>
+<p>The music theory is standard: the numbers, what the chords do and the circle of fifths. So is the learning advice: practise from memory, in chunks, spread out over days.</p>
+<p>Some parts are rules of thumb we've written and checked by hand on a handful of songs. These are guessing the key, finding and naming the parts, and ranking the changes. They work well on most songs but can be fooled by unusual ones. If the key looks wrong, set it in <strong>Info → Written in</strong> and everything follows.</p>
+<p>For the full story, with where each idea comes from, see the longer explanation, <a href="https://github.com/markbeachill/chordmusic/blob/main/docs/explanation/learning-a-song.md">How ukemusic helps you learn a song</a> (written for ukemusic 4.43, before it became ChordMusic).</p>
+    <p class="source">This page is made from <a href="https://github.com/markbeachill/chordmusic/blob/main/docs/explanation/how-learn-works.md">docs/explanation/how-learn-works.md</a> in the ChordMusic repository.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
+    <span class="ref">Guides: <a href="user-guide.html">User guide</a> · <a href="user-guide-phone.html">Phone guide</a> · <a href="practice-guide.html">My Practice guide</a> · <a href="guide.html">How to write songs</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="chordpro.html">ChordPro</a></span>
+    <span class="ref">Pages: <a href="learn.html">Learn by heart</a> · <a href="teach.html">Teach</a> · <a href="chord-sheets.html">Chord sheets</a> · <a href="phone.html">Phone and tablet</a> · <a href="dropbox.html">Shared Dropbox folder</a> · <a href="instruments.html">Instruments</a> · <a href="features.html">Compare features</a> · <a href="gallery.html">Gallery</a> · <a href="changes.html">What's new</a></span>
+    <span class="ref">More: <a href="songs.html#songbook">ChordMusic Songbook</a> · <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a></span>
+    <button class="theme" id="theme" type="button">Light / dark</button>
+  </div>
+</footer>
+<script>
+(() => {
+  // 4.69: a link to a section (from the contents, or another page) opens it
+  const openTarget = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    for (let x = el; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  const all = document.getElementById('foldAll');
+  if (all) all.addEventListener('click', () => {
+    const folds = [...document.querySelectorAll('details.fold')];
+    const open = !folds.every((d) => d.open);
+    for (const d of folds) d.open = open;
+    all.textContent = open ? 'Close every section' : 'Open every section';
+  });
+})();
+(() => {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('ukemusic-site-theme'); if (t) root.dataset.theme = t; } catch (_e) { /* not kept */ }
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('ukemusic-site-theme', root.dataset.theme); } catch (_e) { /* not kept */ }
+  });
+})();
+</script>
+</body>
+</html>

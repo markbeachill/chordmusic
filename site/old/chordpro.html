@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChordMusic and ChordPro: what it reads and writes</title>
+<meta name="description" content="What ChordMusic does with ChordPro files, what it writes, and what it adds.">
+<link rel="canonical" href="https://markbeachill.github.io/chordmusic/old/chordpro.html">
+<link rel="icon" href="../img/icon-64.png">
+<style>
+
+/* 4.95: the website's style (AGENTS.md, "The website's style"): a manual and a download page.
+   Four text sizes (28, 20, 16, 14px), the system font, lines and space instead of decoration. */
+:root {
+  --bg: #ffffff;
+  --paper: #f6f7f6;
+  --ink: #1f2523;
+  --muted: #56615d;
+  --line: #d8dedb;
+  --teal: #1e50b4;
+  --teal-ink: #18428f;
+  --teal-soft: #e8f0ff;
+  --chord: #b22222;
+  --head: #1a5276;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+    --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --paper: #1b2220; --ink: #e9efec; --muted: #a2b0ab; --line: #2f3a37;
+  --teal: #83afff; --teal-ink: #a5c6ff; --teal-soft: #192b4b; --chord: #ff7b6b; --head: #7fb4dd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+a { color: var(--teal-ink); text-underline-offset: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+code { font-family: var(--mono); }
+.wrap { width: min(1000px, 100% - 32px); margin-inline: auto; }
+main p, main li { max-width: 70ch; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+h3 { font-size: 16px; line-height: 1.4; margin: 20px 0 4px; }
+.muted, .intro { color: var(--muted); }
+.intro { margin: 0 0 16px; }
+
+/* The top of every page */
+html { scroll-padding-top: 64px; }
+header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: var(--bg); }
+.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; text-decoration: none; }
+.top .brand img { width: 24px; height: 24px; }
+.top nav.links { margin-left: auto; display: flex; gap: 4px 16px; }
+.top a { color: var(--ink); text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.top a[aria-current] { color: var(--teal-ink); font-weight: 700; }
+.top .mobile-nav { display: none; }
+@media (max-width: 900px) {
+  .top nav.links { display: none; }
+  .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .top .site-menu summary { cursor: pointer; list-style: none; }
+  .top .site-menu summary::-webkit-details-marker { display: none; }
+  .top .site-menu summary::after { content: ""; border: solid currentColor; border-width: 0 1px 1px 0; padding: 3px; transform: rotate(45deg); margin-top: -3px; }
+  .top .site-menu[open] summary::after { transform: rotate(225deg); margin-top: 3px; }
+  .top .site-menu nav { position: absolute; top: 100%; right: 16px; width: min(280px, 100% - 32px); max-height: calc(100dvh - 64px); overflow: auto; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); }
+  .top .site-menu a { display: flex; align-items: center; min-height: 44px; }
+}
+.page-links { max-width: 70ch; margin: 16px 0; font-size: 14px; }
+.page-links summary { cursor: pointer; font-weight: 700; }
+.page-links ul { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 4px 0 0; }
+.page-links a { display: inline-block; padding-block: 3px; }
+@media print { header.top { display: none; } }
+.top .site-menu .menu-more { display: block; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 16px; }
+.btn:hover { border-color: var(--teal); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #08201d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #08201d; } }
+.btn small { font-weight: 400; font-size: 14px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 0; }
+.cta .note { font-size: 14px; color: var(--muted); }
+.straight-in { font-size: 16px; margin: 12px 0 0; }
+.next-pages { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* The start of a page */
+.hero, .page-hero { padding: 22px 0 14px; }
+.lede { margin: 0; }
+figure { margin: 0; }
+.shot { border: 1px solid var(--line); background: var(--paper); }
+.hero .for-who, .quick-note { margin: 6px 0; }
+.quick-note { font-size: 14px; color: var(--muted); }
+.song-demo { max-width: 540px; margin-top: 12px; }
+#choose p { margin: 4px 0; }
+.topic { border-top: 1px solid var(--line); margin: 0; }
+.topic > summary { padding: 9px 0; color: var(--teal-ink); }
+.topic > :not(summary):last-child { margin-bottom: 12px; }
+.install-help { margin: 0; }
+.install-help summary { font-size: 14px; color: var(--teal-ink); }
+/* 5.51: How it works shows the desktop window on a computer and the phone picture on a phone */
+.how-shots { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; }
+.how-shots .song-demo { margin-top: 0; flex: 1 1 540px; }
+.how-shots .phone-demo { flex: 0 1 200px; }
+@media (max-width: 600px) { .how-shots .song-demo { display: none; } .how-shots .phone-demo { flex-basis: min(70%, 280px); } }
+/* How a song is written (folded on the home page) */
+.write { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .write { grid-template-columns: 1fr; } }
+.pane { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; }
+.pane .label { font-size: 14px; color: var(--muted); margin-bottom: 8px; display: block; }
+.typed { font: 16px/1.6 var(--mono); white-space: pre; margin: 0; }
+.typed .ch, .sheet .ch { color: var(--chord); font-weight: 700; }
+.typed .hd { color: var(--head); font-weight: 700; }
+.typed .st { color: var(--muted); }
+.sheet { font: 16px/1.3 var(--mono); white-space: pre; margin: 0; }
+.sheet .sec { font-family: var(--sans); font-weight: 700; color: var(--head); display: block; margin: 4px 0 6px; white-space: normal; }
+.shapes { display: flex; gap: 16px; margin-bottom: 12px; }
+.shapes svg { width: 48px; height: auto; color: var(--ink); }
+.shapes figure { text-align: center; font-weight: 700; font-size: 14px; color: var(--chord); }
+.legend { margin: 12px 0 0; padding-left: 20px; }
+.legend li { margin: 2px 0; }
+/* 5.52: the two ways to use it, equally strong: the desktop app and the web player */
+.two-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; max-width: 70ch; margin: 16px 0 0; }
+@media (max-width: 600px) { .two-ways { grid-template-columns: 1fr; } }
+.two-ways .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; width: 100%; min-height: 56px; padding: 6px 16px; line-height: 1.3; }
+.two-ways .way p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+figcaption, .caption { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+
+/* Sections */
+section { padding: 18px 0; border-top: 1px solid var(--line); }
+
+/* A feature: the heading and words, then the picture under them */
+.feature { margin: 0 0 40px; }
+.feature:last-child { margin-bottom: 0; }
+.feature .text p { margin: 0 0 10px; }
+.feature ul { margin: 0 0 10px; padding-left: 20px; }
+.feature li { margin: 2px 0; }
+.feature .text h3 { margin-top: 0; font-size: 20px; }
+.feature figure, .feature > .shot { margin-top: 12px; }
+.feature.text-only ul { columns: 2; column-gap: 40px; }
+@media (max-width: 760px) { .feature.text-only ul { columns: 1; } }
+.phones { display: flex; gap: 16px; }
+.phones .shot { width: min(46%, 260px); }
+
+/* Text in two columns (lists side by side), and plain lists */
+.grid, .who, .versions, .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 40px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .grid, .grid.three, .who, .versions, .choose { grid-template-columns: 1fr; } }
+.card h3 { margin: 12px 0 4px; }
+.card p { margin: 0 0 8px; }
+.card ul, .card ol { margin: 0 0 8px; padding-left: 20px; }
+.versions .tag { font-size: 14px; color: var(--teal-ink); font-weight: 600; }
+.versions .card .btn, .choose .card .btn { margin-top: 4px; }
+.facts { margin: 0; padding-left: 20px; }
+.facts li { margin: 0 0 6px; }
+.facts li strong { margin-right: 4px; }
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 0 0 6px; }
+.note-box, .callout { border-left: 3px solid var(--teal); padding: 2px 0 2px 14px; margin: 16px 0 0; }
+.note-box p, .callout p { margin: 0 0 8px; }
+.callout { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* Download */
+.version { color: var(--muted); margin: 0 0 12px; }
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 32px; margin-bottom: 16px; }
+@media (max-width: 760px) { .dl { grid-template-columns: 1fr; } }
+.dl .card { display: flex; flex-direction: column; gap: 8px; }
+.dl .os { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 20px; margin-top: 12px; }
+.dl .os svg { width: 20px; height: 20px; }
+.dl .card.here .os { color: var(--teal-ink); }
+@media (max-width: 760px) { .dl .card.here { order: -1; } }
+.dl .files { display: flex; flex-direction: column; gap: 8px; }
+.dl .files .btn { justify-content: space-between; }
+.dl .tip { font-size: 14px; color: var(--muted); margin: 0; }
+pre.cmd { border: 1px solid var(--line); padding: 12px 14px; font: 14px/1.6 var(--mono); overflow-x: auto; margin: 10px 0 0; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* The footer */
+footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+footer .ref { flex: 1 1 100%; }
+footer a { color: var(--muted); }
+.theme { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 2px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+/* features-css:start (made by web/pages.js from web/features.js: change it there) */
+.tone-teal { --tone: var(--teal-ink); }
+.tone-coral { --tone: #a83a24; }
+.tone-amber { --tone: #8a5a06; }
+.tone-blue { --tone: #234d84; }
+:root[data-theme="dark"] .tone-coral { --tone: #ffb19f; }
+:root[data-theme="dark"] .tone-amber { --tone: #f2cd85; }
+:root[data-theme="dark"] .tone-blue { --tone: #a9c6f0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tone-coral { --tone: #ffb19f; }
+  :root:not([data-theme="light"]) .tone-amber { --tone: #f2cd85; }
+  :root:not([data-theme="light"]) .tone-blue { --tone: #a9c6f0; }
+}
+.f-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 40px; margin: 0 0 16px; }
+@media (max-width: 700px) { .f-list { grid-template-columns: 1fr; } }
+.f-list h3 { margin: 12px 0 2px; }
+.f-list h3 a { color: var(--tone); }
+.f-routes h3 { color: var(--tone); }
+.f-list p.f-go { margin: 4px 0 0; color: var(--ink); }
+.f-list p { margin: 0; color: var(--muted); }
+.f-both { margin: 0 0 16px; color: var(--muted); }
+.f-both b { color: var(--ink); }
+table.features { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
+table.features th, table.features td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.features thead th { font-size: 14px; position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 2px solid var(--ink); }
+table.features thead th small { display: block; font-weight: 400; color: var(--muted); }
+table.features td { text-align: center; width: 24%; }
+table.features .mark { font-weight: 700; }
+table.features td.yes .mark { color: var(--tone, var(--teal-ink)); }
+table.features td.no .mark { color: var(--muted); }
+table.features td small { display: block; color: var(--muted); font-size: 14px; line-height: 1.35; }
+table.features tbody th { font-weight: 400; }
+table.features tr.section th { padding: 24px 10px 6px; border-bottom: 2px solid var(--tone, var(--line)); }
+table.features tr.section a { color: var(--tone, var(--ink)); font-size: 20px; font-weight: 700; text-decoration: none; }
+table.features tr.section a:hover { text-decoration: underline; }
+@media (max-width: 600px) { table.features { font-size: 14px; } table.features th, table.features td { padding: 6px 4px; } table.features td { width: 25%; } }
+/* features-css:end */
+
+/* documents (4.95: in the website's style, AGENTS.md) */
+.doc-wrap { max-width: 760px; padding: 22px 0 32px; }
+.doc { min-width: 0; max-width: 760px; overflow-wrap: anywhere; }
+.guide-contents { min-width: 0; display: none; }
+@media (min-width: 1100px) {
+  .doc-wrap.with-sidebar { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 0 32px; max-width: 1012px; }
+  .with-sidebar .doc-intro { grid-column: 2; }
+  .guide-contents-mobile { display: none; }
+  .guide-contents { display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: 16px; border-right: 1px solid var(--line); }
+  .guide-contents .page-links { margin: 0; }
+  .guide-contents .page-links ul { display: block; }
+  .with-sidebar .doc { grid-column: 2; }
+}
+.doc .lede { color: var(--muted); margin: 0 0 24px; }
+.doc h1 { margin: 0 0 8px; }
+.doc h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc h3 { margin: 24px 0 6px; scroll-margin-top: 16px; }
+.doc h4 { margin: 18px 0 4px; }
+.doc ul, .doc ol { padding-left: 22px; }
+.doc li { margin: 4px 0; }
+.doc code { font-family: var(--mono); background: var(--paper); padding: 0 4px; overflow-wrap: anywhere; }
+.doc pre { max-width: 100%; font: 14px/1.5 var(--mono); border: 1px solid var(--line); padding: 12px 14px; overflow-x: auto; }
+.doc table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; display: block; overflow-x: auto; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.doc th { font-weight: 700; }
+.doc figure { margin: 12px 0 20px; }
+.doc figure img { border: 1px solid var(--line); }
+.doc figure.narrow img { width: min(100%, 360px); }
+.source { margin-top: 40px; font-size: 14px; color: var(--muted); }
+/* 4.69: sections fold away (an accordion) */
+.doc details.fold { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.doc details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+.doc details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 2px; }
+.doc details.fold > summary::-webkit-details-marker { display: none; }
+.doc details.fold > summary::after { content: "+"; margin-left: auto; flex: none; color: var(--teal-ink); font-weight: 700; }
+.doc details.fold[open] > summary::after { content: "−"; }
+.doc details.fold > summary h2 { margin: 0; padding: 0; border: 0; }
+.doc details.fold > summary:hover h2 { color: var(--teal-ink); }
+.doc .fold-body { padding: 0 0 16px; }
+.doc .fold-all { margin: 0 0 10px; text-align: right; }
+.doc details.fold > summary h2 .ver { flex: none; min-width: 5.5em; font-variant-numeric: tabular-nums; }
+.doc .release-date { flex: none; min-width: 7.8em; font-size: 14px; font-weight: 400; color: var(--muted); }
+.doc .headline { min-width: 0; }
+@media (max-width: 640px) {
+  .doc details.fold > summary h2:has(.headline) { flex-wrap: wrap; column-gap: 10px; row-gap: 2px; }
+  .doc h2:has(.release-date) .headline { flex-basis: 100%; }
+}
+.doc details.fold > summary h2:has(.headline) { display: flex; gap: 12px; align-items: baseline; font-size: 16px; }
+.doc .headline { font-weight: 400; }
+.doc .headline.minor { color: var(--muted); }
+.doc .fold-all button { font: inherit; font-size: 14px; color: var(--teal-ink); background: none; border: 0; cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.old-site-note { margin: 0; padding: 8px 16px; border-bottom: 1px solid #becaca; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<p class="old-site-note">This is the previous ChordMusic website, kept for reference. <a href="../chordpro.html">Go to the new website</a>.</p>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../img/icon-64.png" alt="">ChordMusic</a>
+    <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html">User guide</a><a href="./#get">Download</a></nav>
+    <div class="mobile-nav">
+      <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Add songs</a><a class="opt" href="practise.html">Play along</a><a class="opt" href="practice/">My Practice</a><a class="opt" href="perform.html">Play together</a><a class="opt" href="user-guide.html">User guide</a><span class="menu-more"><a class="opt" href="learn.html">Learn by heart</a><a class="opt" href="teach.html">Teach</a><a class="opt" href="chord-sheets.html">Chord sheets</a><a class="opt" href="features.html">Features</a></span></nav></details>
+      <a href="./#get">Download</a>
+    </div>
+  </div>
+</header>
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<h1 id="guide-ukemusic-and-chordpro">ukemusic and ChordPro</h1>
+<p class="lede">What ChordMusic does with ChordPro files, what it writes, and what it adds.</p>
+<nav class="page-links" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#guide-bringing-chordpro-in">Bringing ChordPro in</a></li><li><a href="#guide-saving-as-chordpro">Saving as ChordPro</a></li><li><a href="#guide-ukemusic-s-additions-to-chordpro">ukemusic's additions to ChordPro</a></li><li><a href="#guide-ukemusic-s-own-notation-in-a-chordpro-file-what-converts-and-what-can-t">ukemusic's own notation in a ChordPro file: what converts, and what can't</a></li></ul></nav>
+<p><a href="https://www.chordpro.org">ChordPro</a> is the most widely used format for chord sheets, and most chord apps can read and write it. ukemusic's own song format looks very like it: chords go in square brackets in the words, <code>[C]Hello</code>. The differences are in the rest: sections, strums, song details and chord shapes.</p>
+<p>This page says what ukemusic does with a ChordPro file when it brings one in, what it writes when it saves one, and what it adds to ChordPro that other apps don't know about. For ukemusic's own format, see <a href="guide.html">How to write songs</a>.</p>
+<h2 id="guide-bringing-chordpro-in">Bringing ChordPro in</h2>
+<ul><li><strong>One file:</strong> File → Import text file (<code>.cho</code>, <code>.chordpro</code>, <code>.chopro</code>, <code>.crd</code>, <code>.pro</code> or <code>.txt</code>). ukemusic spots that it's ChordPro and converts it.</li><li><strong>A whole folder:</strong> File → Library → Import ChordPro files… (or the library button). Every ChordPro file in the folder becomes a song, and each subfolder becomes a setlist of its songs. Songs already in the library are left alone. Songs brought in this way are marked &quot;Copyrighted: for my own use&quot;, so they stay out of shared library packs.</li><li><strong>Pasted:</strong> File → Paste from website recognises ChordPro too.</li></ul>
+<p>Nothing in the file is thrown away. Whatever ukemusic doesn't turn into part of the song is kept on the song's <strong>ChordPro</strong> tab, and goes back out when the song is saved as ChordPro.</p>
+<h3 id="guide-the-song-s-details">The song's details</h3>
+<table class="guide-table"><thead><tr><th>ChordPro</th><th>In ukemusic</th></tr></thead><tbody><tr><td><code>{title}</code> / <code>{t}</code></td><td>The song's name</td></tr><tr><td><code>{artist}</code>, or <code>{subtitle}</code> / <code>{st}</code> when there's no artist</td><td>Artist</td></tr><tr><td><code>{composer}</code>, <code>{lyricist}</code></td><td>Written by</td></tr><tr><td><code>{key}</code></td><td>Key (a second <code>{key}</code> later in the song is a key change, kept where it is as <code>{key: A}</code>, and saved out the same way)</td></tr><tr><td><code>{time: 3/4}</code></td><td>Time (2/4, 3/4, 4/4 or 6/8): a <code>{time: 3/4}</code> line at the top of the song</td></tr><tr><td><code>{tempo}</code></td><td>Tempo, if it's between 40 and 240: a <code>{tempo: 96}</code> line at the top of the song</td></tr><tr><td><code>{album}</code>, <code>{year}</code></td><td>Album, year</td></tr><tr><td><code>{tag: folk}</code></td><td>Tags</td></tr><tr><td><code>{meta: spotify https://…}</code>, <code>{meta: youtube https://…}</code></td><td>Links (Spotify, YouTube)</td></tr><tr><td><code>{capo}</code></td><td>Kept on the ChordPro tab, not made the song's capo (see below)</td></tr><tr><td><code>{copyright}</code>, <code>{duration}</code>, <code>{sorttitle}</code>, <code>{arranger}</code>, other <code>{meta}</code></td><td>Kept on the ChordPro tab</td></tr></tbody></table>
+<p><strong>Why the capo isn't used:</strong> a ChordPro file with <code>{capo: 2}</code> writes the shapes you play with the capo on. ukemusic writes the chords as they sound and works out the shapes from the capo. Bringing the capo in would move every chord.</p>
+<h3 id="guide-sections">Sections</h3>
+<table class="guide-table"><thead><tr><th>ChordPro</th><th>In ukemusic</th></tr></thead><tbody><tr><td><code>{start_of_verse}</code> … <code>{end_of_verse}</code> (<code>{sov}</code> <code>{eov}</code>)</td><td><code>[[Verse 1]]</code>, <code>[[Verse 2]]</code> … (numbered when the file doesn't name them)</td></tr><tr><td><code>{start_of_verse: Verse 2}</code></td><td><code>[[Verse 2]]</code></td></tr><tr><td><code>{start_of_chorus}</code> / <code>{soc}</code>, and <code>{chorus}</code></td><td><code>[[Chorus]]</code></td></tr><tr><td><code>{start_of_bridge}</code> / <code>{sob}</code></td><td><code>[[Bridge]]</code></td></tr><tr><td><code>{start_of_x_intro: Intro}</code>, <code>{start_of_x_solo}</code>, any other <code>{start_of_…}</code></td><td>A heading: <code>[[Intro]]</code>, <code>[[Solo]]</code></td></tr><tr><td><code>{start_of_tab}</code> … <code>{end_of_tab}</code></td><td>A tab block (<code> </code>`<code>tab</code> … <code> </code>`<code> </code>), which plays</td></tr><tr><td><code>{start_of_grid}</code> … <code>{end_of_grid}</code></td><td>Bar lines, a cell a beat: <code>| C . . . | G . D . | % |</code> becomes <code>| C | G D | % |</code>, and <code>| D . . A |</code> becomes <code>| D:3 A:1 |</code>. <code>/</code> and <code>.</code> keep the chord going, <code>%%</code> repeats two bars, text before the first bar line is the line's label, and <code>x2</code> after the last is a repeat</td></tr><tr><td><code>{comment: Anything}</code> / <code>{c}</code> / <code>{ci}</code> / <code>{highlight}</code></td><td><code>[[Anything]]</code>, a heading</td></tr><tr><td><code>[*Riff 1]</code> at the start of a line</td><td><code>[[Riff 1]]</code>, a label on that line</td></tr></tbody></table>
+<h3 id="guide-strums">Strums</h3>
+<p>ChordPro has no way to write a strum pattern, so songbooks write it in a comment or draw it. ukemusic reads all of these:</p>
+<table class="guide-table"><thead><tr><th>In the file</th><th>In ukemusic</th></tr></thead><tbody><tr><td><code>{comment: Strum D-DU-UDU}</code> (or <code>Strumming:</code>)</td><td><code>{D-DU-UDU}</code></td></tr><tr><td><code>{comment: Strum Verse: D-DU-UDU}</code></td><td>A named strum, <code>{Verse: D-DU-UDU}</code></td></tr><tr><td><code>{comment: Strum Verse}</code>, after one of those</td><td>That named strum again, <code>{Verse}</code></td></tr><tr><td><code>{comment: Stop: one strum, let it ring}</code></td><td><code>{stop}</code></td></tr><tr><td><code>{comment: Feel: swing}</code> (straight, light swing, swing, shuffle)</td><td><code>{swing}</code></td></tr><tr><td>A strum box (below)</td><td>A strum pattern</td></tr></tbody></table>
+<p><strong>Strum boxes</strong> are arrows over counts, between <code>{start_of_strum}</code> and <code>{end_of_strum}</code>. One character per count: <code>↓</code> down, <code>↑</code> up, <code>×</code> or <code>x</code> a muted chuck, a space for no strum, and <code>|</code> between bars:</p>
+<pre class="guide-code">{start_of_strum: Verse}
+↓   ↓ ↑   ↑ ↓ ↑
+1 &amp; 2 &amp; 3 &amp; 4 &amp;
+{end_of_strum}</pre>
+<p>becomes <code>{Verse: D-DU-UDU}</code>. A named box is used again after each heading of that name, so <code>[[Verse 2]]</code> gets the Verse strum too. Bars that differ take turns: <code>D-DU | D-UU</code>.</p>
+<h3 id="guide-chords">Chords</h3>
+<p>Chords in the words are the same in both formats. ukemusic also reads chord names written short (<code>Gs4</code> is Gsus4, <code>Dma7</code> is Dmaj7), and the marks many club songbooks put in the brackets. They stay as written, because they're part of ukemusic's own format:</p>
+<table class="guide-table"><thead><tr><th>Written</th><th>Means</th></tr></thead><tbody><tr><td><code>[C↓]</code> or <code>[Cv]</code></td><td>One strum, left to ring</td></tr><tr><td><code>[C↓↓]</code>, <code>[C↓↑]</code></td><td>Those strums, spread over the bar</td></tr><tr><td><code>[x]</code>, <code>[mute↓]</code>, <code>[x↓↓]</code></td><td>Muted strums: a &quot;chk&quot;</td></tr><tr><td><code>[.]</code>, <code>[…]</code>, <code>[G…]</code></td><td>Keep the chord going</td></tr><tr><td><code>[Bm7.Am7]</code></td><td>Two chords sharing the bar</td></tr><tr><td><code>[|]</code>, <code>[/]</code></td><td>A bar line</td></tr><tr><td><code>[x2]</code> at the end of a line</td><td>Play the line twice</td></tr><tr><td><code>[C][*↓]</code>, <code>[*x]</code>, <code>[Bm7][*+][Am7]</code>, <code>[*|]</code></td><td>The same marks, as ukemusic writes them in ChordPro (below): <code>[C↓]</code>, <code>[x]</code>, <code>[Bm7.Am7]</code>, <code>[]</code></td></tr></tbody></table>
+<p><strong>Bold, italic and underline:</strong> ChordPro markup in the words, <code>&lt;b&gt;…&lt;/b&gt;</code>, <code>&lt;i&gt;…&lt;/i&gt;</code> and <code>&lt;u&gt;…&lt;/u&gt;</code> (and <code>&lt;strong&gt;</code>, <code>&lt;em&gt;</code>), becomes <code>**…**</code>, <code>*…*</code> and <code>__…__</code>. Other tags, such as <code>&lt;span …&gt;</code>, are taken out.</p>
+<h3 id="guide-chord-shapes">Chord shapes</h3>
+<table class="guide-table"><thead><tr><th>ChordPro</th><th>In ukemusic</th></tr></thead><tbody><tr><td><code>{define: Am base-fret 1 frets 2 0 0 0}</code> (also <code>{chord: …}</code>)</td><td>The song's own shape for Am, on the song's instrument</td></tr><tr><td><code>{define-baritone: …}</code></td><td>The same, for baritone ukulele</td></tr><tr><td><code>{define-guitar: …}</code></td><td>The same, for guitar</td></tr></tbody></table>
+<p>A shape with the wrong number of strings for its instrument is left out.</p>
+<h3 id="guide-harmony">Harmony</h3>
+<table class="guide-table"><thead><tr><th>ChordPro</th><th>In ukemusic</th></tr></thead><tbody><tr><td><code>{x_voice: harmony}</code> … <code>{x_voice: lead}</code></td><td><code>{harmony}</code> … <code>{lead}</code>: the lines between are a harmony part, in italics</td></tr></tbody></table>
+<h3 id="guide-everything-else">Everything else</h3>
+<p>Any other directive, and comment lines starting with <code>#</code>, are kept on the song's ChordPro tab and written back out on export.</p>
+<h2 id="guide-saving-as-chordpro">Saving as ChordPro</h2>
+<p>Export → ChordPro (or the download menu in the web player) writes the song in the key and capo shown.</p>
+<table class="guide-table"><thead><tr><th>ukemusic</th><th>ChordPro written</th></tr></thead><tbody><tr><td>Song details</td><td><code>{title}</code>, <code>{subtitle}</code>, <code>{artist}</code>, <code>{key}</code>, <code>{time}</code>, <code>{tempo}</code>, <code>{capo}</code> …, then anything kept on the ChordPro tab</td></tr><tr><td><code>[[Verse 1]]</code>, <code>[[Chorus]]</code>, <code>[[Bridge]]</code> (and Pre-chorus, Refrain, Hook)</td><td><code>{start_of_verse: Verse 1}</code> … <code>{end_of_verse}</code> and so on</td></tr><tr><td>Any other heading: <code>[[Intro]]</code></td><td><code>{comment: Intro}</code></td></tr><tr><td>A label at the start of a line: <code>[[Riff 1]] [C]…</code></td><td><code>[*Riff 1] [C]…</code></td></tr><tr><td><code>{D-DU-UDU}</code>, <code>{Verse: D-DU-UDU}</code>, <code>{Verse}</code></td><td><code>{comment: Strum D-DU-UDU}</code>, <code>{comment: Strum Verse: D-DU-UDU}</code>, <code>{comment: Strum Verse}</code></td></tr><tr><td><code>{stop}</code> on its own line</td><td><code>{comment: Stop: one strum, let it ring}</code></td></tr><tr><td><code>{swing}</code>, <code>{straight}</code> …</td><td><code>{comment: Feel: swing}</code> …</td></tr><tr><td><code>{stop}[C]</code> in a line</td><td><code>[*stop][C]</code></td></tr><tr><td><code>[C x3]</code> (three bars)</td><td><code>[C][*×3]</code></td></tr><tr><td><code>[G:2]</code> (two beats)</td><td><code>[G][*2 beats]</code></td></tr><tr><td><code>[C↓]</code>, <code>[x]</code>, <code>[mute↓↓]</code></td><td><code>[C][*↓]</code>, <code>[*x]</code>, <code>[*mute↓↓]</code></td></tr><tr><td><code>[Bm7.Am7]</code> (two chords sharing a bar)</td><td><code>[Bm7][*+][Am7]</code></td></tr><tr><td><code>[]</code> (a bar line)</td><td><code>[*|]</code></td></tr><tr><td><code>| C | G D | % |</code></td><td>A grid section, a cell a beat: <code>| C . . . | G . D . | % |</code></td></tr><tr><td><code>**bold**</code>, <code>*italic*</code>, <code>__underline__</code>, when you tick &quot;with bold, italic and underline&quot;</td><td><code>&lt;b&gt;bold&lt;/b&gt;</code>, <code>&lt;i&gt;italic&lt;/i&gt;</code>, <code>&lt;u&gt;underline&lt;/u&gt;</code></td></tr><tr><td><code>(x2)</code> at the end of a line</td><td><code>(x2)</code></td></tr><tr><td><code> </code>`<code>tab</code> blocks | <code>{start_of_tab}</code> … <code>{end_of_tab}</code></td></tr><tr><td><code> </code>`<code>tab 4/4</code> (timed by its bars) | <code>{x_ukemusic_tab_time: 4/4}</code>, then the tab section</td></tr><tr><td>The tune (<code>{melody}</code> lines), when you tick &quot;with the tune as notation&quot;</td><td>Also <code>{start_of_abc}</code> … <code>{end_of_abc}</code>, one block per section</td></tr><tr><td><code>{pick: up and back}</code>, <code>{pick V: g C E A}</code>, <code>{pick V}</code></td><td><code>{x_ukemusic_pick: up and back}</code>, <code>{x_ukemusic_pick: V: g C E A}</code>, <code>{x_ukemusic_pick: V:}</code></td></tr><tr><td><code>{melody: E E F G …}</code>, <code>{melody abc: …}</code></td><td><code>{x_ukemusic_melody: E E F G …}</code>, <code>{x_ukemusic_melody_abc: …}</code></td></tr><tr><td>The song's own chord shapes</td><td><code>{define: …}</code></td></tr><tr><td><code>{harmony}</code> … <code>{lead}</code></td><td><code>{x_voice: harmony}</code> … <code>{x_voice: lead}</code></td></tr></tbody></table>
+<p><strong>What doesn't go out:</strong> versions, notes and practice settings. Bold, italic and underline go out only when you tick <strong>with bold, italic and underline (ChordPro markup)</strong> in Export (in the web player: the tick under ChordPro in Download); otherwise the plain words go out. See the last section for everything ukemusic converts.</p>
+<h2 id="guide-ukemusic-s-additions-to-chordpro">ukemusic's additions to ChordPro</h2>
+<p>Everything ukemusic writes is valid ChordPro, so other apps open the files. A few things are ukemusic's own. Other apps show them in a readable way, and ukemusic reads them back exactly as they were:</p>
+<table class="guide-table"><thead><tr><th>ukemusic writes</th><th>What other apps show</th><th>What ukemusic reads it as</th></tr></thead><tbody><tr><td><code>{comment: Strum D-DU-UDU}</code></td><td>A comment: &quot;Strum D-DU-UDU&quot;</td><td>The strum pattern</td></tr><tr><td><code>{comment: Stop: one strum, let it ring}</code></td><td>A comment</td><td><code>{stop}</code></td></tr><tr><td><code>{comment: Feel: swing}</code></td><td>A comment</td><td>Swing from here on</td></tr><tr><td><code>[*×3]</code> after a chord</td><td>&quot;×3&quot; above the words</td><td>The chord lasts three bars</td></tr><tr><td><code>[*2 beats]</code> after a chord</td><td>&quot;2 beats&quot; above the words</td><td>The chord lasts two beats</td></tr><tr><td><code>[*stop]</code> before a chord</td><td>&quot;stop&quot; above the words</td><td>One strum, left to ring</td></tr><tr><td><code>[C][*↓]</code>, <code>[*x]</code>, <code>[Bm7][*+][Am7]</code>, <code>[*|]</code></td><td>The chord, with &quot;↓&quot;, &quot;x&quot;, &quot;+&quot; or &quot;|&quot; above the words</td><td>Songbook marks: <code>[C↓]</code>, <code>[x]</code>, <code>[Bm7.Am7]</code>, <code>[]</code></td></tr><tr><td><code># ukemusic: bars</code> before a grid</td><td>Nothing</td><td>The grid is the song's bar lines (no &quot;Instrumental&quot; heading)</td></tr><tr><td><code>{x_voice: harmony}</code> / <code>{x_voice: lead}</code></td><td>Nothing (<code>x_</code> directives are for apps that know them)</td><td>A harmony part</td></tr><tr><td><code>{define-baritone: …}</code>, <code>{define-guitar: …}</code></td><td>Usually nothing</td><td>Shapes for those instruments</td></tr><tr><td><code>{x_ukemusic_pick: …}</code></td><td>Nothing</td><td>The picking pattern from there on</td></tr><tr><td><code>{x_ukemusic_melody: …}</code>, <code>{x_ukemusic_melody_abc: …}</code></td><td>Nothing</td><td>The tune of the next line</td></tr><tr><td><code>{x_ukemusic_tab_time: 4/4}</code></td><td>Nothing</td><td>The next tab is timed by its bars</td></tr><tr><td><code># ukemusic: …</code> lines at the top</td><td>Nothing (<code>#</code> lines are comments ChordPro never shows)</td><td>Nothing: it writes them again each time</td></tr></tbody></table>
+<p><strong>The note at the top.</strong> When a song uses any of ukemusic's own <code>x_</code> directives, the file starts with a few <code># ukemusic:</code> comment lines saying what each one means, so anyone opening the file (or the makers of another app) can see what they are. ChordPro never shows <code>#</code> lines, and ukemusic leaves them out when it reads the file back (it writes them fresh on the next export).</p>
+<p><strong>The tune as notation (ABC).</strong> ChordPro 6 can carry music notation in <code>{start_of_abc}</code> … <code>{end_of_abc}</code> sections, in ABC (the text format for folk tunes); ChordPro apps that support it draw it as a stave. ukemusic uses these both ways:</p>
+<ul><li><strong>Saving:</strong> tick <strong>Export → ChordPro → with the tune as notation (ABC)</strong> and a song with its tune written in (<code>{melody}</code> lines) also gets an ABC block at the start of each section with a tune of its own (a verse sung to verse 1's tune doesn't repeat it). It's off unless you tick it, because apps that don't draw ABC may show it as text. The ABC is in the key of the export, with the key signature; the <code>{x_ukemusic_melody}</code> lines go too, and they're what ukemusic reads back.</li><li><strong>Bringing in:</strong> an ABC tune in someone else's ChordPro file is shared out over the lines of chords after it, bar for bar (the tune's pickup with the first line). If the bars come out even, it becomes <code>{melody}</code> lines above those lines, and later verses with the same chords are sung to it. If they don't, the ABC is kept on the song's ChordPro tab and the import says so, so you can write it in by hand. Key signatures, accidentals, lengths, dotted pairs (<code>&gt;</code> <code>&lt;</code>), triplets and ties are read; a note tied across a bar line comes in as two notes.</li></ul>
+<p>**Why <code>x_</code>:** ChordPro sets aside directives starting <code>x_</code> for an app's own additions; other apps ignore the ones they don't know, so the song still opens and shows its chords and words everywhere. ChordPro has no way to write a picking pattern (it shows picking only as tab, in <code>{start_of_tab}</code> sections), so a picked song opened in another app shows as plain chords; one written out as tab (Pick → Write out) shows its tab.</p>
+<p>And it reads two things from other songbooks that standard ChordPro doesn't have: <strong>strum boxes</strong> (<code>{start_of_strum}</code> … <code>{end_of_strum}</code>) and <strong>custom sections</strong> (<code>{start_of_x_intro}</code> and the like).</p>
+<p>A song saved as ChordPro and brought back in comes back the same, apart from bold, italic and underline.</p>
+<h2 id="guide-ukemusic-s-own-notation-in-a-chordpro-file-what-converts-and-what-can-t">ukemusic's own notation in a ChordPro file: what converts, and what can't</h2>
+<p>ChordPro and ukemusic write chords in the words the same way, <code>[C]Hello</code>. The rest of ukemusic's notation is turned into the nearest thing ChordPro has, so other apps show something sensible, and ukemusic can read it back exactly. Some of it can't be expressed in ChordPro at all.</p>
+<h3 id="guide-converted-exactly-other-chordpro-apps-understand-it">Converted exactly (other ChordPro apps understand it)</h3>
+<table class="guide-table"><thead><tr><th>ukemusic</th><th>ChordPro</th></tr></thead><tbody><tr><td>Song details: title, artist, key, time, tempo, capo, album, year, writers</td><td><code>{title}</code>, <code>{artist}</code>, <code>{key}</code>, <code>{time}</code>, <code>{tempo}</code>, <code>{capo}</code>, <code>{album}</code>, <code>{year}</code>, <code>{composer}</code></td></tr><tr><td><code>[[Verse 1]]</code>, <code>[[Chorus]]</code>, <code>[[Bridge]]</code></td><td><code>{start_of_verse: Verse 1}</code>, <code>{start_of_chorus}</code>, <code>{start_of_bridge}</code></td></tr><tr><td>A key change in the song</td><td><code>{key: A}</code> where it happens</td></tr><tr><td>Bar lines <code>| C | G D | % |</code>, with chord lengths <code>| D:3 A:1 |</code></td><td>A grid section, a cell a beat: <code>| C . . . | G . D . | % |</code>, <code>| D . . A |</code></td></tr><tr><td>Tab blocks</td><td><code>{start_of_tab}</code> … <code>{end_of_tab}</code></td></tr><tr><td>The song's own chord shapes</td><td><code>{define: …}</code> (and <code>{define-baritone}</code>, <code>{define-guitar}</code>, for apps that support per-instrument directives)</td></tr><tr><td>Bold, italic, underline (when ticked)</td><td><code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code></td></tr><tr><td>The tune (<code>{melody}</code> lines), when ticked</td><td>Music notation: <code>{start_of_abc}</code> … <code>{end_of_abc}</code></td></tr></tbody></table>
+<h3 id="guide-converted-as-text-other-apps-show-ukemusic-reads-them-back-exactly">Converted as text other apps show (ukemusic reads them back exactly)</h3>
+<p>ChordPro has no way to say these, so they go out as an annotation above the words (<code>[*…]</code>) or a comment line. Other apps show the instruction; they don't play it or lay it out by length.</p>
+<table class="guide-table"><thead><tr><th>ukemusic</th><th>ChordPro</th><th>Other apps show</th></tr></thead><tbody><tr><td><code>[C x3]</code> (three bars)</td><td><code>[C][*×3]</code></td><td>C, with &quot;×3&quot; above</td></tr><tr><td><code>[G:2]</code> (two beats)</td><td><code>[G][*2 beats]</code></td><td>G, with &quot;2 beats&quot; above</td></tr><tr><td><code>[C↓]</code> (one strum, let it ring), <code>[C↓↑]</code></td><td><code>[C][*↓]</code>, <code>[C][*↓↑]</code></td><td>C, with the arrows above</td></tr><tr><td><code>[x]</code>, <code>[mute↓↓]</code> (muted strums)</td><td><code>[*x]</code>, <code>[*mute↓↓]</code></td><td>&quot;x&quot; above the words</td></tr><tr><td><code>[Bm7.Am7]</code> (two chords sharing a bar)</td><td><code>[Bm7][*+][Am7]</code></td><td>Bm7 + Am7</td></tr><tr><td><code>[]</code> (a bar line in the words)</td><td><code>[*|]</code></td><td>&quot;|&quot; above the words</td></tr><tr><td><code>{stop}</code> before a chord</td><td><code>[*stop]</code></td><td>&quot;stop&quot; above the words</td></tr><tr><td><code>{D-DU-UDU}</code>, <code>{Verse: D-DU-UDU}</code>, <code>{Verse}</code></td><td><code>{comment: Strum D-DU-UDU}</code> …</td><td>The comment</td></tr><tr><td><code>{stop}</code> on its own line</td><td><code>{comment: Stop: one strum, let it ring}</code></td><td>The comment</td></tr><tr><td><code>{swing}</code>, <code>{shuffle}</code>, <code>{straight}</code></td><td><code>{comment: Feel: swing}</code> …</td><td>The comment</td></tr><tr><td><code>[[Intro]]</code> and other headings</td><td><code>{comment: Intro}</code></td><td>The comment</td></tr><tr><td><code>[[Riff 1]]</code> at the start of a line</td><td><code>[*Riff 1]</code> (in a grid: the line's label)</td><td>The label</td></tr><tr><td><code>(x2)</code> at the end of a line</td><td><code>(x2)</code></td><td>The text</td></tr></tbody></table>
+<p>ChordPro's own documentation has a draft section for strum patterns, but its syntax isn't decided yet. When it is, ukemusic can write strums that way.</p>
+<h3 id="guide-can-t-be-converted-other-apps-ignore-them-ukemusic-reads-them-back">Can't be converted (other apps ignore them; ukemusic reads them back)</h3>
+<p>These go out as ChordPro's custom directives (<code>x_…</code>), which other apps skip, so the song still opens everywhere:</p>
+<table class="guide-table"><thead><tr><th>ukemusic</th><th>ChordPro</th></tr></thead><tbody><tr><td>A harmony part (<code>{harmony}</code> … <code>{lead}</code>)</td><td><code>{x_voice: harmony}</code> … <code>{x_voice: lead}</code> (with markup ticked, its words are also in italics)</td></tr><tr><td>Picking patterns (<code>{pick: …}</code>)</td><td><code>{x_ukemusic_pick: …}</code></td></tr><tr><td>The tune as note names (<code>{melody}</code> lines)</td><td><code>{x_ukemusic_melody: …}</code> (as music notation too, if ticked)</td></tr><tr><td>A tab block timed by its bars (<code> </code>`<code>tab 4/4</code>) | <code>{x_ukemusic_tab_time: 4/4}</code> before the tab</td></tr></tbody></table>
+<h3 id="guide-not-written-at-all">Not written at all</h3>
+<ul><li><strong>The song's versions, notes and practice settings</strong> stay in ukemusic.</li><li><strong>Bold, italic and underline</strong>, unless you tick the option (some older apps print the tags as text).</li><li><strong>Italics inside a harmony part</strong> (the whole part is in italics already).</li><li><strong>Chord lengths that aren't whole beats in a grid</strong>: three chords sharing a 4/4 bar are written as 1 + 1 + 2 beats. A bar in a grid has one cell per beat.</li><li><strong>Songbook marks in a bar line</strong> (<code>| C↓ |</code>): the grid has the chord, without the mark.</li><li><strong>Coming in: chords sharing one beat in a grid</strong> (<code>F~G</code>): ukemusic counts in whole beats, so that bar's chords share it evenly.</li></ul>
+    <p class="source">This page is made from <a href="https://github.com/markbeachill/chordmusic/blob/main/CHORDPRO.md">CHORDPRO.md</a> in the ChordMusic repository.</p>
+  </article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>ChordMusic by Mark Beachill · MIT licence · <a class="repo-link" href="https://github.com/markbeachill/chordmusic">ChordMusic on GitHub</a></span>
+    <span class="ref">Guides: <a href="user-guide.html">User guide</a> · <a href="user-guide-phone.html">Phone guide</a> · <a href="practice-guide.html">My Practice guide</a> · <a href="guide.html">How to write songs</a> · <a href="how-learn-works.html">How Learn works</a> · <a href="chordpro.html">ChordPro</a></span>
+    <span class="ref">Pages: <a href="learn.html">Learn by heart</a> · <a href="teach.html">Teach</a> · <a href="chord-sheets.html">Chord sheets</a> · <a href="phone.html">Phone and tablet</a> · <a href="dropbox.html">Shared Dropbox folder</a> · <a href="instruments.html">Instruments</a> · <a href="features.html">Compare features</a> · <a href="gallery.html">Gallery</a> · <a href="changes.html">What's new</a></span>
+    <span class="ref">More: <a href="songs.html#songbook">ChordMusic Songbook</a> · <a href="guitar.html">Guitar Edition</a> · <a href="ukulele.html">Ukulele Edition</a></span>
+    <button class="theme" id="theme" type="button">Light / dark</button>
+  </div>
+</footer>
+<script>
+(() => {
+  // 4.69: a link to a section (from the contents, or another page) opens it
+  const openTarget = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    for (let x = el; x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
+    el.scrollIntoView();
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  const all = document.getElementById('foldAll');
+  if (all) all.addEventListener('click', () => {
+    const folds = [...document.querySelectorAll('details.fold')];
+    const open = !folds.every((d) => d.open);
+    for (const d of folds) d.open = open;
+    all.textContent = open ? 'Close every section' : 'Open every section';
+  });
+})();
+(() => {
+  const root = document.documentElement;
+  try { const t = localStorage.getItem('ukemusic-site-theme'); if (t) root.dataset.theme = t; } catch (_e) { /* not kept */ }
+  document.getElementById('theme').addEventListener('click', () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('ukemusic-site-theme', root.dataset.theme); } catch (_e) { /* not kept */ }
+  });
+})();
+</script>
+</body>
+</html>

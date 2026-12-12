@@ -16,7 +16,7 @@ const INDEX = read('site/index.html');
 const WRITING = read('WRITING.md');
 
 test('the feature list: the Music stand has its own section, apart from printing and from playing together', () => {
-  assert.match(FEATURES, /title: 'Read from a tablet', link: 'perform\.html#music-stand'/);
+  assert.match(FEATURES, /title: 'Read from a tablet', link: 'play-along\.html#music-stand'/); // 5.64
   assert.match(FEATURES, /card: \{ h: 'Reading from a tablet'/); // 4.95: plain headings
   assert.match(FEATURES, /tablet: '<rect/);
   assert.ok(FEATURES.includes("f: 'Stage copies to print: big and easy to read at a gig'"));
@@ -33,7 +33,7 @@ test('Perform: which one? compares the Music stand, the Session screen and the S
 });
 
 test('the home page and the writing guide point from each to the others', () => {
-  assert.ok(INDEX.includes('<a href="perform.html">Playing together</a>'));
+  assert.ok(INDEX.includes('<a href="play-along.html#on-screen">Read it on screen</a>')); // 5.64
   assert.ok(WRITING.includes('### Which to use at a gig'));
   assert.ok(WRITING.includes('### Printed for a music stand: the Stage copy on one page or two')); // 5.7
 });
