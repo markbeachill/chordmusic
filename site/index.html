@@ -125,7 +125,7 @@ header.top { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var
 .top a:hover { text-decoration: underline; }
 .top a[aria-current] { color: var(--teal-ink); font-weight: 700; }
 .top .mobile-nav { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .top nav.links { display: none; }
   .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
@@ -266,7 +266,34 @@ footer a { color: var(--muted); }
 .top .btn.primary, .top .btn.primary:hover { color: #fff; text-decoration: none; }
 :root[data-theme="dark"] .top .btn.primary { color: #08201d; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .top .btn.primary { color: #08201d; } }
-@media (max-width: 1220px) {
+/* 5.68 (Mark): the journeys never hide behind the menu. A computer: one row. An iPad (768 to 1220px):
+   two fixed rows, the name and the two buttons, then the five journeys in words across the width.
+   A phone: the name, the buttons and the menu, then a strip of five large journey tiles. The strip
+   is part of the sticky top bar, so it's always there, and its size never changes. */
+.top .journey-strip { display: none; }
+@media (min-width: 768px) and (max-width: 1220px) {
+  .top .wrap { flex-wrap: wrap; row-gap: 0; padding-top: 4px; }
+  .top .top-buttons { margin-left: auto; }
+  .top nav.links { order: 3; flex: 1 1 100%; margin: 4px 0 0; justify-content: space-between; border-top: 1px solid var(--line); }
+  .top nav.links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (min-width: 768px) { html { scroll-padding-top: 112px; } }
+@media (max-width: 767px) {
+  html { scroll-padding-top: 136px; }
+  .top .journey-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: min(1180px, 100% - 16px); margin: 0 auto 8px; }
+  .top .journey-strip a { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 4px 2px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; line-height: 1.2; text-align: center; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
+  .top .journey-strip a:hover { text-decoration: none; border-color: var(--teal); }
+  .top .journey-strip a[aria-current] { border: 2px solid var(--teal); }
+}
+/* the smallest phones (under 360px): two rows of tiles so no word breaks, and the name shown by its icon */
+@media (max-width: 359px) {
+  html { scroll-padding-top: 160px; }
+  .top .journey-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .top .journey-strip a { grid-column: span 2; min-height: 48px; }
+  .top .journey-strip a:nth-child(n+4) { grid-column: span 3; }
+  .top .brand .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 767px) {
   .top nav.links, .top .top-buttons { display: none; }
   .top .mobile-nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .top .mobile-nav > a, .top .site-menu summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
@@ -325,6 +352,15 @@ footer .promise { flex: 1 1 100%; color: var(--ink); font-weight: 600; }
 .paste-box textarea { width: 100%; box-sizing: border-box; font: 14px/1.45 var(--mono, ui-monospace, monospace); border: 2px solid var(--teal); border-radius: 6px; padding: 12px; background: var(--bg); color: var(--ink); resize: vertical; }
 .paste-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
 .paste-note { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.home-journeys { display: none; }
+@media (max-width: 767px) {
+  .home-journeys { display: block; max-width: 720px; margin: 20px auto 0; text-align: left; }
+  .home-journeys ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .home-journeys a { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 64px; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); text-decoration: none; }
+  .home-journeys a:hover { border-color: var(--teal); }
+  .home-journeys strong { color: var(--teal-ink); }
+  .home-journeys span { font-size: 14px; color: var(--muted); }
+}
 .steps3 { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 16px 32px; counter-reset: step; }
 .steps3 li { counter-increment: step; }
 .steps3 li strong::before { content: counter(step) "  "; color: var(--teal-ink); }
@@ -394,7 +430,7 @@ table.features tr.section a:hover { text-decoration: underline; }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="img/icon-64.png" alt="">ChordMusic</a>
+    <a class="brand" href="./"><img src="img/icon-64.png" alt=""><span class="brand-name">ChordMusic</span></a>
     <nav class="links" aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a></nav>
     <div class="top-buttons"><a class="btn primary small" href="app/">Open in your browser</a><a class="btn small os-download" href="./#get">Download</a></div>
     <div class="mobile-nav">
@@ -403,6 +439,7 @@ table.features tr.section a:hover { text-decoration: underline; }
       <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation"><a class="opt" href="songs.html">Make a sheet playable</a><a class="opt" href="practise.html">Practise a song</a><a class="opt" href="print.html">Print a song</a><a class="opt" href="clubs.html">Play with others</a><a class="opt" href="help.html">Help</a><span class="menu-more"><a class="opt" href="user-guide.html">User guide</a><a class="opt" href="features.html">All features</a><a class="opt" href="./#get">Download the desktop app (Windows, Mac, Linux)</a></span></nav></details>
     </div>
   </div>
+  <nav class="journey-strip" aria-label="What you came to do"><a class="journey" href="songs.html">Make a sheet playable</a><a class="journey" href="practise.html">Practise a song</a><a class="journey" href="print.html">Print a song</a><a class="journey" href="clubs.html">Play with others</a><a class="journey" href="help.html">Help</a></nav>
 </header>
 
 <main>
@@ -415,6 +452,14 @@ table.features tr.section a:hover { text-decoration: underline; }
       <div class="paste-row"><button class="btn primary" type="submit" id="pastePlay">Play it</button><span>or <a id="playSong" href="app/#song=amazing-grace">try Amazing Grace</a> · <a href="songs.html#songbook">pick a song from the Songbook</a></span></div>
       <p class="paste-note" id="pasteNote">It opens in your browser, with nothing to install. Your song stays on your device.</p>
     </form>
+    <!-- 5.68 (Mark): on a phone, the five journeys as large cards right under the paste box -->
+    <nav class="home-journeys" aria-label="Or start from what you came to do"><ul>
+      <li><a href="songs.html"><strong>Make a sheet playable</strong><span>Fill in the timing a web chord sheet leaves out.</span></a></li>
+      <li><a href="practise.html"><strong>Practise a song</strong><span>Play along slowly, loop the hard part, then from memory.</span></a></li>
+      <li><a href="print.html"><strong>Print a song</strong><span>A sheet to learn from, or a Stage PDF for the gig.</span></a></li>
+      <li><a href="clubs.html"><strong>Play with others</strong><span>The Music stand, the Session screen and setlists.</span></a></li>
+      <li><a href="help.html"><strong>Help</strong><span>Guides, questions and how to get started.</span></a></li>
+    </ul></nav>
     <div class="cta get-row"><span class="note">Or open the whole app:</span><a class="btn" href="app/">Open in your browser</a><a class="btn" id="getApp" href="#download"><span id="heroDownload">Download the desktop app</span> <small id="getAppFor">Windows, Mac and Linux</small></a></div>
     <p class="trust">Free and open source · No account · No adverts · Works offline</p>
     <nav class="page-links home-links" aria-label="On this page"><ul><li><a href="#next">What happens next</a></li><li><a href="#what-it-does">What you can do</a></li><li><a href="#listens">It listens</a></li><li><a href="#get">Get it</a></li></ul></nav>

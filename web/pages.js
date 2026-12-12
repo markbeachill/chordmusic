@@ -29,12 +29,14 @@ function siteHeader(current = '', base = '') {
   const link = (n) => `<a class="opt" href="${base}${n.href}"${(n.href === current || n.href + 'index.html' === current) ? ' aria-current="page"' : ''}>${esc(n.label)}</a>`;
   const links = NAV.map(link).join('');
   const more = MORE_NAV.map(link).join('');
+  // 5.68 (Mark): on a phone the five journeys are large tiles under the bar, never only in the menu
+  const journeys = NAV.map((n) => link(n).replace('class="opt"', 'class="journey"')).join('');
   // 5.67 (Mark): the desktop app billed as high as the browser: two buttons, Download named for this computer
   const open = `<a class="btn primary small" href="${base}app/">Open in your browser</a>`;
   const get = `<a class="btn small os-download" href="${base || './'}#get">Download</a>`;
   return `<header class="top">
   <div class="wrap">
-    <a class="brand" href="${base || './'}"><img src="${base}img/icon-64.png" alt="">ChordMusic</a>
+    <a class="brand" href="${base || './'}"><img src="${base}img/icon-64.png" alt=""><span class="brand-name">ChordMusic</span></a>
     <nav class="links" aria-label="Site navigation">${links}</nav>
     <div class="top-buttons">${open}${get}</div>
     <div class="mobile-nav">
@@ -43,6 +45,7 @@ function siteHeader(current = '', base = '') {
       <details class="site-menu"><summary>Menu</summary><nav aria-label="Site navigation">${links}<span class="menu-more">${more}<a class="opt" href="${base || './'}#get">Download the desktop app (Windows, Mac, Linux)</a></span></nav></details>
     </div>
   </div>
+  <nav class="journey-strip" aria-label="What you came to do">${journeys}</nav>
 </header>`;
 }
 

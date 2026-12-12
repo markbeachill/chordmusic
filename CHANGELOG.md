@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.68.0 · The five journeys on phones and iPads
+*12 Dec 2026*
+
+The website no longer hides what you came to do behind the Menu button. On a phone, five large buttons sit under the top bar on every page (Make a sheet playable, Practise a song, Print a song, Play with others, Help) and stay there as you scroll; the one you're on is outlined. On an iPad the top bar shows the five in words, with Open in your browser and Download, and no menu. The home page on a phone also shows the five as cards under the paste box, each with a line on what it's for.
+
 ## v5.67.0 · The desktop app is as easy to find as the browser
 *12 Dec 2026*
 
