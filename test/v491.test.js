@@ -44,7 +44,7 @@ test('setlists: in the simple view, and + Setlist on a song in the web player', 
 test('the Perform page, the README and the guide describe the Music stand, with pictures', () => {
   const PAGES = read('web/pages.js');
   assert.match(PAGES, /id: 'music-stand'[\s\S]*?img: 'music-stand\.webp', h: 1020/);
-  assert.match(read('site/index.html'), /href="play-along\.html#on-screen"/); // 5.64: Perform became Play along
+  assert.match(read('site/index.html'), /href="clubs\.html"/); // 5.64: Perform became Play along; 5.66: Play with others
   assert.match(PAGES, /\{ h3: 'How to use the Music stand', p: \[[^\]]*\], img: 'music-stand-guide\.webp', h: 1020,/);
   assert.match(read('WRITING.md'), /### On a tablet on a music stand: the Music stand/);
   assert.match(read('README.md'), /Music stand: read song after song on an iPad or laptop, a tap to turn the page/);

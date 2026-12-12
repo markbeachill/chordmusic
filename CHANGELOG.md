@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.66.0 · The website, organised by what you came to do
+*12 Dec 2026*
+
+The website is organised around what people come to do, not around the app's menus. The top bar has Make a sheet playable, Practise a song, Print a song, Play with others and Help, with one Try it free button.
+
+The home page starts with a box to paste a chord sheet from any website. Press Play it and the song opens in the web player, ready to play. Below that: what happens next (it reads the chords, fills in the timing with AI Helper, then plays and listens), the four things you can do next, the microphone, questions, and Get it.
+
+Practise a song now covers playing along too. Print a song asks which sheet you need (to learn it, to fingerpick it, just to play it, for a gig, for a club night) and shows an example of each. Play with others covers gigs, club nights and teaching. Help now covers downloads, your instrument, phones and tablets, and several devices. The Play along page moved into Practise a song and Play with others, and its address takes you there.
+
 ## v5.65.0 · Print page: every sheet listed at the top, and the Stage PDF on 1 page
 *12 Dec 2026*
 

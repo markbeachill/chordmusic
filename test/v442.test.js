@@ -44,7 +44,7 @@ const ROOT = path.join(__dirname, '..');
 test('the website: a page for each purpose and Your songs, built with the doc pages', () => {
   const pages = require('../web/pages');
   // 5.64: the new website's task pages (learn, perform, teach and chord-sheets now move to these)
-  assert.deepStrictEqual(pages.PAGES.map((p) => p.file), ['practise.html', 'play-along.html', 'print.html', 'clubs.html']);
+  assert.deepStrictEqual(pages.PAGES.map((p) => p.file), ['practise.html', 'print.html', 'clubs.html'] /* 5.66: play-along.html moved into practise.html and clubs.html */);
   assert.strictEqual(pages.SONGS_PAGE.file, 'songs.html');
   for (const p of pages.PAGES) {
     for (const k of ['h1', 'lede', 'action']) assert.ok(p[k] && p[k].length, `${p.file}: ${k}`);

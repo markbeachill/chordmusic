@@ -11,18 +11,19 @@ const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
 const home = read('site/index.html');
 
-test('the top bar: six pages, then Open in your browser and Download', () => {
-  assert.deepEqual(pages.NAV.map((n) => n.href), ['practise.html', 'play-along.html', 'songs.html', 'print.html', 'instruments.html', 'help.html']);
+test('the top bar (5.66: the journeys, and Try it free)', () => {
+  assert.deepEqual(pages.NAV.map((n) => n.href), ['songs.html', 'practise.html', 'print.html', 'clubs.html', 'help.html']);
   const header = pages.siteHeader('help.html');
   assert.match(header, /href="help\.html" aria-current="page">Help/);
-  assert.match(header, /<div class="top-buttons"><a class="btn primary small" href="app\/">Open in your browser<\/a><a class="btn small" href="\.\/#get">Download<\/a><\/div>/);
-  assert.match(pages.siteHeader('', '../'), /href="\.\.\/app\/">Open in your browser/);
+  assert.match(header, /<div class="top-buttons"><a class="btn primary small" href="app\/">Try it free<\/a><\/div>/);
+  assert.match(pages.siteHeader('', '../'), /href="\.\.\/app\/">Try it free/);
+  assert.match(header, /class="menu-more">[\s\S]*href="\.\/#get">Download/);
   assert.ok(home.includes('<header class="top">'));
 });
 
-test('the home page leads with the timing, and nothing is folded away', () => {
-  assert.match(home, /<h1>Chord sheets that play along, and listen back<\/h1>/);
-  const order = ['id="timing"', 'id="what-it-does"', 'id="listens"', 'id="practice"', 'id="instruments"', 'id="songs"', 'id="who"', 'id="questions"', '<section id="get">'].map((s) => home.indexOf(s));
+test('the home page leads with the paste box, and nothing is folded away', () => {
+  assert.match(home, /<h1>Paste a chord sheet\. Hear it play\.<\/h1>/);
+  const order = ['id="pasteForm"', 'id="next"', 'id="what-it-does"', 'id="listens"', 'id="questions"', '<section id="get">'].map((s) => home.indexOf(s));
   assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), order.join(','));
   const main = home.split('<main>')[1].split('</main>')[0];
   assert.doesNotMatch(main, /<details/);
@@ -42,11 +43,11 @@ test('the task pages are built from the old topics and unfold them', () => {
 });
 
 test('the old addresses move to the new pages and are not in the sitemap', () => {
-  assert.deepEqual(pages.REDIRECTS.map((r) => [r.file, r.to]), [
-    ['learn.html', 'practise.html#learn'], ['perform.html', 'play-along.html#on-screen'], ['teach.html', 'clubs.html'], ['chord-sheets.html', 'print.html']]);
+  assert.deepEqual(pages.REDIRECTS.map((r) => [r.file, r.to]), [ // 5.66: the journey pages
+    ['learn.html', 'practise.html#learn'], ['perform.html', 'clubs.html#gig'], ['teach.html', 'clubs.html#teaching'], ['chord-sheets.html', 'print.html'], ['play-along.html', 'practise.html#play-along']]);
   const xml = pages.sitemap();
   for (const r of pages.REDIRECTS) assert.ok(!xml.includes(`${pages.SITE_URL}${r.file}<`), r.file);
-  for (const f of ['play-along.html', 'print.html', 'clubs.html', 'help.html', 'about.html']) assert.ok(xml.includes(`<loc>${pages.SITE_URL}${f}</loc>`), f);
+  for (const f of ['practise.html', 'print.html', 'clubs.html', 'help.html', 'about.html', 'songs.html']) assert.ok(xml.includes(`<loc>${pages.SITE_URL}${f}</loc>`), f);
 });
 
 test('the previous website is kept at old/, hidden from search, with a way back', () => {

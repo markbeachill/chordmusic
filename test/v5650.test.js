@@ -9,19 +9,12 @@ const pages = require('../web/pages');
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
 
-test('the Print page heading has the sheets in two columns, each linking to its section', () => {
+test('the Print page offers the Stage PDF on 1 page and 2 pages, each opening its PDF', () => {
+  // 5.66: the Print page is a chooser by need (the 5.65 two-column heading list is no longer used)
   const p = pages.PAGES.find((x) => x.file === 'print.html');
-  assert.deepEqual(p.heroList.map(([h]) => h), ['To practise from', 'To play from']);
-  const ids = new Set(p.sections().flatMap((s) => (s.features || []).map((f) => f.id)).filter(Boolean));
-  for (const [, links] of p.heroList) for (const [href] of links) assert.ok(ids.has(href.slice(1)), href);
-  assert.ok(p.heroList[1][1].some(([, label]) => label === 'Stage PDF, 1 page'));
-});
-
-test('the Stage PDF section opens both examples', () => {
-  const p = pages.PAGES.find((x) => x.file === 'print.html');
-  const stage = p.sections().flatMap((s) => s.features || []).find((f) => f.id === 'stage-pdf');
+  const which = p.sections().find((x) => x.id === 'which').html();
   for (const f of ['stage1', 'stage2']) {
-    assert.ok(stage.html.includes(`href="gallery/wild-rover/${f}.pdf"`), f);
+    assert.ok(which.includes(`href="gallery/wild-rover/${f}.pdf"`), f);
     assert.ok(fs.existsSync(path.join(ROOT, 'site', 'gallery', 'wild-rover', `${f}.pdf`)), f);
   }
 });

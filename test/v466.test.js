@@ -60,14 +60,14 @@ test('the start: what it is, free, offline, no account (4.95: plain words)', () 
   const h1 = 'ChordMusic: chord sheets, play-along and practice';
   assert.ok(readme.includes(h1));
   // 5.64: the new home page puts it in one line under the hero
-  assert.ok(home.includes('<h1>Chord sheets that play along, and listen back</h1>'));
+  assert.ok(home.includes('<h1>Paste a chord sheet. Hear it play.</h1>')); // 5.66
   assert.match(home, /Free and open source · No account · No adverts · Works offline/);
 });
 
 test('site: the homepage links to the feature comparison and Add songs', () => {
   assert.strictEqual(pages.FEATURES_PAGE.file, 'features.html');
   assert.match(home, /<a href="features\.html">Compare all features<\/a>/);
-  assert.match(home, />Add songs</);
+  assert.match(home, />Make a sheet playable</); // 5.66: Add songs became Make a sheet playable
   assert.ok(!/>Your songs<\/a>/.test(home));
 });
 

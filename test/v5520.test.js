@@ -8,12 +8,13 @@ const pages = require('../web/pages');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
 const home = read('site/index.html');
 
-test('the hero names both ways: the browser and the desktop app', () => {
-  // 5.64: the new hero has two buttons side by side: Open in your browser (Amazing Grace) and Download
-  const cta = home.split('<div class="cta">')[1].split('</div>')[0];
-  assert.match(cta, /<a class="btn primary" id="playSong" href="app\/#song=amazing-grace">Open in your browser<\/a>/);
-  assert.match(cta, /<a class="btn" id="getApp" href="#get"><span id="heroDownload">Download<\/span> <small id="getAppFor">Windows, Mac and Linux<\/small><\/a>/);
-  assert.match(home, /Or <a href="app\/">use it in your browser<\/a>: nothing to install/);
+test('Get it names both ways: the browser and the desktop app', () => {
+  // 5.66: the hero is the paste box; Get it has the two buttons side by side
+  const get = home.split('<section id="get">')[1];
+  const cta = get.split('<div class="cta">')[1].split('</div>')[0];
+  assert.match(cta, /<a class="btn primary" href="app\/">Use it in your browser<\/a>/);
+  assert.match(cta, /<a class="btn" id="getApp" href="#download"><span id="heroDownload">Download the desktop app<\/span> <small id="getAppFor">Windows, Mac and Linux<\/small><\/a>/);
+  assert.match(home, /<a id="playSong" href="app\/#song=amazing-grace">try Amazing Grace<\/a>/);
   assert.doesNotMatch(home, />Play Amazing Grace</);
 });
 

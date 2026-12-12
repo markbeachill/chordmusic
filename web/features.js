@@ -24,7 +24,7 @@ const SECTIONS = [
     ]
   },
   {
-    title: 'Play along', link: 'play-along.html',
+    title: 'Play along', link: 'practise.html#play-along',
     tone: 'coral', icon: 'play', card: { h: 'Playing along', p: 'It plays the chords and the strum while the words light up. Any key, slower or faster.' },
     rows: [
       { f: 'It plays along with you: the chords and the strum, or picking', web: true, desktop: true, home: true },
@@ -79,7 +79,7 @@ const SECTIONS = [
   // 4.92: reading from a screen on your own stand is its own section, apart from printing (paper)
   // and from the Session screen (the room's TV)
   {
-    title: 'Read from a tablet', link: 'play-along.html#music-stand',
+    title: 'Read from a tablet', link: 'clubs.html#music-stand',
     tone: 'blue', icon: 'tablet', card: { h: 'Reading from a tablet', p: 'Your songs a page at a time on an iPad or laptop on your stand. A tap turns the page; a setlist goes song by song.' },
     rows: [
       { f: 'Music stand: read song after song on an iPad or laptop, a tap to turn the page', web: true, desktop: true },
@@ -88,7 +88,7 @@ const SECTIONS = [
     ]
   },
   {
-    title: 'Play together', link: 'play-along.html#on-screen',
+    title: 'Play together', link: 'clubs.html#club-night',
     tone: 'coral', icon: 'group', card: { h: 'Playing together', p: "The Session screen puts the song on the TV for the whole room, and goes through the night's setlist." },
     rows: [
       { f: 'Setlists: the night\'s songs in order, for the Music stand, the Session screen or a songbook PDF', web: true, desktop: true },
@@ -167,11 +167,11 @@ function tableHtml({ prefix = '' } = {}) {
 // 4.99.13: the home page starts from what you want to do: four routes, each with a way straight in
 const ROUTES = [
   { tone: 'coral', id: 'learn', h: 'Practise a song', p: 'Slow it down, repeat a part or learn the chords by heart.',
-    go: [['Play along', 'play-along.html'], ['Learn by heart', 'practise.html#learn']] },
+    go: [['Play along', 'practise.html#play-along'], ['Learn by heart', 'practise.html#learn']] },
   { tone: 'amber', id: 'pick', h: 'Work on a skill', p: 'Practise chord changes, strumming or picking.',
     go: [['Browse My Practice exercises', 'practice/']] },
   { tone: 'blue', h: 'Play with a group', p: 'Set up a setlist for a gig, club night or lesson.',
-    go: [['Playing together', 'play-along.html#on-screen'], ['Teaching', 'clubs.html']] },
+    go: [['Playing together', 'clubs.html#club-night'], ['Teaching', 'clubs.html']] },
   { tone: 'teal', h: 'Make a chord sheet', p: 'Show the chords and strum, change key or print a copy.',
     go: [['Print', 'print.html'], ['Add songs', 'songs.html']] }
 ];
