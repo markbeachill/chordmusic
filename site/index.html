@@ -313,6 +313,16 @@ footer .promise { flex: 1 1 100%; color: var(--ink); font-weight: 600; }
 .with-phone { display: grid; gap: 24px; }
 .with-phone figure { max-width: 220px; margin: 0 auto; }
 @media (min-width: 860px) { .with-phone { grid-template-columns: 1fr 220px; align-items: start; } }
+/* 5.65: a page heading with its own list of what's on the page, in two columns beside it */
+.hero-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; margin-top: 20px; }
+.hero-list h2 { font-size: 16px; margin: 0 0 4px; }
+.hero-list ul { list-style: none; padding: 0; margin: 0; }
+.hero-list li { padding: 3px 0; }
+@media (min-width: 860px) { .page-hero.with-list .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: start; } .hero-list { margin-top: 8px; border-left: 1px solid var(--line); padding-left: 24px; } }
+.pdf-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pdf-pair a { display: block; }
+.pdf-pair a span { display: block; margin-top: 4px; }
+.pdf-pair figcaption { grid-column: 1 / -1; }
 /* features-css:start (made by web/pages.js from web/features.js: change it there) */
 .tone-teal { --tone: var(--teal-ink); }
 .tone-coral { --tone: #a83a24; }

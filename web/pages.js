@@ -72,6 +72,7 @@ function withPageContents(body, { task = false } = {}) {
     if (!task || level === '2') links.push({ id, title });
     return `<h${level}${attrs}>${inner}</h${level}>`;
   });
+  if (body.includes('class="hero-list"')) return headings;
   return headings.replace(/(<div class="page-hero"><div class="wrap">[\s\S]*?)(\n<\/div><\/div>)/,
     (_all, hero, end) => `${hero}\n  ${onThisPage(links)}${end}`);
 }
@@ -309,6 +310,9 @@ function topic(file, start, extra = {}) {
   if (!f) throw new Error(`No topic "${start}" in ${file}`);
   return { ...f, ...extra };
 }
+// 5.65: the Stage PDF examples, 1 page and 2 pages, side by side, each opening its PDF (site/gallery)
+const stagePdfFigure = () => `<figure class="pdf-pair">${[['stage1', 'Stage PDF, 1 page'], ['stage2', 'Stage PDF, 2 pages']].map(([f, name]) =>
+  `<a href="gallery/wild-rover/${f}.pdf"><img class="shot" src="gallery/wild-rover/${f}.webp" loading="lazy" width="360" height="509" alt="The Wild Rover as a ${name} (first page)"><span>${name} (PDF)</span></a>`).join('')}<figcaption>The Wild Rover, both ways: open either to see it full size.</figcaption></figure>`;
 const EXERCISE_COUNT = () => require('../src/practice-catalog').EXERCISES.length;
 
 const PAGES = [
@@ -357,15 +361,18 @@ const PAGES = [
     h1: 'Sheets to practise from, and sheets to play from',
     lede: 'Print any song for your instrument, in the key you play: a sheet to learn it from, and a big, clear copy for the club night or the gig.',
     action: ['gallery.html', 'See the printed examples'], more: ['app/', 'Open in your browser'],
+    // 5.65 (Mark): every kind of sheet in two columns beside the heading, instead of one long row of links
+    heroList: [['To practise from', [['#learn-sheet', 'Learn sheet'], ['#pick-sheet', 'Pick sheet'], ['#chord-sheets', 'Chord sheet with diagrams'], ['#chords-by-key', 'Chords by key']]],
+      ['To play from', [['#stage-copies', 'Stage copy'], ['#stage-pdf', 'Stage PDF, 1 page'], ['#stage-pdf', 'Stage PDF, 2 pages'], ['#songbooks', 'Songbook for the night']]]],
     sections: () => [
       { id: 'practise', h2: 'To practise from', intro: 'Sheets that help you learn a song, not only read it.',
-        features: [topic('learn.html', 'The learn sheet'), topic('learn.html', 'Pick it instead', { h3: 'The pick sheet' }),
-          { h3: 'Chord sheets with diagrams', p: ['The song with the chord diagrams for your instrument and the strum at the top, the chords over the words. Any key, any capo, left-handed if you are. Easy-to-read text (Atkinson Hyperlegible) for low vision.'], img: 'editor.webp', h: 1034, alt: 'The song typed on the left, the finished chord sheet with chord diagrams and the strum on the right' },
-          { h3: 'Chords by key', p: ['Two pages for your instrument: the chords in each key that suits it, to keep by your music stand. Print it from My Practice.'] }] },
+        features: [topic('learn.html', 'The learn sheet', { id: 'learn-sheet' }), topic('learn.html', 'Pick it instead', { h3: 'The pick sheet', id: 'pick-sheet' }),
+          { id: 'chord-sheets', h3: 'Chord sheets with diagrams', p: ['The song with the chord diagrams for your instrument and the strum at the top, the chords over the words. Any key, any capo, left-handed if you are. Easy-to-read text (Atkinson Hyperlegible) for low vision.'], img: 'editor.webp', h: 1034, alt: 'The song typed on the left, the finished chord sheet with chord diagrams and the strum on the right' },
+          { id: 'chords-by-key', h3: 'Chords by key', p: ['Two pages for your instrument: the chords in each key that suits it, to keep by your music stand. Print it from My Practice.'] }] },
       { id: 'play', h2: 'To play from', intro: 'Big, plain copies for a gig or a club night, on as few pages as possible.',
         features: [topic('perform.html', 'Stage copies'),
-          { h3: 'Stage PDF on one page or two', p: ['<b>Stage PDF, 1 page</b> always fits the song on one page; <b>2 pages</b> makes it as big as fits on two, so there\'s no page to turn mid-song. Choose one or two columns and the biggest text size, and tab fits the columns too. In the desktop app: Export → Stage on 1 or 2 pages.'] },
-          topic('perform.html', 'Setlists and songbooks', { h3: 'Songbooks for the night' })] },
+          { id: 'stage-pdf', h3: 'Stage PDF on one page or two', p: ['<b>Stage PDF, 1 page</b> always fits the song on one page; <b>2 pages</b> makes it as big as fits on two, so there\'s no page to turn mid-song. Choose one or two columns and the biggest text size, and tab fits the columns too. In the desktop app: Export → Stage on 1 or 2 pages.'], html: stagePdfFigure() },
+          topic('perform.html', 'Setlists and songbooks', { h3: 'Songbooks for the night', id: 'songbooks' })] },
       { id: 'make', h2: 'Making and keeping your sheets', features: [topic('chord-sheets.html', 'Type it once'), topic('chord-sheets.html', 'Or move the chords'), topic('chord-sheets.html', 'Every format'), topic('chord-sheets.html', 'Your songs, in libraries')] }
     ]
   },
@@ -523,11 +530,14 @@ function taskBody(p) {
   ${(s.features || []).map(featureRow).join('\n  ')}
   ${s.html ? s.html() : ''}
 </div></section>`).join('');
-  return `
-<div class="page-hero"><div class="wrap">
-  <h1>${esc(p.h1)}</h1>
+  const intro = `<h1>${esc(p.h1)}</h1>
   <p class="lede">${esc(p.lede)}</p>
-  <div class="cta">${buttons}</div>
+  <div class="cta">${buttons}</div>`;
+  const list = p.heroList ? `<nav class="hero-list" aria-label="On this page">${p.heroList.map(([h, links]) => `<div><h2>${esc(h)}</h2><ul>${links.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul></div>`).join('')}</nav>` : '';
+  return `
+<div class="page-hero${list ? ' with-list' : ''}"><div class="wrap">
+  ${list ? `<div class="hero-text">${intro}</div>
+  ${list}` : intro}
 </div></div>${sections}
 ${p.course ? courseSection() : ''}
 <section class="closing"><div class="wrap">
@@ -788,7 +798,8 @@ const DROPBOX_PAGE = {
 const GALLERY_KINDS = [
   { file: 'sheet.pdf', name: 'Chord sheet', what: 'The song to print: the chord shapes and the strum at the top, the chords over the words.' },
   { file: 'stage.pdf', name: 'Stage copy', what: 'For a gig or a club night: big plain words with the chords in them, the fewest pages.' },
-  { file: 'stage2.pdf', name: 'Stage PDF, 2 pages', what: 'Printed, for a music stand: the Stage copy as big as fits on two pages, so there\'s no page to turn. Stage PDF, 1 page always fits one. (On a tablet, the app\'s Music stand does this on screen.)' },
+  { file: 'stage2.pdf', name: 'Stage PDF, 2 pages', what: 'Printed, for a music stand: the Stage copy as big as fits on two pages, so there\'s no page to turn. (On a tablet, the app\'s Music stand does this on screen.)' },
+  { file: 'stage1.pdf', name: 'Stage PDF, 1 page', what: 'The whole song on one page, however small the text has to get: columns, the chorus once, the chords in the words.' }, // 5.65
   { file: 'learn.pdf', name: 'Learn sheet', what: 'The chords and what each one does, the parts of the song, the chord map with its patterns, the changes to practise and the circle of fifths.' },
   { file: 'pick.pdf', name: 'Pick sheet', what: 'The song set out for fingerpicking: the pattern counted out, then the song as tab with the chords over it and the words under it.' },
   { file: 'lyrics.pdf', name: 'Words only', what: 'The words, for singers, with the section names.' }

@@ -2,6 +2,11 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.65.0 · Print page: every sheet listed at the top, and the Stage PDF on 1 page
+*12 Dec 2026*
+
+The Print page lists every kind of sheet beside its heading, in two columns (to practise from, to play from), instead of a long row of links. The Stage PDF section shows The Wild Rover on 1 page and on 2 pages, each opening its PDF, and the Gallery has a Stage PDF, 1 page for each of its songs.
+
 ## v5.64.0 · A new website: what the app does, out in the open
 *12 Dec 2026*
 

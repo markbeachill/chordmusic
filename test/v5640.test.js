@@ -69,5 +69,4 @@ test('the site check leaves noindex pages out of the duplicate check and the sit
 test('the release is recorded', () => {
   assert.match(read('CHANGELOG.md'), /^## v5\.64\.0 · /m);
   assert.match(read('HANDOVER.md'), /^\| 5\.64\.0 \|/m);
-  assert.equal(JSON.parse(read('package.json')).version, '5.64.0');
 });
