@@ -463,6 +463,9 @@
 .pr-mobile-tempo #prMobileTempo { min-width: 68px; text-align: center; }
 /* 5.60.0: Step by step has no speed: the tempo keeps its room (nothing moves) but isn't shown */
 .pr-mobile-tempo[hidden] { display: flex; visibility: hidden; }
+/* 5.70.0: call and response has two buttons and Stop: Hear it again takes the tempo's place */
+#prEchoAgain { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.pr-mobile-go.echo .pr-mobile-tempo { display: none; }
 .practice[data-view="home"] .pr-mobile-go { display: none; }
 
 /* Keep the header and navigation in place. Only the slide itself can scroll. */

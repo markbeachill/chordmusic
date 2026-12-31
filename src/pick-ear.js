@@ -230,19 +230,29 @@ function candidates(note, tuning, shift = 0) {
 
 const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
+const hanns = new Map();
+function hann(n) {
+  if (!hanns.has(n)) {
+    if (hanns.size > 8) hanns.clear();
+    const win = new Float64Array(n);
+    let sum = 0;
+    for (let i = 0; i < n; i += 1) { win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)); sum += win[i]; }
+    hanns.set(n, { win, sum });
+  }
+  return hanns.get(n);
+}
+
 /** How strong one frequency is in a stretch of sound (a Hann window), as an amplitude */
 function amplitudeAt(samples, sampleRate, freq) {
   if (!samples || !samples.length || freq >= sampleRate / 2) return 0;
   const n = samples.length;
-  const w = (2 * Math.PI * freq) / sampleRate;
-  let re = 0, im = 0, sum = 0;
-  for (let i = 0; i < n; i += 1) {
-    const h = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
-    re += samples[i] * h * Math.cos(w * i);
-    im -= samples[i] * h * Math.sin(w * i);
-    sum += h;
-  }
-  return Math.sqrt(re * re + im * im) / (sum || 1);
+  // 5.70.0: Goertzel's sum, the window kept from one look to the next: the same number, without a sine
+  // and cosine a sample (whichNote looks at every note in reach)
+  const { win, sum } = hann(n);
+  const c = 2 * Math.cos((2 * Math.PI * freq) / sampleRate);
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < n; i += 1) { const s0 = samples[i] * win[i] + c * s1 - s2; s2 = s1; s1 = s0; }
+  return Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) / (sum || 1);
 }
 
 /** The best of a few frequencies a little either side (a string a little out of tune is still that string) */
@@ -349,6 +359,35 @@ function whichString({ before, after, sampleRate, note, tuning, shift = 0, margi
   if (best === note.string || (due && list[best] && list[best].midi === due.midi)) return { verdict: 'right', string: note.string, scores, clarity };
   if (scores[best] >= dueScore * margin) return { verdict: 'wrong', string: best, scores, clarity };
   return { verdict: 'unsure', string: best, scores, clarity };
+}
+
+/**
+ * 5.70.0: which note was played, of any (call and response: not just a string or a fret out), from the
+ * sound around it: the one in `midis` (every note in reach) that grew the most.
+ *   due: the note asked for (MIDI)
+ * -> { verdict: 'right' | 'high' | 'low' | 'unsure', midi (the one heard) }
+ */
+function whichNote({ before, after, sampleRate, due, midis, floor = 0.0004 }) {
+  if (!after) return { verdict: 'unsure', midi: null };
+  const grew = (f) => Math.max(0, peakNear(after, sampleRate, f) - (before ? peakNear(before, sampleRate, f) : 0));
+  let best = null, dueScore = 0;
+  for (const midi of midis) {
+    const base = grew(hz(midi));
+    const score = growth(before, after, sampleRate, midi);
+    if (midi === due) dueScore = score;
+    if (!best || score > best.score) best = { midi, score, base };
+  }
+  if (!best || best.score < floor) return { verdict: 'unsure', midi: null };
+  // a string's own overtones (the octave, the twelfth) can be louder than its note: the lowest that
+  // really sounds is the note
+  for (const down of [19, 12]) {
+    const midi = best.midi - down;
+    if (midis.includes(midi) && grew(hz(midi)) > best.base * 0.2) { best = { ...best, midi }; break; }
+  }
+  if (best.midi === due) return { verdict: 'right', midi: due };
+  // a semitone off, and too close to call: say nothing rather than turn a right note down
+  if (Math.abs(best.midi - due) === 1 && dueScore > best.score * 0.9) return { verdict: 'unsure', midi: best.midi };
+  return { verdict: best.midi > due ? 'high' : 'low', midi: best.midi };
 }
 
 /**
@@ -689,4 +728,4 @@ function barPrompt(bar, { band = 0.06 } = {}) {
   return { text: parts.join(' · ').replace(/^./, (c) => c.toUpperCase()), tone: off > far || off < -far || bar.spread > band || Math.abs(bar.pace || 0) > 0.04 ? 'timing' : 'miss' };
 }
 
-module.exports = { listenFor, shortWindow, clickLike, stringNotes, steadyPace, liveScore, clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+module.exports = { listenFor, shortWindow, whichNote, clickLike, stringNotes, steadyPace, liveScore, clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

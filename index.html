@@ -2165,6 +2165,9 @@
 .pr-mobile-tempo #prMobileTempo { min-width: 68px; text-align: center; }
 /* 5.60.0: Step by step has no speed: the tempo keeps its room (nothing moves) but isn't shown */
 .pr-mobile-tempo[hidden] { display: flex; visibility: hidden; }
+/* 5.70.0: call and response has two buttons and Stop: Hear it again takes the tempo's place */
+#prEchoAgain { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.pr-mobile-go.echo .pr-mobile-tempo { display: none; }
 .practice[data-view="home"] .pr-mobile-go { display: none; }
 
 /* Keep the header and navigation in place. Only the slide itself can scroll. */
@@ -5534,7 +5537,7 @@
             </label>
             <button id="prShowMe" type="button" class="pr-showme" title="Watch and hear one slow round first">▶ Show me</button>
           </section>
-          <div data-kind="ear" class="pr-ear-controls"><label class="pr-field">Phrase length<select id="prEarLength"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><button type="button" id="prEarRepeat">Repeat this phrase</button> <button type="button" id="prEarNew">New phrase</button><p>Listen, play it back, then compare with the answer.</p></div>
+          <div data-kind="ear" class="pr-ear-controls"><label class="pr-field" title="Waits for you: play the phrase back in your own time; it moves on when it hears the right note. In time: play it back to the click, in one go">Your turn<select id="prEarPace"><option value="wait" selected>Waits for you</option><option value="time">In time</option></select></label><label class="pr-field">Phrase length<select id="prEarLength"><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label class="pr-check" title="With the microphone: three phrases in a row right first time, and the next is a note longer (up to six)"><input id="prEarGrow" type="checkbox" checked /> A note longer after three good ones</label><div class="pr-ear-timed"><button type="button" id="prEarRepeat">Repeat this phrase</button> <button type="button" id="prEarNew">New phrase</button><p>Listen, play it back, then compare with the answer.</p></div></div>
           <section class="pr-section" data-for="noodle" hidden>
             <h3>Noodling</h3>
             <label class="pr-field">Backing
@@ -5702,6 +5705,7 @@
             <button id="prStart" type="button" class="primary">▶ Start</button>
             <!-- 5.55.0: Step by step: in Start's place (so Stop stays put), the next note when you're ready; at the end, the same exercise in time -->
             <button id="prStepNext" type="button" class="primary" hidden>Next note →</button>
+            <button id="prEchoAgain" type="button" title="Hear the phrase again (or Space)" hidden>↻ Again</button><!-- 5.70.0: call and response -->
             <button id="prStop" type="button" disabled>■ Stop</button>
           </div>
         </aside>
@@ -5804,7 +5808,7 @@
           </div>
         </main>
       </div>
-<div id="prMobileGo" class="pr-mobile-go" hidden><span class="pr-mobile-tempo"><button id="prMobileSlower" type="button" aria-label="5 bpm slower">−</button><span id="prMobileTempo"></span><button id="prMobileFaster" type="button" aria-label="5 bpm faster">+</button></span><button id="prMobileClean" type="button" class="pr-clean" hidden disabled title="Record a clean round at this speed">✓ That was clean</button><button id="prMobileStart" type="button" class="primary">▶ Start</button><button id="prMobileStepNext" type="button" class="primary" hidden>Next note →</button><button id="prMobileStop" type="button">■ Stop</button></div>
+<div id="prMobileGo" class="pr-mobile-go" hidden><span class="pr-mobile-tempo"><button id="prMobileSlower" type="button" aria-label="5 bpm slower">−</button><span id="prMobileTempo"></span><button id="prMobileFaster" type="button" aria-label="5 bpm faster">+</button></span><button id="prMobileClean" type="button" class="pr-clean" hidden disabled title="Record a clean round at this speed">✓ That was clean</button><button id="prMobileStart" type="button" class="primary">▶ Start</button><button id="prMobileStepNext" type="button" class="primary" hidden>Next note →</button><button id="prMobileEchoAgain" type="button" aria-label="Hear it again" hidden>↻ Again</button><button id="prMobileStop" type="button">■ Stop</button></div>
     </div>
     <dialog id="prHelpDialog" class="pr-help" aria-labelledby="prHelpTitle">
       <form method="dialog"><div class="pr-help-head"><h2 id="prHelpTitle">How it works</h2><button type="submit" id="prHelpClose">Close</button></div>
@@ -5812,6 +5816,9 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
 
 
 
@@ -11067,7 +11074,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         // 5.40.0 (the settings review; UI checklist 10: old saved settings onto the new defaults): every
         // exercise saves every setting, so a default that changed, or a setting that moved to My setup,
         // is dropped from settings saved before it
-        const SETTINGS_V = 5;
+        const SETTINGS_V = 6;
         // 5.53.0: the defaults that changed, by exercise: a saved value equal to the old default is dropped
         const SETTINGS_V3_OLD = {
           'down-up': { prChords: ['C Am F G', 'G Em C D'], prTempo: ['70'] },
@@ -11096,6 +11103,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (id in bari && id in out && String(out[id]) === String(bari[id]) && String(bari[id]) !== String(uke[id] ?? '')) delete out[id];
           }
         }
+        // 5.70.0 (v6): call and response starts with two notes
+        const SETTINGS_V6_OLD = { ear: { prEarLength: ['3'] } };
         const SETTINGS_V2_DROP = ['prPickOpen', 'prAutoFaster', 'prNotesToo', 'prPickClick', 'prBand', 'prInRow', 'prLeftHanded'];
         function prMigrate(settings, mode, exId = '', family = 'uke') {
           if (!settings || (Number(settings._v) || 0) >= SETTINGS_V) return settings;
@@ -11105,6 +11114,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const was = Number(settings._v) || 0;
           if (was < 3) for (const [id, olds] of Object.entries(SETTINGS_V3_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];
           if (was < 4) for (const [id, olds] of Object.entries(SETTINGS_V4_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];
+          if (was < 6) for (const [id, olds] of Object.entries(SETTINGS_V6_OLD[exId] || {})) if (olds.includes(String(out[id]))) delete out[id];
           if (was < 5 && family === 'uke') prDropBaritoneChords(out, exId);
           if ((mode === 'spider' || mode === 'notes') && out.prBars === '8') delete out.prBars;   // picking went 8 times round by mistake: now twice
           for (const id of SETTINGS_V2_DROP) delete out[id];
@@ -11181,12 +11191,13 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             let parent = el;
             let hidden = false;
             while (parent && parent.id !== 'prControls') { if (parent.hidden) hidden = true; parent = parent.parentElement; }
-            if (hidden || ['prTempo', 'prBars', 'prCountIn', 'prClick', 'prAutoFaster', 'prSound', 'prSpeedUp', 'prSpeedStep', 'prSpiderMove', '_v'].includes(id)) delete settings[id];
+            if (hidden || ['prTempo', 'prBars', 'prCountIn', 'prClick', 'prAutoFaster', 'prSound', 'prSpeedUp', 'prSpeedStep', 'prSpiderMove', 'prEarPace', 'prEarGrow', '_v'].includes(id)) delete settings[id];
           }
           return JSON.stringify(settings);
         }
         function prCancelAttempt() {
           prStepEnd();   // 5.55.0
+          prEchoEnd();   // 5.70.0
           prBeatEarStop();
           prRhythmStop({ done: false });
           prPickStop({ done: false });   // 5.22
@@ -11528,9 +11539,13 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // 5.60.0 (the 5.58 review: Step by step was stuck on a phone): Next note, and at the end Now try
           // it in time, take Start's place in the phone's bar too; no speed to set while it runs
           const stepNext = $p('prStepNext');
-          const stepping = Boolean(pr.step) && !stepNext.hidden;
+          const stepping = Boolean(pr.step || pr.echo) && !stepNext.hidden;
           $p('prMobileStepNext').hidden = !stepping;
           $p('prMobileStepNext').textContent = stepNext.textContent;
+          $p('prMobileStepNext').disabled = stepNext.disabled;
+          $p('prMobileEchoAgain').hidden = !pr.echo;   // 5.70.0: call and response: in the tempo's place
+          $p('prMobileEchoAgain').disabled = $p('prEchoAgain').disabled;
+          $p('prMobileGo').classList.toggle('echo', Boolean(pr.echo));
           $p('prMobileStart').hidden = stepping;
           $p('prMobileTempo').parentElement.hidden = pr.mode === 'oneminute' ? false : prStepMode();
         }
@@ -11798,6 +11813,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           prPreview();
           pr.earCache = null;
           pr.earRepeat = false;
+          pr.echoRow = 0;   // 5.70.0
           pr.cleanReady = false;
           $p('prClean').disabled = true;
           prGoalShow();   // 5.60.0: Step by step has its own
@@ -12458,6 +12474,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prMobileStepNext').addEventListener('click', () => prStepAdvance());   // 5.60.0: the phone's bar
           // 5.55.0: Step by step: Next note (then Now try it in time), Space or → on the keyboard, or a tap on the fretboard
           $p('prStepNext').addEventListener('click', () => prStepAdvance());
+          for (const id of ['prEchoAgain', 'prMobileEchoAgain']) $p(id).addEventListener('click', () => prEchoAgain());   // 5.70.0
           $p('prFret').addEventListener('click', () => { if (pr.step && !pr.step.done && !pr.step.ear) prStepAdvance(); });   // (Space and a pedal: the keys below)   // 5.32.0: Show me only where it adds something
           $p('prProgression').addEventListener('change', prApplyProgression);
           $p('prProgKey').addEventListener('change', prApplyProgression);
@@ -12469,7 +12486,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (el.id === 'prTempo') el.addEventListener('change', () => { pr.baseTempo = prTempo(); });   // 5.44.0: the tempo you set
             el.addEventListener('change', prChanged);
           }
-          $p('prSpeedUp').addEventListener('change', () => prSpeedRows());
+          for (const id of ['prSpeedUp', 'prEarPace']) $p(id).addEventListener('change', () => prSpeedRows());
           $p('prVolume').addEventListener('input', () => {
             $p('prVolumeText').textContent = `${$p('prVolume').value}%`;
             if (player) player.setVolume(Number($p('prVolume').value) / 100);
@@ -12608,6 +12625,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           // More for this exercise: not shown when nothing in it is
           const more = $p('prMore');
           const shown = (el) => { for (let n = el; n && n !== more; n = n.parentElement) if (n.hidden) return false; return true; };
+          const waits = ear && $p('prEarPace').value === 'wait';   // 5.70.0: its own buttons are beside Stop
+          for (const el of practiceEl.querySelectorAll('.pr-ear-timed')) el.hidden = waits;
+          row('prEarGrow').hidden = !waits || !listen;
           more.hidden = ![...more.querySelectorAll('select, input')].some((el) => shown(el) && !el.closest('.pr-store'));
           if (listen) row('prInRow').hidden = !(pick || pr.exId === 'change-beat') || ($p('prSpeedUp').value !== 'clean' && pr.exId !== 'change-beat');   // strumming doesn't count clean bars
         }
@@ -12937,7 +12957,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             const earKey = [$p('prScaleRoot').value, $p('prEarLength').value, tuning.join(',')].join('|');
             if (!pr.earCache || pr.earCache.key !== earKey) pr.earCache = { key: earKey, notes: NL.callResponseNotes({ root: $p('prScaleRoot').value, scale: 'majorPent', tuning, phrases: 1, length: Number($p('prEarLength').value) }) };
             notes = prEarBars(pr.earCache.notes, 4);   // 5.38.0: each phase fills whole bars, so the tab's bar is one phase
-            tip = 'Listen to the phrase (the fretboard hides it), play it back in the gap, then see and hear the answer. It always starts on the key note.';
+            tip = $p('prEarPace').value === 'wait'
+              ? 'Hum the phrase before you play it: a note you can sing is easier to find. It always starts on the key note.'
+              : 'Listen to the phrase (the fretboard hides it), play it back in the gap, then see and hear the answer. It always starts on the key note.';
           }
           const key = [kind, $p('prScaleRoot').value, $p('prScale').value, $p('prScalePos').value, $p('prSeq').value, $p('prPickPattern').value, $p('prPickChords').value, $p('prMelody').value, $p('prPerBeat').value, $p('prPickEach').value, $p('prPickOpen').checked, $p('prPickReady').value, rounds, tuning.join(',')].join('|');
           return { kind: 'notes', notes, names, tuning, beats: 4, key, tip, ear: kind === 'ear', noLeftHand: ['single', 'alternate', 'updown'].includes(kind) };
@@ -12979,7 +13001,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             if (ex.notes.length) prDrawSpider(ex, -1);
             if (ex.notes.length) prDrawCount(ex, -1);
             prDrawBeats(4, -1);
-            $p('prWhere').textContent = ex.notes.length ? 'Press Start, or Show me to watch and hear one slow round first.' : 'Nothing to play: check the chords.';
+            $p('prWhere').textContent = ex.notes.length ? (ex.ear ? 'Press Start: listen to the phrase, then play it back.' : 'Press Start, or Show me to watch and hear one slow round first.') : 'Nothing to play: check the chords.';
             prTips(ex);
             return;
           }
@@ -13490,6 +13512,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           prStrumHeardClear();   // 5.35.0
           // 5.4: Changes on the beat with the microphone: the timing check comes first, once a device
           if (!demo && prNeedsTiming() && $p('prListen').checked && !prDelay() && !pr.delaySkipped) { prDelayShow(true); return; }
+          prEchoHush();   // 5.70.0
           if (pr.mode === 'notes' && $p('prNotesKind').value === 'ear' && !pr.earRepeat) pr.earCache = null;
           prSaveSettings();
           if (player.playing) {
@@ -13512,6 +13535,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
           if (ex.kind === 'notes' && !ex.notes.length) return;
           prStepEnd();
+          if (!demo && ex.ear && prEchoMode()) { prEchoStart(ex); return; }   // 5.70.0: waits for you
+          prEchoEnd();
           if (!demo && ex.kind === 'notes' && !ex.ear && $p('prSound').value === 'step') { prStepStart(ex); return; }   // 5.55.0
           pr.ex = ex;
           const instrument = prInstrument();
@@ -13723,6 +13748,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           prUpdateMobile();
         }
         function prStepAdvance() {
+          if (pr.echo) { prEchoMain(); return; }   // 5.70.0: the same button: Answer, or Next
           const step = pr.step;
           if (!step) return;
           if (step.done) { prStepEnd(); $p('prSound').value = 'once'; prGoalShow(); prChanged(); prStart(); return; }   // in time now: Hear it once, then you
@@ -13762,18 +13788,239 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (turn) { turn.textContent = ''; turn.dataset.turn = ''; }
           prUpdateMobile();
         }
+        // ── 5.70.0: Call and response that waits for you ──
+        // The phrase plays (hidden), then the app waits: each right note fills its place in the tab; any
+        // other note says higher or lower, and it waits again. Then the answer shows and plays, and the
+        // next phrase comes. No clock, so nothing is saved as a tempo. Three phrases in a row right first
+        // time make the next one a note longer. Without the microphone: Show me the answer, when you've
+        // played it. "In time" (Settings: Your turn) is the way it was: to the click, in one go.
+        const prEchoMode = () => pr.mode === 'notes' && $p('prNotesKind').value === 'ear' && $p('prEarPace').value === 'wait';
+        async function prEchoStart(ex) {
+          const keep = pr.echo;
+          const notes = ex.notes.map((n) => ({ ...n }));
+          const at = (phase) => notes.map((n, i) => i).filter((i) => notes[i].phase === phase && !notes[i].gap);
+          const echo = pr.echo = { ex: { ...ex, notes }, listen: at('listen'), you: at('you'), answer: at('answer'), phase: 'ready', k: 0, wrong: 0, tries: 0, marks: new Map(), shown: false, quiet: Infinity, ear: keep?.ear || null, noMic: Boolean(keep?.noMic), cleanWas: keep ? keep.cleanWas : $p('prClean').hidden, token: 0, key: prEchoKey() };
+          pr.ex = echo.ex;
+          pr.from = 0;
+          pr.schedule = null;
+          pr.stopping = false;
+          pr.userStopped = false;
+          pr.lastNote = null;
+          $p('prClean').hidden = true;   // nothing at a tempo to call clean
+          $p('prStart').disabled = true;
+          $p('prStart').hidden = true;
+          $p('prStop').disabled = false;
+          $p('prPcCells').dataset.key = '';
+          prTips(echo.ex);
+          if (!keep) { prSessionPause(); prSessionStart(); pr.progress = PP.markStarted(pr.progress, pr.exId); prSaveProgress(); }
+          prSound();
+          prEchoShow(echo.listen[0], '🔊 Get ready to listen');
+          if (echo.ear && !$p('prListen').checked) { prStrokeEarStop(echo.ear); echo.ear = null; }   // unticked part way
+          if (!echo.ear && !echo.noMic && $p('prListen').checked) {
+            try {
+              const ear = await prNoteEar();
+              if (pr.echo !== echo) { prStrokeEarStop(ear); return; }
+              echo.ear = ear;
+              ear.onStroke = (stroke) => prEchoHeard(stroke);
+            } catch (_error) {
+              if (pr.echo !== echo) return;
+              echo.noMic = true;
+            }
+          }
+          prEchoListen(echo);
+        }
+        /** The board, the tab (with what was heard under it), the band's words and the two buttons */
+        function prEchoShow(i, text, { who = 'app' } = {}) {
+          const echo = pr.echo;
+          if (!echo) return;
+          prDrawSpider(echo.ex, i, { handAway: true });
+          prDrawCount(echo.ex, i);
+          for (const cell of [...$p('prPcCells').children].slice(1)) {
+            const mark = cell.querySelector('s');
+            const own = Number(cell.dataset.i);
+            const said = echo.marks.get(prEarYours(own));
+            if (mark) { mark.textContent = said?.text || ''; mark.dataset.tone = said?.tone || ''; mark.className = said?.tone || ''; }
+          }
+          const turn = $p('prPcTurn');
+          if (turn.textContent !== text) turn.textContent = text;
+          turn.dataset.turn = who;
+          $p('prPickCount').classList.toggle('apps-turn', who === 'app');
+          practiceEl.classList.toggle('pr-apps-turn', who === 'app');
+          const next = $p('prStepNext'), again = $p('prEchoAgain');
+          const playing = echo.phase !== 'you' && echo.phase !== 'done';
+          next.hidden = again.hidden = false;
+          next.disabled = again.disabled = playing;
+          next.textContent = echo.phase === 'done' || echo.phase === 'answer' ? 'Next →' : 'Answer';
+          next.title = echo.phase === 'done' || echo.phase === 'answer' ? 'A new phrase' : 'Show and play the answer';
+          $p('prWhere').textContent = `${echo.you.length} notes${echo.ear ? '' : echo.noMic ? ' · the microphone isn’t available: check yourself' : ' · no microphone: check yourself'}`;
+          prUpdateMobile();
+        }
+        /** The app plays the phrase (or the answer), each note lit as it sounds; then(…) when it has */
+        function prEchoPlay(echo, order, text, then) {
+          const token = echo.token += 1;
+          const list = order.map((i) => ({ ...echo.ex.notes[i], audible: true }));
+          const schedule = F.spiderSchedule(list, { tuning: echo.ex.tuning, tempo: prTempo(), notesPerBeat: Number($p('prPerBeat').value) || 1, sound: 'notes', click: false, countIn: false });
+          schedule.duration = list.length * schedule.step;   // no wait for the bar to fill
+          const live = () => pr.echo === echo && echo.token === token;
+          let lit = -1;
+          clearInterval(echo.timer);
+          echo.timer = setInterval(() => {
+            if (!live()) return;
+            const k = player.playing ? Math.min(list.length - 1, Math.floor(player.position() / schedule.step)) : -1;
+            if (k >= 0 && k !== lit) { lit = k; prEchoShow(order[k], text); }
+          }, 40);
+          prEchoShow(order[0], text);
+          player.play(schedule, { onEnd: () => { if (!live()) return; clearInterval(echo.timer); then(); } }).catch((error) => {
+            if (!live()) return;
+            prEchoEnd();
+            $p('prWhere').textContent = String(error.message || error);
+          });
+        }
+        function prEchoListen(echo = pr.echo) {
+          if (!echo) return;
+          echo.phase = 'listen';
+          prEchoPlay(echo, echo.listen, '🔊 Listen: the phrase (hidden)', () => prEchoYours(echo));
+        }
+        function prEchoYours(echo) {
+          echo.phase = 'you';
+          echo.quiet = performance.now() + (prDelay()?.ms || 0) + 120;   // the phrase's last note, still on its way to the microphone
+          prEchoAsk(echo);
+        }
+        const prEchoNote = (echo) => echo.ex.notes[echo.you[echo.k]];
+        const prEchoName = (note) => NL.noteName(prTuning()[note.string] + note.fret);
+        function prEchoAsk(echo, said = '') {
+          const where = `${echo.k + 1} of ${echo.you.length}`;
+          const text = echo.ear
+            ? `🎸 Note ${where} · ${said || (echo.k ? 'I’m listening' : `it starts on ${prEchoName(prEchoNote(echo))}`)}`
+            : `🎸 Your turn: play it back. It starts on ${prEchoName(prEchoNote(echo))}`;
+          prEchoShow(echo.you[echo.k], text, { who: 'you' });
+        }
+        function prEchoHeard(stroke) {
+          const echo = pr.echo;
+          if (!echo || echo.phase !== 'you' || !stroke.after || stroke.perf < echo.quiet) return;
+          const i = echo.you[echo.k];
+          const note = echo.ex.notes[i];
+          const shift = prSoundShift();
+          const tuning = echo.ex.tuning;
+          const low = Math.min(...tuning) + shift - 2, high = Math.max(...tuning) + shift + 7;
+          const which = PE.whichNote({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, due: tuning[note.string] + note.fret + shift, midis: Array.from({ length: high - low + 1 }, (_, k) => low + k) });
+          clearTimeout(echo.wait);
+          if (which.verdict === 'unsure') { prEchoAsk(echo, 'not sure what that was: again?'); return; }
+          if (which.verdict !== 'right') {
+            echo.wrong += 1;
+            echo.tries += 1;
+            echo.marks.set(i, { text: which.verdict === 'low' ? '↑' : '↓', tone: 'wrong' });
+            // three goes at one note: it's shown, and still waits for you to play it
+            if (echo.tries >= 3 && note.hidden) { echo.ex.notes[i].hidden = false; $p('prPcCells').dataset.key = ''; pr.lastNote = null; }
+            prEchoAsk(echo, `${which.verdict === 'low' ? 'too low: try higher' : 'too high: try lower'}${echo.tries >= 3 ? ` (it’s ${prEchoName(note)})` : ''}`);
+            return;
+          }
+          echo.ex.notes[i].hidden = false;   // its place in the tab fills
+          echo.marks.set(i, { text: '✓', tone: 'ok' });
+          echo.tries = 0;
+          echo.k += 1;
+          echo.quiet = stroke.perf + 150;   // one pluck is one note
+          $p('prPcCells').dataset.key = '';
+          pr.lastNote = null;
+          const last = echo.k >= echo.you.length;
+          if (last) echo.phase = 'got';
+          prEchoShow(i, `✓ ${prEchoName(note)}${last ? ': that’s the phrase' : ' · next note'}`, { who: 'you' });
+          echo.wait = setTimeout(() => { if (pr.echo !== echo) return; if (last) prEchoAnswer(echo); else if (echo.phase === 'you') prEchoAsk(echo); }, last ? 700 : 450);
+        }
+        function prEchoAnswer(echo) {
+          clearTimeout(echo.wait);
+          if (echo.phase === 'you') echo.shown = true;   // asked for, or no microphone to say
+          for (const i of echo.you) echo.ex.notes[i].hidden = false;
+          echo.phase = 'answer';
+          $p('prPcCells').dataset.key = '';
+          pr.lastNote = null;
+          prEchoPlay(echo, echo.answer, '🔊 The answer: compare', () => {
+            echo.phase = 'done';
+            const first = !echo.wrong && !echo.shown;
+            let text = echo.shown ? (echo.ear ? 'That was the answer. Hear it again and try it?' : 'Was that what you played?')
+              : first ? `✓ All ${echo.you.length} right first time` : `✓ Got it, with ${echo.wrong} other ${echo.wrong === 1 ? 'note' : 'notes'} on the way`;
+            if (echo.ear) text += prEchoGrow(first);
+            prEchoShow(echo.answer[echo.answer.length - 1], text, { who: 'you' });
+            if (pr.routine?.finishRound) { prRoutineNext(); return; }
+            // your hands are on the strings: the next phrase comes by itself (asked for the answer: you choose)
+            if (!echo.shown) echo.wait = setTimeout(() => { if (pr.echo === echo && echo.phase === 'done') prEchoNew(); }, 2500);
+          });
+        }
+        /** Three in a row right first time: the next phrase is a note longer (unless you've turned that off) */
+        function prEchoGrow(first) {
+          pr.echoRow = first ? (pr.echoRow || 0) + 1 : 0;
+          const length = Number($p('prEarLength').value) || 2;
+          if (pr.echoRow < 3 || length >= 6 || !$p('prEarGrow').checked) return '';
+          pr.echoRow = 0;
+          $p('prEarLength').value = String(length + 1);
+          if (pr.echo) pr.echo.key = prEchoKey();
+          prSaveSettings();
+          return `. Three in a row: ${length + 1} notes next`;
+        }
+        function prEchoNew() { pr.earRepeat = false; prStart(); }
+        function prEchoAgain() {
+          const echo = pr.echo;
+          if (!echo) return;
+          clearTimeout(echo.wait);
+          if (echo.phase === 'you') prEchoListen(echo);   // the notes you've found stay
+          else if (echo.phase === 'done') { pr.earRepeat = true; prStart(); pr.earRepeat = false; }
+        }
+        function prEchoMain() {
+          const echo = pr.echo;
+          if (!echo) return;
+          if (echo.phase === 'you') prEchoAnswer(echo);
+          else if (echo.phase === 'done') prEchoNew();
+        }
+        /** What it's playing stops, and nothing more comes of it */
+        function prEchoHush() {
+          const echo = pr.echo;
+          if (!echo) return;
+          echo.token += 1;
+          echo.phase = 'ready';
+          clearInterval(echo.timer);
+          clearTimeout(echo.wait);
+          if (player?.playing) player.stop();
+        }
+        function prEchoEnd() {
+          const echo = pr.echo;
+          if (!echo) return;
+          prEchoHush();
+          pr.echo = null;
+          if (echo.ear) prStrokeEarStop(echo.ear);
+          $p('prClean').hidden = echo.cleanWas;
+          $p('prStepNext').hidden = $p('prEchoAgain').hidden = true;
+          $p('prStepNext').title = '';
+          $p('prStepNext').disabled = false;
+          $p('prStart').hidden = false;
+          $p('prStart').disabled = false;
+          $p('prStop').disabled = true;
+          const turn = $p('prPcTurn');
+          turn.textContent = ''; turn.dataset.turn = '';
+          $p('prPickCount').classList.remove('apps-turn');
+          practiceEl.classList.remove('pr-apps-turn');
+          prSessionPause();
+          if (!pr.routine) { pr.finishedSeconds = prSessionSeconds(); prSessionEnd(); }
+          prUpdateMobile();
+        }
         function prStop() {
           if (pr.step) { prStepEnd(); $p('prWhere').textContent = 'Stopped. Press Start to go again.'; return; }   // 5.55.0
+          if (pr.echo) { prEchoEnd(); $p('prWhere').textContent = 'Stopped. Press Start to go again.'; return; }   // 5.70.0
           pr.userStopped = true;
           if (player && player.playing) player.stop();
           else prEnded();
           $p('prWhere').textContent = 'Stopped. Press Start to go again.';
         }
         // A setting changed: carry on from where it is if playing, otherwise show it
+        const prEchoKey = () => ['prEarPace', 'prScaleRoot', 'prEarLength', 'prPerBeat', 'prListen'].map((id) => ($p(id).type === 'checkbox' ? $p(id).checked : $p(id).value)).join('|');
         function prChanged() {
           prSaveSettings();
           pr.cleanReady = false; $p('prClean').disabled = true;
           prUpdateMobile();
+          if (pr.echo) {   // 5.70.0: another speed is for the next time it plays; another phrase (its key, its length) or way starts again
+            const key = prEchoKey();
+            if (pr.echo.key !== key) { prEchoHush(); clearTimeout(pr.tick); pr.tick = setTimeout(() => { if (pr.echo) { pr.earRepeat = false; prStart(); } }, 150); }
+            return;
+          }
           if (pr.mode === 'oneminute') {
             if (!(pr.oneMinute && pr.oneMinute.running)) prPreview();
             return;
@@ -15797,6 +16044,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             }
           } else if ((event.key === ' ' || event.code === 'Space' || (PEDAL_KEYS.includes(event.key) && !event.target.closest?.('#prControls'))) && pr.view === 'player' && !/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) {
             event.preventDefault();
+            if (pr.echo) { prEchoAgain(); return; }   // 5.70.0: Space or a pedal: Hear it again
             if (pr.step) { if (!pr.step.done) prStepAdvance(); return; }   // 5.55.0: Step by step: Space or a pedal is Next note
             if (pr.mode === 'oneminute') {
               if (pr.oneMinute && pr.oneMinute.running) prOneMinuteCount();

@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.70.0 · Call and response waits for you
+*31 Dec 2026*
+
+Ear training: call and response no longer runs to a clock. The app plays a short phrase, then waits. Each right note fills its place; any other note says try higher or try lower, and it waits again. After three goes at one note it shows you where it is. Then the answer plays and shows, with what you played under it, and the next phrase comes by itself.
+
+It starts with two notes and is now marked Beginner. Three phrases in a row right first time make the next one a note longer; you can turn that off in Settings. ↻ Again plays the phrase as often as you like. Without the microphone, play it back and press Answer.
+
+To play back to the click as before, choose In time under Your turn in Settings. A phrase never repeats the same note twice in a row any more.
+
 ## v5.69.0 · A fret out on a low string isn't let through
 *31 Dec 2026*
 

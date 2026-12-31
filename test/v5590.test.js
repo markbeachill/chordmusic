@@ -91,7 +91,7 @@ test('once (settings v5), baritone chords that 5.45-5.58 saved in a ukulele set 
   const chosen = { prDrillSet: 'C G7', prTempo: '70' };
   drop(chosen, 'shape-drill');
   assert.deepEqual(chosen, { prDrillSet: 'C G7', prTempo: '70' });
-  assert.match(js, /const SETTINGS_V = 5;/);
+  assert.match(js, /const SETTINGS_V = [56];/);
   assert.match(js, /if \(was < 5 && family === 'uke'\) prDropBaritoneChords\(out, exId\);/);
   assert.match(js, /if \(was < 4\) for \(const \[id, olds\] of Object\.entries\(SETTINGS_V4_OLD/);
   assert.doesNotMatch(js + read('src/preload.js'), /separateBaritone/);

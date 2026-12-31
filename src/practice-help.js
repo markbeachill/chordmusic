@@ -27,7 +27,7 @@ const EXTRA = {
   'ladder': 'Each rhythm lasts two bars. Keep the beat at the same speed when the number of strokes changes.',
   'dynamics': 'Alternate two soft bars and two louder bars. Change the touch rather than gripping harder.',
   'barre': 'Use only enough pressure to sound the strings. Release and reset if the hand becomes tense.',
-  'ear': 'Use Repeat this phrase to try the same notes again, or New phrase to change them. Choose 2–6 notes to set the difficulty.',
+  'ear': 'It starts with two notes; three phrases in a row right first time make the next one longer. In Settings, Your turn: In time plays it back to the click instead.',
   'four-string': 'Hold the whole chord while picking. Follow the picking-finger labels: p thumb, i index, m middle, a ring.',
   'pick-patterns': 'Hold the whole chord while picking; use the named picking fingers and keep the notes evenly spaced.',
   'arpeggios': 'Keep the chord shape held down so its notes can ring together.',
@@ -41,7 +41,7 @@ const EXTRA = {
 const GOAL = { ear: 'Play the phrase back note for note, then check it against the answer.' };
 // 5.49.0: an exercise whose steps aren't its mode's (ear training has no Listen bar or Show me: it plays in three parts)
 const OWN_STEPS = {
-  ear: ['Press Start. The band says Listen: the phrase (hidden), and the app plays it once.', 'Your turn: play it back. With 🎤 Use the microphone ticked, each note you play is marked, right or wrong (it names the string, or says a fret out).', 'The answer: the app plays the phrase and shows it, with what you played under it, so you can compare.']
+  ear: ['Press Start. The band says Listen: the phrase (hidden), and the app plays it once. ↻ Again plays it as often as you like.', 'Then it waits for you. With 🎤 Use the microphone ticked, each right note fills its place; any other note says try higher or try lower. Without it, play it back and press Answer.', 'The answer: the app plays the phrase and shows it, with what you played under it. Then the next phrase comes.']
 };
 const stepsFor = (id, mode) => OWN_STEPS[id] || MODES[mode].steps;
 function forExercise(id) {
