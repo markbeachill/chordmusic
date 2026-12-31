@@ -12,7 +12,7 @@ test('5.41.0: the chord exercises share Speed up, the Click choice and I use hea
     assert.ok(!html.includes('id="prStrumToo"'));
     assert.match(html, /<div class="pr-section" data-for="strum" hidden>\s+<label class="pr-check" title="Two bars soft, two bars loud">/);
     assert.match(html, /<div class="pr-section" data-for="drill" hidden>\s+<label class="pr-field">Order/);
-    assert.match(html, /class="pr-check pr-store" data-not="oneminute metronome"><input id="prClick"/);
+    assert.match(html, /class="pr-check pr-store" data-not="oneminute metronome(?: quiz)?"><input id="prClick"/);
   }
   assert.match(js, /const chords = STRUM4\.includes\(pr\.mode\);/);
   assert.match(js, /prClickLevel\(schedule\.events, schedule\.countInDuration \|\| 0\)/);

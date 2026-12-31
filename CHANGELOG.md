@@ -2,6 +2,36 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.71.0 · What do you hear? A listening exercise with nothing to play
+*31 Dec 2026*
+
+A new exercise in Scales & melody: What do you hear? The app plays something, you tap what it was, and you see it on the instrument and hear it again. There is nothing to play and no microphone, so you can do it anywhere.
+
+There are six kinds, easiest first: Higher or lower?, Which string?, Major or minor?, Which chord?, Did it change, and to what?, and How far apart? Choose one under Kind in Settings. Tap the answers before you start to hear an example of each. ↻ Hear it again is always there and isn't counted.
+
+Ten questions make a round. Your score is kept in History, and after two rounds of 8 or more the app offers the next kind. Nothing is locked. It uses your instrument's own strings and chords: C Am F G on a ukulele, G Em C D on a baritone or guitar.
+
+## v5.70.0 · Call and response waits for you
+*31 Dec 2026*
+
+Ear training: call and response no longer runs to a clock. The app plays a short phrase, then waits. Each right note fills its place; any other note says try higher or try lower, and it waits again. After three goes at one note it shows you where it is. Then the answer plays and shows, with what you played under it, and the next phrase comes by itself.
+
+It starts with two notes and is now marked Beginner. Three phrases in a row right first time make the next one a note longer; you can turn that off in Settings. ↻ Again plays the phrase as often as you like. Without the microphone, play it back and press Answer.
+
+To play back to the click as before, choose In time under Your turn in Settings. A phrase never repeats the same note twice in a row any more.
+
+## v5.69.0 · A fret out on a low string isn't let through
+*31 Dec 2026*
+
+The microphone listens a little longer to each note you pick: 120 ms, not 80. On the low strings (C on a ukulele, D on a baritone) the shorter listen couldn't tell a note from the one a fret below, and called it right. When notes come fast, less than 0.3 seconds apart, it still uses the shorter listen, so the next note isn't mixed in.
+
+Step by step now accepts either string of a pinch, as picking in time already did. If you play the right string a fret out, it says which fret it heard instead of naming the string you were already on.
+
+## v5.68.0 · The five journeys on phones and iPads
+*12 Dec 2026*
+
+The website no longer hides what you came to do behind the Menu button. On a phone, five large buttons sit under the top bar on every page (Make a sheet playable, Practise a song, Print a song, Play with others, Help) and stay there as you scroll; the one you're on is outlined. On an iPad the top bar shows the five in words, with Open in your browser and Download, and no menu. The home page on a phone also shows the five as cards under the paste box, each with a line on what it's for.
+
 ## v5.67.0 · The desktop app is as easy to find as the browser
 *12 Dec 2026*
 

@@ -208,7 +208,14 @@
             </label>
             <button id="prShowMe" type="button" class="pr-showme" title="Watch and hear one slow round first">▶ Show me</button>
           </section>
-          <div data-kind="ear" class="pr-ear-controls"><label class="pr-field">Phrase length<select id="prEarLength"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><button type="button" id="prEarRepeat">Repeat this phrase</button> <button type="button" id="prEarNew">New phrase</button><p>Listen, play it back, then compare with the answer.</p></div>
+          <div data-kind="ear" class="pr-ear-controls"><label class="pr-field" title="Waits for you: play the phrase back in your own time; it moves on when it hears the right note. In time: play it back to the click, in one go">Your turn<select id="prEarPace"><option value="wait" selected>Waits for you</option><option value="time">In time</option></select></label><label class="pr-field">Phrase length<select id="prEarLength"><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label class="pr-check" title="With the microphone: three phrases in a row right first time, and the next is a note longer (up to six)"><input id="prEarGrow" type="checkbox" checked /> A note longer after three good ones</label><div class="pr-ear-timed"><button type="button" id="prEarRepeat">Repeat this phrase</button> <button type="button" id="prEarNew">New phrase</button><p>Listen, play it back, then compare with the answer.</p></div></div>
+          <!-- 5.71.0: What do you hear? -->
+          <section class="pr-section" data-for="quiz" hidden>
+            <h3>What do you hear?</h3>
+            <label class="pr-field" title="Easiest first. After two rounds of 8 or more the next one is offered; you can play any of them, any time">Kind
+              <select id="prQuizKind"></select>
+            </label>
+          </section>
           <section class="pr-section" data-for="noodle" hidden>
             <h3>Noodling</h3>
             <label class="pr-field">Backing
@@ -232,8 +239,8 @@
             <button id="prTap" type="button" class="pr-showme" title="Tap along (four times or more) to set the tempo">Tap tempo</button>
           </section>
           <section class="pr-section pr-shared">
-            <h3 data-not="oneminute">Speed</h3>
-            <div class="pr-field" data-not="oneminute"><label for="prTempo">Tempo</label>
+            <h3 data-not="oneminute quiz">Speed</h3>
+            <div class="pr-field" data-not="oneminute quiz"><label for="prTempo">Tempo</label>
               <span class="pr-tempo"><button id="prSlower" type="button" title="5 bpm slower">−</button><input id="prTempo" type="number" min="40" max="220" value="80" /><span>bpm</span><button id="prFaster" type="button" title="5 bpm faster">+</button></span>
             </div>
             <div id="prPerBeatRow" hidden>
@@ -241,7 +248,7 @@
                 <select id="prPerBeat"><option value="1">one a beat</option><option value="2">two a beat</option></select>
               </label>
             </div>
-            <label class="pr-field" data-not="oneminute metronome"><span id="prBarsLabel">Bars</span>
+            <label class="pr-field" data-not="oneminute metronome quiz"><span id="prBarsLabel">Bars</span>
               <select id="prBars">
                 <option value="4">4</option>
                 <option value="8" selected>8</option>
@@ -255,7 +262,7 @@
             <label class="pr-field" id="prSpeedUpRow" hidden title="After each round: a little faster every time round, clean or not. When it's clean: only after clean bars in a row (with the microphone) or ✓ That was clean">Speed up
               <select id="prSpeedUp"><option value="each" selected>After each round</option><option value="clean">When it's clean</option><option value="off">Off</option></select>
             </label>
-            <label class="pr-check" data-not="oneminute metronome noodle"><input id="prAutoFaster" type="checkbox"> Add 5 bpm after a clean round</label>
+            <label class="pr-check" data-not="oneminute metronome noodle quiz"><input id="prAutoFaster" type="checkbox"> Add 5 bpm after a clean round</label>
             <!-- 5.40.0 (the settings review): the exercise's extras, out of the way until opened -->
             <details id="prMore" class="pr-more">
               <summary>More for this exercise</summary>
@@ -280,7 +287,7 @@
                 </label>
                 </div>
               <div class="pr-section" data-for="change" hidden>
-                <label class="pr-field" data-not="oneminute">Change
+                <label class="pr-field" data-not="oneminute quiz">Change
                   <select id="prEvery">
                   <option value="two">every 2 bars</option>
                   <option value="bar">every bar</option>
@@ -288,7 +295,7 @@
                   <option value="beat">every beat</option>
                   </select>
                 </label>
-                <label class="pr-field" data-not="oneminute">Strum
+                <label class="pr-field" data-not="oneminute quiz">Strum
                   <select id="prChangeStrum"></select>
                 </label>
                 </div>
@@ -344,8 +351,8 @@
               <label class="pr-field" id="prSpeedStepRow" hidden>Speed up by
                 <select id="prSpeedStep"><option value="2">2 bpm</option><option value="5" selected>5 bpm</option><option value="10">10 bpm</option></select>
               </label>
-              <label class="pr-check" data-not="oneminute metronome"><input id="prCountIn" type="checkbox" checked /> Count in</label>
-              <label class="pr-check pr-store" data-not="oneminute metronome"><input id="prClick" type="checkbox" checked /> Metronome click</label>
+              <label class="pr-check" data-not="oneminute metronome quiz"><input id="prCountIn" type="checkbox" checked /> Count in</label>
+              <label class="pr-check pr-store" data-not="oneminute metronome quiz"><input id="prClick" type="checkbox" checked /> Metronome click</label>
               <label class="pr-check pr-beat-extra" hidden><input id="prClickOne" type="checkbox" /> Click on beat 1 too (off: your strum is the only sound on 1)</label>
             </details>
           </section>
@@ -376,6 +383,7 @@
             <button id="prStart" type="button" class="primary">▶ Start</button>
             <!-- 5.55.0: Step by step: in Start's place (so Stop stays put), the next note when you're ready; at the end, the same exercise in time -->
             <button id="prStepNext" type="button" class="primary" hidden>Next note →</button>
+            <button id="prEchoAgain" type="button" title="Hear the phrase again (or Space)" hidden>↻ Again</button><!-- 5.70.0: call and response -->
             <button id="prStop" type="button" disabled>■ Stop</button>
           </div>
         </aside>
@@ -420,6 +428,15 @@
               <ul id="prAdvice" class="pr-advice" hidden></ul>
               <div id="prScores" class="pr-scores"></div>
             </div>
+            </div>
+            <!-- 5.71.0: What do you hear?: the question, the picture, the answers, the score: each keeps its room -->
+            <div id="prQuiz" class="pr-quiz" hidden>
+              <div id="prQuizAsk" class="pr-quiz-ask" aria-live="polite"></div>
+              <div id="prQuizPic" class="pr-quiz-pic"></div>
+              <div id="prQuizAnswers" class="pr-quiz-answers" role="group" aria-label="Your answer"></div>
+              <div class="pr-quiz-go"><button id="prQuizAgain" type="button">↻ Hear it again</button><button id="prQuizNext" type="button" class="primary">Next →</button></div>
+              <div id="prQuizDots" class="pr-quiz-dots" aria-hidden="true"></div>
+              <div id="prQuizScore" class="pr-quiz-score"></div>
             </div>
             <div id="prGrid" class="pr-grid" hidden></div>
             <div class="pr-fret-row">
@@ -478,7 +495,7 @@
           </div>
         </main>
       </div>
-<div id="prMobileGo" class="pr-mobile-go" hidden><span class="pr-mobile-tempo"><button id="prMobileSlower" type="button" aria-label="5 bpm slower">−</button><span id="prMobileTempo"></span><button id="prMobileFaster" type="button" aria-label="5 bpm faster">+</button></span><button id="prMobileClean" type="button" class="pr-clean" hidden disabled title="Record a clean round at this speed">✓ That was clean</button><button id="prMobileStart" type="button" class="primary">▶ Start</button><button id="prMobileStepNext" type="button" class="primary" hidden>Next note →</button><button id="prMobileStop" type="button">■ Stop</button></div>
+<div id="prMobileGo" class="pr-mobile-go" hidden><span class="pr-mobile-tempo"><button id="prMobileSlower" type="button" aria-label="5 bpm slower">−</button><span id="prMobileTempo"></span><button id="prMobileFaster" type="button" aria-label="5 bpm faster">+</button></span><button id="prMobileClean" type="button" class="pr-clean" hidden disabled title="Record a clean round at this speed">✓ That was clean</button><button id="prMobileStart" type="button" class="primary">▶ Start</button><button id="prMobileStepNext" type="button" class="primary" hidden>Next note →</button><button id="prMobileEchoAgain" type="button" aria-label="Hear it again" hidden>↻ Again</button><button id="prMobileStop" type="button">■ Stop</button></div>
     </div>
     <dialog id="prHelpDialog" class="pr-help" aria-labelledby="prHelpTitle">
       <form method="dialog"><div class="pr-help-head"><h2 id="prHelpTitle">How it works</h2><button type="submit" id="prHelpClose">Close</button></div>

@@ -271,7 +271,8 @@ function callResponseNotes({ root = 'C', scale = 'majorPent', tuning, phrases = 
     let at = 0;
     while (phrase.length < length) {
       const step = Math.floor(rand() * 5) - 2 || 1;   // -2…+2, never stay put
-      at = Math.max(0, Math.min(pool.length - 1, at + step));
+      const to = at + step;
+      at = to < 0 || to >= pool.length ? at - step : to;   // 5.70.0: turns back at either end (it stuck there: C C)
       phrase.push(pool[at]);
     }
     const placed = placeNotes(phrase, tuning, { position: 0 });

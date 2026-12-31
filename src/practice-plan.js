@@ -31,7 +31,7 @@ function done(progress, id) {
   const p = progress?.exercises?.[id];
   if (!p) return false;
   const mode = exercise(id)?.mode;
-  if (mode === 'oneminute') return (p.scores || []).length > 0;
+  if (mode === 'oneminute' || mode === 'quiz') return (p.scores || []).length > 0;
   if (mode === 'noodle' || mode === 'metronome') return (p.seconds || 0) >= 60;
   return (p.clean || 0) > 0;
 }

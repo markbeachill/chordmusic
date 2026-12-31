@@ -463,6 +463,9 @@
 .pr-mobile-tempo #prMobileTempo { min-width: 68px; text-align: center; }
 /* 5.60.0: Step by step has no speed: the tempo keeps its room (nothing moves) but isn't shown */
 .pr-mobile-tempo[hidden] { display: flex; visibility: hidden; }
+/* 5.70.0: call and response has two buttons and Stop: Hear it again takes the tempo's place */
+#prEchoAgain { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.pr-mobile-go.echo .pr-mobile-tempo { display: none; }
 .practice[data-view="home"] .pr-mobile-go { display: none; }
 
 /* Keep the header and navigation in place. Only the slide itself can scroll. */
@@ -1213,3 +1216,53 @@
 .pr-more[open] > summary, .pr-setup[open] > summary { margin-bottom: 6px; }
 .pr-more .pr-section h3 { display: none; }
 .pr-chips[hidden], .pr-more [hidden], .pr-setup [hidden] { display: none; }
+
+/* 5.71.0: What do you hear?: four parts that keep their room: the question, the picture, the answers, the score */
+.pr-quiz { width: min(100%, 560px); display: grid; gap: 12px; justify-items: center; }
+.pr-quiz[hidden] { display: none; }
+.pr-quiz-ask { width: 100%; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 10px; padding: 4px 12px; font-size: 18px; font-weight: 800; background: #e2e8f0; color: #334155; }
+.pr-quiz-ask[data-tone="right"] { background: #15803d; color: #fff; }
+.pr-quiz-ask[data-tone="wrong"] { background: #b45309; color: #fff; }
+.pr-quiz-pic { height: 176px; width: 100%; display: flex; gap: 32px; align-items: center; justify-content: center; }
+.pr-quiz-pic > svg { height: 100%; max-width: 100%; }
+.pr-quiz-pic figure { margin: 0; display: grid; justify-items: center; }
+.pr-quiz-pic figcaption { font-size: 20px; font-weight: 800; line-height: 26px; }
+.practice.practice .pr-quiz-pic .chord-diagram { --diagram-size: 104px; }
+.pr-quiz-pic .board { fill: #f3e2c2; }
+.pr-quiz-pic .fretwire { stroke: #9a8866; stroke-width: 2; }
+.pr-quiz-pic .nut { stroke: #333; stroke-width: 5; }
+.pr-quiz-pic .string { stroke: #6b6b6b; stroke-width: 1.8; }
+.pr-quiz-pic .strname, .pr-quiz-pic .fretnum { fill: currentColor; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.pr-quiz-pic .fretnum { font-size: 12px; opacity: 0.7; }
+.pr-quiz-pic .dot { fill: #b91c1c; stroke: #fff; stroke-width: 2; }
+.pr-quiz-pic .dottext { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; }
+.pr-quiz-answers { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pr-quiz-answers[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pr-quiz-answers[data-n="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pr-quiz-answers button { height: 64px; padding: 4px; border-radius: 12px; border: 2px solid var(--border); display: grid; align-content: center; justify-items: center; font: inherit; color: inherit; background: var(--panel-bg); opacity: 1; }
+.practice.practice .pr-quiz-answers button:disabled { opacity: 0.55; }
+.practice.practice .pr-quiz-answers button:is([data-state="right"], [data-state="wrong"]) { opacity: 1; }
+.pr-quiz-answers strong { font-size: 19px; line-height: 24px; white-space: nowrap; }
+.pr-quiz-answers small { font-size: 12px; line-height: 14px; }
+.pr-quiz-answers small:empty { display: none; }
+.pr-quiz-answers button[data-state="right"] { background: #15803d; border-color: #15803d; color: #fff; }
+.pr-quiz-answers button[data-state="wrong"] { background: #b45309; border-color: #b45309; color: #fff; }
+.pr-quiz-go { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pr-quiz-go button { min-height: 48px; font: inherit; font-size: 16px; font-weight: 700; border-radius: 12px; padding: 6px 8px; }
+.practice .pr-quiz-go .primary:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pr-quiz-dots { display: flex; gap: 6px; }
+.pr-quiz-dots i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); box-sizing: border-box; font: 700 12px/16px system-ui, sans-serif; text-align: center; color: #fff; }
+.pr-quiz-dots .now { border-color: var(--accent); }
+.pr-quiz-dots .right { background: #15803d; border-color: #15803d; }
+.pr-quiz-dots .wrong { background: #b45309; border-color: #b45309; }
+.pr-quiz-score { min-height: 22px; font-weight: 600; text-align: center; }
+.practice[data-mode="quiz"] .pr-area-panel .pr-where { display: none; }
+@media (max-width: 600px) {
+  .pr-quiz { gap: 8px; }
+  .pr-quiz-ask { font-size: 15px; line-height: 18px; height: 44px; }
+  .pr-quiz-pic { height: 144px; }
+  .practice.practice .pr-quiz-pic .chord-diagram { --diagram-size: 84px; }
+  .pr-quiz-answers { gap: 6px; }
+  .pr-quiz-answers button { height: 56px; }
+  .pr-quiz-answers strong { font-size: 16px; line-height: 20px; }
+}

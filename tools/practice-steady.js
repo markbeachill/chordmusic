@@ -34,6 +34,7 @@ const PARTS = {
   prNowDiagram: 'the chord diagram', prBigMain: 'the big count', prFret: 'the fretboard', prLegend: 'the key to the dots',
   prFingerNow: 'the finger picture', prSteps: 'the strum boxes', prBeats: 'the beat dots', prBeatHeard: 'the chord heard',
   prRhythm: 'the strum heard', prDelayCheck: 'the timing check', prPlanNote: 'the routine note', prWhere: 'where you are',
+  prQuizAsk: 'the question', prQuizPic: 'the answer picture', prQuizAnswers: 'the answers', prQuizScore: 'the score',
   prTab: 'the tab', prGrid: 'the 12 bars', prTips: 'the tips', prClean: 'That was clean', prStart: 'Start', prStop: 'Stop'
 };
 // 5.10.1: parts that must keep their size too, not just their place (a chord diagram that grows
@@ -342,7 +343,7 @@ async function main(argv = process.argv.slice(2)) {
     await page.waitForSelector('#practice:not([hidden])');
     await page.evaluate(() => {
       const s = window.ukemusicPracticeState;
-      s.progress.seen = Object.fromEntries(['tour', 'spider', 'change', 'oneminute', 'drill', 'strum', 'blues', 'notes', 'noodle', 'metronome', 'ear', 'beat', 'rhythm'].map((k) => [k, true]));
+      s.progress.seen = Object.fromEntries(['tour', 'spider', 'change', 'oneminute', 'drill', 'strum', 'blues', 'notes', 'noodle', 'metronome', 'quiz', 'ear', 'beat', 'rhythm'].map((k) => [k, true]));
       s.save();
     });
     if (checkSlides) {

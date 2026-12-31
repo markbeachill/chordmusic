@@ -310,7 +310,7 @@ A song with tab? **Tab in steps** teaches it in four steps: the chords strummed,
 
 ## My Practice
 
-**My Practice** (the tab on the home screen, or in the web player) has 44 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes. It also runs the practice plans made from your songs.
+**My Practice** (the tab on the home screen, or in the web player) has 45 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes. It also runs the practice plans made from your songs.
 
 ### How My Practice is laid out
 
@@ -382,6 +382,8 @@ High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar e
 With **🎤 Use the microphone** ticked, the app hears you in the strumming exercises, chord switching, barre chords, the chord shapes drill, Changes on the beat, One-minute changes, the 12-bar blues, the picking exercises, the scales and tunes, the finger exercises and ear training. Noodling and the metronome don't listen; there **✓ That was clean** marks a clean round yourself. (With the microphone on in strumming, That was clean is hidden: the score marks each round.)
 
 - **Setup mic**, at the top, shows what it hears: press **Start listening** and strum. **Check timing** measures how late this device hears (Bluetooth most of all): the app plays 8 clicks and times them, so there's nothing to play; a dot for each click lights as it plays and turns green when heard. With headphones the microphone can't hear the clicks, so **With headphones: play along** asks you to chuck on each silent beat 1 instead. With **Count in** ticked (in More), the count-in measures it for that run.
+- **Ear training: call and response** plays a short phrase, then waits: each right note fills its place, and any other says try higher or try lower. For the old way, to the click, choose **In time** under **Your turn** in Settings.
+- **What do you hear?** needs no microphone and nothing to play: listen, tap what it was, then see and hear the answer. Six kinds, from Higher or lower? to How far apart?, ten questions a round; choose one under **Kind** in Settings.
 - **Copy a detailed report**, after you stop, copies the run bar by bar: to keep, or to paste into an AI chat and ask what went wrong.
 - It can't tell a down-strum from an up-strum, or which finger picked a note: thumb, index and middle sound the same.
 - How well it hears depends on your instrument, the room and where the microphone is.

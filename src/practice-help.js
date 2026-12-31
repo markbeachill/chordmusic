@@ -10,6 +10,7 @@ const MODES = {
   blues: { steps: ['Choose the key and a comfortable tempo.', 'Follow the chords as they fill up along the strip; the band says the bar (Bar 5 of 12) and the round.', 'Try the optional quick change, turnaround or shuffle after the basic changes feel steady.'], goal: 'Play one complete 12-bar round without stopping at a chord change.' },
   notes: { steps: ['With Hear it once, then you, the app plays a Listen bar first (it isn’t counted); after it, every round is yours.', 'Follow the red dot and string arrow. A hollow dot is an open string; finger numbers belong to the fretting hand. The tab beside it says when: the note you’re on is lit, and the next chord lights up on the bar’s last beat.', 'With 🎤 Use the microphone ticked, the app plays only the click and marks each note in the heard row under the tab: ✓ in time, ms early (−) or late (+), the string it heard instead, or – missed.'], goal: 'Play a complete round with even timing and clear notes.' },
   noodle: { steps: ['Press Start: the app plays a backing track and you jam over it. Begin with one note, slow and long, and let it ring.', 'Then make a phrase: three or four notes, then a gap, like a breath. Play it again, or change one note. Orange dots belong to the chord playing now.', 'End a phrase on the ringed key note and it sounds finished; end on another note and it sounds like a question.'], goal: 'Make a short phrase you can repeat deliberately, with a clear ending.' },
+  quiz: { steps: ['Tap each answer to hear an example. Then press Start: the app plays something and asks what it was.', 'Tap your answer. The right one turns green, the picture shows where it is on the instrument, and you hear it again. ↻ Hear it again is always there, and isn’t counted.', 'Ten questions make a round, and your score is kept in History. After two rounds of 8 or more, the next kind is offered; Settings has all six.'], goal: 'Hear what it is before you look: 8 of 10 or better, twice running.' },
   metronome: { steps: ['Choose the tempo and beats per bar, then press Start.', 'Play along with the click. The larger beat is the start of the bar.', 'Tap tempo several times to match a song; change subdivisions for extra timing cues.'], goal: 'Keep a steady pulse for a minute without speeding up or slowing down.' }
 };
 const EXTRA = {
@@ -27,7 +28,7 @@ const EXTRA = {
   'ladder': 'Each rhythm lasts two bars. Keep the beat at the same speed when the number of strokes changes.',
   'dynamics': 'Alternate two soft bars and two louder bars. Change the touch rather than gripping harder.',
   'barre': 'Use only enough pressure to sound the strings. Release and reset if the hand becomes tense.',
-  'ear': 'Use Repeat this phrase to try the same notes again, or New phrase to change them. Choose 2–6 notes to set the difficulty.',
+  'ear': 'It starts with two notes; three phrases in a row right first time make the next one longer. In Settings, Your turn: In time plays it back to the click instead.',
   'four-string': 'Hold the whole chord while picking. Follow the picking-finger labels: p thumb, i index, m middle, a ring.',
   'pick-patterns': 'Hold the whole chord while picking; use the named picking fingers and keep the notes evenly spaced.',
   'arpeggios': 'Keep the chord shape held down so its notes can ring together.',
@@ -41,7 +42,7 @@ const EXTRA = {
 const GOAL = { ear: 'Play the phrase back note for note, then check it against the answer.' };
 // 5.49.0: an exercise whose steps aren't its mode's (ear training has no Listen bar or Show me: it plays in three parts)
 const OWN_STEPS = {
-  ear: ['Press Start. The band says Listen: the phrase (hidden), and the app plays it once.', 'Your turn: play it back. With 🎤 Use the microphone ticked, each note you play is marked, right or wrong (it names the string, or says a fret out).', 'The answer: the app plays the phrase and shows it, with what you played under it, so you can compare.']
+  ear: ['Press Start. The band says Listen: the phrase (hidden), and the app plays it once. ↻ Again plays it as often as you like.', 'Then it waits for you. With 🎤 Use the microphone ticked, each right note fills its place; any other note says try higher or try lower. Without it, play it back and press Answer.', 'The answer: the app plays the phrase and shows it, with what you played under it. Then the next phrase comes.']
 };
 const stepsFor = (id, mode) => OWN_STEPS[id] || MODES[mode].steps;
 function forExercise(id) {
@@ -64,10 +65,11 @@ const SLIDES = {
   blues: { name: '12-bar blues', steps: [['Choose a key and a speed', 'tempo'], ['Follow the strip', 'blues'], ['Extras when you’re ready', 'options']], goal: 'clean' },
   notes: { name: 'Picking, scales and tunes', steps: [['Listen once, then it’s yours', 'hear'], ['Read the dots', 'legend'], ['What it heard', 'clean']], goal: 'clean' },
   noodle: { name: 'Noodling', steps: [['Start the backing', 'backing'], ['Short phrases, with gaps', 'noodle'], ['Finish on the key note', 'keynote']], goal: 'qa' },
+  quiz: { name: 'What do you hear?', steps: [['Hear each one first', 'ear'], ['Tap what you heard', 'quiz'], ['Ten to a round', 'weekpic']], goal: 'quiz' },
   metronome: { name: 'Metronome', steps: [['Set the speed', 'tempo'], ['Play with the click', 'metronome'], ['Tap to match a song', 'tap']], goal: 'weekpic' }
 };
 const TOUR = [
-  { title: 'Welcome to My Practice', text: 'Forty-four short exercises for the things songs need: clean chords, steady strumming, picking, scales and making things up. A few minutes most days beats an hour on Sunday.', pic: 'kinds' },
+  { title: 'Welcome to My Practice', text: 'Forty-five short exercises for the things songs need: clean chords, steady strumming, picking, scales and making things up. A few minutes most days beats an hour on Sunday.', pic: 'kinds' },
   { title: 'Your routine', text: 'Four tabs: Today, Exercises, Songs and History. Pick your instrument at the top. In Today, tick what to play, then press Play my routine. Use + Add in Exercises to add one.', pic: 'today' },
   { title: 'Getting started', text: 'New to the instrument? Exercises starts with Getting started: a suggested order, one new thing at a time, from your first strum to your first tune. Nothing is locked: play whatever you like.', pic: 'path' },
   { title: 'In an exercise', text: 'Press Start for a count-in. The band at the top shows whose turn it is and which bar you’re on. Open Settings to choose what to play and how it sounds. Use − and + to change the speed.', pic: 'buttons' },
@@ -141,7 +143,7 @@ td.thumb { width: 24mm; } td.thumb svg { width: 22mm; height: auto; display: blo
 <p class="lead">Ten steps for a beginner, one new thing at a time. It’s a suggestion: every exercise is open from the start. Each step is an exercise in the list at the end.</p>
 <ol class="path">${path}</ol>
 <h1 style="margin-top:8mm">The kinds of exercise</h1>
-<p class="lead">Each exercise is one of these nine. The same slides are in the app: press “How it works” in any exercise.</p>
+<p class="lead">Each exercise is one of these ten. The same slides are in the app: press “How it works” in any exercise.</p>
 ${kinds}
 <h1 class="newpage">All ${EXERCISES.length} exercises</h1>
 <div class="cats">${cats}</div>
