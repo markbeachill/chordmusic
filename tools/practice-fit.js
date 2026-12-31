@@ -47,7 +47,7 @@ const NEEDED = ['prClean', 'prMobileClean', 'prBeats', 'prWhere', 'prGrid', 'prB
     await page.waitForFunction(() => document.querySelector('#libPractice'));
     await page.evaluate(() => document.querySelector('#libPractice').click());
     await page.waitForSelector('#practice:not([hidden])');
-    await page.evaluate(() => { const s = window.ukemusicPracticeState; s.progress.seen = Object.fromEntries(['tour', 'spider', 'change', 'oneminute', 'drill', 'strum', 'blues', 'notes', 'noodle', 'metronome', 'ear'].map((k) => [k, true])); s.save(); });
+    await page.evaluate(() => { const s = window.ukemusicPracticeState; s.progress.seen = Object.fromEntries(['tour', 'spider', 'change', 'oneminute', 'drill', 'strum', 'blues', 'notes', 'noodle', 'metronome', 'quiz', 'ear'].map((k) => [k, true])); s.save(); });
     for (const id of ids) {
       await page.evaluate((x) => window.ukemusicPractice(x), id);
       await page.waitForTimeout(400);

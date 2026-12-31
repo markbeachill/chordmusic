@@ -2,6 +2,15 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.71.0 · What do you hear? A listening exercise with nothing to play
+*31 Dec 2026*
+
+A new exercise in Scales & melody: What do you hear? The app plays something, you tap what it was, and you see it on the instrument and hear it again. There is nothing to play and no microphone, so you can do it anywhere.
+
+There are six kinds, easiest first: Higher or lower?, Which string?, Major or minor?, Which chord?, Did it change, and to what?, and How far apart? Choose one under Kind in Settings. Tap the answers before you start to hear an example of each. ↻ Hear it again is always there and isn't counted.
+
+Ten questions make a round. Your score is kept in History, and after two rounds of 8 or more the app offers the next kind. Nothing is locked. It uses your instrument's own strings and chords: C Am F G on a ukulele, G Em C D on a baritone or guitar.
+
 ## v5.70.0 · Call and response waits for you
 *31 Dec 2026*
 

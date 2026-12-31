@@ -15,6 +15,7 @@
         const CE = window.ukemusic.chordEar;
         const PE = window.ukemusic.pickEar;            // 5.22: hearing your picking: each note, and which string
         const PSIM = window.ukemusic.practicePicture;   // 5.48.0: picture mode, for the website's pictures only
+        const EQ = window.ukemusic.earQuiz;             // 5.71.0: What do you hear?
         const SE = window.ukemusic.strumEar;           // 5.5: every stroke of a strum pattern           // 5.1: which chord the microphone hears
         const PIC = window.ukemusic.practicePictures;  // 4.87: the drawings on cards and slides
         const pr = { view: 'home', cat: null, mode: 'strum', exId: null, schedule: null, from: 0, raf: null, stopping: false, shown: {}, changesBase: 0, barBase: 0, tick: null, progress: null, session: null, routine: null };
@@ -199,7 +200,7 @@
           pr.finishedSeconds = 0;
           pr.session = pr.session && pr.session.exId === pr.exId ? pr.session : { exId: pr.exId, seconds: 0, since: null };
           pr.session.since = performance.now();
-          pr.session.tempo = pr.mode === 'oneminute' ? null : prTempo();
+          pr.session.tempo = ['oneminute', 'quiz'].includes(pr.mode) ? null : prTempo();
           pr.session.instrument = prInstrument();
         }
         function prSessionPause() {
@@ -368,6 +369,7 @@
         function prCancelAttempt() {
           prStepEnd();   // 5.55.0
           prEchoEnd();   // 5.70.0
+          prQuizStop();   // 5.71.0
           prBeatEarStop();
           prRhythmStop({ done: false });
           prPickStop({ done: false });   // 5.22
@@ -662,7 +664,7 @@
           if (!days.length) { box.innerHTML = '<p class="muted">Nothing yet. Each exercise you play is kept here, day by day.</p>'; return; }
           box.innerHTML = days.map((d) => `<div class="pr-day-block"><h3>${escapeHtmlText(prDayLabel(d.date))}<span class="muted"> · ${PP.formatMinutes(d.seconds)}</span></h3><ul>${d.lines.map((l) => {
             const bits = [];
-            if (typeof l.score === 'number' && l.score !== null) bits.push(`${l.score} changes`);
+            if (typeof l.score === 'number' && l.score !== null) bits.push(PL.EXERCISES.find((x) => x.id === l.id)?.mode === 'quiz' ? `${l.score} of ${EQ.QUESTIONS}` : `${l.score} changes`);
             if (l.clean) bits.push(`✓ clean ${l.clean > 1 ? `${l.clean} times ` : ''}at ${l.tempo}`);
             else if (l.tempo) bits.push(`${l.tempo} bpm`);
             if (l.seconds) bits.push(PP.formatMinutes(l.seconds));
@@ -702,10 +704,10 @@
           const visible = pr.view === 'player';
           $p('prSettingsToggle').hidden = !visible;
           $p('prMobileGo').hidden = !visible;
-          $p('prMobileTempo').textContent = pr.mode === 'oneminute' ? '60 seconds' : prTempo() + ' bpm';
+          $p('prMobileTempo').textContent = pr.mode === 'oneminute' ? '60 seconds' : pr.mode === 'quiz' ? '10 questions' : prTempo() + ' bpm';
           $p('prMobileStart').disabled = $p('prStart').disabled;
           $p('prMobileStop').disabled = $p('prStop').disabled;
-          $p('prMobileSlower').hidden = $p('prMobileFaster').hidden = pr.mode === 'oneminute';
+          $p('prMobileSlower').hidden = $p('prMobileFaster').hidden = pr.mode === 'oneminute' || pr.mode === 'quiz';
           // 5.60.0 (the 5.58 review: Step by step was stuck on a phone): Next note, and at the end Now try
           // it in time, take Start's place in the phone's bar too; no speed to set while it runs
           const stepNext = $p('prStepNext');
@@ -774,6 +776,7 @@
               const best = PP.bestScore(pr.progress, e.id, pair || null);
               if (best !== null) meta.push(`best ${best} changes${pair ? ' (' + pair.replace('>', ' → ') + ')' : ''}`);
             }
+            if (e.mode === 'quiz' && p?.scores?.length) { const last = p.scores[p.scores.length - 1]; meta.push(`${last.label} ${last.count} of ${EQ.QUESTIONS}`); }
             if (p && p.seconds) meta.push(PP.formatMinutes(p.seconds));
             const state = PLN.cardState(pr.progress, e.id);
             card.classList.add(`pr-card-${state}`);   // 5.8.1: was pr-clean, the That was clean button's class: a clean card became a green circle
@@ -914,7 +917,7 @@
           $p('prTimer').hidden = false;
           $p('prTimer').textContent = '⏱ 0:00';
           pr.finishedSeconds = 0;
-          $p('prClean').hidden = ['oneminute', 'metronome', 'noodle'].includes(e.mode);
+          $p('prClean').hidden = ['oneminute', 'metronome', 'noodle', 'quiz'].includes(e.mode);
           pr.cleanHeard = e.id === 'change-beat' || STRUM4.includes(e.mode);   // 5.35.0: strumming too (the score marks each round)   // 5.4: heard there, when the microphone and the timing are on (prShowClean)
           prShowMode(e.mode, { quiet: true });
           prRenderChips();   // 5.53.0: for this instrument
@@ -1109,7 +1112,8 @@
           if (e.mode === 'notes') parts.push(values.prNotesKind === 'picking' ? values.prPickChords : values.prScaleRoot && 'key ' + values.prScaleRoot);
           if (e.id === 'change-beat') parts.push({ bar: 'every bar', half: 'every 2 beats', beat: 'every beat' }[values.prEvery] || 'every bar');
           if (e.id === 'chord-change' && values.prEvery && values.prEvery !== 'two') parts.push({ bar: 'every bar', half: 'every 2 beats', beat: 'every beat' }[values.prEvery]);   // 5.56.0
-          if (e.mode !== 'oneminute' && values.prTempo) parts.push(values.prTempo + ' bpm');
+          if (e.mode === 'quiz') parts.push(EQ.kindOf(values.prQuizKind).name);
+          if (!['oneminute', 'quiz'].includes(e.mode) && values.prTempo) parts.push(values.prTempo + ' bpm');
           return parts.filter(Boolean).join(' · ') || e.aim;
         }
         // ── 4.99.6: Practise a song (src/song-practice.js): a song's plan runs as a routine, and is kept ──
@@ -1644,6 +1648,10 @@
           $p('prMobileStepNext').addEventListener('click', () => prStepAdvance());   // 5.60.0: the phone's bar
           // 5.55.0: Step by step: Next note (then Now try it in time), Space or → on the keyboard, or a tap on the fretboard
           $p('prStepNext').addEventListener('click', () => prStepAdvance());
+          $p('prQuizKind').replaceChildren(...EQ.KINDS.map((k, i) => new Option(`${i + 1}. ${k.name}`, k.id)));   // 5.71.0
+          $p('prQuizKind').addEventListener('change', () => { prQuizStop(); pr.quiz = null; prQuizPreview(); });
+          $p('prQuizAgain').addEventListener('click', () => prQuizPlay(pr.quiz?.list ? pr.quiz.list[pr.quiz.k] : pr.quiz?.example));
+          $p('prQuizNext').addEventListener('click', () => prQuizNext());
           for (const id of ['prEchoAgain', 'prMobileEchoAgain']) $p(id).addEventListener('click', () => prEchoAgain());   // 5.70.0
           $p('prFret').addEventListener('click', () => { if (pr.step && !pr.step.done && !pr.step.ear) prStepAdvance(); });   // (Space and a pedal: the keys below)   // 5.32.0: Show me only where it adds something
           $p('prProgression').addEventListener('change', prApplyProgression);
@@ -1881,7 +1889,7 @@
         const STAGE = {
           strum: ['shapes', 'steps'], blues: ['shapes', 'steps'], change: ['shapes', 'steps'],
           drill: ['shapes', 'steps'], spider: ['fret', 'legend', 'finger', 'tab', 'beats'], notes: ['fret', 'legend', 'finger', 'tab', 'beats'],
-          noodle: ['fret', 'legend', 'finger', 'steps', 'beats'], metronome: ['big', 'beats'], oneminute: ['shapes', 'big']
+          noodle: ['fret', 'legend', 'finger', 'steps', 'beats'], metronome: ['big', 'beats'], oneminute: ['shapes', 'big'], quiz: ['quiz']
         };
         function prShowMode(mode, { quiet = false } = {}) {
           if (mode !== pr.mode && player && player.playing) prStop();
@@ -1907,6 +1915,7 @@
           $p('prLegend').hidden = !parts.includes('legend');
           $p('prGrid').hidden = !parts.includes('grid');
           $p('prBig').hidden = !parts.includes('big');
+          $p('prQuiz').hidden = !parts.includes('quiz');
           $p('prCount').hidden = mode !== 'oneminute';
           prListenShow();
           for (const span of practiceEl.querySelectorAll('[data-legend]')) span.hidden = span.dataset.legend !== (mode === 'noodle' ? 'noodle' : 'notes');
@@ -1967,6 +1976,7 @@
           const mode = pr.mode;
           if (mode === 'spider') return prMarkFirst({ ...prSpiderExercise(endless ? 16 : count), endless });
           if (mode === 'notes') return prMarkFirst({ ...prNotesExercise(endless ? 16 : count), endless });
+          if (mode === 'quiz') return { kind: 'quiz', beats: 4 };
           if (mode === 'metronome') return { kind: 'metro', beats: Number($p('prMetroBeats').value) || 4, endless: true };
           if (mode === 'oneminute') return { kind: 'oneminute', from: prChordOf($p('prFromRoot'), $p('prFromType')), to: prChordOf($p('prToRoot'), $p('prToType')), beats: 4 };
           if (mode === 'blues') {
@@ -2160,6 +2170,7 @@
         function prPreview() {
           if (player && player.playing && pr.schedule) return;
           if (pr.mode === 'oneminute' && pr.oneMinute && pr.oneMinute.running) return;
+          if (pr.mode === 'quiz') { prQuizPreview(); return; }   // 5.71.0
           const ex = prExercise();
           pr.ex = ex;
           pr.shown = {};
@@ -2243,6 +2254,7 @@
             if ($p('prDynamics').checked) tips.push('Soft bars: brush the strings lightly near the neck. Loud bars: more arm, not a tighter grip.');
           }
           if (mode === 'drill') tips.push('In the silent bar, put the shape down; strum once on the next bar and listen: every string should ring. Lift off completely before the next one.');
+          if (mode === 'quiz') tips.push(prQuizKind().help, 'Not sure? Hear it again as often as you like: it isn’t counted. Humming what you heard helps.');
           if (mode === 'metronome') tips.push('Play anything: a strum, a scale, a song. Aim to land exactly on the click, so it seems to disappear.');
           if (ex.noodle) {
             tips.push('Any dot fits the backing. The big orange dots are the chord\'s own notes: landing on one when the chord changes sounds strong. The key note has a ring.');
@@ -2677,6 +2689,7 @@
         async function prStart({ fromBar = 0, fromNote = 0, demo = false, countIn = $p('prCountIn').checked } = {}) {
           if (!player) return;
           if (pr.mode === 'oneminute') return;
+          if (pr.mode === 'quiz') { prQuizStart(); return; }   // 5.71.0
           $p('prPcSay').textContent = '';   // 5.24.0: a fresh run, no word yet
           pr.saidFor = null;
           prStrumHeardClear();   // 5.35.0
@@ -3172,8 +3185,190 @@
           if (!pr.routine) { pr.finishedSeconds = prSessionSeconds(); prSessionEnd(); }
           prUpdateMobile();
         }
+        // ── 5.71.0: What do you hear? (src/ear-quiz.js): hear it, tap what it was, see and hear the answer ──
+        // No microphone. The same four parts all through: the question, the picture (its room kept, the
+        // answer drawn in it once you've tapped), the answer buttons, the score. Before Start the buttons
+        // play an example of each. The score out of ten is kept as a one-minute score is.
+        const prQuizKind = () => EQ.kindOf($p('prQuizKind').value);
+        function prQuizSet() {
+          const tuning = prTuning();
+          const chords = EQ.chordsFor(prFamily());
+          const shapes = {};
+          for (const name of [...chords, 'C', 'D', 'E', 'G', 'A', 'Cm', 'Dm', 'Em', 'Gm', 'Am']) {
+            const def = window.ukemusic.chordDefinition(prLibrary(), name);
+            if (!def) continue;
+            const base = Math.max(1, Number(def.base_fret) || 1);
+            shapes[name] = def.frets.map((f, s) => (typeof f === 'number' && f >= 0 ? tuning[s] + (f > 0 ? f + base - 1 : 0) : null));
+          }
+          return { tuning, chords, shapes };
+        }
+        /** The picture: two dots on a short board, or the chord's shape; with nothing in it until you've answered */
+        function prQuizPicture(q) {
+          const kind = prQuizKind().id;
+          const box = $p('prQuizPic');
+          if (['quality', 'chord', 'change'].includes(kind)) {
+            const names = q ? q.chords : kind === 'change' ? ['', ''] : [''];
+            box.innerHTML = names.map((name) => `<figure><figcaption>${name ? escapeHtmlText(name) : '?'}</figcaption><div class="pr-diagram">${name ? prDiagram(name) : prBlankDiagram()}</div></figure>`).join('');
+            return;
+          }
+          const names = F.stringNames(prTuning());
+          const n = names.length, left = $p('prLeftHanded').checked;
+          const W = 56, H = 26, X0 = 56, Y0 = 18, frets = 5, w = X0 + frets * W + 16, h = Y0 + (n - 1) * H + 34;
+          const x = (fret) => { const at = fret ? X0 + (fret - 0.5) * W : X0 - 18; return left ? w - at : at; };
+          const y = (s) => Y0 + (n - 1 - s) * H;   // the highest string on top, as in tab
+          const line = (f) => { const at = X0 + f * W; return left ? w - at : at; };
+          let out = `<rect class="board" x="${Math.min(line(0), line(frets))}" y="${Y0 - 9}" width="${frets * W}" height="${(n - 1) * H + 18}" rx="3"/>`;
+          for (let f = 0; f <= frets; f += 1) out += `<line class="${f ? 'fretwire' : 'nut'}" x1="${line(f)}" x2="${line(f)}" y1="${Y0 - 9}" y2="${y(0) + 9}"/>${f ? `<text class="fretnum" x="${x(f)}" y="${h - 4}">${f}</text>` : ''}`;
+          for (let s = 0; s < n; s += 1) out += `<line class="string" x1="${left ? w - X0 + 28 : X0 - 28}" x2="${line(frets)}" y1="${y(s)}" y2="${y(s)}"/><text class="strname" x="${left ? w - 12 : 12}" y="${y(s) + 5}">${kind === 'string' && !q ? '' : names[s]}</text>`;
+          for (const d of q?.dots || []) out += `<circle class="dot" cx="${x(d.fret)}" cy="${y(d.string)}" r="12"/><text class="dottext" x="${x(d.fret)}" y="${y(d.string) + 5}">${escapeHtmlText(d.label)}</text>`;
+          box.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${q ? 'Where it is on the fretboard' : 'The fretboard'}">${out}</svg>`;
+        }
+        /** The buttons (made once a kind; after that only their words and colour change), the question and the score */
+        function prQuizShow({ said = '', tone = '' } = {}) {
+          const quiz = pr.quiz;
+          const kind = prQuizKind();
+          const q = quiz?.list?.[quiz.k] || null;
+          const list = q?.options || EQ.options(kind.id, prQuizSet());
+          const row = $p('prQuizAnswers');
+          const key = `${kind.id}|${list.map((o) => o.id).join(',')}`;
+          if (row.dataset.key !== key) {
+            row.dataset.key = key;
+            row.dataset.n = String(list.length);
+            row.replaceChildren(...list.map((o) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.dataset.id = o.id;
+              b.append(document.createElement('strong'), document.createElement('small'));
+              b.addEventListener('click', () => prQuizTap(o.id));
+              return b;
+            }));
+          }
+          const answered = quiz?.tapped ?? null;
+          [...row.children].forEach((b, i) => {
+            const o = list[i];
+            const right = answered !== null && o.id === q.answer, wrong = answered === o.id && !right;
+            b.querySelector('strong').textContent = `${right ? '✓ ' : wrong ? '✗ ' : ''}${o.label}`;
+            b.querySelector('small').textContent = o.note || '';
+            b.dataset.state = right ? 'right' : wrong ? 'wrong' : '';
+            b.disabled = answered !== null;
+            b.title = q ? '' : `Hear an example: ${o.label}`;
+          });
+          const ask = $p('prQuizAsk');
+          const text = said || (q ? q.ask : `${kind.name} Tap each to hear it, then Start`);
+          if (ask.textContent !== text) ask.textContent = text;
+          ask.dataset.tone = tone;
+          const marks = quiz?.marks || [];
+          $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}">${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</i>`).join('');
+          const best = PP.bestScore(pr.progress, pr.exId, kind.name);
+          $p('prQuizScore').textContent = quiz && !quiz.done ? `Question ${quiz.k + 1} of ${EQ.QUESTIONS} · ${marks.filter(Boolean).length} right`
+            : quiz?.done ? quiz.line : best === null ? 'Ten questions a round' : `Ten questions a round · your best: ${best} of ${EQ.QUESTIONS}`;
+          $p('prQuizAgain').disabled = !q && !quiz?.example;
+          const next = $p('prQuizNext');
+          next.textContent = quiz?.done ? (quiz.next ? `Try ${quiz.next.name}` : 'Another ten →') : quiz && quiz.k === EQ.QUESTIONS - 1 ? 'See your score →' : 'Next →';
+          next.disabled = !(quiz?.done || answered !== null);
+        }
+        function prQuizPlay(q) {
+          if (!q || !player) return;
+          prSound();
+          const events = q.sounds.map((s) => ({ time: s.at, kind: 'strum', direction: 'down', notes: s.notes.map((m) => (m === null ? undefined : m)), velocity: s.soft ? 0.7 : 0.9, barIndex: 0, tabNote: true }));
+          player.play({ events, bars: [], duration: q.length, countInDuration: 0, tempo: 60, beatsPerBar: 4 }, {}).catch((error) => { $p('prQuizScore').textContent = String(error.message || error); });
+        }
+        /** Before Start: nothing asked, the buttons play examples */
+        function prQuizPreview() {
+          if (pr.quiz && !pr.quiz.done && pr.quiz.list) return;
+          pr.quiz = null;
+          prQuizPicture(null);
+          prQuizShow();
+          prTips({ kind: 'quiz' });
+        }
+        function prQuizStart() {
+          if (!player) return;
+          const kind = prQuizKind();
+          prSaveSettings();
+          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], tapped: null, done: false };
+          prSessionPause(); prSessionStart();
+          pr.progress = PP.markStarted(pr.progress, pr.exId); prSaveProgress();
+          $p('prStart').disabled = true;
+          $p('prStop').disabled = false;
+          prUpdateMobile();
+          prTips({ kind: 'quiz' });
+          prQuizAsk();
+        }
+        function prQuizAsk() {
+          pr.quiz.tapped = null;
+          prQuizPicture(null);
+          prQuizShow();
+          prQuizPlay(pr.quiz.list[pr.quiz.k]);
+        }
+        function prQuizTap(id) {
+          const quiz = pr.quiz;
+          if (!quiz || quiz.done || !quiz.list) {   // an example, with its picture
+            const example = EQ.question(prQuizKind().id, id, { ...prQuizSet(), k: 0 });
+            pr.quiz = { example };
+            prQuizPicture(example);
+            prQuizShow({ said: `This is: ${EQ.options(prQuizKind().id, prQuizSet()).find((o) => o.id === id)?.label || id}${example.start ? ` (from ${example.start})` : ''}` });
+            prQuizPlay(example);
+            return;
+          }
+          if (quiz.tapped !== null) return;
+          const q = quiz.list[quiz.k];
+          quiz.tapped = id;
+          const right = id === q.answer;
+          quiz.marks[quiz.k] = right;
+          const list = q.options || EQ.options(q.kind, prQuizSet());
+          const name = list.find((o) => o.id === q.answer);
+          prQuizPicture(q);
+          prQuizShow({ said: `${right ? 'Yes' : 'It was'}: ${name.note === 'high' || name.note === 'low' ? `${name.note} ` : ''}${name.label}${q.kind === 'quality' ? ` (${q.chords[0]})` : name.note === 'no change' ? ', no change' : ''}`, tone: right ? 'right' : 'wrong' });
+          prQuizPlay(q);   // see it and hear it again, knowing what it is
+          $p('prQuizNext').focus({ preventScroll: true });
+        }
+        function prQuizNext() {
+          const quiz = pr.quiz;
+          if (!quiz) return;
+          if (quiz.done) {
+            if (quiz.next) { $p('prQuizKind').value = quiz.next.id; pr.quiz = null; prSaveSettings(); prQuizPreview(); return; }   // its examples first
+            prQuizStart();
+            return;
+          }
+          if (quiz.tapped === null) return;
+          if (quiz.k + 1 < quiz.list.length) { quiz.k += 1; prQuizAsk(); return; }
+          prQuizFinish();
+        }
+        function prQuizFinish() {
+          const quiz = pr.quiz;
+          const kind = prQuizKind();
+          const count = quiz.marks.filter(Boolean).length;
+          const best = PP.bestScore(pr.progress, pr.exId, kind.name);
+          player?.stop();
+          pr.progress = PP.logScore(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), count, label: kind.name, instrument: prInstrument() });
+          prSaveProgress();
+          quiz.done = true;
+          quiz.list = null;
+          quiz.tapped = null;
+          quiz.next = EQ.nextKind(pr.progress.exercises[pr.exId].scores, kind.id);
+          quiz.line = best === null ? 'Your first score for this one' : count > best ? `Your best yet (it was ${best})` : `Your best: ${best} of ${EQ.QUESTIONS}`;
+          prQuizPicture(null);
+          prQuizShow({ said: `${count} of ${EQ.QUESTIONS}${quiz.next ? ': ready for the next one' : count >= EQ.GOOD ? ': well heard' : ''}`, tone: count >= EQ.GOOD ? 'right' : '' });
+          prQuizIdle();
+        }
+        function prQuizIdle() {
+          prSessionPause();
+          if (!pr.routine) { pr.finishedSeconds = prSessionSeconds(); prSessionEnd(); }
+          $p('prStart').disabled = false;
+          $p('prStop').disabled = true;
+          prUpdateMobile();
+        }
+        function prQuizStop() {
+          if (pr.mode !== 'quiz' || !pr.quiz) return;
+          const asking = Boolean(pr.quiz.list);
+          pr.quiz = null;
+          if (player?.playing) player.stop();
+          if (asking) prQuizIdle();
+          prQuizPreview();
+        }
         function prStop() {
           if (pr.step) { prStepEnd(); $p('prWhere').textContent = 'Stopped. Press Start to go again.'; return; }   // 5.55.0
+          if (pr.mode === 'quiz') { prQuizStop(); return; }   // 5.71.0
           if (pr.echo) { prEchoEnd(); $p('prWhere').textContent = 'Stopped. Press Start to go again.'; return; }   // 5.70.0
           pr.userStopped = true;
           if (player && player.playing) player.stop();
@@ -3191,6 +3386,7 @@
             if (pr.echo.key !== key) { prEchoHush(); clearTimeout(pr.tick); pr.tick = setTimeout(() => { if (pr.echo) { pr.earRepeat = false; prStart(); } }, 150); }
             return;
           }
+          if (pr.mode === 'quiz') { if (!pr.quiz?.list) prPreview(); return; }   // 5.71.0 (another kind: below)
           if (pr.mode === 'oneminute') {
             if (!(pr.oneMinute && pr.oneMinute.running)) prPreview();
             return;
@@ -5198,6 +5394,7 @@
             }
           } else if ((event.key === ' ' || event.code === 'Space' || (PEDAL_KEYS.includes(event.key) && !event.target.closest?.('#prControls'))) && pr.view === 'player' && !/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) {
             event.preventDefault();
+            if (pr.mode === 'quiz') { if (pr.quiz?.list) { if (pr.quiz.tapped !== null) prQuizNext(); else prQuizPlay(pr.quiz.list[pr.quiz.k]); } else prQuizStart(); return; }   // 5.71.0: Space: hear it again, then Next
             if (pr.echo) { prEchoAgain(); return; }   // 5.70.0: Space or a pedal: Hear it again
             if (pr.step) { if (!pr.step.done) prStepAdvance(); return; }   // 5.55.0: Step by step: Space or a pedal is Next note
             if (pr.mode === 'oneminute') {

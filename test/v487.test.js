@@ -133,7 +133,7 @@ test('the guide to print, and the guide page on the website, are made from the s
   assert.ok(page.blurb.length >= 50 && page.blurb.length <= 160, String(page.blurb.length));
   for (const t of help.TOUR) assert.ok(body.includes(t.title), t.title);
   assert.match(body, /Which finger is which/);
-  assert.match(body, /The nine kinds of exercise/);
+  assert.match(body, /The ten kinds of exercise/);
   assert.match(body, /href="app\/#practice"/);
   assert.ok(pages.sitemap().includes('practice-guide.html'));
   assert.match(read('web/pages.js'), /<a href="practice-guide\.html">The My Practice guide<\/a>/, 'the practice page links to it');
