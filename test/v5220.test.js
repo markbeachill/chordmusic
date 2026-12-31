@@ -90,7 +90,7 @@ test('the onset tracker hears soft picked notes with picking\'s lower threshold'
   const proc = new Proc({ processorOptions: {} });
   for (let i = 0; i < buf.length; i += 128) step(proc, buf.subarray(i, i + 128), i);
   assert.deepEqual(posted.map((m) => Math.round(m.time * 10) / 10), [0.2, 0.7, 1.2, 1.7]);
-  assert.ok(posted.every((m) => m.before?.length === Math.round(0.06 * RATE) && m.after?.length === Math.round(0.08 * RATE)));
+  assert.ok(posted.every((m) => m.before?.length === Math.round(0.06 * RATE) && m.after?.length === Math.round(0.12 * RATE)));   // 5.69.0: 120 ms (was 80)
   assert.match(PE.WORKLET_SOURCE, /fluxTracker\(\{ sampleRate/);   // 5.22.1: the spectrum, not the edge
 });
 

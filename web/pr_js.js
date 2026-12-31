@@ -2882,7 +2882,7 @@
           next.hidden = false;
           if (step.done) {
             next.textContent = 'Now try it in time →';
-            if (turn) { turn.dataset.turn = 'you'; turn.textContent = `Done: all ${step.order.length} notes${step.wrong ? `, ${step.wrong} on the wrong string` : ''}. Now try it in time.`; }
+            if (turn) { turn.dataset.turn = 'you'; turn.textContent = `Done: all ${step.order.length} notes${step.wrong ? `, ${step.wrong} wrong on the way` : ''}. Now try it in time.`; }
             $p('prWhere').textContent = 'Step by step: done';
             prUpdateMobile();
             return;
@@ -2904,7 +2904,7 @@
           if (!step) return;
           if (step.done) { prStepEnd(); $p('prSound').value = 'once'; prGoalShow(); prChanged(); prStart(); return; }   // in time now: Hear it once, then you
           step.k += 1;
-          step.quietUntil = performance.now() + 180;   // the note just played still rings
+          step.quietUntil = performance.now() + 140;   // the note just played still rings (it's heard 130 ms after it's played)
           if (step.k >= step.order.length) { step.done = true; prStepStopEar(step); }
           prStepShow();
         }
@@ -2913,11 +2913,15 @@
           const note = prStepNote(step);
           const tuning = step.ex.tuning || prTuning();
           const which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note, tuning, shift: prSoundShift(), click: null, nearFrets: prFretSlips() });
+          // 5.69.0: a pinch sounds two strings at once: the other one heard is right too, as in time (5.32.0)
+          if (which.verdict === 'wrong' && (note.with || []).some((w) => w.string === which.string)) which.verdict = 'right';
           if (which.verdict === 'right') { prStepAdvance(); return; }
           if (which.verdict === 'wrong' && Number.isFinite(which.string)) {
             step.wrong += 1;
             const names = F.stringNames(tuning);
-            prStepShow(`That was the ${names[which.string] || 'other'} string: try again on the ${names[note.string] || 'shown'} string`);
+            // 5.69.0: the right string but a fret out says so (it named the same string as the wrong one)
+            if (which.string === note.string && Number.isFinite(which.fret)) prStepShow(`That was ${which.fret ? `fret ${which.fret}` : 'the open string'}: try again ${note.fret ? `at fret ${note.fret}` : 'with the string open'}`);
+            else prStepShow(`That was the ${names[which.string] || 'other'} string: try again on the ${names[note.string] || 'shown'} string`);
           }
         }
         function prStepStopEar(step) { if (step?.ear) { prStrokeEarStop(step.ear); step.ear = null; } }
@@ -4163,7 +4167,7 @@
               ring.push(data, frame);
               for (const s of tracker.push(data, frame / ctx.sampleRate)) waiting.push(s);
               frame += data.length;
-              while (waiting.length && ring.end >= (waiting[0].time + 0.09) * ctx.sampleRate) { const s = waiting.shift(); deliver({ ...s, ...PE.noteWindows(ring, s.time, ctx.sampleRate) }); }
+              while (waiting.length && ring.end >= (waiting[0].time + 0.13) * ctx.sampleRate) { const s = waiting.shift(); deliver({ ...s, ...PE.noteWindows(ring, s.time, ctx.sampleRate) }); }
             };
           }
           source.connect(ear.node);
@@ -4191,8 +4195,10 @@
           const shift = prSoundShift();
           const half = state.step / 2;
           const clickLevel = $p('prPickClick').value;
-          state.ear.onStroke = (stroke) => {
+          const listen = PE.listenFor(state.step);   // 5.69.0: 120 ms of each note, or 80 when the next one comes too soon
+          state.ear.onStroke = (heard) => {
             if (pr.pick !== state || !player?.playing) return;
+            const stroke = { ...heard, after: PE.shortWindow(heard.after, heard.rate, listen) };
             const raw = prSongTimeAt(stroke.perf);
             // 5.25.0: the count-in: the app's own click, as the microphone hears it. How late each is heard
             // is this run's own delay (the timing check is only a fallback), and its sound is learned, to be
@@ -4206,7 +4212,7 @@
               if (like < 2) { state.countOthers = (state.countOthers || 0) + 1; return; }
               state.countErrs.push(raw - c);
               state.clickLevel = Math.max(state.clickLevel, stroke.peak);
-              if (stroke.after) { state.clickWins = [...state.clickWins, stroke.after].slice(-4); state.clickFluxes = [...state.clickFluxes, stroke.flux || 0].slice(-4); }
+              if (stroke.after) { state.clickWins = [...state.clickWins, heard.after].slice(-4); state.clickFluxes = [...state.clickFluxes, stroke.flux || 0].slice(-4); }
               const run = PE.delayFromCountIn(state.countErrs);
               if (run !== null) state.runDelay = run;
               return;
@@ -4216,11 +4222,11 @@
             let due = null;
             for (const n of state.expected) if (Math.abs(n.time - time) < half && (!due || Math.abs(n.time - time) < Math.abs(due.time - time))) due = n;
             if (!due) return;
-            // a click on this sound, or inside the 80 ms after it that the string check listens to
+            // a click on this sound, or inside the stretch after it that the string check listens to
             const learned = state.clickWins.length > 0;
             const onClick = learned && state.clicks.some((c) => c >= state.countIn && Math.abs(c - time) < 0.035);
-            const inWindow = learned && state.clicks.some((c) => c >= state.countIn && c - time > -0.035 && c - time < 0.09);
-            const click = inWindow ? { windows: state.clickWins, sampleRate: stroke.rate } : null;
+            const inWindow = learned && state.clicks.some((c) => c >= state.countIn && c - time > -0.035 && c - time < listen + 0.01);
+            const click = inWindow ? { windows: state.clickWins.map((w) => PE.shortWindow(w, stroke.rate, listen)), sampleRate: stroke.rate } : null;
             let which = PE.whichString({ before: stroke.before, after: stroke.after, sampleRate: stroke.rate, note: due, tuning, shift, click, nearFrets: prFretSlips() });
             // 5.32.0: a pinch sounds two strings at once: the other one heard is right too
             if (which.verdict === 'wrong' && (due.with || []).includes(which.string)) which = { ...which, verdict: 'right', string: due.string };

@@ -146,14 +146,24 @@ function sampleRing(size = 16384) {
 
 /** The sound before and after a note began, as frames of a ring: { before, after } (Float32Array or null)
  *   before: s looked at before the note (what was still ringing); after: s of the note itself, from
- *   skip s in (past the pluck's click). Self-contained, with its numbers inside: the worklet runs its
+ *   skip s in (past the pluck's click). 5.69.0: 120 ms of it (80 couldn't tell a low string's note
+ *   from the one a fret below); shortWindow gives the 80 back where the next note comes too soon. Self-contained, with its numbers inside: the worklet runs its
  *   source, and the web build renames anything outside it. */
-function noteWindows(ring, time, sampleRate, { before = 0.06, after = 0.08, skip = 0.006 } = {}) {
+function noteWindows(ring, time, sampleRate, { before = 0.06, after = 0.12, skip = 0.006 } = {}) {
   const at = Math.round(time * sampleRate);
   return {
     before: ring.slice(at - before * sampleRate, at),
     after: ring.slice(at + skip * sampleRate, at + (skip + after) * sampleRate)
   };
+}
+
+/** 5.69.0: how much of the sound after a note to listen to (s), with the next note `gap` s away: all
+ * 120 ms when there's room for it, else the first 80, so the next note isn't heard as this one */
+const listenFor = (gap) => (gap >= 0.3 ? 0.12 : 0.08);
+/** The first `seconds` of a note's after-window (it starts at the note, so the start is what's kept) */
+function shortWindow(after, sampleRate, seconds) {
+  const n = Math.round(seconds * sampleRate);
+  return after && after.length > n ? after.subarray(0, n) : after;
 }
 
 /** The worklet: every note, with the sound around it, posted with its time on the context's clock */
@@ -174,8 +184,8 @@ class UkeNotes extends AudioWorkletProcessor {
     if (input) {
       this.ring.push(input, currentFrame);
       for (const s of this.tracker.push(input, currentFrame / sampleRate)) this.waiting.push(s);
-      // each note once the 86 ms after it have come in (the tracker finds it in a few ms)
-      while (this.waiting.length && this.ring.end >= (this.waiting[0].time + 0.09) * sampleRate) {
+      // each note once the 126 ms after it have come in (the tracker finds it in a few ms)
+      while (this.waiting.length && this.ring.end >= (this.waiting[0].time + 0.13) * sampleRate) {
         const s = this.waiting.shift();
         const w = noteWindows(this.ring, s.time, sampleRate);
         this.port.postMessage({ ...s, before: w.before, after: w.after, rate: sampleRate });
@@ -679,4 +689,4 @@ function barPrompt(bar, { band = 0.06 } = {}) {
   return { text: parts.join(' · ').replace(/^./, (c) => c.toUpperCase()), tone: off > far || off < -far || bar.spread > band || Math.abs(bar.pace || 0) > 0.04 ? 'timing' : 'miss' };
 }
 
-module.exports = { clickLike, stringNotes, steadyPace, liveScore, clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };
+module.exports = { listenFor, shortWindow, clickLike, stringNotes, steadyPace, liveScore, clickAt, delayFromCountIn, countLabels, chordCue, barPrompt, pickReport, fluxTracker, gradePicking, soundsLine, sampleRing, noteWindows, WORKLET_SOURCE, expectedNotes, candidates, amplitudeAt, growth, whichString, cleanBar, barsInRow, pickAdvice, pickSummary };

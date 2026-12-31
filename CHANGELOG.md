@@ -2,6 +2,13 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.69.0 · A fret out on a low string isn't let through
+*31 Dec 2026*
+
+The microphone listens a little longer to each note you pick: 120 ms, not 80. On the low strings (C on a ukulele, D on a baritone) the shorter listen couldn't tell a note from the one a fret below, and called it right. When notes come fast, less than 0.3 seconds apart, it still uses the shorter listen, so the next note isn't mixed in.
+
+Step by step now accepts either string of a pinch, as picking in time already did. If you play the right string a fret out, it says which fret it heard instead of naming the string you were already on.
+
 ## v5.68.0 · The five journeys on phones and iPads
 *12 Dec 2026*
 
