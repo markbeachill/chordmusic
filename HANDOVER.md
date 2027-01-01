@@ -1,17 +1,17 @@
-# ChordMusic (formerly ukemusic) — AI Context Handover Document
+# ChordMusic (formerly ukemusic): version history
 
 **Version:** 5.73.0
 **Date:** 2027-01-01
-**Purpose:** Complete project context for continuing development in a new AI session
+**Purpose:** What changed in each version, for developers. The instructions for building ChordMusic are in `AGENTS.md`, not here.
 
 **Read these first:**
 
-- `AGENTS.md`: which file to change for which kind of change, and the rules (releases, tests, both apps). It is kept up to date; where it and this file disagree, it is right.
+- `AGENTS.md`: the instructions for AI assistants: the rules, building and checking, how screens are designed, which file to change, and handing work over. It is kept up to date; where it and this file disagree, it is right.
 - Section 15 (Version History) below: one row a version, up to the current one.
 - `CHANGELOG.md`: every version's changes, for people.
 - `docs/how-to/maintenance-tasks.md`: the commands (tests, builds, website pictures, UI review, releases).
 
-Sections 1 to 14 below were written at 2.x to 4.50 and are kept as history: some of what they say has changed since (for example, playback has long been built; there are far more than 40 tests; since 4.99.28 a song's tempo, time and strum are lines in the song's text, not in song.ini).
+The Free Practice section and sections 1 to 14 and 16 below were written at 2.x to 4.50 and are kept as history, not as instructions: some of what they say has changed since (for example, playback has long been built; there are far more than 40 tests; since 4.99.28 a song's tempo, time and strum are lines in the song's text, not in song.ini).
 
 ---
 

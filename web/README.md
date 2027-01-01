@@ -1,12 +1,12 @@
-# ukemusic web
+# ChordMusic web player
 
-ukemusic for iPhone, iPad and any browser, for playing, practising and writing songs: your songs (kept on the device in IndexedDB; added from files with Add songs from files…, including the desktop app's "Phone and tablet… → Save songs for the web player" file; written and changed with New song and Edit; backed up with Back up all songs), the chord sheet, transpose, capo, instrument, chord shapes, Standard or Stage look, play along, karaoke, Learn (from memory, Next chord?, the learn sheet, Chord patterns and the circle of fifths), downloads, the writing guide and the whole Practice section.
+The rules for changing it are in [AGENTS.md](../AGENTS.md). ChordMusic for iPhone, iPad and any browser, for playing, practising and writing songs: your songs (kept on the device in IndexedDB; added from files with Add songs from files…, including the desktop app's "Phone and tablet… → Save songs for the web player" file; written and changed with New song and Edit; backed up with Back up all songs), the chord sheet, transpose, capo, instrument, chord shapes, Standard or Stage look, play along, karaoke, Learn (from memory, Next chord?, the learn sheet, Chord patterns and the circle of fifths), downloads, the writing guide and the whole Practice section.
 
-It is the desktop app's own code. `entry.js` bundles `src/preload.js` for the browser, with small stand-ins in `stubs/` for Electron, `fs` (an in-memory file system holding the chord libraries, WRITING.md and practice.json) and `path`. The practice window's markup, styles and script are taken from the desktop `index.html` (`pr_markup.html`, `pr_css.css`, `pr_js.js`).
+It is the desktop app's own code. `entry.js` bundles `src/preload.js` for the browser, with small stand-ins in `stubs/` for Electron, `fs` (an in-memory file system holding the chord libraries, WRITING.md and practice.json) and `path`. My Practice's markup, styles and script are `pr_markup.html`, `pr_css.css` and `pr_js.js`: change them here, then copy them into the desktop's `index.html` (`node tools/sync-practice.js --from-web`).
 
 On claude.ai the songs live in the page's private store (collection `songs`, one document per song: title, text, settings as in song.ini, notes; and `practice/progress`). Without it (signed out), songs stay in that browser.
 
-Rebuild after changing the desktop app (from the app's folder):
+Rebuild after a change (from the project folder):
 
     npm install --no-save --prefix web esbuild@0.24.0
     npm run build:web

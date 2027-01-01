@@ -1,5 +1,7 @@
 # UI review: changes to consider, desktop app and web player
 
+> A record of a review at 4.79–4.86. The rules for designing a screen now are in `AGENTS.md`, "Designing a screen".
+
 Reviewed 10 November 2026 against ukemusic 4.79.0.
 
 This paper is written to be handed to an AI coding assistant (or read by the owner) as a list of possible interface changes. Each finding stands alone: it says what was seen, where it is in the code, what to change, and how to tell it's done. Nothing here has been changed in the code.
