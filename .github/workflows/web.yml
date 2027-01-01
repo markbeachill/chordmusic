@@ -33,6 +33,11 @@ jobs:
           npm run practice-steady -- slides
       - name: Put the site together
         run: node tools/prepare-site.js _site
+      # The download buttons start on the newest installers; the page's script then keeps them up to date
+      - name: Point the download buttons at the installers
+        run: node tools/site-downloads.js _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       # Every page against the search engines' rules, links and the sitemap: a problem stops the update
       - run: node tools/site-check.js _site
       - uses: actions/upload-pages-artifact@v3
