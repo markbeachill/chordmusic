@@ -69,7 +69,7 @@ test('the export option, in the desktop app and the web player', () => {
 test('CHORDPRO.md ends with what converts and what can\'t; its tables keep | inside a cell', () => {
   const md = fs.readFileSync(path.join(ROOT, 'CHORDPRO.md'), 'utf8');
   const last = md.slice(md.lastIndexOf('\n## '));
-  assert.match(last, /^\n## ukemusic's own notation in a ChordPro file: what converts, and what can't/);
+  assert.match(last, /^\n## ChordMusic's own notation in a ChordPro file: what converts, and what can't/);
   for (const h of ['### Converted exactly', '### Converted as text other apps show', "### Can't be converted", '### Not written at all']) assert.ok(last.includes(h), h);
   const { markdownToHtml } = require('../src/guide');
   const { html } = markdownToHtml(md, {});
