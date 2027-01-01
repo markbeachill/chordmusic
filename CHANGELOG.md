@@ -2,6 +2,19 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.73.0 · Chord patterns by ear: a little song for each, and what songs do to them
+*1 Jan 2027*
+
+Most songs use a few chord patterns. Ear training now teaches them two ways that help each other: by number, and by a song you know.
+
+- **Which song does it go like?** Eight little songs, written for ChordMusic with their own words and tunes, one for each pattern: the three-chord trick, four-chord pop, rock flat seven, 50s, the sad four, two-five-one, folk and country, and the 12-bar blues. Hear a song, then just its chords, then the same chords in another key. Then the app plays a pattern in any key and you tap the song it goes like.
+- **Your own songs.** Press Practise this song on a song you know by heart, and it can stand in for the little song of any pattern found in it. Learn → Chord patterns has buttons to do this for the song that's open.
+- **What changed?** A pattern, then again with one chord swapped. Which bar was it, and what is it now? The last level is four versions of the blues.
+- **1, 4 or 5?** and **Name the progression** have a fourth level, with 2m and ♭7.
+- **Hear the changes in a song** has two more levels: a line of your song by number, in its own key and then in another.
+
+The eight songs are in the library too, as Chord Pattern Songs, to play along with or to put your own words to. They are free to copy.
+
 ## v5.72.0 · Ear training: a group of its own, from higher or lower to a song's chords
 *1 Jan 2027*
 

@@ -18,6 +18,9 @@
 // Pure (test/v5710.test.js, test/v5720.test.js).
 const { placeNotes, noteName } = require('./note-exercises');
 const { KEY_NOTES, PROGRESSIONS } = require('./practice-catalog');
+const { EAR_PATTERNS, patternById, patternOf, numberOf, tuneNotes } = require('./ear-patterns');
+const { rankKeys, transposeChordInKey } = require('./keys');
+const { transposeChord } = require('./transpose');
 
 const QUESTIONS = 10;
 const GOOD = 8;
@@ -28,9 +31,11 @@ const KINDS = [
   { id: 'chord', ex: 'ear-chord', name: 'Which chord?', ask: 'One strum: which chord is it?', help: 'The four chords most songs start with.' },
   { id: 'change', ex: 'ear-change', name: 'Did it change, and to what?', ask: 'Two bars: what is the second?', help: 'Two bars of strumming. The first chord is named; say whether it changed, and to what. This is how you work out a song by ear.' },
   { id: 'home', ex: 'ear-home', name: 'Find home', ask: 'Four bars: does it sound finished?', help: 'Home is the chord a song comes to rest on. When it lands there it sounds finished; anywhere else it sounds as if more is coming.', levels: ['Does it sound finished?', 'Which bar is home?'] },
-  { id: 'number', ex: 'ear-number', name: '1, 4 or 5?', ask: 'Which number is the last chord?', help: 'First you hear the key: 1, 4, 5, 1. Then one chord. 1 is home, 5 pulls back to home, 4 is a step away, and 6m is the sad one. The numbers work in every key.', levels: ['1 or 5', '1, 4 or 5', '1, 4, 5 or 6m'] },
-  { id: 'progression', ex: 'ear-progression', name: 'Name the progression', ask: 'Fill the gap', help: 'First you hear the key: 1, 4, 5, 1. Then four bars with gaps to fill. Most songs are made of these few patterns. Tap a box you filled to change it.', levels: ['One gap', 'Two gaps', 'All four bars'] },
-  { id: 'song', ex: 'ear-song', name: 'Hear the changes in a song', ask: 'Which bar does it change in?', help: 'The chords come from Chords, in order (in Settings). Practise this song, on a song, fills them in from the song. First hear when it changes, then to what, then a whole line.', levels: ['When does it change?', 'What does it change to?', 'A whole line'] },
+  { id: 'number', ex: 'ear-number', name: '1, 4 or 5?', ask: 'Which number is the last chord?', help: 'First you hear the key: 1, 4, 5, 1. Then one chord. 1 is home, 5 pulls back to home, 4 is a step away, and 6m is the sad one. The numbers work in every key.', levels: ['1 or 5', '1, 4 or 5', '1, 4, 5 or 6m', 'And 2m and ♭7'] },
+  { id: 'progression', ex: 'ear-progression', name: 'Name the progression', ask: 'Fill the gap', help: 'First you hear the key: 1, 4, 5, 1. Then four bars with gaps to fill. Most songs are made of these few patterns. Tap a box you filled to change it.', levels: ['One gap', 'Two gaps', 'All four bars', 'With 2m and ♭7'] },
+  { id: 'pattern', ex: 'ear-pattern', name: 'Which song does it go like?', ask: 'Which song does it go like?', help: 'Each song is one chord pattern. Before you start, tap a song to hear it with its words, then press the button for just its chords, then for the same chords in another key. Once you know a song for each pattern, you can measure other songs by them.', levels: ['Three to start with', 'Four with a sad chord', 'Blues, country and friends', 'Any of the eight'] },
+  { id: 'variation', ex: 'ear-variation', name: 'What changed?', ask: 'Which bar changed?', help: 'Songs often use a pattern with one chord swapped, often for one that does the same job: 2m for 4, or 6m for 1. First you hear the pattern as written, then again with a change, or without one. The blues level plays one of four common versions, once.', levels: ['Which bar changed?', 'What did it change to?', 'Versions of the blues'] },
+  { id: 'song', ex: 'ear-song', name: 'Hear the changes in a song', ask: 'Which bar does it change in?', help: 'The chords come from Chords, in order (in Settings). Practise this song, on a song, fills them in from the song. First hear when it changes, then to what, then a whole line, then the line by number.', levels: ['When does it change?', 'What does it change to?', 'A whole line', 'By number', 'By number, in another key'] },
   { id: 'strum', ex: 'ear-strum', name: 'Which strum was that?', ask: 'Two bars: which strum is it?', help: 'A quiet click marks the beat. Count 1 & 2 & 3 & 4 & as you listen, and notice where the hand misses the strings.', levels: ['Easy to tell apart', 'Closer', 'Nearly the same'] },
   { id: 'interval', ex: 'ear-interval', name: 'How far apart?', ask: 'Two notes: how far apart?', help: 'Two notes, then both together. The distance between two notes is called an interval.' },
   { id: 'sing', ex: 'ear-sing', name: 'Sing it back', ask: 'Listen, sing it back, then hear it again to check', help: 'The chord gives you the key, then a short tune. Any octave is fine, and so is humming. You are the judge: the app doesn’t listen here. Do is always the home note, whatever the key.', levels: ['So and mi, then la', 'And do and re', 'The whole scale'] }
@@ -39,17 +44,20 @@ const INTERVALS = [
   { id: '2', label: 'Second', note: '2 frets' }, { id: '4', label: 'Third', note: '4 frets' },
   { id: '7', label: 'Fifth', note: '7 frets' }, { id: '12', label: 'Octave', note: '12 frets' }
 ];
+const KEYS_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const ROOTS = ['C', 'D', 'E', 'G', 'A'];
 
 // ── Keys and numbers ──
 const NUMBERS = { 1: 0, 4: 3, 5: 4, '6m': 5 };   // a number's place in the key
-const NUMBER_NOTES = { 1: 'home', 4: 'away', 5: 'pulls home', '6m': 'the sad one' };
+const MORE = ['1', '2m', '4', '5', '6m', '♭7'];   // 5.73.0: and the two that songs use next
+const FLAT7 = { C: 'Bb', G: 'F', D: 'C', F: 'Eb', A: 'G' };
+const NUMBER_NOTES = { 1: 'home', 4: 'away', 5: 'pulls home', '6m': 'the sad one', '2m': 'leads to 5', '♭7': 'a step down' };
 /** The keys the questions use: the ones a player of this instrument meets first */
 const keysFor = (family) => (family === 'uke' ? ['C', 'G', 'F', 'D'] : ['G', 'D', 'C', 'A']);
 /** A number's chord in a key: ('5', 'C') -> 'G'; ('6m', 'C') -> 'Am' */
-const chordAt = (number, key) => KEY_NOTES[key][NUMBERS[number]] + (number === '6m' ? 'm' : '');
+const chordAt = (number, key) => (number === '♭7' ? FLAT7[key] : number === '2m' ? `${KEY_NOTES[key][1]}m` : KEY_NOTES[key][NUMBERS[number]] + (number === '6m' ? 'm' : ''));
 /** Every chord the questions can need on an instrument, so the caller can look their shapes up */
-const chordsNeeded = (family) => [...new Set([...chordsFor(family), ...ROOTS, ...ROOTS.map((r) => `${r}m`), ...keysFor(family).flatMap((k) => Object.keys(NUMBERS).map((n) => chordAt(n, k)))])];
+const chordsNeeded = (family, sequence = '') => [...new Set([...chordsFor(family), ...ROOTS, ...ROOTS.map((r) => `${r}m`), ...keysFor(family).flatMap((k) => MORE.map((n) => chordAt(n, k))), ...otherKeys(sequence, family).flatMap((k) => [...k.chords, ...k.first])])];
 
 // Does it sound finished?: from home, and back (or not)
 const FINISHED = ['1 4 5 1', '1 5 4 1', '1 6m 5 1', '1 1 5 1'];
@@ -58,6 +66,19 @@ const OPEN = ['1 4 1 5', '1 6m 4 5', '1 1 4 5', '1 5 1 4'];
 const HOME_AT = [['1 4 5 5', '1 4 5 4', '1 5 4 5'], ['5 1 4 5', '4 1 5 5', '4 1 4 5'], ['4 5 1 5', '4 5 1 4', '5 5 1 4'], ['4 5 5 1', '4 4 5 1', '5 4 5 1']];
 // Common progressions' own, in the numbers used here (a 5 with a 7th is a 5), and three more as common
 const LINES = [...new Set([...PROGRESSIONS.filter((p) => !p.minor).map((p) => p.degrees.map((d) => String(d).replace(/:7$/, '').replace(/^6$/, '6m'))).filter((d) => d.every((n) => n in NUMBERS)).map((d) => d.join(' ')), '1 4 6m 5', '1 1 4 5', '1 4 1 1'])];
+// 5.73.0: four bars with 2m or ♭7 in them
+const MORE_LINES = ['2m 5 1 1', '1 ♭7 4 1', '1 6m 2m 5', '6m 2m 5 1', '1 4 2m 5', '1 ♭7 1 5', '1 1 ♭7 4', '1 5 2m 4'];
+// Which song does it go like?: the patterns at each level; any of the eight asks with three it's taken for
+const SETS = [['three', 'pop', 'rock'], ['pop', 'fifties', 'sad', 'twofive'], ['three', 'country', 'rock', 'blues'], ['three', 'pop', 'fifties', 'blues']];
+const TAKEN_FOR = { three: ['country', 'rock', 'twofive'], pop: ['fifties', 'sad', 'country'], rock: ['three', 'country', 'pop'], fifties: ['pop', 'sad', 'twofive'], sad: ['pop', 'fifties', 'twofive'], twofive: ['three', 'sad', 'fifties'], country: ['three', 'rock', 'pop'], blues: ['country', 'three', 'rock'] };
+// What changed?: a chord, and the ones other songs put in its place
+const SWAPS = { 1: ['6m'], 4: ['2m', '♭7'], 5: ['♭7', '4'], '6m': ['4', '1'], '2m': ['4'], '♭7': ['5', '4'] };
+const BLUES = [
+  { id: 'plain', label: 'Plain', note: 'as written', bar: null },
+  { id: 'quick', label: 'Quick change', note: 'bar 2 goes to 4', bar: 1, to: '4' },
+  { id: 'stays', label: 'Stays on 5', note: 'bar 10 is 5 again', bar: 9, to: '5' },
+  { id: 'ends', label: 'Ends at home', note: 'bar 12 is 1', bar: 11, to: '1' }
+];
 const STRUMS = [
   [['D-D-D-D-', 'Downs'], ['DUDUDUDU', 'Down-up'], ['D-DU-UDU', 'Island']],
   [['D-DU-UDU', 'Island'], ['D-DUD-DU', 'Down, down-up, twice'], ['D---D-U-', 'Ballad']],
@@ -72,6 +93,8 @@ const TUNES = [
   ['do re mi fa so', 'so fa mi re do', 'mi fa so mi', 'do mi fa so', 'so la ti do’', 'do’ ti la so', 'do’ so mi do', 'fa mi re do', 'so fa mi so']
 ];
 const tuneKeys = (family) => (family === 'uke' ? ['C', 'D'] : ['G', 'A']);
+const TUNE_VOICE = 8;   // a tune's own string, as in the player's songs, so that a strum doesn't stop it
+const order = (id) => EAR_PATTERNS.findIndex((p) => p.id === id);
 const NOTE_AT = { C: 60, D: 62, G: 55, A: 57 };
 
 const kindOf = (id) => KINDS.find((k) => k.id === id) || KINDS[0];
@@ -100,7 +123,32 @@ function songChords(sequence, { chords = chordsFor('uke'), shapes = {} } = {}) {
   return { chords: known, line, pairs, own };
 }
 
-function options(kind, { tuning = [67, 60, 64, 69], chords = chordsFor('uke'), level = 1, sequence = '', shapes = {} } = {}) {
+/** The song's key and its chords as numbers: { key, numbers } for the whole list */
+function byNumber(list) {
+  const key = (rankKeys(list, { starts: list.slice(0, 1) })[0] || {}).key || null;
+  return { key, numbers: key ? list.map((c) => numberOf(c, key)) : [] };
+}
+/** A song's chords in the keys this instrument meets first: [{ name, from, chords, first (the key, as four chords) }]; its own key leads */
+function otherKeys(sequence, family) {
+  const given = Array.isArray(sequence) ? sequence : String(sequence || '').split(/[\s,|]+/).filter(Boolean);
+  const list = given.length > 1 ? given : chordsFor(family);
+  const { key } = byNumber(list);
+  if (!key) return [];
+  const minor = key.mode === 'minor';
+  const homes = minor ? ['A', 'E', 'D', 'B'] : keysFor(family);
+  const steps = homes.map((h) => (KEYS_PC[h] - key.tonic + 12) % 12).filter((s) => s);
+  const move = (c, by) => transposeChordInKey(c, by, key, (name, n) => transposeChord(name, n));
+  return [0, ...steps].map((by) => {
+    const name = move(key.name, by);
+    const at = (semis) => move(transposeChordInKey(minor ? key.name.replace(/m$/, '') : key.name, semis, key, (n, k) => transposeChord(n, k)), by);
+    return { name, from: key.name, chords: list.map((c) => move(c, by)), first: [name, at(5) + (minor ? 'm' : ''), at(7), name] };
+  });
+}
+
+/** A pattern's button: your own song when you've chosen one, or the little song */
+const songOption = (id, anchors = {}) => ({ id, label: anchors[id]?.title || patternById(id).title, note: patternById(id).name });
+
+function options(kind, { tuning = [67, 60, 64, 69], chords = chordsFor('uke'), level = 1, sequence = '', shapes = {}, anchors = {} } = {}) {
   const at = levelOf(kind, level);
   const number = (id) => ({ id, label: id, note: NUMBER_NOTES[id] });
   if (kind === 'updown') return [{ id: 'high', label: 'Higher' }, { id: 'low', label: 'Lower' }];
@@ -114,13 +162,17 @@ function options(kind, { tuning = [67, 60, 64, 69], chords = chordsFor('uke'), l
   if (kind === 'quality') return [{ id: 'major', label: 'Major' }, { id: 'minor', label: 'Minor' }];
   if (kind === 'interval') return INTERVALS.map((i) => ({ ...i }));
   if (kind === 'home') return at === 1 ? [{ id: 'yes', label: 'Finished' }, { id: 'no', label: 'More to come' }] : ['1', '2', '3', '4'].map((id) => ({ id, label: `Bar ${id}` }));
-  if (kind === 'number') return [['1', '5'], ['1', '4', '5'], ['1', '4', '5', '6m']][at - 1].map(number);
-  if (kind === 'progression') return ['1', '4', '5', '6m'].map(number);
+  if (kind === 'number') return [['1', '5'], ['1', '4', '5'], ['1', '4', '5', '6m'], MORE][at - 1].map(number);
+  if (kind === 'progression') return (at === 4 ? MORE : ['1', '4', '5', '6m']).map(number);
+  if (kind === 'pattern') return SETS[at - 1].map((id) => songOption(id, anchors));
+  if (kind === 'variation') return at === 3 ? BLUES.map(({ id, label, note }) => ({ id, label, note })) : at === 2 ? MORE.map(number) : [{ id: 'same', label: 'No change' }, ...['2', '3', '4'].map((id) => ({ id, label: `Bar ${id}` }))];
   if (kind === 'strum') return STRUMS[at - 1].map(([id, note]) => ({ id, label: id, note }));
   if (kind === 'sing') return [{ id: 'yes', label: 'I had it' }, { id: 'no', label: 'Not yet' }];
   if (kind === 'song') {
     if (at === 1) return [{ id: 'same', label: 'No change' }, ...['2', '3', '4'].map((id) => ({ id, label: `Bar ${id}` }))];
-    return songChords(sequence, { chords, shapes }).chords.map((c) => ({ id: c, label: c }));
+    const known = songChords(sequence, { chords, shapes });
+    if (at > 3) return [...new Set(byNumber(known.line).numbers)].map((n) => ({ id: n, label: n }));
+    return known.chords.map((c) => ({ id: c, label: c }));
   }
   return chords.map((c) => ({ id: c, label: c }));
 }
@@ -130,7 +182,7 @@ function options(kind, { tuning = [67, 60, 64, 69], chords = chordsFor('uke'), l
  * chord's notes, string by string ({ C: [67, 60, 64, 72] }), for this instrument; level, family (for
  * the keys), sequence (a song's chords), names (solfa, numbers or letters) as the kind needs them
  */
-function question(kind, answer, { k = 0, tuning = [67, 60, 64, 69], chords = chordsFor('uke'), shapes = {}, rand = Math.random, level = 1, family = 'uke', sequence = '', names = 'solfa', avoid = null } = {}) {
+function question(kind, answer, { k = 0, tuning = [67, 60, 64, 69], chords = chordsFor('uke'), shapes = {}, rand = Math.random, level = 1, family = 'uke', sequence = '', names = 'solfa', avoid = null, anchors = {}, phase = 1 } = {}) {
   const pick = (list) => list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
   const at = levelOf(kind, level);
   const sparse = (dots) => { const notes = new Array(tuning.length).fill(null); for (const d of dots) notes[d.string] = tuning[d.string] + d.fret; return notes; };
@@ -164,7 +216,7 @@ function question(kind, answer, { k = 0, tuning = [67, 60, 64, 69], chords = cho
   const beat = 0.5;
   /** Bars of chords, two strums each, from `from` seconds; the last one rings */
   const play = (list, from = 0, beats = 2) => list.flatMap((c, bar) => Array.from({ length: beats }, (_, b) => ({ at: from + (bar * beats + b) * beat, notes: shapes[c], soft: b > 0, bar })));
-  const key = pick(keysFor(family).filter((x) => Object.keys(NUMBERS).every((n) => shapes[chordAt(n, x)])));
+  const key = pick(keysFor(family).filter((x) => MORE.every((n) => shapes[chordAt(n, x)])));
   /** The key first: 1 4 5 1, a strum each, then a gap. It lasts KEY_TIME seconds */
   const KEY_TIME = 2.7;
   const keyFirst = () => ['1', '4', '5', '1'].map((n, i) => ({ at: i * beat, notes: shapes[chordAt(n, key)], soft: true }));
@@ -181,12 +233,63 @@ function question(kind, answer, { k = 0, tuning = [67, 60, 64, 69], chords = cho
     return { ...base, key, chords: [name], sounds: [...keyFirst(), { at: KEY_TIME, notes: shapes[name], bar: 0 }, { at: KEY_TIME + 2 * beat, notes: shapes[name], soft: true, bar: 0 }], length: KEY_TIME + 2.2, ask: `Home is ${key}. Which number is the last chord?`, said: `${answer}, which is ${name} when home is ${key}` };
   }
   if (kind === 'progression') {
-    const wanted = LINES.map((l) => l.split(' ')).filter((l) => l.join(' ') !== avoid && (at > 1 || l.includes(answer)));
+    // (the last level: two gaps, and the answer is in one of them, so 2m and ♭7 do come up)
+    const wanted = (at === 4 ? MORE_LINES : LINES).map((l) => l.split(' ')).filter((l) => l.join(' ') !== avoid && (at === 2 || at === 3 || l.includes(answer)));
     const line = pick(wanted);
     const places = [0, 1, 2, 3];
-    const gaps = at === 3 ? places : at === 1 ? [pick(places.filter((i) => line[i] === answer))] : (() => { const given = 1 + Math.floor(rand() * 3); return [1, 2, 3].filter((i) => i !== given); })();
+    const gaps = at === 4 ? (() => { const one = pick(places.filter((i) => line[i] === answer)); const two = pick(places.filter((i) => i !== one)); return [one, two].sort(); })() : at === 3 ? places : at === 1 ? [pick(places.filter((i) => line[i] === answer))] : (() => { const given = 1 + Math.floor(rand() * 3); return [1, 2, 3].filter((i) => i !== given); })();
     return { ...base, key, line: line.join(' '), strip: numbered(line), blanks: gaps, answers: gaps.map((i) => line[i]), sounds: [...keyFirst(), ...play(line.map((n) => chordAt(n, key)), KEY_TIME)], length: KEY_TIME + 5,
       ask: `Home is ${key}. ${gaps.length === 1 ? `What is bar ${gaps[0] + 1}?` : 'Fill the gaps, left to right'}`, said: `${line.join(' ')}, which is ${line.map((n) => chordAt(n, key)).join(' ')} when home is ${key}` };
+  }
+  /** Four bars, or the twelve of the blues a strum each, from `from` seconds */
+  const bars = (list, from = 0) => (list.length > 4 ? play(list, from, 1) : play(list, from));
+  const lasts = (list) => list.length * (list.length > 4 ? beat : 2 * beat);
+  if (kind === 'pattern') {
+    const p = patternById(answer);
+    const mine = anchors[answer];
+    const title = songOption(answer, anchors).label;
+    // 0: the song, with its words (and its tune, for the little songs); 1: its chords in its key; 2, and every question: another key
+    const own = mine && mine.chords.every((c) => shapes[c]) ? mine : null;
+    const home = own ? own.key : family === 'uke' ? 'C' : 'G';
+    const asked = pick(keysFor(family).filter((x) => MORE.every((n) => shapes[chordAt(n, x)]) && (phase !== 2 || x !== home)));
+    const k2 = phase < 2 ? home : asked;
+    const chordsHere = phase < 2 && own ? own.chords : p.numbers.map((n) => chordAt(n, k2));
+    const strip = p.numbers.map((n, i) => ({ text: n, sub: chordsHere[i], ...(n === '1' ? { home: true } : {}) }));
+    const line = p.numbers.join('\u00a0');   // (kept on one line)
+    const facts = { ...base, key: k2, line: `${answer} ${k2}`, pattern: answer, strip };
+    if (phase === 0) {
+      const count = 0.55;   // a beat of the song
+      const shift = home === 'C' ? 0 : -5;
+      const strums = chordsHere.flatMap((c, bar) => [0, 2].map((b) => ({ at: (bar * 4 + b) * count, notes: shapes[c], quiet: true, bar })));
+      const tune = own ? [] : tuneNotes(p).map((n) => { const notes = [...Array(TUNE_VOICE).fill(null), n.midi + shift]; return { at: (n.bar * 4 + n.at) * count, notes, tune: true, bar: n.bar }; });
+      return { ...facts, sounds: [...strums, ...tune].sort((a, b) => a.at - b.at || (a.tune ? 1 : 0) - (b.tune ? 1 : 0)), words: own ? own.words : p.words, length: p.numbers.length * 4 * count + 0.8, said: `${title} (${p.name.toLowerCase()}), in ${k2}` };
+    }
+    return { ...facts, sounds: bars(chordsHere), length: lasts(p.numbers) + 1, options: at === 4 ? [answer, ...TAKEN_FOR[answer]].sort((a, b) => order(a) - order(b)).map((id) => songOption(id, anchors)) : undefined,
+      said: `${title} (${p.name.toLowerCase()})${p.numbers.length > 4 ? '' : `, ${line}`}, in\u00a0${k2}` };
+  }
+  if (kind === 'variation') {
+    const strip = (list, mark = -1) => list.map((n, i) => ({ text: n, sub: chordAt(n, key), ...(n === '1' ? { home: true } : {}), ...(i === mark ? { changed: true } : {}) }));
+    const names = (list) => list.map((n) => chordAt(n, key));
+    if (at === 3) {
+      const plain = patternById('blues').numbers;
+      const v = BLUES.find((b) => b.id === answer);
+      const line = plain.map((n, i) => (i === v.bar ? v.to : n));
+      return { ...base, key, line: `${answer} ${key}`, before: strip(plain), strip: strip(line, v.bar === null ? -1 : v.bar), sounds: bars(names(line)), length: lasts(line) + 1, ask: 'Which version of the blues is this?', said: v.bar === null ? 'the plain twelve bars' : `${v.label.toLowerCase()}, ${v.note}` };
+    }
+    // a pattern of four, and a bar of it (never the first) that can take the change
+    const all = EAR_PATTERNS.filter((p) => p.numbers.length === 4).flatMap((p) => [1, 2, 3].flatMap((i) => (SWAPS[p.numbers[i]] || []).map((to) => ({ p, i, to }))))
+      .filter(({ p, i, to }) => p.numbers[i - 1] !== to && p.numbers[i + 1] !== to);
+    const fresh = (list) => pick(list.some((x) => x.p.id !== avoid) ? list.filter((x) => x.p.id !== avoid) : list);   // another pattern than last time, if one can
+    const same = at === 1 && answer === 'same';
+    const { p, i, to } = fresh(all.filter((x) => same || (at === 1 ? x.i === Number(answer) - 1 : x.to === answer)));
+    const line = p.numbers.map((n, b) => (b === i && !same ? to : n));
+    const GAP = 1.2;
+    const before = strip(p.numbers);
+    if (at === 2) before[i] = { ...before[i], text: '?', sub: `it was ${p.numbers[i]}` };
+    const now = patternOf(line);
+    return { ...base, key, line: p.id, pattern: p.id, before, strip: strip(line, same ? -1 : i), sounds: [...bars(names(p.numbers)), ...bars(names(line), lasts(line) + GAP)], length: 2 * lasts(line) + GAP + 1,
+      ask: at === 1 ? `${p.name}, then again. Which bar changed?` : `${p.name}, then again. Bar ${i + 1} was ${p.numbers[i]}. What is it now?`,
+      said: same ? 'no change' : `bar ${i + 1}, ${p.numbers[i]} to ${to} (${chordAt(p.numbers[i], key)} to ${chordAt(to, key)})${now ? `: that makes it ${now.name}` : ''}` };
   }
   if (kind === 'song') {
     const song = songChords(sequence, { chords, shapes });
@@ -194,11 +297,23 @@ function question(kind, answer, { k = 0, tuning = [67, 60, 64, 69], chords = cho
       const [from, to] = pick(song.pairs.filter(([, b]) => b === answer));
       return { ...base, answer: to, start: from, chords: [from, to], sounds: play([from, to], 0, 4), length: 4.4, ask: `It starts on ${from}. What does it change to?` };
     }
-    if (at === 3) {
+    if (at > 2) {
       const first = Math.floor(rand() * song.line.length);
       // round the join, the same chord twice is one chord held: start after it instead
       const loop = song.line.length > 1 && song.line[0] === song.line[song.line.length - 1] ? song.line.slice(0, -1) : song.line;
-      const line = [0, 1, 2, 3].map((i) => loop[(first + i) % loop.length]);
+      const places = [0, 1, 2, 3].map((i) => (first + i) % loop.length);
+      const line = places.map((i) => loop[i]);
+      if (at > 3) {   // 5.73.0: the same line by number, in its own key or another
+        const all = otherKeys(song.line, family).filter((x) => [...x.chords, ...x.first].every((c) => shapes[c]));
+        const here = (at === 5 && all.slice(1).length ? pick(all.slice(1)) : all[0]) || { ...otherKeys(song.line, family)[0], first: [] };
+        const numbers = places.map((i) => byNumber(song.line).numbers[i]);
+        const names = places.map((i) => here.chords[i]);
+        const start = here.first.length ? KEY_TIME : 0;
+        const p = patternOf(numbers);
+        return { ...base, line: `${line.join(' ')} ${here.name}`, key: here.name, strip: numbers.map((n, i) => ({ text: n, sub: names[i], ...(/^1m?$/.test(n) ? { home: true } : {}) })), blanks: [1, 2, 3], answers: numbers.slice(1),
+          sounds: [...here.first.map((c, i) => ({ at: i * beat, notes: shapes[c], soft: true })), ...play(names, start)], length: start + 5,
+          ask: `Home is ${here.name}. It starts on ${numbers[0]}. Fill in the rest`, said: `${numbers.join(' ')}, which is ${names.join(' ')} when home is ${here.name}${p ? `. That’s ${p.name.toLowerCase()}, as in ${p.title}` : ''}` };
+      }
       return { ...base, line: line.join(' '), strip: line.map((c) => ({ text: c, sub: '' })), blanks: [1, 2, 3], answers: line.slice(1), sounds: play(line), length: 5, ask: `It starts on ${line[0]}. Fill in the rest, left to right`, said: line.join(' ') };
     }
     const [from, to] = pick(song.pairs);
@@ -243,10 +358,13 @@ function makeRound(kind, { n = QUESTIONS, rand = Math.random, ...o } = {}) {
   // Did it change?: about one in three stays on the same chord
   if (kind === 'change') ids = ['same', 'same', ...(o.chords || chordsFor('uke'))];
   if (kind === 'sing') ids = ['yes'];
+  if (kind === 'pattern' && at === 4) ids = EAR_PATTERNS.map((p) => p.id);
+  if (kind === 'variation' && at === 2) ids = ['2m', '4', '6m', '♭7', '1', '5'];
   if (kind === 'song' && at === 2) { const { pairs } = songChords(o.sequence, o); ids = [...new Set(pairs.map(([, to]) => to))]; }
+  const phase = 2;   // (Which song does it go like? is asked in any key)
   let avoid = null;   // never the same four bars, or the same tune, twice running
   return answers(ids, n, rand).map((answer, k) => {
-    const q = question(kind, answer, { ...o, k, rand, avoid });
+    const q = question(kind, answer, { ...o, k, rand, avoid, phase });
     avoid = q.line || null;
     return q;
   });
@@ -255,9 +373,11 @@ function makeRound(kind, { n = QUESTIONS, rand = Math.random, ...o } = {}) {
 /** What an answer button plays before Start: a question with that answer; a gap's number or chord on its own */
 function example(kind, id, o = {}) {
   const at = levelOf(kind, o.level);
-  if (kind === 'progression') { const { ask, kind: _k, ...q } = question('number', id, { ...o, level: 3 }); return { ...q, kind, strip: [{ text: id, sub: q.chords[0], ...(id === '1' ? { home: true } : {}) }], chords: undefined }; }
+  if (kind === 'progression') { const { ask, kind: _k, ...q } = question('number', id, { ...o, level: 4 }); return { ...q, kind, strip: [{ text: id, sub: q.chords[0], ...(id === '1' ? { home: true } : {}) }], chords: undefined }; }
+  if (kind === 'song' && at > 3) { const song = songChords(o.sequence, o); const c = song.line[byNumber(song.line).numbers.indexOf(id)]; return { kind, answer: id, strip: [{ text: id, sub: c }], sounds: [{ at: 0, notes: o.shapes[c], bar: 0 }], length: 1.9, said: `${id}, which is ${c} in this song` }; }
+  if (kind === 'variation' && at === 2) { const n = question('number', id, { ...o, level: 4 }); return { ...n, kind, strip: [{ text: id, sub: n.chords[0] }] }; }
   if (kind === 'song' && at > 1) return { kind, answer: id, ...(at === 2 ? { chords: [id] } : { strip: [{ text: id, sub: '' }] }), sounds: [{ at: 0, notes: o.shapes[id], bar: 0 }], length: 1.9, said: id };
-  return question(kind, id, { ...o, k: 0 });
+  return question(kind, id, { ...o, k: 0, phase: kind === 'pattern' ? o.phase || 0 : 1 });
 }
 
 /** scores: [{ count, label }], oldest first -> { level } (this kind's next), { kind } (the next one) or null */
@@ -270,4 +390,4 @@ function nextUp(scores, kind, level = 1) {
   return next ? { kind: next, name: next.name } : null;
 }
 
-module.exports = { KINDS, QUESTIONS, GOOD, LINES, STRUMS, TUNES, kindOf, levelOf, labelOf, chordsFor, keysFor, chordAt, chordsNeeded, songChords, options, question, example, makeRound, nextUp };
+module.exports = { KINDS, QUESTIONS, GOOD, LINES, MORE_LINES, SETS, STRUMS, TUNES, EAR_PATTERNS, patternById, kindOf, levelOf, labelOf, chordsFor, keysFor, chordAt, chordsNeeded, songChords, options, question, otherKeys, example, makeRound, nextUp };

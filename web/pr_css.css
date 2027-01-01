@@ -1280,6 +1280,13 @@
 .practice.practice .pr-quiz-cell[data-state="wrong"] { background: #b45309; border-color: #b45309; color: #fff; }
 .practice.practice .pr-quiz-cell.lit { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
 /* Which strum was that?: the strums written out, one under another */
+/* 5.73.0: songs for answers, two across (three in one row), their names on up to two lines */
+.pr-quiz-answers[data-wide="yes"][data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pr-quiz-answers[data-wide="yes"] strong { font-size: 16px; line-height: 18px; white-space: normal; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* the twelve-bar blues: three lines of four, in the same room as four boxes */
+.pr-quiz-strip[data-n="12"] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 120px)); grid-auto-rows: 36px; gap: 8px 10px; align-content: center; }
+.practice.practice .pr-quiz-strip[data-n="12"] .pr-quiz-cell { height: 36px; margin: 0; padding: 0 4px; border-radius: 8px; grid-auto-flow: column; gap: 6px; align-items: baseline; justify-content: center; }
+.pr-quiz-strip[data-n="12"] strong { font-size: 18px; line-height: 24px; }
 .pr-quiz-answers[data-quiz="strum"] { grid-template-columns: minmax(0, 1fr); }
 .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 66px; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; justify-items: stretch; gap: 10px; padding: 4px 12px; }
 .pr-quiz-answers[data-quiz="strum"] strong { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 320px; }
@@ -1288,6 +1295,10 @@
 .pr-quiz-answers[data-quiz="strum"] small { font-size: 14px; line-height: 17px; text-align: left; }
 @media (max-width: 600px) {
   .pr-quiz-strip { gap: 6px; }
+  .pr-quiz:has([data-wide="yes"]) .pr-quiz-pic { height: 124px; }   /* room for two rows of answers above the Start bar */
+  .pr-quiz:has([data-wide="yes"][data-n="4"]) { gap: 6px; }
+  .pr-quiz-answers[data-wide="yes"][data-n="4"] button { height: 50px; padding: 0 4px; }
+  .pr-quiz-answers[data-wide="yes"] strong { font-size: 15px; line-height: 17px; }
   .practice.practice .pr-quiz-cell { height: 78px; }
   .pr-quiz-cell strong { font-size: 20px; }
   .pr-quiz-cell small { font-size: 11px; }

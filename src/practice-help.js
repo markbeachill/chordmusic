@@ -31,8 +31,10 @@ const EXTRA = {
   'ear': 'It starts with two notes; three phrases in a row right first time make the next one longer. In Settings, Your turn: In time plays it back to the click instead.',
   'ear-home': 'In Settings, level 2 asks which of four bars was home. Hum the note that feels like rest, and listen for the chord it belongs to.',
   'ear-number': 'It plays 1, 4, 5, 1 first, so you know where home is. In the key of C, 1 is C, 4 is F, 5 is G and 6m is Am. In G they are G, C, D and Em.',
-  'ear-progression': 'Listen for the bar that sounds like home (1) and the one that pulls back to it (5), then fill in the rest. Levels 2 and 3 leave more gaps.',
-  'ear-song': 'Open a song and choose Practise this song: this step uses its chords. Or type any chords in Settings. Level 1 is when, level 2 is to what, level 3 is a whole line.',
+  'ear-progression': 'Listen for the bar that sounds like home (1) and the one that pulls back to it (5), then fill in the rest. Levels 2 and 3 leave more gaps, and level 4 adds 2m and ♭7.',
+  'ear-pattern': 'Start with the songs: tap one, sing along, then hear just its chords, then the same chords in another key. Your own songs can stand in for the little ones, in Settings.',
+  'ear-variation': 'Count the bars as the pattern plays the first time, then count again and wait for the one that surprises you. Level 2 tells you which bar; level 3 is four versions of the blues.',
+  'ear-song': 'Open a song and choose Practise this song: this step uses its chords. Or type any chords in Settings. Level 1 is when, level 2 is to what, level 3 is a whole line, and levels 4 and 5 are by number.',
   'ear-strum': 'Count with the quiet click. The misses tell you more than the hits: the island strum skips beat 3.',
   'ear-sing': 'Sing it, press Hear it again to compare, then say how it went. Do is home in every key: C in C, G in G. In Settings you can have numbers or letters instead.',
   'four-string': 'Hold the whole chord while picking. Follow the picking-finger labels: p thumb, i index, m middle, a ring.',
@@ -48,6 +50,7 @@ const EXTRA = {
 const GOAL = { 'ear-sing': 'Sing each tune back so it matches when you hear it again.', ear: 'Play the phrase back note for note, then check it against the answer.' };
 // 5.49.0: an exercise whose steps aren't its mode's (ear training has no Listen bar or Show me: it plays in three parts)
 const OWN_STEPS = {
+  'ear-pattern': ['Tap a song to hear it, with its words. Then press Just its chords, then In another key: the tune is gone, and the pattern is the same.', 'Press Start: four bars play (twelve for the blues), in any key. Tap the song they go like, then see the chords by number and hear them again.', 'Ten questions make a round. Settings has four levels, and a place for songs of your own.'],
   'ear-sing': ['Tap an answer to hear an example. Then press Start: a chord gives you the key, and a short tune plays. Its notes light up as they come.', 'Sing or hum it back, in any octave. Press ↻ Hear it again to check, then say how it went: I had it, or Not yet.', 'Ten tunes make a round. You are the judge, and the microphone isn’t used. Settings has three levels and the note names.'],
   ear: ['Press Start. The band says Listen: the phrase (hidden), and the app plays it once. ↻ Again plays it as often as you like.', 'Then it waits for you. With 🎤 Use the microphone ticked, each right note fills its place; any other note says try higher or try lower. Without it, play it back and press Answer.', 'The answer: the app plays the phrase and shows it, with what you played under it. Then the next phrase comes.']
 };
@@ -76,7 +79,7 @@ const SLIDES = {
   metronome: { name: 'Metronome', steps: [['Set the speed', 'tempo'], ['Play with the click', 'metronome'], ['Tap to match a song', 'tap']], goal: 'weekpic' }
 };
 const TOUR = [
-  { title: 'Welcome to My Practice', text: 'Fifty-six short exercises for the things songs need: clean chords, steady strumming, picking, scales, a good ear and making things up. A few minutes most days beats an hour on Sunday.', pic: 'kinds' },
+  { title: 'Welcome to My Practice', text: 'Fifty-eight short exercises for the things songs need: clean chords, steady strumming, picking, scales, a good ear and making things up. A few minutes most days beats an hour on Sunday.', pic: 'kinds' },
   { title: 'Your routine', text: 'Four tabs: Today, Exercises, Songs and History. Pick your instrument at the top. In Today, tick what to play, then press Play my routine. Use + Add in Exercises to add one.', pic: 'today' },
   { title: 'Getting started', text: 'New to the instrument? Exercises starts with Getting started: a suggested order, one new thing at a time, from your first strum to your first tune. Nothing is locked: play whatever you like.', pic: 'path' },
   { title: 'In an exercise', text: 'Press Start for a count-in. The band at the top shows whose turn it is and which bar you’re on. Open Settings to choose what to play and how it sounds. Use − and + to change the speed.', pic: 'buttons' },

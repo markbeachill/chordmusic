@@ -8,6 +8,8 @@
 //   ir: the song as parsed (in the key it's played in); changes: learn.songChanges(), hardest first
 //   steps: [{ id, minutes, label, settings, from?, to?, strum? }] for My Practice's routines
 
+const { songPatterns } = require('./ear-patterns');
+
 const MAX_SHAPES = 8;
 const MAX_BARS = 16;
 
@@ -312,7 +314,7 @@ function resolvePlan(parsed, { title = 'this song', ir = [], changes = [], strum
   const after = then
     ? `${then.charAt(0).toUpperCase()}${then.slice(1)}${/speed|tempo/i.test(then) ? ` (${t} bpm)` : ''}.`
     : `Now the song itself, from memory, at its own speed (${t} bpm).`;
-  return { name: `Practise: ${title}`, title, intro: parsed.intro || '', steps, after, song, problems: parsed.problems, warnings };
+  return { name: `Practise: ${title}`, title, intro: parsed.intro || '', steps, after, song, patterns: songPatterns(ir), problems: parsed.problems, warnings };   // 5.73.0: patterns: your own songs in Which song does it go like?
 }
 
 /** What's wrong with a plan's text, for the Practice tab: [{ line, message }] in line order */

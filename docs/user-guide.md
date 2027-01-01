@@ -312,7 +312,7 @@ A song with tab? **Tab in steps** teaches it in four steps: the chords strummed,
 
 ## My Practice
 
-**My Practice** (the tab on the home screen, or in the web player) has 56 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales, ear training and making up tunes. It also runs the practice plans made from your songs.
+**My Practice** (the tab on the home screen, or in the web player) has 58 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales, ear training and making up tunes. It also runs the practice plans made from your songs.
 
 ### How My Practice is laid out
 
@@ -391,13 +391,38 @@ High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar e
 | **Major or minor?**, **Which chord?**, **Did it change, and to what?** | one chord, or one change, from the chords you know |
 | **Find home** | the chord a song comes to rest on: does it sound finished, and which bar was home |
 | **1, 4 or 5?** | the key first, then one chord: its number. The numbers work in every key |
-| **Name the progression** | four bars with one gap, two gaps, or all four to fill. Tap a box you filled to change it |
-| **Hear the changes in a song** | a song's own chords: when they change, to what, then a whole line |
+| **Name the progression** | four bars with one gap, two gaps, or all four to fill, then with 2m and ♭7 too. Tap a box you filled to change it |
+| **Which song does it go like?** | a whole chord pattern, by the song you know it from: eight little songs, or your own |
+| **What changed?** | a pattern, then again with one chord swapped: which bar, then to what, then four versions of the blues |
+| **Hear the changes in a song** | a song's own chords: when they change, to what, a whole line, then the line by number, in its own key or another |
 | **Which strum was that?** | two bars of a strum: choose it from the ones written down |
 | **Sing it back** | a short tune in do re mi, numbers or letters. Sing it, hear it again, and say how it went |
 | **Call and response** | a short phrase to play back; with the microphone it waits for the right note |
 
 **Level**, **Note names** and **Chords, in order** are in Settings, in the exercises that have them. **Practise this song** includes a **Hear the changes** step with the song's chords; a plan you wrote yourself can have one too (**+ Add step**). Do, and number 1, are always the home note, whatever the key.
+
+#### Chord patterns, by number and by song
+
+Most songs use a few chord patterns. There are two ways to know one when you hear it, and they help each other: by number (1 5 6m 4), or by a song you know well that uses it.
+
+**Which song does it go like?** has eight little songs written for ChordMusic, one for each pattern. Each line is one chord, and the words say where it goes ("Five is far away"). Before you press **Start**, tap a song to hear it with its tune. Then press **Just its chords**, then **In another key**. Once the chords alone bring the song to mind, press **Start**.
+
+| Pattern | By number | Also written | Little song |
+|---|---|---|---|
+| Three-chord trick | 1 4 5 1 | I–IV–V–I | Down the Lane |
+| Four-chord pop | 1 5 6m 4 | I–V–vi–IV | Round We Go |
+| Rock flat seven | 1 ♭7 4 1 | I–♭VII–IV–I | Hard Road |
+| 50s | 1 6m 4 5 | I–vi–IV–V | Open Door |
+| Sad four-chord | 6m 4 1 5 | vi–IV–I–V | Where the Rain Comes In |
+| Two-five-one | 2m 5 1 1 | ii–V–I | On the Stair |
+| Folk and country | 1 4 1 5 | I–IV–I–V | Down the Track |
+| 12-bar blues | 1 1 1 1, 4 4 1 1, 5 4 1 5 | I, IV and V | Stay for Four |
+
+**Your own songs.** A song you know by heart is the best one to measure by. Press **Practise this song** on it, and it's offered in Settings for each of these patterns found in it ("Three-chord trick goes like"). Or open the song and choose **Learn → Chord patterns**, then a button beside **Learn by ear**. Your song's chords play with its words to sing along to, then just the chords, then another key.
+
+**What changed?** is for the ways songs vary a pattern, such as 2m in place of 4. Its last level has the blues as written, with a quick change (4 in bar 2), staying on 5 in bar 10, or ending at home.
+
+The little songs are also in the library as **Chord Pattern Songs**. Play along, or keep a pattern and write new words to make a song of your own. They are free to copy. These patterns are in major keys; minor-key ones aren't here yet.
 
 ### The microphone
 
