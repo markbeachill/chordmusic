@@ -1098,66 +1098,113 @@ function starterSongs() {
   } catch (_e) { return []; }
 }
 
-// ── The My Practice guide (4.87): how the exercises work, in pictures. The same words and drawings
-// as the slides in the app (src/practice-help.js), so the page can't drift from it. ──
+// ── The My Practice guide: every exercise with its picture, and numbered steps that point at places in
+// it. What an exercise is for is its aim in the catalogue; the steps are web/practice-guide.js; the
+// pictures are taken by tools/practice-pictures.js (npm run practice-pictures -- guide). ──
+/** A picture's size, read from the file (the two kinds of WebP a browser saves) */
+function webpSize(file) {
+  const b = fs.readFileSync(file);
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };
+  if (kind === 'VP8 ') return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+  throw new Error(`${file}: not a WebP picture this can read`);
+}
 const PRACTICE_GUIDE_PAGE = {
-  file: 'practice-guide.html', image: 'practice.webp',
+  file: 'practice-guide.html', image: 'strum-heard.webp',
   title: 'My Practice guide',
-  seoTitle: 'My Practice guide: how the ukulele exercises work · ChordMusic',
-  blurb: 'How ChordMusic’s My Practice works, in pictures: where to start, which finger is which, what each kind of exercise shows, and a suggested order for beginners.',
+  seoTitle: 'My Practice guide: how to use each exercise · ChordMusic',
+  blurb: 'How to use every ChordMusic practice exercise, with a picture of each: what it’s for, what to do, and where to look on the screen. Ukulele and guitar.',
   body() {
     const help = require('../src/practice-help');
+    const { EXERCISES, CATEGORIES } = require('../src/practice-catalog');
+    const { PATH } = require('../src/practice-plan');
+    const { GROUPS, guideFor } = require('./practice-guide');
     const g = help.guideParts();
-    const n = require('../src/practice-catalog').EXERCISES.length;
-    const card = (s, colour) => `<li class="pg-card" style="color:${colour}"><div class="pg-pic">${s.picture.replace(' class="pr-pic"', '')}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`;
+    const n = EXERCISES.length;
+    const cats = CATEGORIES.filter((c) => GROUPS[c.id]).map((c) => ({ ...c, list: EXERCISES.filter((e) => e.cat === c.id) }));
+    const title = (e) => esc(e.title);
+    const exercise = (e) => {
+      const guide = guideFor(e.id);
+      const size = webpSize(path.join(SITE, 'img', 'practice', `${e.id}.webp`));
+      const src = `img/practice/${e.id}.webp`;
+      return `<article class="pg-ex" id="${e.id}">
+  <div class="pg-words"><h3>${title(e)}</h3>
+  <p class="pg-level">${esc(e.level)}</p>
+  <p>${esc(e.aim)}</p>
+  <ol>${guide.steps.map((s) => `<li>${esc(s.text)}</li>`).join('')}</ol>${guide.more ? `\n  <p class="muted">${esc(guide.more)}</p>` : ''}</div>
+  <a class="pg-shot" href="${src}" title="See the picture full size"><img class="shot" src="${src}" loading="lazy" width="${size.width}" height="${size.height}" alt="${title(e)}, being played, with the numbers of the steps marked on the screen"></a>
+</article>`;
+    };
+    const mark = (cls, sign, text) => `<li><span class="pg-mark ${cls}">${sign}</span><span>${text}</span></li>`;
     return `
 <style>
-.pg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
-.pg-card h3 { margin: 8px 0 2px; color: var(--ink); }
-.pg-card p { margin: 0; color: var(--muted); }
-.pg-pic { border: 1px solid var(--line); padding: 10px 24px; }
-.pg-pic svg { display: block; width: 100%; height: auto; max-height: 150px; }
-.pg-path { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 24px; }
-.pg-path li { display: grid; grid-template-columns: 28px 72px 1fr; gap: 10px; align-items: center; }
-.pg-path .num { font-weight: 700; }
-.pg-path svg { display: block; width: 100%; height: auto; }
-.pg-path strong { display: block; color: var(--ink); }
-.pg-path span.why { color: var(--muted); font-size: 14px; }
+.pg-wide { width: min(1180px, 100% - 32px); }
+.pg-find { margin: 0; padding: 0; list-style: none; }
+.pg-find li { margin: 0 0 8px; }
+.pg-ex { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px 32px; align-items: start; padding: 24px 0; border-top: 1px solid var(--line); scroll-margin-top: 12px; }
+.pg-ex h3 { margin: 0; }
+.pg-ex p { margin: 0 0 8px; }
+.pg-level { color: var(--muted); font-size: 14px; }
+.pg-words ol, .pg-start { list-style: none; margin: 12px 0; padding: 0; counter-reset: pg; }
+.pg-words ol li, .pg-start li { counter-increment: pg; position: relative; padding-left: 36px; margin: 0 0 10px; }
+.pg-words ol li::before, .pg-start li::before { content: counter(pg); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #111827; color: #fff; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; outline: 1px solid var(--line); }
+.pg-shot img { display: block; width: 100%; height: auto; }
+.pg-marks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px 24px; }
+.pg-marks li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; }
+.pg-mark { display: block; height: 32px; line-height: 28px; border: 2px solid; border-radius: 6px; text-align: center; font-weight: 700; font-size: 14px; }
+.pg-mark.good { background: #dcfce7; border-color: #15803d; color: #14532d; }
+.pg-mark.near { background: #ffedd5; border-color: #c2410c; color: #7c2d12; }
+.pg-mark.miss { background: #fff; border-color: #b91c1c; border-style: dashed; color: #b91c1c; }
+.pg-hands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.pg-hands p { margin: 8px 0 0; }
+.pg-hands .pg-pic { border: 1px solid var(--line); background: #fff; color: #2155b5; padding: 10px 24px; }
+.pg-hands svg { display: block; width: 100%; height: auto; max-height: 150px; }
+@media (max-width: 860px) { .pg-ex { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <div class="page-hero"><div class="wrap">
-  <h1>The My Practice guide</h1>
-  <p class="lede">See where to start and what each exercise shows. In the app, press <strong>How it works</strong> for the same pictures.</p>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="practice/">See all ${n} exercises</a></div>
+  <h1>My Practice guide</h1>
+  <p class="lede">All ${n} exercises: what each one is for, and how to use it. The numbers in the words match the numbers in the pictures. Press a picture to see it bigger.</p>
+  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a></div>
 </div></div>
 <section><div class="wrap">
-  <h2>How it works</h2>
-  <details class="topic"><summary>See the exercise screens</summary><ol class="pg-grid">${g.tour.map((s) => card(s, '#2155b5')).join('')}</ol></details>
+  <h2>How to play an exercise</h2>
+  <ol class="pg-start">
+    <li>Open <strong>My Practice</strong> and choose your instrument at the top.</li>
+    <li>Press <strong>Exercises</strong>, choose a kind, and open one.</li>
+    <li>Tick <strong>Use the microphone</strong> if you want the app to hear you and mark what you play.</li>
+    <li>Press <strong>Start</strong>. You hear a count-in, and in most exercises one bar to listen to. <strong>When the band at the top turns green, it’s your turn.</strong></li>
+    <li>Too fast? Press <strong>−</strong> beside the speed. Everything else you can change is in <strong>Settings</strong>.</li>
+  </ol>
+  <figure><img class="shot" src="img/strum-heard.webp" loading="lazy" width="1360" height="860" alt="An exercise on a computer: the settings on the left, the band that says whose turn it is, the chord, the strum and what was heard"><figcaption>An exercise on a computer. On a phone it’s one column, with Start and the speed at the foot.</figcaption></figure>
 </div></section>
 <section><div class="wrap">
-  <h2>Your hands</h2>
-  <details class="topic"><summary>See how fingers are marked</summary><p class="intro">The exercises use numbers for the fingers that press the strings and letters for the fingers that pick them.</p>
-  <ul class="pg-grid">${g.hands.map((s) => card(s, '#2155b5')).join('')}</ul></details>
-</div></section>
-<section><div class="wrap">
-  <h2>Getting started: a suggested order</h2>
-  <p class="intro">New to the instrument? Eleven steps, one new thing at a time. It’s only a suggestion: every exercise is open from the start, and the app ticks a step when you’ve played it cleanly.</p>
-  <ol class="pg-path">${g.path.map((s) => `<li style="color:${s.colour}"><span class="num">${s.number}</span>${s.picture.replace(' class="pr-pic"', '')}<span><strong>${esc(s.name)}</strong><span class="why">${esc(s.title)}. ${esc(s.why)}</span></span></li>`).join('')}</ol>
-</div></section>
-<section><div class="wrap">
-  <h2>The ten kinds of exercise</h2>
-  <p class="intro">Every exercise is one of these. Each has its own colour in the app, and its own slides the first time you open one.</p>
-  ${g.kinds.map((k) => `<details class="topic"><summary>${esc(k.name)} (${k.count})</summary><ol class="pg-grid">${k.slides.map((s) => card(s, k.colour)).join('')}</ol></details>`).join('\n  ')}
-</div></section>
-<section><div class="wrap">
-  <h2>A few things worth knowing</h2>
-  <ul>
-    <li><strong>Most exercises listen.</strong> With 🎤 Use the microphone ticked, the app hears you in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and Call and response. The other ear training exercises need no microphone: you listen, then tap your answer. In noodling and the metronome you decide when a round was clean; “That was clean” records it with the speed, and the app remembers your best.</li>
-    <li><strong>Slow is good.</strong> Start below the speed you can manage. Speed up (under Speed) adds a little each time round, or only when it's clean.</li>
-    <li><strong>Settings are optional.</strong> Each exercise starts ready to play. ⚙ Settings has the chords, Sound and Speed; More for this exercise has the rest, and My setup is the same for every exercise. Each exercise opens as you last left it; Reset this exercise puts it back.</li>
-    <li><strong>A little, most days.</strong> Keep My routine short, eight or ten minutes; History shows your week.</li>
-    <li><strong>To print.</strong> In the app, “My Practice guide, to print” makes this guide as pages, with every exercise listed.</li>
+  <h2>What the marks and numbers mean</h2>
+  <p>With the microphone on, each strum or note gets a mark.</p>
+  <ul class="pg-marks">
+    ${[mark('good', '✓', 'In time'), mark('near', '−60', 'Early, by 60 thousandths of a second'), mark('near', '+60', 'Late, by the same'), mark('miss', '–', 'Missed'), mark('near', '+', 'An extra strum'), mark('near', 'G', 'In picking: the string it heard instead')].join('\n    ')}
   </ul>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="practise.html">More about practising with ChordMusic</a></div>
+  <h3 style="margin-top: 24px">The numbers and letters for your fingers</h3>
+  <ul class="pg-hands">${g.hands.map((s) => `<li><div class="pg-pic">${s.picture.replace(' class="pr-pic"', '')}</div><p><strong>${esc(s.title)}.</strong> ${esc(s.text)}</p></li>`).join('')}</ul>
+</div></section>
+<section><div class="wrap">
+  <h2>New to the instrument? Start here</h2>
+  <p>Try these in order, one new thing at a time. Nothing is locked, so you can play any exercise you like.</p>
+  <ol class="pg-start">${PATH.map((s) => `<li><strong>${esc(s.name)}:</strong> <a href="#${s.id}">${esc(EXERCISES.find((e) => e.id === s.id).title)}</a>. ${esc(s.why)}</li>`).join('')}</ol>
+</div></section>
+<section><div class="wrap">
+  <h2>Find an exercise</h2>
+  <ul class="pg-find">${cats.map((c) => `<li><strong>${esc(c.name)}:</strong> ${c.list.map((e) => `<a href="#${e.id}">${title(e)}</a>`).join(' · ')}</li>`).join('')}</ul>
+</div></section>
+${cats.map((c) => `<section><div class="wrap pg-wide">
+  <h2 id="group-${c.id}">${esc(c.name)}</h2>
+  <p>${esc(GROUPS[c.id])}</p>
+${c.list.map(exercise).join('\n')}
+</div></section>`).join('\n')}
+<section><div class="wrap">
+  <h2>Make it a habit</h2>
+  <p>Press <strong>+ Add</strong> on an exercise to put it in <strong>My routine</strong>. Then open <strong>Today</strong>, tick what you want to play, and press <strong>Play my routine</strong>. Eight or ten minutes most days is plenty. <strong>History</strong> shows your week and your best scores.</p>
+  <figure><img class="shot" src="img/practice-today.webp" loading="lazy" width="1360" height="860" alt="Today in My Practice: a routine of four exercises, each with a tick box"><figcaption>Your routine, on the Today tab.</figcaption></figure>
+  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="user-guide.html">The full user guide</a></div>
 </div></section>`;
   }
 };
