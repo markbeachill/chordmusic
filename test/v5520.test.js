@@ -20,9 +20,9 @@ test('Get it names both ways: the browser and the desktop app', () => {
   assert.doesNotMatch(home, />Play Amazing Grace</);
 });
 
-test('the download button links this computer\'s file, the releases page until it is known; phones say it is for a computer', () => {
-  assert.match(home, /getApp\.href = releases/);
-  assert.match(home, /getApp\.href = file\[1\]\.browser_download_url/);
+test('the download button links this computer\'s file; phones say it is for a computer', () => {
+  assert.match(home, /getApp\.href = fileButton\(\)\.href/);
+  assert.match(home, /getApp\.href = mine\.file\.browser_download_url/);
   assert.match(home, /textContent = 'Download for a computer'/);
   assert.match(home, /\[hidden\] \{ display: none !important; \}/);
 });
