@@ -118,13 +118,7 @@ test('slides: every exercise has its own, with a picture on each; the tour for t
   assert.match(help.slides('chord-change', 'guitar')[0].picture, /From the chord G to the chord C/);
 });
 
-test('the guide to print, and the guide page on the website (its own words since its redo: test/practice-guide.test.js)', () => {
-  const html = help.guideHtml({ made: 'ukemusic test' });
-  assert.match(html, /<title>My Practice guide<\/title>/);
-  for (const e of catalog.EXERCISES) assert.ok(html.includes(e.title.replace(/&/g, '&amp;')), e.title);
-  for (const k of Object.values(help.SLIDES)) assert.ok(html.includes(k.name), k.name);
-  assert.match(html, /Getting started: a suggested order/);
-  assert.match(html, /@page \{ size: A4/);
+test('the guide page on the website (its own words since its redo: test/practice-guide.test.js)', () => {
   const pages = require('../web/pages');
   const page = pages.PRACTICE_GUIDE_PAGE;
   const body = page.body();

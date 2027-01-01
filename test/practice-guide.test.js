@@ -65,6 +65,19 @@ test('every page of the guide is made by the build, in the sitemap, and has noth
   }
 });
 
+test('the guide as a PDF is there, made from these words, with a link and every exercise', () => {
+  const { guidePrintHtml, wordsMark, pdfInfo } = require('../tools/practice-guide-pdf');
+  const pdf = pdfInfo();
+  assert.ok(pdf && pdf.mark === wordsMark(), 'the guide has changed since its PDF was made: npm run practice-guide-pdf');
+  assert.ok(pdf.bytes < 6e6, `${pdf.bytes}: it goes in the installer too`);
+  assert.ok(main.includes(`<a href="practice-guide.pdf" download`));
+  const html = guidePrintHtml({});
+  const places = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  assert.strictEqual(new Set(places).size, places.length, 'two places with one name');
+  for (const id of ids) assert.ok(places.includes(id), id);
+  for (const [, to] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(places.includes(to), to);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try { fn(); console.log(`  ok  ${name}`); } catch (e) { failed += 1; console.log(`FAIL  ${name}\n      ${e.message}`); }

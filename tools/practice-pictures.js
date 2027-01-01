@@ -293,6 +293,8 @@ if (require.main === module) {
     const made = guideOnly ? await takeGuide(base) : await take(base);
     if (!args.length) made.push(...await takeGuide(base));
     server.close();
+    const pdf = await require('./practice-guide-pdf').makeGuidePdf();   // the guide to print has the same pictures
+    log(`site/practice-guide.pdf: ${pdf.pages} pages`);
     log(`done: ${made.length} pictures. Look at them in site/img (git diff), then build the site: node web/make.js`);
   })().catch((e) => { console.error(e); process.exit(1); });
 }

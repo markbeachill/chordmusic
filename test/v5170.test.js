@@ -124,7 +124,6 @@ test('the ukemusic name is gone from what you see', () => {
   assert.match(read('src/song-library.js'), /'; ' \+ APP_NAME \+ ' song settings:/);
   assert.doesNotMatch(read('src/ai-prompts/ai-practice.txt'), /by ear/);
   const { name } = require('../src/project');
-  assert.ok(require('../src/practice-help.js') && read('src/practice-help.js').includes('${APP_NAME} My Practice'));
   assert.ok(name);
 });
 

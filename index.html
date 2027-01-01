@@ -5605,7 +5605,7 @@
               </div>
               <div class="pr-foot">
                 <button type="button" id="prTourButton" class="pr-foot-card"><span class="pr-foot-pic" data-pic="kinds"></span><span><strong>How My Practice works</strong><span class="muted">Six pictures: where to start, what the buttons do.</span></span></button>
-                <button type="button" id="prGuidePrint" class="pr-foot-card"><span class="pr-foot-pic" data-pic="write"></span><span><strong>My Practice guide, to print</strong><span class="muted" id="prGuideNote">How each kind of exercise works, and all of them listed.</span></span></button>
+                <button type="button" id="prGuidePrint" class="pr-foot-card"><span class="pr-foot-pic" data-pic="write"></span><span><strong>My Practice guide (PDF)</strong><span class="muted" id="prGuideNote">A PDF: what to practise for your songs, and how to use every exercise.</span></span></button>
                 <button type="button" id="prEarTestButton" class="pr-foot-card" aria-controls="prEarTest" aria-expanded="false"><span class="pr-foot-pic" data-pic="ear"></span><span><strong>Test the chord listener</strong><span class="muted">Strum, and see which chord the microphone hears.</span></span></button>
               </div>
             </section>
@@ -6075,6 +6075,8 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
 
 
 
@@ -12976,25 +12978,21 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prSlideNext').textContent = last ? (pr.view === 'player' ? 'Got it' : 'Let’s go') : 'Next →';
           $p('prSlideNext').focus({ preventScroll: true });
         }
-        // The guide to print: the same pictures and words, and every exercise (src/practice-help.js)
+        // The guide to print (5.76.0): the website's guide as a PDF (tools/practice-guide-pdf.js). The desktop app
+        // has the PDF inside, so it works offline; the web player opens the website's, a few MB it doesn't keep.
         async function prPrintGuide() {
-          const html = window.ukemusic.practiceHelp.guideHtml({ made: `ukemusic ${window.ukemusic.appVersion || ''}`.trim() });
           const note = $p('prGuideNote');
           if (window.ukemusic.isWeb) {
-            const frame = document.createElement('iframe');
-            frame.title = 'Print the My Practice guide';
-            frame.style.cssText = 'position:fixed;width:1px;height:1px;left:-10000px';
-            frame.onload = () => { frame.contentWindow.addEventListener('afterprint', () => frame.remove(), { once: true }); frame.contentWindow.focus(); frame.contentWindow.print(); };
-            frame.srcdoc = html;
-            document.body.append(frame);
+            if (navigator.onLine === false) { note.textContent = 'You’re offline. Press this again when you’re connected.'; return; }
+            window.open('../practice-guide.pdf', '_blank', 'noopener');
             return;
           }
-          note.textContent = 'Making the PDF…';
+          note.textContent = 'Opening the PDF…';
           try {
-            const file = await window.ukemusic.practiceChartPdf({ songsFolder: songsFolder(), fileName: 'My Practice guide.pdf', html });
-            note.textContent = file ? `Saved: ${file}` : 'Not saved';
+            const file = await window.ukemusic.practiceGuidePdf({ songsFolder: songsFolder() });
+            note.textContent = `Saved: ${file}`;
           } catch (error) {
-            note.textContent = `Couldn't make the PDF: ${String(error.message || error).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`;
+            note.textContent = `Couldn't open the PDF: ${String(error.message || error).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`;
           }
         }
 

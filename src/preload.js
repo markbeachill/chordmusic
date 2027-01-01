@@ -146,6 +146,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
     keyName: (id, key) => require('./key-charts').keyName(id, key),
     relativeMinor: (key) => require('./key-charts').relativeMinor(key)
   },
+  practiceGuidePdf: (payload) => ipcRenderer.invoke('practice:guidePdf', payload),
   practiceChartPdf: (payload) => ipcRenderer.invoke('practice:chartPdf', payload),
   logWrite: (entry) => ipcRenderer.send('log:write', entry),
   fileImport: () => ipcRenderer.invoke('file:import'),

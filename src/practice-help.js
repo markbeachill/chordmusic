@@ -1,6 +1,5 @@
 // Short, optional help for the selected exercise; no full manual in the playing flow.
 const { exercise } = require('./practice-catalog');
-const { name: APP_NAME } = require('./project');
 const MODES = {
   spider: { steps: ['Press Start. With Hear it once, then you, the app plays a Listen bar first (it isn’t counted); after it, every round is yours.', 'The red dot is the current note; blue is next. The number is your fretting finger. The arrow names the string to pluck.', 'Keep each note clear and your hand relaxed. Stop if anything hurts.'], goal: 'Play one relaxed round with every note clear and in time.' },
   change: { steps: ['Choose the chord you are coming from and the chord to learn.', 'Start slowly. Follow Now and Next, changing on the beat without stopping the strum.', 'Check that every string rings before increasing the tempo.'], goal: 'Make each change cleanly without a gap in the beat.' },
@@ -61,10 +60,10 @@ function forExercise(id) {
   const base = MODES[e.mode];
   return { title: e.title, aim: e.aim, steps: [...stepsFor(id, e.mode), ...(EXTRA[id] ? [EXTRA[id]] : [])], goal: GOAL[id] || base.goal };
 }
-// ── 4.87: the same instructions as slides with pictures, a first-visit tour, and a guide to print ──
+// ── 4.87: the same instructions as slides with pictures, and a first-visit tour (the guide to print: tools/practice-guide-pdf.js) ──
 const pictures = require('./practice-pictures');
 const plan = require('./practice-plan');
-const { EXERCISES, CATEGORIES, exerciseFor, instrumentFamily } = require('./practice-catalog');
+const { EXERCISES, exerciseFor, instrumentFamily } = require('./practice-catalog');
 // a heading and a picture for each of a mode's three steps, and a picture for its goal
 const SLIDES = {
   spider: { name: 'Finger exercises', steps: [['Listen once, then it’s yours', 'hear'], ['Read the dots', 'legend'], ['Stay relaxed', 'relaxed']], goal: 'clean' },
@@ -112,54 +111,6 @@ function slides(id, instrumentId = 'soprano') {
     { title: 'The goal', text: GOAL[id] || base.goal, picture: pictures.named(look.goal) }
   ];
 }
-const escape = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/** The My Practice guide, to print: the tour, each kind of exercise, the first steps and the whole catalogue */
-function guideHtml({ made = '' } = {}) {
-  const colour = plan.COLOURS;
-  const panel = (s, tint) => `<div class="slide" style="color:${tint}"><div class="pic">${s.picture}</div><div class="words"><h3>${escape(s.title)}</h3><p>${escape(s.text)}</p></div></div>`;
-  const first = (mode) => EXERCISES.find((e) => e.mode === mode);
-  const kinds = Object.keys(SLIDES).map((mode) => {
-    const e = first(mode);
-    const tint = colour[e.cat];
-    const all = slides(e.id).slice(1);
-    return `<section class="kind"><h2 style="color:${tint}">${escape(SLIDES[mode].name)}</h2><div class="row">${all.map((s) => panel(s, tint)).join('')}</div></section>`;
-  }).join('');
-  const path = plan.PATH.map((s, i) => `<li><strong>${i + 1}. ${escape(s.name)}</strong> <span>${escape(exercise(s.id).title)}: ${escape(s.why)}</span></li>`).join('');
-  const cats = CATEGORIES.filter((c) => EXERCISES.some((e) => e.cat === c.id)).map((c) => `<section class="cat"><h3 style="color:${colour[c.id]}">${escape(c.name)}</h3><p class="aim">${escape(c.aim)}</p><table>${EXERCISES.filter((e) => e.cat === c.id).map((e) => `<tr><td class="thumb" style="color:${colour[c.id]}">${pictures.forExercise(e)}</td><td><strong>${escape(e.title)}</strong> <em>${escape(e.level)}</em><br>${escape(e.aim)}</td></tr>`).join('')}</table></section>`).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>My Practice guide</title><style>
-@page { size: A4; margin: 14mm; }
-* { box-sizing: border-box; }
-body { font: 11pt/1.45 system-ui, "Segoe UI", Arial, sans-serif; color: #1f2937; margin: 0; }
-h1 { font-size: 24pt; margin: 0 0 2mm; } h2 { font-size: 15pt; margin: 7mm 0 2mm; } h3 { font-size: 11.5pt; margin: 0 0 1mm; }
-.lead { color: #4b5563; margin: 0 0 5mm; }
-.row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
-.tour { grid-template-columns: repeat(3, 1fr); }
-.slide { border: 0.3mm solid #d1d5db; border-radius: 3mm; padding: 2.5mm; break-inside: avoid; }
-.slide .pic svg { width: 100%; height: auto; display: block; }
-.slide .words { color: #1f2937; } .slide p { margin: 0; font-size: 9.5pt; line-height: 1.35; }
-.kind, .cat { break-inside: avoid; }
-ol.path { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 8mm; } ol.path li { margin: 0 0 2mm; break-inside: avoid; } ol.path span { color: #4b5563; display: block; font-size: 10pt; }
-table { border-collapse: collapse; width: 100%; } td { padding: 1.2mm 2mm 1.2mm 0; vertical-align: middle; font-size: 10pt; border-top: 0.2mm solid #e5e7eb; }
-td.thumb { width: 24mm; } td.thumb svg { width: 22mm; height: auto; display: block; } em { color: #6b7280; font-style: normal; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.04em; }
-.aim { color: #4b5563; margin: 0 0 1mm; } .cats { columns: 2; column-gap: 8mm; } .foot { color: #6b7280; font-size: 9pt; margin-top: 6mm; }
-.newpage { break-before: page; }
-</style></head><body>
-<h1>My Practice guide</h1>
-<p class="lead">How ${APP_NAME}’s practice exercises work, what each kind looks like, and all ${EXERCISES.length} of them.</p>
-<div class="row tour">${TOUR.map((t) => panel({ ...t, picture: pictures.named(t.pic) }, '#0f766e')).join('')}</div>
-<h2>Your hands</h2>
-<div class="row tour">${['spider-1234', 'single-string', 'downs'].map((id) => panel(handSlides(exercise(id))[0], '#0f766e')).join('')}</div>
-<h2>Getting started: a suggested order</h2>
-<p class="lead">Eleven steps for a beginner, one new thing at a time. It’s a suggestion: every exercise is open from the start. Each step is an exercise in the list at the end.</p>
-<ol class="path">${path}</ol>
-<h1 style="margin-top:8mm">The kinds of exercise</h1>
-<p class="lead">Each exercise is one of these ten. The same slides are in the app: press “How it works” in any exercise.</p>
-${kinds}
-<h1 class="newpage">All ${EXERCISES.length} exercises</h1>
-<div class="cats">${cats}</div>
-<p class="foot">${APP_NAME} My Practice${made ? ' · ' + escape(made) : ''}</p>
-</body></html>`;
-}
 /** The pieces of the guide for the website's page (web/pages.js): the same words and pictures */
 function guideParts() {
   const first = (mode) => EXERCISES.find((e) => e.mode === mode);
@@ -170,4 +121,4 @@ function guideParts() {
     path: plan.PATH.map((s, i) => ({ number: i + 1, name: s.name, why: s.why, title: exercise(s.id).title, colour: plan.COLOURS[exercise(s.id).cat], picture: pictures.forExercise(exercise(s.id)) }))
   };
 }
-module.exports = { forExercise, slides, guideHtml, guideParts, TOUR, SLIDES };
+module.exports = { forExercise, slides, guideParts, TOUR, SLIDES };

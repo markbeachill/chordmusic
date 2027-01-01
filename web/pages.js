@@ -1152,6 +1152,12 @@ const GUIDE_CSS = `
 </style>`;
 const GUIDE_START = '<a class="btn primary" href="app/#practice">Start My Practice in your browser</a>';
 
+/** The whole guide as a PDF (tools/practice-guide-pdf.js), with its size, as it's a few MB */
+function guidePdfLink() {
+  const pdf = require('../tools/practice-guide-pdf').pdfInfo();
+  return `<p class="pg-pdf"><a href="practice-guide.pdf" download="My Practice guide.pdf">Download the whole guide to print</a> <span class="muted">(PDF${pdf ? `, ${pdf.pages} pages, ${(pdf.bytes / 1e6).toFixed(1)} MB` : ''})</span></p>`;
+}
+
 const PRACTICE_GUIDE_PAGE = {
   file: 'practice-guide.html', image: 'practice/a-song.webp',
   title: 'My Practice guide',
@@ -1164,6 +1170,7 @@ const PRACTICE_GUIDE_PAGE = {
   <h1>My Practice guide</h1>
   <p class="lede">What to practise, and why, so your songs go better. Start with a song, or with what goes wrong when you play one.</p>
   <div class="cta">${GUIDE_START}<a class="btn" href="${PRACTICE_SCREEN_PAGE.file}">How to use an exercise</a></div>
+  ${guidePdfLink()}
 </div></div>
 <section><div class="wrap">
   <h2 id="song">Practise a song</h2>

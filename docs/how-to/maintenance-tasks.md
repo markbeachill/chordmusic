@@ -197,6 +197,8 @@ It takes My Practice's pictures in `site/img/` from the web player (the practice
 
 **The My Practice guide's pictures** (`guide`; about three minutes more) are in `site/img/practice/`, one for each exercise, cropped to the part you play from, and `a-song`, a song's page. The numbers on them are the steps in `web/practice-guide.js`: after changing where a step points, or an exercise's screen, retake that exercise's. Name exercises by their id in `src/practice-catalog.js`.
 
+**The guide as a PDF** (`site/practice-guide.pdf`) is the same pages to print, with page numbers. The website offers it, and both apps open it. Taking pictures makes it again; after changing only words, run `npm run practice-guide-pdf` (a few seconds). Commit it: a test fails if the words have changed since it was made.
+
 Nothing listens while it runs. **Picture mode** (`window.ukemusicPracticePicture()`, `src/practice-picture.js`), which only this script turns on, feeds a made-up player into the same marking and drawing the microphone uses: mostly in time, with a miss, a late stroke and a wrong string now and then. It isn't proof that the microphone works: that needs a real instrument.
 
 Afterwards, look at the pictures (git shows which changed), then build the website (`npm run build:web`) and run the website check. Each picture is described in `tools/site-pictures.js`; the pages that use them are `site/index.html`, `web/pages.js` and `README.md`.
