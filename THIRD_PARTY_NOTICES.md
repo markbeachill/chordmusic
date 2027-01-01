@@ -1,5 +1,7 @@
 # Third-party notices
 
+The MIT licence in [LICENSE](LICENSE) covers the ChordMusic code and documentation. The songs in "public domain songs/" are public domain (see each song's notes.txt), the ukulele samples are CC0, and the other third-party parts are listed below under their own licences.
+
 ukemusic uses the following sounds, data, software and fonts. Help → About in the app lists them too.
 
 ## @audio/decode-aac (test kit only)
