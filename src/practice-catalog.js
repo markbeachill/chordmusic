@@ -78,6 +78,9 @@ const EXERCISES = [
   { id: 'ear-home', cat: 'ear', level: 'Beginner', title: 'Find home', aim: 'Hear the chord a song comes to rest on. Everything else is measured from it.', mode: 'quiz', quiz: 'home', set: { prQuizLevel: '1' } },
   { id: 'ear-number', cat: 'ear', level: 'Improver', title: '1, 4 or 5?', aim: 'Hear the key, then one chord: which number is it? It works in any key.', mode: 'quiz', quiz: 'number', set: { prQuizLevel: '1' } },
   { id: 'ear-progression', cat: 'ear', level: 'Improver', title: 'Name the progression', aim: 'Four bars with gaps: fill in the numbers, as you would for a real song.', mode: 'quiz', quiz: 'progression', set: { prQuizLevel: '1' } },
+  // 5.73.0: the patterns by song, and what songs do to them
+  { id: 'ear-pattern', cat: 'ear', level: 'Improver', title: 'Which song does it go like?', aim: 'Learn a little song for each chord pattern, then name a pattern by its song, in any key.', mode: 'quiz', quiz: 'pattern', set: { prQuizLevel: '1' } },
+  { id: 'ear-variation', cat: 'ear', level: 'Intermediate', title: 'What changed?', aim: 'A pattern, then again with one chord swapped: which one, and to what?', mode: 'quiz', quiz: 'variation', set: { prQuizLevel: '1' } },
   { id: 'ear-song', cat: 'ear', level: 'Improver', title: 'Hear the changes in a song', aim: 'A song’s own chords: when do they change, and to what?', mode: 'quiz', quiz: 'song', set: { prQuizLevel: '1', prQuizChords: 'C Am F G' } },
   { id: 'ear-strum', cat: 'ear', level: 'Improver', title: 'Which strum was that?', aim: 'Two bars of a strum: pick it out from the ones written down.', mode: 'quiz', quiz: 'strum', set: { prQuizLevel: '1' } },
   { id: 'ear-interval', cat: 'ear', level: 'Intermediate', title: 'How far apart?', aim: 'Two notes: a second, a third, a fifth or an octave?', mode: 'quiz', quiz: 'interval', set: {} },

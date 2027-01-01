@@ -37,12 +37,12 @@
 
 **Free, open-source software for playing and practising guitar and ukulele**, including baritone ukulele, left- or right-handed ([how instruments work](https://markbeachill.github.io/chordmusic/instruments.html)). It's MIT-licensed, with no account, no adverts and no paid version.
 
-- **Practise:** [My Practice](https://markbeachill.github.io/chordmusic/practice/) has 56 exercises in seven categories (warm-ups and finger work, chords and changes, strumming and rhythm, fingerpicking, scales and melody, ear training, improvising), shown on a moving fretboard in time with a metronome, plus timed routines and your progress (time practised, days in a row, best tempo, one-minute change scores). It follows your instrument (ukulele, low G, baritone or guitar), and prints a two-page **Chords by key** sheet for it. It's all in the free web player.
+- **Practise:** [My Practice](https://markbeachill.github.io/chordmusic/practice/) has 58 exercises in seven categories (warm-ups and finger work, chords and changes, strumming and rhythm, fingerpicking, scales and melody, ear training, improvising), shown on a moving fretboard in time with a metronome, plus timed routines and your progress (time practised, days in a row, best tempo, one-minute change scores). It follows your instrument (ukulele, low G, baritone or guitar), and prints a two-page **Chords by key** sheet for it. It's all in the free web player.
 - **Learn songs:** play along on real ukulele (or nylon guitar) sounds, karaoke, learn a song by heart with the chords fading out, and drills for its hardest chord changes.
 - **Add songs from the web:** paste a chord sheet from any website (or import your club's ChordPro songbook) and get the chord sheet, the shapes, the strum, Stage copies for gigs, and songbooks. Writing your own is just typing the words with the chords in square brackets.
 - **Free, offline, no account:** no adverts, nothing to pay, and your songs stay on your device.
 - **AI Helper:** after adding a song, use AI Helper to copy a prompt with the song, fill in missing timing or strum, and review what the chat sends back. See [Add songs from the web](https://markbeachill.github.io/chordmusic/songs.html#ai).
-- **Music to start with:** 16 public-domain songs with their words, chords and strums (Amazing Grace, Danny Boy, Scarborough Fair, The Wild Rover and more), each with a note of where it comes from. Six are beginner songs in teaching order, from two chords to three ([a course in six songs](https://markbeachill.github.io/chordmusic/clubs.html#beginner-songs)).
+- **Music to start with:** 17 public-domain songs with their words, chords and strums (Amazing Grace, Danny Boy, Scarborough Fair, The Wild Rover and more), each with a note of where it comes from. Six are beginner songs in teaching order, from two chords to three ([a course in six songs](https://markbeachill.github.io/chordmusic/clubs.html#beginner-songs)).
 - **Try it now:** the [web player](https://markbeachill.github.io/chordmusic/app/) runs in any current browser on a phone, tablet or computer, and works offline once opened. The desktop app is for Windows, Mac and Linux ([download](https://github.com/markbeachill/chordmusic/releases/latest)).
 
 ## What it does
@@ -75,10 +75,11 @@
 | Practise this song: a plan from the song itself (its shapes, its hardest changes, its strum, its chords in order) | ✓ | ✓ |
 | A song's own practice plan: change the steps, add notes, keep it with the song | ✓ | ✓ |
 | **[My Practice](https://markbeachill.github.io/chordmusic/practice/)** | | |
-| 56 exercises: warm-ups, chords, strumming, picking, scales, ear training, improvising | ✓ | ✓ |
+| 58 exercises: warm-ups, chords, strumming, picking, scales, ear training, improvising | ✓ | ✓ |
 | My routine: your own list of exercises and songs, ticked to play in order, with your history | ✓ | ✓ |
 | Four tabs (Today, Exercises, Songs, History); + Add an exercise as often as you like, each with its own chords and tempo | ✓ | ✓ |
 | Ear training: find the home chord, name chords by number, and hear the changes in your own songs | ✓ | ✓ |
+| Chord patterns by ear: a little song for each, from the three-chord trick to the 12-bar blues, or songs of your own | ✓ | ✓ |
 | The microphone hears your chords, whether each change is on the beat, and every stroke of your strum | ✓ | ✓ |
 | Your practice on every device, through Dropbox | ✓ | ✓ |
 | Progressions from memory, major and minor | ✓ | ✓ |
@@ -148,7 +149,7 @@ The chords go in square brackets where they're played; `{D-DU-UDU}` is the strum
 <td><img src="site/img/tune.webp" alt="Brahms' Lullaby with its tune drawn as notes"><br><b>Fingerpick it, with the tune.</b> Picking patterns, tab, and the tune drawn as notes on a staff.</td>
 </tr>
 <tr>
-<td><img src="site/img/practice.webp" alt="My Practice: exercises by category"><br><b>My Practice.</b> 56 exercises: warm-ups, chord changes, strumming, picking, scales, ear training and noodling, with routines and your progress.</td>
+<td><img src="site/img/practice.webp" alt="My Practice: exercises by category"><br><b>My Practice.</b> 58 exercises: warm-ups, chord changes, strumming, picking, scales, ear training and noodling, with routines and your progress.</td>
 <td><img src="site/img/session-setlist.webp" alt="The Session screen: a song on one screen for a group"><br><b>Play together.</b> Setlists, songbook PDFs, and the Session screen: the whole song on the TV for a club night.</td>
 </tr>
 <tr>
@@ -188,7 +189,7 @@ The guides and the changelog are pages of [the website](https://markbeachill.git
   - **Learn**: play from memory (the chords fading), a what-comes-next quiz, trouble spots to loop, the circle of fifths, the song's changes with what each finger does (and practice for each), numbers on the sheet, play it in another key, and a learn sheet (PDF and web page in the song's learn folder). How it works out a song, and how far to trust it: [How ChordMusic helps you learn a song](docs/explanation/learning-a-song.md);
   - **Settings**: opens Settings.
 - The hint line under the tabs explains whatever the mouse is over.
-- **My Practice**: 56 exercises for warm-ups, chords, rhythm, fingerpicking, scales, ear training and improvisation, plus timed routines. Exercises open directly with optional help just for that exercise. The last three started exercises, your settings, scores and routines are kept between visits. Phones have a compact playing view; one-minute changes lets you enter your count afterwards. Practice backups are separate from song backups.
+- **My Practice**: 58 exercises for warm-ups, chords, rhythm, fingerpicking, scales, ear training and improvisation, plus timed routines. Exercises open directly with optional help just for that exercise. The last three started exercises, your settings, scores and routines are kept between visits. Phones have a compact playing view; one-minute changes lets you enter your count afterwards. Practice backups are separate from song backups.
 - The library's **Setlists** tab puts songs in order for a gig or club night and makes a **songbook PDF**. Songs can have an artist and tags to search by.
 - A song can be kept in several keys; each shows in the library as "Song (in F)", and **Make this the song's key** rewrites the song itself in a new key.
 - Each song has an **Info** tab (artist, year, written by, album, source, tags, difficulty, original key, time, tempo) beside Song and Notes. A song always opens on the Song tab.

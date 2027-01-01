@@ -213,11 +213,13 @@
           <section id="prQuizSettings" class="pr-section" data-for="quiz" hidden>
             <h3>Listening</h3>
             <label id="prQuizLevelRow" class="pr-field" title="Easiest first. After two rounds of 8 or more the next one is offered; you can play any of them, any time">Level
-              <select id="prQuizLevel"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>
+              <select id="prQuizLevel"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
             </label>
             <label id="prQuizNamesRow" class="pr-field" title="Do and 1 are always the home note, whatever the key">Note names
               <select id="prQuizNames"><option value="solfa" selected>do re mi</option><option value="numbers">1 2 3</option><option value="letters">Letters</option></select>
             </label>
+            <!-- 5.73.0: Which song does it go like?: a song of yours for a pattern (prEarAnchorRows) -->
+            <div id="prQuizAnchorsRow"><div id="prQuizAnchors"></div><p class="pr-note">Your own songs can take the little songs’ places: press Practise this song on one, and it’s offered here for the patterns in it.</p></div>
             <label id="prQuizChordsRow" class="pr-field" title="The song's chords as they come, with a space between. Practise this song, on a song, fills them in">Chords, in order
               <input id="prQuizChords" type="text" value="C Am F G" autocomplete="off" spellcheck="false" />
             </label>

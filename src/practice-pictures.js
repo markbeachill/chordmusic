@@ -139,6 +139,8 @@ const PICTURES = {
       home: () => [`<path d="M94 34L116 14L138 34V54H94Z" ${soft}/>` + text(116, 48, '1', { size: 18, weight: 800 }), row(['4', '5', '1'], 2)],
       number: () => [ask, row(['1', '4', '5'], 2)],
       progression: () => [ask, row(['1', '5', '?', '4'], 2)],
+      pattern: () => [`<path d="M107 46V16L128 11V40"/><ellipse cx="100" cy="46" rx="7" ry="5" ${solid}/><ellipse cx="121" cy="41" rx="7" ry="5" ${solid}/>`, row(['1', '5', '6m', '4'], 1)],
+      variation: () => [ask, row(['1', '2m', '5', '1'], 1)],
       song: () => [`<ellipse cx="100" cy="46" rx="7" ry="5" ${solid}/><path d="M107 46V16L128 11V40"/><ellipse cx="121" cy="41" rx="7" ry="5" ${solid}/>`, row(['C', 'C', 'F', '?'], 2)],
       strum: () => [ask, row(['↓ ↓', '↓↑↓↑', '↓ ↓↑'], 1)],
       interval: () => [dots([[88, 46], [140, 16]]) + `<path d="M95 42L133 20" stroke-dasharray="4 4"/>`, row(['2nd', '3rd', '5th', '8ve'], 2)],

@@ -49,8 +49,8 @@ const about = markup([
 ].join('\n'));
 const noscript = markup('<noscript><div style="max-width:42em;margin:2em auto;padding:0 16px;font:17px/1.5 system-ui,sans-serif">'
   + '<h1>ChordMusic web player</h1>'
-  + '<p>The free, open-source ChordMusic web player: public-domain songs for guitar and ukulele to play along with, sing with karaoke and learn by heart; your own songs to write and keep on this device; and My Practice, 56 exercises for warm-ups, chord changes, strumming, fingerpicking, scales, ear training and improvising, with a metronome, routines and progress.</p>'
-  + '<p>It needs JavaScript. Without it, read about it here: <a href="../practice/">My Practice: all 56 exercises</a> · <a href="../">the ChordMusic website</a> · <a href="https://github.com/markbeachill/chordmusic">the source code on GitHub</a> (MIT licence).</p>'
+  + '<p>The free, open-source ChordMusic web player: public-domain songs for guitar and ukulele to play along with, sing with karaoke and learn by heart; your own songs to write and keep on this device; and My Practice, 58 exercises for warm-ups, chord changes, strumming, fingerpicking, scales, ear training and improvising, with a metronome, routines and progress.</p>'
+  + '<p>It needs JavaScript. Without it, read about it here: <a href="../practice/">My Practice: all 58 exercises</a> · <a href="../">the ChordMusic website</a> · <a href="https://github.com/markbeachill/chordmusic">the source code on GitHub</a> (MIT licence).</p>'
   + '</div></noscript>');
 const page = '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' + about + '\n' + head + '\n' + html.replace('\n<div id="app">', () => '\n' + noscript + '\n<div id="app">');
 if (!page.includes(noscript)) throw new Error('noscript not placed');

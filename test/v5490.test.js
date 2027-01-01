@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').repla
 
 test('5.49.0: How it works describes the screens as they are', () => {
   const src = read('src/practice-help.js');
-  assert.ok(src.includes('Fifty-six'), 'the tour counts 56 exercises');
+  assert.ok(src.includes('Fifty-eight'), 'the tour counts 58 exercises');
   for (const old of ['highlighted bar in the 12-bar chart', 'dot on the lane', 'red dashed box']) assert.ok(!src.includes(old), 'no "' + old + '"');
   const ear = help.forExercise('ear');
   assert.ok(ear && ear.steps.length >= 3, 'ear training has its own steps');

@@ -397,6 +397,7 @@ contextBridge.exposeInMainWorld('ukemusic', {
   strumEar: require('./strum-ear'),
   // 5.22: hearing your picking: each note, and which string (src/pick-ear.js)
   pickEar: require('./pick-ear'),
+  songPatterns: require('./ear-patterns').songPatterns,   // 5.73.0: the chord patterns in a song that can be heard by ear
   earQuiz: require('./ear-quiz'),   // 5.71.0: What do you hear?
   // 5.48.0: picture mode, for the website's pictures only (tools/site-pictures.js)
   practicePicture: require('./practice-picture'),

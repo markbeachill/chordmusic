@@ -1,0 +1,100 @@
+--START MUSIC--
+{tempo: 100}
+{time: 4/4}
+{D-DU-UDU}
+[[Down the Lane: Three-chord trick, 1 4 5 1]]
+{melody: C/2 E/2 E/2 E/2 E/2 F/2 G}
+[C]One, we're standing at the door,
+{melody: A/2 A/2 G/2 F/2 F2}
+[F]Four, we're down the lane,
+{melody: G/2 G/2 G/2 A/2 B/2 A/2 G}
+[G]Five, we're turning round once more,
+{melody: G/2 G/2 E/2 D/2 C2}
+[C]One, we're home again.
+
+[[Round We Go: Four-chord pop, 1 5 6m 4]]
+{melody: C E/2 E/2 E/2 G E/2}
+[C]One is where we start from,
+{melody: G G/2 F/2 D D}
+[G]Five is far away,
+{melody: C C/2 C/2 D/2 E C/2}
+[Am]Six is feeling sorry,
+{melody: F F/2 F/2 A G}
+[F]Four is on its way.
+
+[[Hard Road: Rock flat seven, 1 ♭7 4 1]]
+{melody: C/2 C/2 E/2 G/2 G G}
+[C]One foot on the hard road,
+{melody: F/2 F/2 F/2 D/2 F2}
+[Bb]Seven's stepping down,
+{melody: F/2 F/2 A/2 A/2 A F}
+[F]Four is in the saddle,
+{melody: G/2 G/2 E/2 D/2 C2}
+[C]One is back in town.
+
+[[Open Door: 50s, 1 6m 4 5]]
+{melody: G/2 G/2 G/2 E/2 F/2 G/2 G}
+[C]Stay with one a little while,
+{melody: E/2 E/2 E/2 D/2 C2}
+[Am]Six will make you sigh,
+{melody: F/2 F/2 F/2 E/2 F/2 G/2 A}
+[F]Four is like an open door,
+{melody: G/2 G/2 B/2 A/2 G2}
+[G]Five will say goodbye.
+
+[[Where the Rain Comes In: Sad four-chord, 6m 4 1 5]]
+{melody: A/2 A/2 A/2 G/2 A/2 C/2 A}
+[Am]Six is where the rain comes in,
+{melody: A/2 A/2 G/2 F/2 F2}
+[F]Four is growing light,
+{melody: E/2 E/2 G/2 G/2 G/2 A/2 G}
+[C]One is home, but not for long,
+{melody: G/2 G/2 F/2 E/2 D2}
+[G]Five, and back to night.
+
+[[On the Stair: Two-five-one, 2m 5 1 1]]
+{melody: D/2 F/2 A/2 A/2 A F}
+[Dm]Two is on the tiptoe,
+{melody: G/2 A/2 G/2 F/2 D2}
+[G]Five is on the stair,
+{melody: E/2 E/2 G/2 G/2 E C}
+[C]One is in the armchair,
+{melody: D/2 E/2 D/2 D/2 C2}
+[C]glad to have you there.
+
+[[Down the Track: Folk and country, 1 4 1 5]]
+{melody: G/2 E/2 G/2 E/2 G/2 A/2 G}
+[C]One is rolling down the track,
+{melody: A/2 A/2 A/2 G/2 F2}
+[F]Four is on the hill,
+{melody: G/2 E/2 G/2 E/2 D/2 E/2 C}
+[C]One comes rolling, rolling back,
+{melody: D/2 D/2 E/2 F/2 D2}
+[G]Five is waiting still.
+
+[[Stay for Four: 12-bar blues, 1 1 1 1 4 4 1 1 5 4 1 5]]
+{melody: G/2 G/2 Eb/2 C/2 Eb C}
+[C]Start out on the one chord,
+{melody: C/2 C/2 Eb/2 Eb/2 C C}
+[C]and we stay there for four.
+{melody: r4}
+[C]
+{melody: r4}
+[C]
+{melody: A'/2 A/2 F/2 F/2 A F}
+[F]Up into the four chord,
+{melody: A/2 A/2 F/2 Eb/2 C C}
+[F]then we go home once more.
+{melody: r4}
+[C]
+{melody: r4}
+[C]
+{melody: G'/2 G/2 G/2 F/2 D D}
+[G]Five is up on the hill,
+{melody: F/2 F/2 F/2 Eb/2 C C}
+[F]four is coming back down,
+{melody: G'/2 G/2 Eb/2 D/2 C C}
+[C]one is home for a while,
+{melody: D/2 D/2 F/2 D/2 G G}
+[G]five will take you around.
+--END MUSIC--

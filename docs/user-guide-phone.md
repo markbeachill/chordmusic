@@ -147,7 +147,7 @@ Tap **✎ Edit**. Changes save on this device as you type: there's no Save butto
 
 ## My Practice
 
-Tap **My Practice** at the top. It has 56 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales, ear training and making up tunes.
+Tap **My Practice** at the top. It has 58 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales, ear training and making up tunes.
 
 ![My Practice on a phone: the instrument at the top, the tabs Today, Exercises, Songs and History, and a routine](../site/img/phone-practice-today.webp)
 

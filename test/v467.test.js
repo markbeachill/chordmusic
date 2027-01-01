@@ -100,7 +100,7 @@ test('Teach page: a course in six songs', () => {
   const src = read('web/pages.js');
   assert.match(src, /<section id="beginner-songs">/);
   assert.match(src, /course: true, \/\/ 4\.67/);
-  assert.match(read('README.md'), /16 public-domain songs/);
+  assert.match(read('README.md'), /17 public-domain songs/);
 });
 
 console.log('v4.67 tests passed');

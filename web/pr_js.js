@@ -3196,18 +3196,56 @@
         // question with gaps takes a tap for each, left to right.
         const prQuizKind = () => EQ.kindOf(pr.exDef?.quiz);
         const prQuizLevel = () => EQ.levelOf(prQuizKind().id, $p('prQuizLevel').value);
+        // 5.73.0: your own songs for the chord patterns: the songs you've pressed Practise this song on,
+        // with the patterns found in them; the one you chose for a pattern takes the little song's place
+        const prEarSongs = (id) => (pr.progress?.songPlans || []).flatMap((s) => (s.routine?.patterns || []).filter((x) => x.id === id).map((x) => ({ ...x, title: s.title })));
+        function prEarAnchors() {
+          const chosen = pr.progress?.preferences?.earAnchors || {};
+          return Object.fromEntries(Object.entries(chosen).map(([id, title]) => [id, prEarSongs(id).find((s) => s.title === title)]).filter(([, s]) => s));
+        }
+        function prEarAnchor(id, title) {
+          const prefs = pr.progress.preferences = pr.progress.preferences || {};
+          prefs.earAnchors = { ...(prefs.earAnchors || {}) };
+          if (title) prefs.earAnchors[id] = title; else delete prefs.earAnchors[id];
+          prSaveProgress();
+        }
+        /** Settings: a song for each pattern of this level, where there's one of yours to choose */
+        function prEarAnchorRows() {
+          const now = prEarAnchors();
+          $p('prQuizAnchors').replaceChildren(...EQ.EAR_PATTERNS.map((p) => ({ p, songs: prEarSongs(p.id) })).filter((x) => x.songs.length).map(({ p, songs }) => {
+            const row = Object.assign(document.createElement('label'), { className: 'pr-field' });
+            const select = document.createElement('select');
+            select.append(new Option(p.title, ''), ...songs.map((s) => new Option(s.title, s.title)));
+            select.value = now[p.id]?.title || '';
+            select.dataset.pattern = p.id;
+            select.addEventListener('change', () => { prEarAnchor(p.id, select.value); prQuizStop(); pr.quiz = null; prQuizPreview(); });
+            row.append(`${p.name} goes like `, select);
+            return row;
+          }));
+        }
+        // Learn → Chord patterns → Hear it by ear: this song for that pattern, and the exercise
+        window.ukemusicPatternByEar = (plan, id) => {
+          pr.songPlanOpening = true;
+          try { openPractice(); } finally { pr.songPlanOpening = false; }
+          prKeepSongPlan(plan);
+          prEarAnchor(id, plan.title);
+          const level = EQ.SETS.findIndex((set) => set.includes(id)) + 1;
+          prOpen('ear-pattern', { settings: { prQuizLevel: String(level) } });
+          prQuizTap(id);
+        };
         function prQuizSet() {
           const tuning = prTuning();
           const family = prFamily();
           const shapes = {};
           const sequence = chordList($p('prQuizChords').value);
-          for (const name of new Set([...EQ.chordsNeeded(family), ...sequence])) {
+          const anchors = prEarAnchors();
+          for (const name of new Set([...EQ.chordsNeeded(family, sequence), ...sequence, ...Object.values(anchors).flatMap((a) => a.chords)])) {
             const def = window.ukemusic.chordDefinition(prLibrary(), name);
             if (!def) continue;
             const base = Math.max(1, Number(def.base_fret) || 1);
             shapes[name] = def.frets.map((f, s) => (typeof f === 'number' && f >= 0 ? tuning[s] + (f > 0 ? f + base - 1 : 0) : null));
           }
-          return { tuning, family, chords: EQ.chordsFor(family), shapes, sequence, level: prQuizLevel(), names: $p('prQuizNames').value };
+          return { tuning, family, chords: EQ.chordsFor(family), shapes, sequence, anchors, level: prQuizLevel(), names: $p('prQuizNames').value };
         }
         /** Settings: the rows this exercise has, and its levels' names */
         function prQuizRows() {
@@ -3218,13 +3256,17 @@
           $p('prQuizLevelRow').hidden = !levels.length;
           $p('prQuizNamesRow').hidden = kind.id !== 'sing';
           $p('prQuizChordsRow').hidden = kind.id !== 'song';
+          $p('prQuizAnchorsRow').hidden = kind.id !== 'pattern';
+          if (kind.id === 'pattern') prEarAnchorRows();
           $p('prQuizSettings').hidden = pr.mode !== 'quiz' || !levels.length;
         }
         /** The strip: a box a bar (or a note). Before the answer, a gap is a ?, or what you've put in it */
         function prQuizStrip(q) {
           const quiz = pr.quiz;
           const asking = Boolean(quiz?.list) && quiz.tapped === null;
-          const strip = q?.strip || [1, 2, 3, 4].map(() => null);
+          const before = asking && q?.before;   // 5.73.0, What changed?: the pattern as written, until you've said
+          // Which song does it go like?: four boxes while it's asked, whatever the pattern's length
+          const strip = before || (asking && q?.pattern && q.kind === 'pattern' ? null : q?.strip) || [1, 2, 3, 4].map(() => null);
           const box = document.createElement('div');
           box.className = 'pr-quiz-strip';
           box.dataset.n = String(strip.length);
@@ -3232,13 +3274,14 @@
           strip.forEach((c, i) => {
             const gap = q?.blanks ? q.blanks.indexOf(i) : -1;
             const filled = gap >= 0 ? quiz?.fill?.[gap] : undefined;
-            const open = !c || (asking && !q.self && (gap >= 0 || !q.blanks));
+            const open = !c || (asking && !before && !q.self && (gap >= 0 || !q.blanks));
             const cell = document.createElement(asking && filled !== undefined ? 'button' : 'div');
             cell.className = 'pr-quiz-cell';
             cell.dataset.bar = String(i);
             if (cell.type === 'button' || cell.tagName === 'BUTTON') { cell.type = 'button'; cell.title = 'Take this one back'; cell.addEventListener('click', () => prQuizTakeBack(gap)); }
             if (asking && gap >= 0 && gap === (quiz.fill || []).length) cell.dataset.state = 'next';
             if (!asking && quiz?.list && gap >= 0) cell.dataset.state = filled === q.answers[gap] ? 'right' : 'wrong';
+            if (!asking && quiz?.list && c?.changed) cell.dataset.state = quiz.tapped === q.answer ? 'right' : 'wrong';
             if (c?.home && !open) cell.dataset.home = 'yes';
             if (c?.up !== undefined) cell.style.setProperty('--up', String(c.up / top));
             const was = !asking && quiz?.list && gap >= 0 && filled !== q.answers[gap] ? `you said ${filled}` : '';
@@ -3253,7 +3296,7 @@
           const box = $p('prQuizPic');
           box.hidden = kind === 'strum';   // its answers are the picture: the strums, written out
           if (kind === 'strum') return;
-          const strip = q ? Boolean(q.strip) : ['home', 'progression', 'sing'].includes(kind) || (kind === 'song' && prQuizLevel() !== 2);
+          const strip = q ? Boolean(q.strip) : ['home', 'progression', 'sing', 'pattern', 'variation'].includes(kind) || (kind === 'song' && prQuizLevel() !== 2);
           if (strip) { prQuizStrip(q); return; }
           if (['quality', 'chord', 'change', 'number', 'song'].includes(kind)) {
             const names = q ? q.chords : ['change', 'song'].includes(kind) ? ['', ''] : [''];
@@ -3281,6 +3324,7 @@
           const filling = Boolean(q?.blanks);   // a tap a gap: the strip says which were right
           const row = $p('prQuizAnswers');
           const key = `${kind.id}|${list.map((o) => o.id).join(',')}`;
+          row.dataset.wide = kind.id === 'pattern' || (kind.id === 'variation' && list.length === 4 && list[0].note) ? 'yes' : '';   // 5.73.0: names, two across
           row.dataset.quiz = kind.id;   // not data-kind: that shows and hides the settings' parts
           if (row.dataset.key !== key) {
             row.dataset.key = key;
@@ -3316,22 +3360,31 @@
           const marks = quiz?.marks || [];
           $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}">${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</i>`).join('');
           const best = PP.bestScore(pr.progress, pr.exId, EQ.labelOf(kind.id, prQuizLevel()));
-          $p('prQuizScore').textContent = quiz && !quiz.done ? `Question ${quiz.k + 1} of ${EQ.QUESTIONS} · ${marks.filter(Boolean).length} right`
+          $p('prQuizScore').textContent = quiz?.list && !quiz.done ? `Question ${quiz.k + 1} of ${EQ.QUESTIONS} · ${marks.filter(Boolean).length} right`
             : quiz?.done ? quiz.line : best === null ? 'Ten questions a round' : `Ten questions a round · your best: ${best} of ${EQ.QUESTIONS}`;
           $p('prQuizAgain').disabled = !q && !quiz?.example;
           const next = $p('prQuizNext');
           next.textContent = quiz?.done ? (quiz.next ? `Try ${quiz.next.name}` : 'Another ten →') : quiz && quiz.k === EQ.QUESTIONS - 1 ? 'See your score →' : 'Next →';
           next.disabled = !(quiz?.done || answered !== null);
+          if (kind.id === 'pattern' && quiz?.example) {   // 5.73.0: a song learned in three steps, before Start
+            next.textContent = ['Just its chords →', 'In another key →', '↻ The song again'][quiz.phase];
+            next.disabled = false;
+          }
         }
         function prQuizPlay(q) {
           if (!q || !player) return;
           prSound();
           const events = q.sounds.map((s) => (s.click ? { time: s.at, kind: 'click', accent: s.first, level: 0.35, barIndex: 0 }
-            : { time: s.at, kind: 'strum', direction: s.up ? 'up' : 'down', notes: s.notes.map((m) => (m === null ? undefined : m)), velocity: s.soft ? 0.7 : 0.9, barIndex: 0, tabNote: true }));
+            : { time: s.at, kind: 'strum', direction: s.up ? 'up' : 'down', notes: s.notes.map((m) => (m === null ? undefined : m)), velocity: s.quiet ? 0.42 : s.tune ? 0.95 : s.soft ? 0.7 : 0.9, barIndex: 0, tabNote: true }));
           // 5.72.0: the strip's box lights as its bar plays
           const bars = q.sounds.filter((s, i, all) => s.bar !== undefined && s.bar !== all[i - 1]?.bar).map((s) => ({ time: s.at, strip: s.bar }));
-          const light = (bar) => { for (const c of $p('prQuizPic').querySelectorAll('.pr-quiz-cell')) c.classList.toggle('lit', c.dataset.bar === String(bar)); };
-          player.play({ events, bars, duration: q.length, countInDuration: 0, tempo: 60, beatsPerBar: 4 }, { onBar: (bar) => light(bar ? bar.strip : ''), onEnd: () => light('') }).catch((error) => { $p('prQuizScore').textContent = String(error.message || error); });
+          const light = (bar) => {
+            const cells = [...$p('prQuizPic').querySelectorAll('.pr-quiz-cell')];
+            cells.forEach((c, i) => c.classList.toggle('lit', bar !== '' && i === bar % cells.length));
+            // 5.73.0: a song's words, a line as its bar comes (an empty bar keeps the line before)
+            if (q.words && bar !== '' && q.words[bar]) $p('prQuizAsk').textContent = q.words[bar];
+          };
+          player.play({ events, bars, duration: q.length, countInDuration: 0, tempo: 60, beatsPerBar: 4 }, { onBar: (bar) => light(bar ? bar.strip : ''), onEnd: () => { light(''); if (q.words && pr.quiz?.example === q) $p('prQuizAsk').textContent = `That was ${q.said}`; } }).catch((error) => { $p('prQuizScore').textContent = String(error.message || error); });
         }
         /** Before Start: nothing asked, the buttons play examples */
         function prQuizPreview() {
@@ -3370,11 +3423,11 @@
           quiz.fill = quiz.fill.slice(0, gap);
           prQuizPicture(quiz.list[quiz.k]);
         }
-        function prQuizTap(id) {
+        function prQuizTap(id, phase = 0) {
           const quiz = pr.quiz;
           if (!quiz || quiz.done || !quiz.list) {   // an example, with its picture
-            const example = EQ.example(prQuizKind().id, id, prQuizSet());
-            pr.quiz = { example };
+            const example = EQ.example(prQuizKind().id, id, { ...prQuizSet(), phase });
+            pr.quiz = { example, phase };
             prQuizPicture(example);
             prQuizShow({ said: `This is: ${example.said || `${EQ.options(prQuizKind().id, prQuizSet()).find((o) => o.id === id)?.label || id}${example.start ? ` (from ${example.start})` : ''}`}` });
             prQuizPlay(example);
@@ -3399,6 +3452,7 @@
         function prQuizNext() {
           const quiz = pr.quiz;
           if (!quiz) return;
+          if (quiz.example) { if (quiz.example.kind === 'pattern') prQuizTap(quiz.example.answer, (quiz.phase + 1) % 3); return; }   // 5.73.0
           if (quiz.done) {
             if (quiz.next?.level) { $p('prQuizLevel').value = String(quiz.next.level); pr.quiz = null; prSaveSettings(); prQuizPreview(); return; }   // its examples first
             if (quiz.next) { prOpen(quiz.next.kind.ex); return; }   // 5.72.0: the next exercise

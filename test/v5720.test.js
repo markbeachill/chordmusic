@@ -17,11 +17,11 @@ const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
 let seed = 7;
 const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 // each chord's notes, different for each, as shapes on four strings
-const ROOT = { C: 60, D: 62, E: 64, F: 65, 'F#': 66, G: 67, A: 69, Bb: 70, B: 71 };
+const ROOT = { C: 60, 'C#': 61, D: 62, Eb: 63, E: 64, F: 65, 'F#': 66, G: 67, 'G#': 68, A: 69, Bb: 70, B: 71 };
 const SONG = ['Dm', 'G7', 'C', 'Am', 'F', 'E7', 'D7', 'C'];
 function shapesFor(family) {
   const out = {};
-  for (const name of new Set([...EQ.chordsNeeded(family), ...SONG])) {
+  for (const name of new Set([...EQ.chordsNeeded(family, SONG), ...SONG])) {
     const [, root, tail] = name.match(/^([A-G][#b]?)(.*)$/);
     assert.ok(ROOT[root], `a root for ${name}`);
     const m = ROOT[root];
@@ -53,8 +53,8 @@ test('every new question, at every level, on every instrument: the answer is wha
         if (!s.click) assert.ok(s.notes.length === set.tuning.length && s.notes.some(Number.isFinite), `${where}: notes`);
       }
       const bars = id === 'strum' || id === 'sing' ? [] : heard(q, set.shapes);
-      if (q.strip && id !== 'sing') assert.deepEqual(bars, q.strip.map((c) => (/^[1-6]/.test(c.text) ? c.sub : c.text)), `${where}: the strip is what plays`);
-      if (q.blanks) { assert.equal(q.blanks.length, q.answers.length); q.blanks.forEach((bar, i) => assert.equal(q.strip[bar].text, q.answers[i])); assert.equal(q.blanks.length, id === 'song' ? 3 : [1, 2, 4][level - 1]); }
+      if (q.strip && id !== 'sing') assert.deepEqual(bars, q.strip.map((c) => (/^[1-6♭]/.test(c.text) ? c.sub : c.text)), `${where}: the strip is what plays`);
+      if (q.blanks) { assert.equal(q.blanks.length, q.answers.length); q.blanks.forEach((bar, i) => assert.equal(q.strip[bar].text, q.answers[i])); assert.equal(q.blanks.length, id === 'song' ? 3 : [1, 2, 4, 2][level - 1]); }
       if (id === 'home' && level === 1) assert.equal(q.line.split(' ')[3] === '1' ? 'yes' : 'no', q.answer);
       if (id === 'home' && level === 2) assert.deepEqual(q.line.split(' ').map((n, i) => (n === '1' ? String(i + 1) : '')).filter(Boolean), [q.answer], 'home in one bar only');
       if (id === 'number') { assert.equal(bars[0], EQ.chordAt(q.answer, q.key)); assert.deepEqual(q.sounds.slice(0, 4).map((s) => nameOf(set.shapes, s.notes)), ['1', '4', '5', '1'].map((n) => EQ.chordAt(n, q.key)), 'the key first'); }
@@ -112,16 +112,16 @@ test('two rounds of 8 or more: the next level, then the next exercise; the last 
   const s = (label) => [{ count: 8, label }, { count: 9, label }];
   assert.deepEqual(EQ.nextUp(s('1 or 5'), 'number', 1), { level: 2, name: '1, 4 or 5' });
   assert.equal(EQ.nextUp(s('1 or 5'), 'number', 2), null, 'another level\'s scores don\'t count');
-  assert.equal(EQ.nextUp(s('1, 4, 5 or 6m'), 'number', 3).kind.ex, 'ear-progression');
+  assert.equal(EQ.nextUp(s('And 2m and ♭7'), 'number', 4).kind.ex, 'ear-progression');
   assert.equal(EQ.nextUp(s('The whole scale'), 'sing', 3), null);
   const all = EQ.KINDS.flatMap((k) => levels(k.id).map((l) => `${k.id}|${EQ.labelOf(k.id, l)}`));
   assert.equal(new Set(all).size, all.length);
 });
 
-test('the group: thirteen exercises, a kind each, with pictures and help; 56 in all', () => {
+test('the group: fifteen exercises (two in 5.73.0), a kind each, with pictures and help; 58 in all', () => {
   const ear = PL.EXERCISES.filter((e) => e.cat === 'ear');
-  assert.equal(PL.EXERCISES.length, 56);
-  assert.equal(ear.length, 13);
+  assert.equal(PL.EXERCISES.length, 58);
+  assert.equal(ear.length, 15);
   assert.deepEqual(ear.filter((e) => e.mode === 'quiz').map((e) => e.quiz), EQ.KINDS.map((k) => k.id));
   for (const k of EQ.KINDS) { const e = PL.exercise(k.ex); assert.equal(e.title, k.name); assert.equal(Boolean(e.set.prQuizLevel), Boolean(k.levels)); assert.match(pictures.forExercise(e), /<svg/); assert.equal(help.slides(k.ex).length, 5, k.ex); }
   assert.equal(PL.exercise('what-you-hear'), null);
