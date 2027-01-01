@@ -187,11 +187,17 @@ The web player's pictures (`phone-library`, `phone-song`, `phone-playing`, `musi
 ```
 npm run practice-pictures
 npm run practice-pictures -- strum-heard blues
+npm run practice-pictures -- guide
+npm run practice-pictures -- guide island
 ```
 
-**When:** after changing a My Practice screen. About 3 minutes, in a browser (no desktop app, no windows to leave alone), so it runs anywhere with Playwright and Chrome or Edge.
+**When:** after changing a My Practice screen. About 6 minutes with the guide's, in a browser (no desktop app, no windows to leave alone), so it runs anywhere with Playwright and Chrome or Edge.
 
 It takes My Practice's pictures in `site/img/` from the web player (the practice screens are the same markup in both apps): the four tabs, an exercise mid-round, its settings, Reset, and what the microphone heard for strumming, picking, Changes on the beat, One-minute changes and the blues, two ear training exercises, and three phone pictures. `npm run site-pictures` leaves these alone. Each picture is listed, with what it shows, in `tools/practice-pictures.js`.
+
+**The My Practice guide's pictures** (`guide`; about three minutes more) are in `site/img/practice/`, one for each exercise, cropped to the part you play from, and `a-song`, a song's page. The numbers on them are the steps in `web/practice-guide.js`: after changing where a step points, or an exercise's screen, retake that exercise's. Name exercises by their id in `src/practice-catalog.js`.
+
+**The guide as a PDF** (`site/practice-guide.pdf`) is the same pages to print, with page numbers. The website offers it, and both apps open it. Taking pictures makes it again; after changing only words, run `npm run practice-guide-pdf` (a few seconds). Commit it: a test fails if the words have changed since it was made.
 
 Nothing listens while it runs. **Picture mode** (`window.ukemusicPracticePicture()`, `src/practice-picture.js`), which only this script turns on, feeds a made-up player into the same marking and drawing the microphone uses: mostly in time, with a miss, a late stroke and a wrong string now and then. It isn't proof that the microphone works: that needs a real instrument.
 

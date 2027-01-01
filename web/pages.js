@@ -57,7 +57,7 @@ function onThisPage(links, { fold = true } = {}) {
     : `<nav class="page-links" aria-label="On this page"><strong>On this page</strong>${items}</nav>`;
 }
 
-function withPageContents(body, { task = false } = {}) {
+function withPageContents(body, { task = false, fold = true } = {}) {
   const links = [];
   const used = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   const headings = body.replace(/<h([23])([^>]*)>([^\n]*?)<\/h\1>/g, (all, level, attrs, inner) => {
@@ -77,7 +77,7 @@ function withPageContents(body, { task = false } = {}) {
   });
   if (body.includes('class="hero-list"')) return headings;
   return headings.replace(/(<div class="page-hero"><div class="wrap">[\s\S]*?)(\n<\/div><\/div>)/,
-    (_all, hero, end) => `${hero}\n  ${onThisPage(links)}${end}`);
+    (_all, hero, end) => `${hero}\n  ${onThisPage(links, { fold })}${end}`);
 }
 
 /** The footer: every page of the site (the top menu is short, so the footer reaches the rest), and the light/dark switch */
@@ -438,7 +438,7 @@ const HELP_PAGE = {
   <ul class="facts">
     <li><strong><a href="user-guide.html">User guide</a></strong>How to use ChordMusic step by step, with pictures.</li>
     <li><strong><a href="user-guide-phone.html">Guide for phones and tablets</a></strong>The web player on an iPad, iPhone or Android.</li>
-    <li><strong><a href="practice-guide.html">My Practice guide</a></strong>How the exercises work, and where to start.</li>
+    <li><strong><a href="practice-guide.html">My Practice guide</a></strong>What to practise for your songs, and what each exercise is for.</li>
     <li><strong><a href="practice/">Every exercise</a></strong>The whole list, by group.</li>
     <li><strong><a href="guide.html">How to write songs</a></strong>Everything you can type in a song: chords, strums, timing and tab.</li>
     <li><strong><a href="how-learn-works.html">How Learn works</a></strong>How ChordMusic works out a song, and how far to trust it.</li>
@@ -994,7 +994,7 @@ const PRACTICE_PAGE = {
     this.blurb = `My Practice: ${n} ukulele and guitar exercises (warm-ups, chord changes, strumming, picking, scales, ear training) with a metronome. Free, in your browser.`;
     const catHtml = cats.map((c) => `<details class="topic" id="${esc(c.id)}">
   <summary>${esc(c.name)} <small class="muted">(${exercises.filter((e) => e.cat === c.id).length})</small></summary>
-  <ul class="ex-list">${exercises.filter((e) => e.cat === c.id).map((e) => `<li><span class="ex-name">${esc(e.title)}</span><span class="ex-level">${esc(e.level)}</span><span class="ex-aim">${esc(e.aim)}</span></li>`).join('')}</ul>
+  <ul class="ex-list">${exercises.filter((e) => e.cat === c.id).map((e) => `<li><span class="ex-name">${guideLink(e.id)}</span><span class="ex-level">${esc(e.level)}</span><span class="ex-aim">${esc(e.aim)}</span></li>`).join('')}</ul>
 </details>`).join('\n');
     const routines = catalog.DEFAULT_ROUTINES.map((r) => `<li><strong>${esc(r.name)}:</strong> ${r.steps.map((st) => `${esc(exercises.find((e) => e.id === st.id).title)} (${st.minutes} min)`).join(', ')}</li>`).join('');
     const progressions = catalog.PROGRESSIONS.map((x) => esc(x.name)).join(', ');
@@ -1066,7 +1066,7 @@ ${catHtml}
 </div></section>
 <section id="who"><div class="wrap">
   <h2>Who it's for</h2>
-  <p>Beginners finding their way round the neck, self-taught players filling in gaps, and improvers who want a routine. Each exercise says what it's for. <strong>Getting started</strong> suggests an order for a beginner, one new thing at a time. <a href="practice-guide.html">The My Practice guide</a> shows how it works, in pictures.</p>
+  <p>Beginners finding their way round the neck, self-taught players filling in gaps, and improvers who want a routine. Each exercise says what it's for. <strong>Getting started</strong> suggests an order for a beginner, one new thing at a time. <a href="practice-guide.html">The My Practice guide</a> says what each one is for and how to use it, with pictures.</p>
 </div></section>
 <section id="songs"><div class="wrap">
   <h2>Then play some songs</h2>
@@ -1098,69 +1098,182 @@ function starterSongs() {
   } catch (_e) { return []; }
 }
 
-// ── The My Practice guide (4.87): how the exercises work, in pictures. The same words and drawings
-// as the slides in the app (src/practice-help.js), so the page can't drift from it. ──
-const PRACTICE_GUIDE_PAGE = {
-  file: 'practice-guide.html', image: 'practice.webp',
-  title: 'My Practice guide',
-  seoTitle: 'My Practice guide: how the ukulele exercises work · ChordMusic',
-  blurb: 'How ChordMusic’s My Practice works, in pictures: where to start, which finger is which, what each kind of exercise shows, and a suggested order for beginners.',
-  body() {
-    const help = require('../src/practice-help');
-    const g = help.guideParts();
-    const n = require('../src/practice-catalog').EXERCISES.length;
-    const card = (s, colour) => `<li class="pg-card" style="color:${colour}"><div class="pg-pic">${s.picture.replace(' class="pr-pic"', '')}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`;
-    return `
+// ── The My Practice guide: what to practise for your songs, and why. The main page starts from a song and
+// from what goes wrong in one; each kind of exercise has a page of its own, with what each exercise is for,
+// and numbered steps that point at places in its picture; and a page says how any exercise works. The words
+// are web/practice-guide.js; the pictures are taken by npm run practice-pictures -- guide. ──
+const GUIDE = require('./practice-guide');
+/** A picture's size, read from the file (the two kinds of WebP a browser saves) */
+function webpSize(file) {
+  if (!fs.existsSync(file)) return { width: 940, height: 470 };   // not taken yet: the script that takes it builds the site first (the tests and the site check say if it's missing)
+  const b = fs.readFileSync(file);
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8X') return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };
+  if (kind === 'VP8 ') return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+  throw new Error(`${file}: not a WebP picture this can read`);
+}
+const guideExercises = () => require('../src/practice-catalog').EXERCISES;
+const guideKinds = () => require('../src/practice-catalog').CATEGORIES.filter((c) => GUIDE.GROUPS[c.id])
+  .map((c) => ({ ...c, ...GUIDE.GROUPS[c.id], file: GUIDE.fileOf(c.id), list: guideExercises().filter((e) => e.cat === c.id) }));
+/** A link to an exercise in the guide, by its id */
+const guideLink = (id) => {
+  const e = guideExercises().find((x) => x.id === id);
+  return `<a href="${GUIDE.fileOf(e.cat)}#${e.id}">${esc(e.title)}</a>`;
+};
+const guideShot = (name, alt) => {
+  const { width, height } = webpSize(path.join(SITE, 'img', 'practice', `${name}.webp`));
+  const src = `img/practice/${name}.webp`;
+  return `<a class="pg-shot" href="${src}" title="See the picture full size"><img class="shot" src="${src}" loading="lazy" width="${width}" height="${height}" alt="${esc(alt)}"></a>`;
+};
+const GUIDE_CSS = `
 <style>
-.pg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
-.pg-card h3 { margin: 8px 0 2px; color: var(--ink); }
-.pg-card p { margin: 0; color: var(--muted); }
-.pg-pic { border: 1px solid var(--line); padding: 10px 24px; }
-.pg-pic svg { display: block; width: 100%; height: auto; max-height: 150px; }
-.pg-path { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 24px; }
-.pg-path li { display: grid; grid-template-columns: 28px 72px 1fr; gap: 10px; align-items: center; }
-.pg-path .num { font-weight: 700; }
-.pg-path svg { display: block; width: 100%; height: auto; }
-.pg-path strong { display: block; color: var(--ink); }
-.pg-path span.why { color: var(--muted); font-size: 14px; }
-</style>
+.pg-ex { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 12px 32px; align-items: start; }
+.pg-ex h2 { scroll-margin-top: 16px; }
+.pg-ex p { margin: 0 0 8px; }
+.pg-level { color: var(--muted); font-size: 14px; }
+.pg-steps { list-style: none; margin: 12px 0; padding: 0; counter-reset: pg; }
+.pg-steps li { counter-increment: pg; position: relative; padding-left: 36px; margin: 0 0 10px; }
+.pg-steps li::before { content: counter(pg); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #111827; color: #fff; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; outline: 1px solid var(--line); }
+.pg-shot img { display: block; width: 100%; height: auto; }
+.pg-fix { border-collapse: collapse; width: 100%; max-width: 760px; }
+.pg-fix th, .pg-fix td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.pg-fix tbody th { font-weight: 400; width: 45%; }
+.pg-marks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px 24px; }
+.pg-marks li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; }
+.pg-mark { display: block; height: 32px; line-height: 28px; border: 2px solid; border-radius: 6px; text-align: center; font-weight: 700; font-size: 14px; }
+.pg-mark.good { background: #dcfce7; border-color: #15803d; color: #14532d; }
+.pg-mark.near { background: #ffedd5; border-color: #c2410c; color: #7c2d12; }
+.pg-mark.miss { background: #fff; border-color: #b91c1c; border-style: dashed; color: #b91c1c; }
+.pg-hands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.pg-hands p { margin: 8px 0 0; }
+.pg-hands .pg-pic { border: 1px solid var(--line); background: #fff; color: #2155b5; padding: 10px 24px; }
+.pg-hands svg { display: block; width: 100%; height: auto; max-height: 150px; }
+@media (max-width: 860px) { .pg-ex { grid-template-columns: minmax(0, 1fr); } }
+</style>`;
+const GUIDE_START = '<a class="btn primary" href="app/#practice">Start My Practice in your browser</a>';
+
+/** The whole guide as a PDF (tools/practice-guide-pdf.js), with its size, as it's a few MB */
+function guidePdfLink() {
+  const pdf = require('../tools/practice-guide-pdf').pdfInfo();
+  return `<p class="pg-pdf"><a href="practice-guide.pdf" download="My Practice guide.pdf">Download the whole guide to print</a> <span class="muted">(PDF${pdf ? `, ${pdf.pages} pages, ${(pdf.bytes / 1e6).toFixed(1)} MB` : ''})</span></p>`;
+}
+
+const PRACTICE_GUIDE_PAGE = {
+  file: 'practice-guide.html', image: 'practice/a-song.webp',
+  title: 'My Practice guide',
+  seoTitle: 'My Practice guide: what to practise for your songs · ChordMusic',
+  blurb: 'What to practise so your songs go better: practise a whole song, fix what goes wrong in it, or start from the beginning. For ukulele and guitar.',
+  body() {
+    const { PATH } = require('../src/practice-plan');
+    return `${GUIDE_CSS}
 <div class="page-hero"><div class="wrap">
-  <h1>The My Practice guide</h1>
-  <p class="lede">See where to start and what each exercise shows. In the app, press <strong>How it works</strong> for the same pictures.</p>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="practice/">See all ${n} exercises</a></div>
+  <h1>My Practice guide</h1>
+  <p class="lede">What to practise, and why, so your songs go better. Start with a song, or with what goes wrong when you play one.</p>
+  <div class="cta">${GUIDE_START}<a class="btn" href="${PRACTICE_SCREEN_PAGE.file}">How to use an exercise</a></div>
+  ${guidePdfLink()}
 </div></div>
 <section><div class="wrap">
-  <h2>How it works</h2>
-  <details class="topic"><summary>See the exercise screens</summary><ol class="pg-grid">${g.tour.map((s) => card(s, '#2155b5')).join('')}</ol></details>
+  <h2 id="song">Practise a song</h2>
+  <p>This is the best place to begin. Open a song and press <strong>Practise this song</strong>. The app makes a practice plan from the song: about ten minutes, in short steps.</p>
+  <div class="pg-ex">
+    <ol class="pg-steps">${GUIDE.SONG.map(([, text, id]) => `<li>${esc(text)}${id ? ` <span class="muted">(${guideLink(id)})</span>` : ''}</li>`).join('')}</ol>
+    ${guideShot('a-song', 'The practice page of a song, The Wild Rover: its steps, with the numbers of this list marked on them')}
+  </div>
+  <p>Ten minutes a day works better than an hour once a week. <a href="app/#song=amazing-grace">Try it with Amazing Grace</a>, or <a href="songs.html">add a song of your own</a>.</p>
 </div></section>
 <section><div class="wrap">
-  <h2>Your hands</h2>
-  <details class="topic"><summary>See how fingers are marked</summary><p class="intro">The exercises use numbers for the fingers that press the strings and letters for the fingers that pick them.</p>
-  <ul class="pg-grid">${g.hands.map((s) => card(s, '#2155b5')).join('')}</ul></details>
+  <h2 id="problems">Fix what goes wrong</h2>
+  <p>Find what happens when you play your song, and try the exercises beside it for a few minutes. Then go back to the song.</p>
+  <table class="pg-fix"><thead><tr><th scope="col">What goes wrong</th><th scope="col">Try</th></tr></thead><tbody>
+${GUIDE.PROBLEMS.map(([what, ids]) => `    <tr><th scope="row">${esc(what)}</th><td>${ids.map(guideLink).join(', ')}</td></tr>`).join('\n')}
+  </tbody></table>
 </div></section>
 <section><div class="wrap">
-  <h2>Getting started: a suggested order</h2>
-  <p class="intro">New to the instrument? Eleven steps, one new thing at a time. It’s only a suggestion: every exercise is open from the start, and the app ticks a step when you’ve played it cleanly.</p>
-  <ol class="pg-path">${g.path.map((s) => `<li style="color:${s.colour}"><span class="num">${s.number}</span>${s.picture.replace(' class="pr-pic"', '')}<span><strong>${esc(s.name)}</strong><span class="why">${esc(s.title)}. ${esc(s.why)}</span></span></li>`).join('')}</ol>
+  <h2 id="start">New to the instrument?</h2>
+  <p>Try these in order, one new thing at a time. Nothing is locked, so you can play any song or exercise you like.</p>
+  <ol class="pg-steps">${PATH.map((s) => `<li><strong>${esc(s.name)}:</strong> ${guideLink(s.id)}. ${esc(s.why)}</li>`).join('')}</ol>
 </div></section>
 <section><div class="wrap">
-  <h2>The ten kinds of exercise</h2>
-  <p class="intro">Every exercise is one of these. Each has its own colour in the app, and its own slides the first time you open one.</p>
-  ${g.kinds.map((k) => `<details class="topic"><summary>${esc(k.name)} (${k.count})</summary><ol class="pg-grid">${k.slides.map((s) => card(s, k.colour)).join('')}</ol></details>`).join('\n  ')}
+  <h2 id="all">All ${guideExercises().length} exercises</h2>
+  <p>Each kind has a page that says what every exercise is for and how to use it, with a picture of each.</p>
+${guideKinds().map((c) => `  <h3><a href="${c.file}">${esc(c.name)}</a></h3>
+  <p>${c.list.map((e) => guideLink(e.id)).join(' · ')}</p>`).join('\n')}
 </div></section>
 <section><div class="wrap">
-  <h2>A few things worth knowing</h2>
-  <ul>
-    <li><strong>Most exercises listen.</strong> With 🎤 Use the microphone ticked, the app hears you in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and Call and response. The other ear training exercises need no microphone: you listen, then tap your answer. In noodling and the metronome you decide when a round was clean; “That was clean” records it with the speed, and the app remembers your best.</li>
-    <li><strong>Slow is good.</strong> Start below the speed you can manage. Speed up (under Speed) adds a little each time round, or only when it's clean.</li>
-    <li><strong>Settings are optional.</strong> Each exercise starts ready to play. ⚙ Settings has the chords, Sound and Speed; More for this exercise has the rest, and My setup is the same for every exercise. Each exercise opens as you last left it; Reset this exercise puts it back.</li>
-    <li><strong>A little, most days.</strong> Keep My routine short, eight or ten minutes; History shows your week.</li>
-    <li><strong>To print.</strong> In the app, “My Practice guide, to print” makes this guide as pages, with every exercise listed.</li>
-  </ul>
-  <div class="cta"><a class="btn primary" href="app/#practice">Start My Practice in your browser</a><a class="btn" href="practise.html">More about practising with ChordMusic</a></div>
+  <h2 id="habit">Make it a habit</h2>
+  <p>Press <strong>+ Add</strong> on an exercise, or <strong>+ Add to my routine</strong> on a song’s page, to put it in <strong>My routine</strong>. Then open <strong>Today</strong>, tick what you want to play, and press <strong>Play my routine</strong>. <strong>History</strong> shows your week and your best scores.</p>
+  <div class="cta">${GUIDE_START}</div>
 </div></section>`;
   }
 };
+
+/** How any exercise works: the same for all of them, so it isn't repeated on every page */
+const PRACTICE_SCREEN_PAGE = {
+  file: 'practice-guide-how-to.html', image: 'strum-heard.webp',
+  title: 'How to use an exercise',
+  seoTitle: 'How to use a practice exercise · ChordMusic guide',
+  blurb: 'How a ChordMusic practice exercise works: start it, know when it’s your turn, and read the marks the microphone gives and the numbers for your fingers.',
+  body() {
+    const mark = (cls, sign, text) => `<li><span class="pg-mark ${cls}">${sign}</span><span>${text}</span></li>`;
+    return `${GUIDE_CSS}
+<div class="page-hero"><div class="wrap">
+  <p><a href="${PRACTICE_GUIDE_PAGE.file}">My Practice guide</a></p>
+  <h1>How to use an exercise</h1>
+  <p class="lede">They all work the same way, so you only need to read this once.</p>
+</div></div>
+<section><div class="wrap">
+  <h2>Play one</h2>
+  <ol class="pg-steps">
+    <li>Open <strong>My Practice</strong> and choose your instrument at the top.</li>
+    <li>Press <strong>Exercises</strong>, choose a kind, and open one.</li>
+    <li>Tick <strong>Use the microphone</strong> if you want the app to hear you and mark what you play.</li>
+    <li>Press <strong>Start</strong>. You hear a count-in, and in most exercises one bar to listen to. <strong>When the band at the top turns green, it’s your turn.</strong></li>
+    <li>Too fast? Press <strong>−</strong> beside the speed.</li>
+    <li>To use the chords from your own song, open <strong>Settings</strong> and choose them there.</li>
+  </ol>
+  <figure><img class="shot" src="img/strum-heard.webp" loading="lazy" width="1360" height="860" alt="An exercise on a computer: the settings on the left, the band that says whose turn it is, the chord, the strum and what was heard"><figcaption>An exercise on a computer. On a phone it’s one column, with Start and the speed at the foot.</figcaption></figure>
+</div></section>
+<section><div class="wrap">
+  <h2>What the marks mean</h2>
+  <p>With the microphone on, each strum or note gets a mark.</p>
+  <ul class="pg-marks">
+    ${[mark('good', '✓', 'In time'), mark('near', '−60', 'Early, by 60 thousandths of a second'), mark('near', '+60', 'Late, by the same'), mark('miss', '–', 'Missed'), mark('near', '+', 'An extra strum'), mark('near', 'G', 'In picking: the string it heard instead')].join('\n    ')}
+  </ul>
+</div></section>
+<section><div class="wrap">
+  <h2>The numbers and letters for your fingers</h2>
+  <ul class="pg-hands">${require('../src/practice-help').guideParts().hands.map((s) => `<li><div class="pg-pic">${s.picture.replace(' class="pr-pic"', '')}</div><p><strong>${esc(s.title)}.</strong> ${esc(s.text)}</p></li>`).join('')}</ul>
+  <div class="cta">${GUIDE_START}<a class="btn" href="${PRACTICE_GUIDE_PAGE.file}">Choose what to practise</a></div>
+</div></section>`;
+  }
+};
+
+/** A page for each kind of exercise */
+const PRACTICE_KIND_PAGES = guideKinds().map((c) => ({
+  file: c.file, image: `practice/${c.list[0].id}.webp`, title: c.name, seoTitle: c.seo, blurb: c.blurb, allLinks: true,
+  body: () => `${GUIDE_CSS}
+<div class="page-hero"><div class="wrap">
+  <p><a href="${PRACTICE_GUIDE_PAGE.file}">My Practice guide</a></p>
+  <h1>${esc(c.name)}</h1>
+  <p class="lede">${esc(c.text)}</p>
+  <p>The numbers in the words match the numbers in the pictures. Press a picture to see it bigger. <a href="${PRACTICE_SCREEN_PAGE.file}">How to use an exercise</a>.</p>
+</div></div>
+${c.list.map((e) => {
+    const g = GUIDE.guideFor(e.id);
+    return `<section><div class="wrap pg-ex">
+  <div><h2 id="${e.id}">${esc(e.title)}</h2>
+  <p class="pg-level">${esc(e.level)}</p>
+  <p><strong>For</strong> ${esc(g.why)}.</p>
+  <ol class="pg-steps">${g.steps.map((s) => `<li>${esc(s.text)}</li>`).join('')}</ol>${g.more ? `\n  <p class="muted">${esc(g.more)}</p>` : ''}</div>
+  ${guideShot(e.id, `${e.title}, being played, with the numbers of the steps marked on the screen`)}
+</div></section>`;
+  }).join('\n')}
+<section><div class="wrap">
+  <p><strong>More exercises:</strong> ${guideKinds().filter((x) => x.id !== c.id).map((x) => `<a href="${x.file}">${esc(x.name)}</a>`).join(' · ')}</p>
+  <div class="cta">${GUIDE_START}<a class="btn" href="${PRACTICE_GUIDE_PAGE.file}#song">Practise a song</a></div>
+</div></section>`
+}));
+const PRACTICE_GUIDE_PAGES = [PRACTICE_GUIDE_PAGE, PRACTICE_SCREEN_PAGE, ...PRACTICE_KIND_PAGES];
 
 /** 5.64: nothing folded away: a "topic" that used to open on a click is a heading and its words */
 function unfold(body) {
@@ -1205,7 +1318,7 @@ ${PAGE_CSS}
 <body>
 ${siteHeader(p.file)}
 <main>
-${withPageContents(body, { task: Boolean(p.action) })}
+${withPageContents(body, { task: Boolean(p.action), fold: !p.allLinks })}
 </main>
 ${siteFooter()}
 ${THEME_SCRIPT}
@@ -1264,7 +1377,7 @@ function build() {
   fs.writeFileSync(path.join(SITE, FEATURES_PAGE.file), wrapPage(FEATURES_PAGE, FEATURES_PAGE.body(), siteCss));
   fs.writeFileSync(path.join(SITE, DROPBOX_PAGE.file), wrapPage(DROPBOX_PAGE, DROPBOX_PAGE.body(), siteCss));
   fs.writeFileSync(path.join(SITE, GALLERY_PAGE.file), wrapPage(GALLERY_PAGE, GALLERY_PAGE.body(), siteCss));
-  fs.writeFileSync(path.join(SITE, PRACTICE_GUIDE_PAGE.file), wrapPage(PRACTICE_GUIDE_PAGE, PRACTICE_GUIDE_PAGE.body(), siteCss));
+  for (const p of PRACTICE_GUIDE_PAGES) fs.writeFileSync(path.join(SITE, p.file), wrapPage(p, p.body(), siteCss));
   const practiceBody = PRACTICE_PAGE.body();   // (sets its description and structured data)
   fs.mkdirSync(path.join(SITE, PRACTICE_PAGE.dir), { recursive: true });
   fs.writeFileSync(path.join(SITE, PRACTICE_PAGE.file), wrapPage(PRACTICE_PAGE, practiceBody, siteCss));
@@ -1273,7 +1386,7 @@ function build() {
     writeIfChanged(sheet, galleryNavigation(fs.readFileSync(sheet, 'utf8'), siteCss));
   }
   fs.writeFileSync(path.join(SITE, 'sitemap.xml'), sitemap());
-  return [...PAGES.map((p) => p.file), HELP_PAGE.file, ABOUT_PAGE.file, ...REDIRECTS.map((r) => r.file), SONGS_PAGE.file, PHONE_PAGE.file, INSTRUMENTS_PAGE.file, FEATURES_PAGE.file, DROPBOX_PAGE.file, GALLERY_PAGE.file, PRACTICE_GUIDE_PAGE.file, PRACTICE_PAGE.file, 'sitemap.xml'];
+  return [...PAGES.map((p) => p.file), HELP_PAGE.file, ABOUT_PAGE.file, ...REDIRECTS.map((r) => r.file), SONGS_PAGE.file, PHONE_PAGE.file, INSTRUMENTS_PAGE.file, FEATURES_PAGE.file, DROPBOX_PAGE.file, GALLERY_PAGE.file, ...PRACTICE_GUIDE_PAGES.map((p) => p.file), PRACTICE_PAGE.file, 'sitemap.xml'];
 }
 
 /** A gallery song's web page (sheet.html, as the app exports it) with a title, a description and
@@ -1323,7 +1436,7 @@ function gallerySheets() {
 function sitemap() {
   const docs = ['guide.html', 'chordpro.html', 'changes.html', 'how-learn-works.html', 'user-guide.html', 'user-guide-phone.html'];
   const sheets = gallerySheets();
-  const paths = ['', PRACTICE_PAGE.path, 'app/', ...EDITION_PAGES.map((p) => p.file), ...PAGES.map((p) => p.file), HELP_PAGE.file, ABOUT_PAGE.file, SONGS_PAGE.file, PHONE_PAGE.file, INSTRUMENTS_PAGE.file, FEATURES_PAGE.file, DROPBOX_PAGE.file, GALLERY_PAGE.file, PRACTICE_GUIDE_PAGE.file, ...docs, ...sheets];
+  const paths = ['', PRACTICE_PAGE.path, 'app/', ...EDITION_PAGES.map((p) => p.file), ...PAGES.map((p) => p.file), HELP_PAGE.file, ABOUT_PAGE.file, SONGS_PAGE.file, PHONE_PAGE.file, INSTRUMENTS_PAGE.file, FEATURES_PAGE.file, DROPBOX_PAGE.file, GALLERY_PAGE.file, ...PRACTICE_GUIDE_PAGES.map((p) => p.file), ...docs, ...sheets];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((x) => `  <url><loc>${SITE_URL}${x}</loc></url>`).join('\n')}
@@ -1331,5 +1444,5 @@ ${paths.map((x) => `  <url><loc>${SITE_URL}${x}</loc></url>`).join('\n')}
 `;
 }
 
-module.exports = { TOPICS, HELP_PAGE, ABOUT_PAGE, REDIRECTS, FOOTER_LINKS, MORE_NAV, footerLinks, EDITION_PAGES, BEGINNER_COURSE, build, wrapPage, withFeatures, galleryPageHead, PRACTICE_PAGE, PRACTICE_GUIDE_PAGE, sitemap, SITE_URL, PAGES, SONGS_PAGE, PHONE_PAGE, INSTRUMENTS_PAGE, FEATURES_PAGE, DROPBOX_PAGE, GALLERY_PAGE, NAV, siteHeader, siteFooter, onThisPage, PAGE_CSS };
+module.exports = { TOPICS, HELP_PAGE, ABOUT_PAGE, REDIRECTS, FOOTER_LINKS, MORE_NAV, footerLinks, EDITION_PAGES, BEGINNER_COURSE, build, wrapPage, withFeatures, galleryPageHead, PRACTICE_PAGE, PRACTICE_GUIDE_PAGE, PRACTICE_GUIDE_PAGES, sitemap, SITE_URL, PAGES, SONGS_PAGE, PHONE_PAGE, INSTRUMENTS_PAGE, FEATURES_PAGE, DROPBOX_PAGE, GALLERY_PAGE, NAV, siteHeader, siteFooter, onThisPage, PAGE_CSS };
 if (require.main === module) console.log('pages:', build().join(', '));

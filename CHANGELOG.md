@@ -2,6 +2,17 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.76.0 · One My Practice guide, as a PDF
+*1 Jan 2027*
+
+**My Practice guide (PDF)**, at the foot of My Practice → Exercises, now gives you the same guide as the website, instead of an older one of its own.
+
+- It starts with practising a song, then what goes wrong in one and which exercises help, then an order for beginners.
+- All 58 exercises are in it, each with what it's for, a few short steps and a numbered picture.
+- It's 28 pages to read on screen or print. Links take you to an exercise, and page numbers do the same on paper.
+- **In the desktop app** it works without the internet. A copy is saved in the Practice sheets folder, with your songs.
+- **In the web player** it opens the website's copy, so you need to be online.
+
 ## v5.75.0 · Noodling and the metronome use the width of a PC
 *1 Jan 2027*
 

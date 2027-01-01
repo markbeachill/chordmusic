@@ -1868,25 +1868,21 @@
           $p('prSlideNext').textContent = last ? (pr.view === 'player' ? 'Got it' : 'Let’s go') : 'Next →';
           $p('prSlideNext').focus({ preventScroll: true });
         }
-        // The guide to print: the same pictures and words, and every exercise (src/practice-help.js)
+        // The guide to print (5.76.0): the website's guide as a PDF (tools/practice-guide-pdf.js). The desktop app
+        // has the PDF inside, so it works offline; the web player opens the website's, a few MB it doesn't keep.
         async function prPrintGuide() {
-          const html = window.ukemusic.practiceHelp.guideHtml({ made: `ukemusic ${window.ukemusic.appVersion || ''}`.trim() });
           const note = $p('prGuideNote');
           if (window.ukemusic.isWeb) {
-            const frame = document.createElement('iframe');
-            frame.title = 'Print the My Practice guide';
-            frame.style.cssText = 'position:fixed;width:1px;height:1px;left:-10000px';
-            frame.onload = () => { frame.contentWindow.addEventListener('afterprint', () => frame.remove(), { once: true }); frame.contentWindow.focus(); frame.contentWindow.print(); };
-            frame.srcdoc = html;
-            document.body.append(frame);
+            if (navigator.onLine === false) { note.textContent = 'You’re offline. Press this again when you’re connected.'; return; }
+            window.open('../practice-guide.pdf', '_blank', 'noopener');
             return;
           }
-          note.textContent = 'Making the PDF…';
+          note.textContent = 'Opening the PDF…';
           try {
-            const file = await window.ukemusic.practiceChartPdf({ songsFolder: songsFolder(), fileName: 'My Practice guide.pdf', html });
-            note.textContent = file ? `Saved: ${file}` : 'Not saved';
+            const file = await window.ukemusic.practiceGuidePdf({ songsFolder: songsFolder() });
+            note.textContent = `Saved: ${file}`;
           } catch (error) {
-            note.textContent = `Couldn't make the PDF: ${String(error.message || error).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`;
+            note.textContent = `Couldn't open the PDF: ${String(error.message || error).replace(/^Error invoking remote method '[^']+': (Error: )?/, '')}`;
           }
         }
 

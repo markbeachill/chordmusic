@@ -118,22 +118,13 @@ test('slides: every exercise has its own, with a picture on each; the tour for t
   assert.match(help.slides('chord-change', 'guitar')[0].picture, /From the chord G to the chord C/);
 });
 
-test('the guide to print, and the guide page on the website, are made from the same words', () => {
-  const html = help.guideHtml({ made: 'ukemusic test' });
-  assert.match(html, /<title>My Practice guide<\/title>/);
-  for (const e of catalog.EXERCISES) assert.ok(html.includes(e.title.replace(/&/g, '&amp;')), e.title);
-  for (const k of Object.values(help.SLIDES)) assert.ok(html.includes(k.name), k.name);
-  assert.match(html, /Getting started: a suggested order/);
-  assert.match(html, /@page \{ size: A4/);
+test('the guide page on the website (its own words since its redo: test/practice-guide.test.js)', () => {
   const pages = require('../web/pages');
   const page = pages.PRACTICE_GUIDE_PAGE;
   const body = page.body();
   assert.strictEqual(page.file, 'practice-guide.html');
   assert.ok(page.seoTitle.length >= 25 && page.seoTitle.length <= 70, page.seoTitle);
   assert.ok(page.blurb.length >= 50 && page.blurb.length <= 160, String(page.blurb.length));
-  for (const t of help.TOUR) assert.ok(body.includes(t.title), t.title);
-  assert.match(body, /Which finger is which/);
-  assert.match(body, /The ten kinds of exercise/);
   assert.match(body, /href="app\/#practice"/);
   assert.ok(pages.sitemap().includes('practice-guide.html'));
   assert.match(read('web/pages.js'), /<a href="practice-guide\.html">The My Practice guide<\/a>/, 'the practice page links to it');

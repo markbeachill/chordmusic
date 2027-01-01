@@ -1027,6 +1027,23 @@ function registerIpc() {
     return target;
   });
 
+  // 5.76.0: the My Practice guide, the website's PDF that comes with the app: a copy in "Practice sheets", opened
+  handle('practice:guidePdf', async (_event, { songsFolder } = {}) => {
+    const pdf = await fsp.readFile(path.join(__dirname, 'site', 'practice-guide.pdf'));
+    const dir = songsFolder ? path.join(songsFolder, 'Practice sheets') : app.getPath('temp');
+    ensureDirectory(dir);
+    const target = path.join(dir, 'My Practice guide.pdf');
+    try {
+      await fsp.writeFile(target, pdf);
+    } catch (error) {
+      if (!fs.existsSync(target)) throw error;   // it's open in a PDF reader, which Windows won't let us write over: show that one
+    }
+    const problem = await shell.openPath(target);
+    if (problem) throw new Error(problem);
+    log.info('practice', `My Practice guide opened: ${target}`);
+    return target;
+  });
+
   // 4.54: how the last two-page (5.7: or one-page) Stage copy came out: { cols, once, spacing, px, pages, fits, limit, small… }
   handle('song:twoPagerResult', async () => lastTwoPager);
   handle('song:exportPdf', async (_event, { folder, subfolder, fileName, html, pageSize = 'A4', printStyle = 'standard' } = {}) => {
