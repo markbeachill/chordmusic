@@ -1,12 +1,15 @@
-// The My Practice guide on the website: every exercise has its steps, its picture and its place on the page.
+// The My Practice guide on the website: a main page about your songs, and every exercise on its kind's page,
+// with what it's for, its steps and its picture.
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { EXERCISES, CATEGORIES } = require('../src/practice-catalog');
-const { GUIDE, GROUPS, SPOTS, guideFor } = require('../web/practice-guide');
+const { GUIDE, GROUPS, PROBLEMS, SONG, SPOTS, guideFor, fileOf } = require('../web/practice-guide');
 const pages = require('../web/pages');
 
-const body = pages.PRACTICE_GUIDE_PAGE.body();
+const main = pages.PRACTICE_GUIDE_PAGE.body();
+const all = pages.PRACTICE_GUIDE_PAGES;
+const bodyOf = (file) => all.find((p) => p.file === file).body();
 const ids = EXERCISES.map((e) => e.id);
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -18,7 +21,8 @@ test('every exercise is in the guide, and nothing else is', () => {
 
 test('steps are short, two to four, each at a place on the screen of its own', () => {
   for (const id of ids) {
-    const { steps, more = '' } = guideFor(id);
+    const { steps, why, more = '' } = guideFor(id);
+    assert.ok(why && !/[.]$/.test(why) && why.split(/\s+/).length <= 20, `${id}: what it's for, in a short sentence`);
     assert.ok(steps.length >= 2 && steps.length <= 4, id);
     assert.strictEqual(new Set(steps.map((s) => s.spot)).size, steps.length, `${id}: two steps at one place`);
     for (const s of steps) assert.ok(s.selector, `${id}: no such place: ${s.spot}`);
@@ -34,15 +38,32 @@ test('the places are parts of the practice screen', () => {
   }
 });
 
-test('the page has each exercise with its picture, and a link to it', () => {
+test('each exercise is on its kind\'s page with its picture, and the main page leads to it', () => {
+  const img = path.join(__dirname, '..', 'site', 'img', 'practice');
   for (const e of EXERCISES) {
-    assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', 'img', 'practice', `${e.id}.webp`)), `no picture: npm run practice-pictures -- guide ${e.id}`);
-    assert.ok(body.includes(`id="${e.id}"`) && body.includes(`href="#${e.id}"`) && body.includes(`src="img/practice/${e.id}.webp"`), e.id);
+    const body = bodyOf(fileOf(e.cat));
+    assert.ok(fs.existsSync(path.join(img, `${e.id}.webp`)), `no picture: npm run practice-pictures -- guide ${e.id}`);
+    assert.ok(body.includes(`<h2 id="${e.id}">`) && body.includes(`src="img/practice/${e.id}.webp"`), e.id);
+    assert.ok(main.includes(`href="${fileOf(e.cat)}#${e.id}"`), `${e.id}: no link from the main page`);
   }
-  for (const f of fs.readdirSync(path.join(__dirname, '..', 'site', 'img', 'practice'))) assert.ok(ids.includes(f.replace(/\.webp$/, '')), `a picture of no exercise: ${f}`);
+  for (const f of fs.readdirSync(img)) assert.ok([...ids, 'a-song'].includes(f.replace(/\.webp$/, '')), `a picture of no exercise: ${f}`);
+  assert.ok(fs.existsSync(path.join(img, 'a-song.webp')));
 });
 
-test('nothing folded away', () => assert.ok(!/<details/.test(body)));
+test('songs come first, then what goes wrong in them', () => {
+  assert.ok(main.indexOf('id="song"') > 0 && main.indexOf('id="song"') < main.indexOf('id="problems"') && main.indexOf('id="problems"') < main.indexOf('id="all"'));
+  for (const id of [...PROBLEMS.flatMap(([, list]) => list), ...SONG.map((s) => s[2]).filter(Boolean)]) assert.ok(ids.includes(id), id);
+});
+
+test('every page of the guide is made by the build, in the sitemap, and has nothing folded away', () => {
+  const ignore = fs.readFileSync(path.join(__dirname, '..', '.gitignore'), 'utf8').split(/\r?\n/);
+  assert.strictEqual(all.length, 2 + Object.keys(GROUPS).length);
+  for (const p of all) {
+    assert.ok(ignore.includes(`site/${p.file}`), p.file);
+    assert.ok(pages.sitemap().includes(`/${p.file}<`), p.file);
+    assert.ok(!/<details/.test(p.body()), p.file);
+  }
+});
 
 let failed = 0;
 for (const [name, fn] of tests) {

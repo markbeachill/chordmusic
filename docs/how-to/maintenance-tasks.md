@@ -195,7 +195,7 @@ npm run practice-pictures -- guide island
 
 It takes My Practice's pictures in `site/img/` from the web player (the practice screens are the same markup in both apps): the four tabs, an exercise mid-round, its settings, Reset, and what the microphone heard for strumming, picking, Changes on the beat, One-minute changes and the blues, two ear training exercises, and three phone pictures. `npm run site-pictures` leaves these alone. Each picture is listed, with what it shows, in `tools/practice-pictures.js`.
 
-**The My Practice guide's pictures** (`guide`; about three minutes more) are in `site/img/practice/`, one for each exercise, cropped to the part you play from. The numbers on them are the steps in `web/practice-guide.js`: after changing where a step points, or an exercise's screen, retake that exercise's. Name exercises by their id in `src/practice-catalog.js`.
+**The My Practice guide's pictures** (`guide`; about three minutes more) are in `site/img/practice/`, one for each exercise, cropped to the part you play from, and `a-song`, a song's page. The numbers on them are the steps in `web/practice-guide.js`: after changing where a step points, or an exercise's screen, retake that exercise's. Name exercises by their id in `src/practice-catalog.js`.
 
 Nothing listens while it runs. **Picture mode** (`window.ukemusicPracticePicture()`, `src/practice-picture.js`), which only this script turns on, feeds a made-up player into the same marking and drawing the microphone uses: mostly in time, with a miss, a late stroke and a wrong string now and then. It isn't proof that the microphone works: that needs a real instrument.
 

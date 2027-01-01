@@ -131,7 +131,6 @@ test('the guide to print, and the guide page on the website (its own words since
   assert.strictEqual(page.file, 'practice-guide.html');
   assert.ok(page.seoTitle.length >= 25 && page.seoTitle.length <= 70, page.seoTitle);
   assert.ok(page.blurb.length >= 50 && page.blurb.length <= 160, String(page.blurb.length));
-  assert.match(body, /Which finger is which/);
   assert.match(body, /href="app\/#practice"/);
   assert.ok(pages.sitemap().includes('practice-guide.html'));
   assert.match(read('web/pages.js'), /<a href="practice-guide\.html">The My Practice guide<\/a>/, 'the practice page links to it');

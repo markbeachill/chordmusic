@@ -85,25 +85,26 @@ const SCENES = [
 // ── The My Practice guide's pictures (site/img/practice/): every exercise mid-round, cropped to the
 // part you play from, with the numbers of its steps (web/practice-guide.js) on the places they're about.
 const GUIDE_IMG = path.join(IMG, 'practice');
-const WORKERS = 4;   // pages at once: each waits for real bars to play
+const WORKERS = 6;   // pages at once: each waits for real bars to play
 
 /** In the page: a numbered mark at each step's place, and the box to crop to (null: a place isn't there) */
 function markSteps(steps) {
   const box = (sel) => { const e = document.querySelector(sel); const r = e && e.getBoundingClientRect(); return r && r.width && r.height ? r : null; };
   const missing = steps.filter((s) => !box(s.selector)).map((s) => s.spot);
   if (missing.length) return { missing };
-  const parts = ['#prPcTurn', '#prPcStrip', '.pr-now', '.pr-next', '#prSteps', '#prStrumHeard', '#prRhythm', '#prFret', '#prPcCells', '#prPickCount', '#prPcFinger', '#prPcSay', '#prBig', '#prQuiz', '.pr-solo-top', '.pr-area-pic .pr-solo-count', '#prLegend', '#prSoloStrong', '#prSoloSay', '.pr-solo-tempo', ...steps.map((s) => s.selector)].map(box).filter(Boolean);
+  const parts = ['#prSongPage', '#prPcTurn', '#prPcStrip', '.pr-now', '.pr-next', '#prSteps', '#prStrumHeard', '#prRhythm', '#prFret', '#prPcCells', ...(document.getElementById('prPickCount').innerText.trim() ? ['#prPickCount'] : []), '#prPcFinger', '#prPcSay', '#prBig', '#prQuiz', '.pr-solo-top', '.pr-area-pic .pr-solo-count', '#prLegend', '#prSoloStrong', '#prSoloSay', '.pr-solo-tempo', ...steps.map((s) => s.selector)].map(box).filter(Boolean);
   const edge = { left: Math.min(...parts.map((r) => r.left)), top: Math.min(...parts.map((r) => r.top)), right: Math.max(...parts.map((r) => r.right)), bottom: Math.max(...parts.map((r) => r.bottom)) };
   steps.forEach((s, i) => {
     const r = box(s.selector);
     const wide = r.height < 50 && r.width > 600;   // a band: inside its left end
     const line = r.height < 50 && !wide;           // a line of words: before it
+    const row = /SongSteps/.test(s.selector);      // a row of a list: on its left edge
     const words = /SoloSay|SoloStrong|QuizSay|Rhythm|BigMain/.test(s.selector);
-    const x = wide ? r.left + 28 : line ? r.left - 24 : words ? r.left - 18 : r.left;
-    const y = wide || line ? r.top + r.height / 2 : r.top + 2;
+    const x = wide ? r.left + 28 : line ? r.left - 24 : words ? r.left - 26 : row ? r.left - 2 : r.left;
+    const y = wide || line || row ? r.top + r.height / 2 : r.top + 2;
     const n = document.createElement('div');
     n.textContent = String(i + 1);
-    Object.assign(n.style, { position: 'fixed', left: `${Math.max(x, edge.left - 14) - 17}px`, top: `${y - 17}px`, width: '34px', height: '34px', boxSizing: 'border-box', borderRadius: '50%', background: '#111827', color: '#fff', border: '2px solid #fff', font: '700 18px/30px system-ui, sans-serif', textAlign: 'center', zIndex: 99999 });
+    Object.assign(n.style, { position: 'fixed', left: `${Math.max(x, edge.left - 14) - 22}px`, top: `${y - 22}px`, width: '44px', height: '44px', boxSizing: 'border-box', borderRadius: '50%', background: '#111827', color: '#fff', border: '2px solid #fff', font: '700 25px/40px system-ui, sans-serif', textAlign: 'center', zIndex: 99999 });
     document.body.append(n);
   });
   const x = Math.max(0, Math.floor(edge.left - 34)), y = Math.max(0, Math.floor(edge.top - 20));
@@ -112,20 +113,31 @@ function markSteps(steps) {
 
 async function takeGuide(base) {
   needPlaywright();
-  const { guideFor } = require('../web/practice-guide');
+  const { guideFor, SONG } = require('../web/practice-guide');
   const { EXERCISES } = require('../src/practice-catalog');
   fs.mkdirSync(GUIDE_IMG, { recursive: true });
   const b = await launchBrowser();
   const made = [];
   const queue = EXERCISES.map((e) => e.id).filter(want);
+  if (want('a-song')) queue.unshift('a-song');
   const one = async (id) => {
-    const g = guideFor(id);
-    const ctx = await b.newContext({ viewport: { width: 1200, height: 1040 } });
+    const g = id === 'a-song' ? { steps: SONG.map(([selector]) => ({ spot: selector, selector })) } : guideFor(id);
+    const ctx = await b.newContext({ viewport: { width: id === 'a-song' ? 760 : 1200, height: 1040 } });
     const p = await ctx.newPage();
     try {
       p.on('pageerror', (e) => log('page error:', id, e.message));
       const close = () => p.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
       await p.goto(`${base}/index.html`); await p.waitForTimeout(2000); await close();
+      if (id === 'a-song') {   // a song's own page: no exercise to play
+        await p.evaluate(() => { const row = [...document.querySelectorAll('#songList .song-practise')].find((b) => /Wild Rover/.test(b.getAttribute('aria-label') || '')); row.click(); });
+        await p.waitForTimeout(3000); await close();
+        await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(1500);
+        const song = await p.evaluate(markSteps, g.steps);
+        if (song.missing) throw new Error(`not on the screen: ${song.missing.join(', ')}`);
+        await save(p, await p.screenshot({ clip: song.clip }), path.join(GUIDE_IMG, `${id}.webp`));
+        made.push(id); log('saved', `site/img/practice/${id}.webp`);
+        await ctx.close(); return;
+      }
       await p.evaluate(() => document.getElementById('libPractice').click()); await p.waitForTimeout(1000); await close();
       await p.evaluate((id) => { window.ukemusicPracticePicture(true); window.ukemusicPractice(id); }, id); await p.waitForTimeout(1000); await close();
       await p.evaluate(() => {
