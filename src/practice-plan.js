@@ -5,7 +5,7 @@ const { EXERCISES, DEFAULT_ROUTINES, exercise } = require('./practice-catalog');
 
 /** A colour for each category: its cards, its pictures and its exercise screen. Buttons stay the app's own colour. */
 const COLOURS = {
-  warmup: '#b45309', chords: '#4f46e5', rhythm: '#0e7490', picking: '#7c3aed', melody: '#be185d', noodle: '#15803d', routine: '#475569'
+  warmup: '#b45309', chords: '#4f46e5', rhythm: '#0e7490', picking: '#7c3aed', melody: '#be185d', ear: '#a21caf', noodle: '#15803d', routine: '#475569'
 };
 
 /** Getting started: a suggested order, one new thing at a time (nothing is locked). `why` is what the step is for. */
@@ -17,6 +17,8 @@ const PATH = [
   { id: 'downs', name: 'Your first strum', why: 'Steady down-strums on one chord. Add more chords when it feels easy.' },
   { id: 'shape-drill', name: 'Learn four chord shapes', why: 'Put each shape down, strum once, check every string rings. No rush.' },
   { id: 'chord-change', name: 'Your first change', why: 'Two chords, back and forth, without stopping.' },
+  // 5.72.0: a listening step, once you know the four chords
+  { id: 'ear-chord', name: 'Hear which chord it is', why: 'One strum: which of your four chords was it? Nothing to play, just listen.' },
   { id: 'down-up', name: 'Add the up-strum', why: 'Down on the beat, up in between, on one chord.' },
   { id: 'learn-strum', also: ['island'], name: 'The island strum', why: 'The strum most ukulele songs use, a step at a time.' },
   { id: 'spider-1234', name: 'Wake up the fingers', why: 'One finger for each fret, string by string.' },
@@ -51,7 +53,20 @@ function pathState(progress) {
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400000);
 
 /**
- * A short session for today: three exercises, about eight minutes.
+ * 5.72.0: the listening exercise for a routine: the first of Ear training not scored yet, in order;
+ * then the one left longest. (Not a song's own changes: those come with the song.)
+ */
+function listening(progress, today) {
+  const pool = EXERCISES.filter((e) => e.cat === 'ear' && e.mode === 'quiz' && e.quiz !== 'song');
+  const fresh = pool.find((e) => !done(progress, e.id));
+  if (fresh) return fresh.id;
+  const age = (e) => { const last = progress?.exercises?.[e.id]?.last_date; return last ? daysBetween(last, today) : 9999; };
+  return pool.reduce((a, b) => (age(b) > age(a) ? b : a)).id;
+}
+
+/**
+ * A short session for today: three exercises and, after the first listening step, two minutes of
+ * listening: about ten minutes.
  * While the path isn't finished: the last step done (to keep it), then the next two.
  * After that: a warm-up, something for chords or rhythm, something for picking, melody or noodling,
  * each the one you've left longest (never tried first). The same all day; different tomorrow.
@@ -69,6 +84,7 @@ function suggest(progress, today) {
       { id: todo[0].id, minutes: 3 },
       ...(todo[1] ? [{ id: todo[1].id, minutes: lastDone ? 2 : 3 }] : [])
     ];
+    if (done(progress, 'ear-chord') && !steps.some((s) => exercise(s.id).cat === 'ear')) steps.push({ id: listening(progress, today), minutes: 2 });
     name = 'Today’s practice';
     reason = `Getting started: ${path.length - todo.length} of ${path.length} done. Next: ${todo[0].name.toLowerCase()}.`;
   } else {
@@ -86,10 +102,11 @@ function suggest(progress, today) {
     steps = [
       { id: pick(['warmup'], 0).id, minutes: 2 },
       { id: pick(['chords', 'rhythm'], 1).id, minutes: 3 },
-      { id: pick(['picking', 'melody', 'noodle'], 2).id, minutes: 3 }
+      { id: pick(['picking', 'melody', 'noodle'], 2).id, minutes: 3 },
+      { id: listening(progress, today), minutes: 2 }
     ];
     name = 'Today’s practice';
-    reason = 'A warm-up, something for the chords and rhythm, and something for the tune: the ones you’ve left longest.';
+    reason = 'A warm-up, something for the chords and rhythm, something for the tune, and two minutes of listening: the ones you’ve left longest.';
   }
   return {
     name,
@@ -245,7 +262,12 @@ function suggestions(progress, today, { max = 2 } = {}) {
     const there = items.find((it) => it.song === song.title);
     push({ key: `song:${song.title}`, kind: 'song', text: `Add ${song.title} to your routine? Its plan is ${song.routine.steps.length} steps, about ${planMinutes(song.routine)} minutes.`, add: there ? null : { song: song.title, on: true }, tick: there ? there.key : null });
   }
-  // 4. something in the list you haven't played for a fortnight
+  // 4. 5.72.0: nothing to listen to in the list, once you know the chords
+  if (progress && ['ear-chord', 'chord-change'].some((id) => done(progress, id)) && !(next && next.id === 'ear-chord') && !items.some((it) => it.id && exercise(it.id)?.cat === 'ear')) {
+    const id = listening(progress, today);
+    push({ key: 'listening', kind: 'ear', text: `Add two minutes of listening? ${exercise(id).title} needs no instrument: hear it, tap what it was.`, add: { id, minutes: 2, on: true }, tick: null });
+  }
+  // 5. something in the list you haven't played for a fortnight
   const age = (id) => { const last = progress && progress.exercises && progress.exercises[id] && progress.exercises[id].last_date; return last ? dayDiff(last, today) : null; };
   const stale = items.filter((it) => it.id && !it.on && age(it.id) !== null && age(it.id) >= 14).sort((a, b) => age(b.id) - age(a.id))[0];
   if (stale) push({ key: `stale:${stale.key}`, kind: 'stale', text: `You haven't played ${exercise(stale.id).title} for ${age(stale.id)} days. Tick it for today?`, add: null, tick: stale.key });
@@ -289,4 +311,4 @@ function trend(progress, id, { label = null, count = 20 } = {}) {
   return [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-count);
 }
 
-module.exports = { COLOURS, PATH, done, pathState, suggest, week, cardState, tried, newKey, startingRoutine, stepKey, oldStepKey, practisesKey, songPlanOf, planMinutes, itemMinutes, runSteps, suggestions, historyDays, trend };
+module.exports = { COLOURS, PATH, listening, done, pathState, suggest, week, cardState, tried, newKey, startingRoutine, stepKey, oldStepKey, practisesKey, songPlanOf, planMinutes, itemMinutes, runSteps, suggestions, historyDays, trend };

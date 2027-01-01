@@ -12,6 +12,7 @@ const CATEGORIES = [
   { id: 'rhythm', name: 'Strumming & rhythm', icon: '🥁', aim: 'Timing and a relaxed, steady strum' },
   { id: 'picking', name: 'Fingerpicking', icon: '🎵', aim: 'Picking accuracy and right-hand independence' },
   { id: 'melody', name: 'Scales & melody', icon: '🎶', aim: 'Knowing where the notes are, and playing tunes' },
+  { id: 'ear', name: 'Ear training', icon: '👂', aim: 'Hearing what a song does, so you can find its chords yourself' },
   { id: 'noodle', name: 'Noodling & creativity', icon: '✨', aim: 'Making things up over a backing' },
   { id: 'routine', name: 'My routine', icon: '⏱️', aim: 'A few exercises back to back, timed' }
 ];
@@ -68,8 +69,20 @@ const EXERCISES = [
   { id: 'scales', cat: 'melody', level: 'Improver', title: 'Scales up and down', aim: 'Any scale, any key, open position or up the neck.', mode: 'notes', set: { prNotesKind: 'scale', prScale: 'major', prScaleRoot: 'G', prSeq: '0', prScalePos: '0', prPerBeat: '1', prTempo: 60 } },
   { id: 'sequences', cat: 'melody', level: 'Intermediate', title: 'Scale sequences', aim: '1-2-3, 2-3-4, 3-4-5…: the scale in groups.', mode: 'notes', set: { prNotesKind: 'scale', prScale: 'major', prScaleRoot: 'C', prSeq: '3', prScalePos: '0', prPerBeat: '2', prTempo: 60 } },
   { id: 'melodies', cat: 'melody', level: 'Improver', title: 'Melody repetition', aim: 'Short, well-known tunes, round and round.', mode: 'notes', set: { prNotesKind: 'melody', prMelody: 'twinkle', prPerBeat: '1', prTempo: 70 } },
-  { id: 'what-you-hear', cat: 'melody', level: 'Beginner', title: 'What do you hear?', aim: 'Listen, then tap what it was: higher or lower, which string, which chord. Nothing to play.', mode: 'quiz', set: { prQuizKind: 'updown' } },   // 5.71.0
-  { id: 'ear', cat: 'melody', level: 'Beginner', title: 'Ear training: call and response', aim: 'Hear a short phrase, play it back in your own time, then see the answer.', mode: 'notes', set: { prNotesKind: 'ear', prEarPace: 'wait', prEarLength: '2', prScaleRoot: 'C', prPerBeat: '1', prTempo: 60 } },
+  // Ear training (5.72.0: a group of its own; quiz: the kind in src/ear-quiz.js)
+  { id: 'ear-updown', cat: 'ear', level: 'Beginner', title: 'Higher or lower?', aim: 'Two notes: does the second go up or down? They start far apart and come closer.', mode: 'quiz', quiz: 'updown', set: {} },
+  { id: 'ear-string', cat: 'ear', level: 'Beginner', title: 'Which string?', aim: 'One open string: which was it? It helps you tune, too.', mode: 'quiz', quiz: 'string', set: {} },
+  { id: 'ear-quality', cat: 'ear', level: 'Beginner', title: 'Major or minor?', aim: 'One chord: bright or sad?', mode: 'quiz', quiz: 'quality', set: {} },
+  { id: 'ear-chord', cat: 'ear', level: 'Beginner', title: 'Which chord?', aim: 'One strum of a chord you know: which was it?', mode: 'quiz', quiz: 'chord', set: {} },
+  { id: 'ear-change', cat: 'ear', level: 'Improver', title: 'Did it change, and to what?', aim: 'Two bars of strumming: the same chord, or another?', mode: 'quiz', quiz: 'change', set: {} },
+  { id: 'ear-home', cat: 'ear', level: 'Beginner', title: 'Find home', aim: 'Hear the chord a song comes to rest on. Everything else is measured from it.', mode: 'quiz', quiz: 'home', set: { prQuizLevel: '1' } },
+  { id: 'ear-number', cat: 'ear', level: 'Improver', title: '1, 4 or 5?', aim: 'Hear the key, then one chord: which number is it? It works in any key.', mode: 'quiz', quiz: 'number', set: { prQuizLevel: '1' } },
+  { id: 'ear-progression', cat: 'ear', level: 'Improver', title: 'Name the progression', aim: 'Four bars with gaps: fill in the numbers, as you would for a real song.', mode: 'quiz', quiz: 'progression', set: { prQuizLevel: '1' } },
+  { id: 'ear-song', cat: 'ear', level: 'Improver', title: 'Hear the changes in a song', aim: 'A song’s own chords: when do they change, and to what?', mode: 'quiz', quiz: 'song', set: { prQuizLevel: '1', prQuizChords: 'C Am F G' } },
+  { id: 'ear-strum', cat: 'ear', level: 'Improver', title: 'Which strum was that?', aim: 'Two bars of a strum: pick it out from the ones written down.', mode: 'quiz', quiz: 'strum', set: { prQuizLevel: '1' } },
+  { id: 'ear-interval', cat: 'ear', level: 'Intermediate', title: 'How far apart?', aim: 'Two notes: a second, a third, a fifth or an octave?', mode: 'quiz', quiz: 'interval', set: {} },
+  { id: 'ear-sing', cat: 'ear', level: 'Beginner', title: 'Sing it back', aim: 'A short tune in do re mi (or numbers): hear it, sing it, check it.', mode: 'quiz', quiz: 'sing', set: { prQuizLevel: '1' } },
+  { id: 'ear', cat: 'ear', level: 'Beginner', title: 'Call and response', aim: 'Hear a short phrase, play it back in your own time, then see the answer.', mode: 'notes', set: { prNotesKind: 'ear', prEarPace: 'wait', prEarLength: '2', prScaleRoot: 'C', prPerBeat: '1', prTempo: 60 } },
   // Noodling
   { id: 'noodle-free', cat: 'noodle', level: 'Beginner', title: 'Free noodling', aim: 'Play anything over a backing: every note shown sounds good.', mode: 'noodle', set: { prNoodleNotes: 'major', prNoodleQA: false, prNoodleRhythm: false } },
   { id: 'noodle-three', cat: 'noodle', level: 'Beginner', title: 'Three-note noodling', aim: 'Three notes: make the most of them.', mode: 'noodle', set: { prNoodleNotes: 'three', prNoodleQA: false, prNoodleRhythm: false } },
@@ -379,7 +392,7 @@ function exerciseFor(ex, instrumentId) {
   const o = OVERRIDES[family][ex.id] || {};
   const set = {};
   for (const [k, v] of Object.entries(ex.set || {})) {
-    set[k] = /^pr(Chords|DrillSet|PickChords)$/.test(k) && G_FAMILY_SETS[v] ? G_FAMILY_SETS[v] : v;
+    set[k] = /^pr(Chords|DrillSet|PickChords|QuizChords)$/.test(k) && G_FAMILY_SETS[v] ? G_FAMILY_SETS[v] : v;
   }
   return { ...ex, ...o, set: { ...set, ...(o.set || {}) } };
 }

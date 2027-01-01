@@ -21,10 +21,11 @@ const SETS = [
   { tuning: [50, 55, 59, 64], chords: EQ.chordsFor('baritone'), shapes },
   { tuning: [40, 45, 50, 55, 59, 64], chords: EQ.chordsFor('guitar'), shapes: Object.fromEntries(Object.entries(shapes).map(([n, notes]) => [n, [null, null, ...notes]])) }
 ];
+const KINDS = EQ.KINDS.filter((k) => ['updown', 'string', 'quality', 'chord', 'change', 'interval'].includes(k.id));   // the rest: test/v5720
 const sounded = (s) => s.notes.filter((m) => m !== null);
 
 test('a round is ten questions whose answer is what plays, on every instrument', () => {
-  for (const set of SETS) for (const kind of EQ.KINDS) for (let r = 0; r < 20; r += 1) {
+  for (const set of SETS) for (const kind of KINDS) for (let r = 0; r < 20; r += 1) {
     const round = EQ.makeRound(kind.id, { ...set, rand });
     assert.equal(round.length, 10);
     for (const q of round) {
@@ -70,26 +71,26 @@ test('Higher or lower? starts far apart and comes closer', () => {
   assert.ok(round.slice(7).every((q) => q.gap <= 2));
 });
 
-test('two rounds running of 8 or more offer the next kind; the last has none', () => {
+test('two rounds running of 8 or more offer the next kind', () => {
   const s = (count, label = 'Higher or lower?') => ({ count, label });
-  assert.equal(EQ.nextKind([s(8)], 'updown'), null);
-  assert.equal(EQ.nextKind([s(8), s(7)], 'updown'), null);
-  assert.equal(EQ.nextKind([s(3), s(8), s(9, 'Which string?'), s(10)], 'updown').id, 'string');
-  assert.equal(EQ.nextKind([s(10, 'How far apart?'), s(10, 'How far apart?')], 'interval'), null);
+  assert.equal(EQ.nextUp([s(8)], 'updown'), null);
+  assert.equal(EQ.nextUp([s(8), s(7)], 'updown'), null);
+  assert.equal(EQ.nextUp([s(3), s(8), s(9, 'Which string?'), s(10)], 'updown').kind.id, 'string');
 });
 
 test('it is an exercise like the others: catalog, help, done when scored, no microphone', () => {
-  const e = PL.exercise('what-you-hear');
-  assert.equal(e.mode, 'quiz');
-  assert.equal(PL.EXERCISES.length, 45);
-  const progress = PP.emptyProgress();
-  assert.equal(PLN.done(progress, 'what-you-hear'), false);
-  PP.logScore(progress, 'what-you-hear', { date: '2026-12-31', count: 8, label: 'Higher or lower?' });
-  assert.equal(PLN.done(progress, 'what-you-hear'), true);
-  assert.equal(help.slides('what-you-hear').length, 5);
+  for (const k of KINDS) {   // 5.72.0: an exercise each
+    const e = PL.exercise(k.ex);
+    assert.equal(e.mode, 'quiz');
+    const progress = PP.emptyProgress();
+    assert.equal(PLN.done(progress, k.ex), false);
+    PP.logScore(progress, k.ex, { date: '2026-12-31', count: 8, label: k.name });
+    assert.equal(PLN.done(progress, k.ex), true);
+    assert.equal(help.slides(k.ex).length, 5);
+  }
   const block = js.slice(js.indexOf('5.71.0: What do you hear? (src/ear-quiz.js)'), js.indexOf('function prQuizStop()'));
   assert.doesNotMatch(block, /prNoteEar|getUserMedia/);
-  for (const f of ['web/pr_markup.html', 'index.html']) for (const id of ['prQuizKind', 'prQuizAsk', 'prQuizPic', 'prQuizAnswers', 'prQuizAgain', 'prQuizNext', 'prQuizDots', 'prQuizScore']) assert.ok(read(f).includes(`id="${id}"`), `${id} in ${f}`);
+  for (const f of ['web/pr_markup.html', 'index.html']) for (const id of ['prQuizAsk', 'prQuizPic', 'prQuizAnswers', 'prQuizAgain', 'prQuizNext', 'prQuizDots', 'prQuizScore']) assert.ok(read(f).includes(`id="${id}"`), `${id} in ${f}`);
 });
 
 test('the release is recorded', () => {

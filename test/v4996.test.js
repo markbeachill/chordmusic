@@ -28,15 +28,15 @@ test('the plan: shapes, two hard changes, the strum in steps, the chords in orde
   const changes = learn.songChanges(ir, loadChordLibrary(null, 'soprano'), { tuningName: 'GCEA' });
   const plan = SP.songPlan({ title: 'Test song', ir, changes, tempo: 100 });
   assert.strictEqual(plan.name, 'Practise: Test song');
-  assert.deepStrictEqual(plan.steps.map((s) => s.id), ['shape-drill', 'one-minute', 'one-minute', 'learn-strum', 'metronome-strum']); // 5.2.1: a change is One-minute changes
+  assert.deepStrictEqual(plan.steps.map((s) => s.id), ['shape-drill', 'one-minute', 'one-minute', 'ear-song', 'learn-strum', 'metronome-strum']); // 5.2.1: a change is One-minute changes
   for (const s of plan.steps) assert.ok(PL.exercise(s.id), s.id);
   assert.strictEqual(plan.steps[0].settings.prDrillSet, 'C F G7 Am');
   assert.ok(plan.steps[1].from && plan.steps[1].to);
-  assert.strictEqual(plan.steps[3].strum, 'D-DU-UDU');
-  assert.strictEqual(plan.steps[3].settings.prStrumSteps, true);
-  assert.strictEqual(plan.steps[3].settings.prTempo, 70, '70% of the song\'s tempo');
-  assert.strictEqual(plan.steps[4].settings.prChords, 'C F G7 C Am F G7 C');
-  assert.strictEqual(plan.steps[4].settings.prTempo, 85);
+  assert.strictEqual(plan.steps[4].strum, 'D-DU-UDU');
+  assert.strictEqual(plan.steps[4].settings.prStrumSteps, true);
+  assert.strictEqual(plan.steps[4].settings.prTempo, 70, '70% of the song\'s tempo');
+  assert.strictEqual(plan.steps[5].settings.prChords, 'C F G7 C Am F G7 C');
+  assert.strictEqual(plan.steps[5].settings.prTempo, 85);
   assert.match(plan.after, /from memory/); // 4.99.9: and a button for it
   assert.deepStrictEqual(SP.songPlan({ title: 'x', ir: parse('no chords') }).steps, []);
   assert.strictEqual(SP.songPlan({ title: 'x', ir: parse('[C]x'), strum: 'D>DDD' }).steps.find((s) => s.strum).strum, 'D>DDD', 'no strum in the song: the default');

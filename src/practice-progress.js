@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { DEFAULT_ROUTINES } = require('./practice-catalog');
+const { KINDS } = require('./ear-quiz');
 
 const FILE = 'practice.json';
 
@@ -15,10 +16,43 @@ function emptyProgress() {
   return { version: 2, exercises: {}, days: {}, recent: [], preferences: {}, routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)) };
 }
 
+// 5.72.0: What do you hear? (5.71's one exercise with six kinds) is an exercise a kind: its scores,
+// history and routine items go to the kind's own. A score's label says which; time has no label, so it
+// goes with the last kind scored. Done whenever a file is read: another device may still be on 5.71.
+const HEAR = 'what-you-hear';
+const hearId = (label) => (KINDS.find((k) => k.name === label) || KINDS[0]).ex;
+function splitHear(data) {
+  const out = { ...data };
+  const old = data.exercises[HEAR];
+  const scores = Array.isArray(old?.scores) ? old.scores : [];
+  const last = hearId(scores[scores.length - 1]?.label);
+  if (old) {
+    const { [HEAR]: _gone, ...exercises } = data.exercises;
+    for (const k of KINDS) {
+      const own = scores.filter((s) => hearId(s.label) === k.ex);
+      if (!own.length && k.ex !== last) continue;
+      const now = exercises[k.ex] || { seconds: 0, sessions: 0, last_tempo: null, best_tempo: null, last_date: null, clean: 0, scores: [] };
+      const kept = now.scores || [];
+      const count = (list, s) => list.filter((x) => JSON.stringify(x) === JSON.stringify(s)).length;
+      const add = own.filter((s, i) => count(own.slice(0, i + 1), s) > count(kept, s));   // not again, when read twice
+      exercises[k.ex] = { ...now, scores: [...kept, ...add].sort((a, b) => (String(a.date) < String(b.date) ? -1 : String(a.date) > String(b.date) ? 1 : 0)).slice(-30),
+        last_date: [now.last_date, own.length ? own[own.length - 1].date : old.last_date].filter(Boolean).sort().pop() || null,
+        ...(k.ex === last ? { seconds: Math.max(now.seconds || 0, old.seconds || 0), sessions: Math.max(now.sessions || 0, old.sessions || 0) } : {}) };
+    }
+    out.exercises = exercises;
+  }
+  const move = (x) => (x && x.id === HEAR ? { ...x, id: x.label ? hearId(x.label) : last } : x);
+  for (const k of ['log', 'myRoutine']) if (Array.isArray(data[k])) out[k] = data[k].map(move);
+  if (Array.isArray(data.recent)) out.recent = data.recent.map((id) => (id === HEAR ? last : id));
+  out.routines = data.routines.map((r) => (r && Array.isArray(r.steps) ? { ...r, steps: r.steps.map(move) } : r));
+  return out;
+}
+
 function normalise(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid practice backup');
   const object = (x) => x && typeof x === 'object' && !Array.isArray(x);
   if (!object(data.exercises) || !object(data.days) || !Array.isArray(data.routines)) throw new Error('Invalid practice backup');
+  data = splitHear(data);
   const preferences = object(data.preferences) ? { ...data.preferences } : {};
   const stamps = object(data.stamps) ? { ...data.stamps } : {};
   // Older apps fold @baritone into standard ukulele. A different key keeps the two apart

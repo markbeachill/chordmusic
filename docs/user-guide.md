@@ -237,7 +237,7 @@ The **Learn** tab helps you play a song without the sheet. Its buttons, from lef
 
 ### Practise this song
 
-Choose **Practise this song** beside Learn. My Practice makes a plan from the song's chord shapes, hardest changes, strum and chords in order. If you have marked trouble spots, their changes come first. You can run the whole plan or choose a step.
+Choose **Practise this song** beside Learn. My Practice makes a plan from the song's chord shapes, hardest changes, its changes by ear, its strum and its chords in order. If you have marked trouble spots, their changes come first. You can run the whole plan or choose a step.
 
 Open **Practise shapes and chord changes** to drill just the song's shapes or pick any change. The list shows the hardest first and explains what each finger does. Use **One-minute changes** to count clean changes or **To a beat** to practise in time with the click.
 
@@ -260,6 +260,7 @@ Count three in every bar, and sing as you play.
 2 min  Shapes
 1 min  Trouble spots
 2 min  Change G7 to C at 60     ; the one we always rush
+2 min  Hear the changes
 3 min  Strum at 70%
 3 min  Section Chorus at 85%
 3 min  Exercise: Chucking
@@ -272,6 +273,7 @@ Then: the song from memory
 | **Shapes** | the song's chord shapes; **Shapes C F G7**: those |
 | **Trouble spots** | the changes into your trouble spots, if you have any |
 | **Hard changes 2** | the song's two hardest changes (any number up to 6) |
+| **Hear the changes** | the song's chords by ear: when they change, and to what (Ear training) |
 | **Change G7 to C** | that change |
 | **… to a beat** | after a change step (**Hard changes 2 to a beat**): back and forth in time with the click, for the minutes written, in place of One-minute changes |
 | **Strum** | the song's strum, in steps; **Strum D-DU-UDU**: that one |
@@ -310,7 +312,7 @@ A song with tab? **Tab in steps** teaches it in four steps: the chords strummed,
 
 ## My Practice
 
-**My Practice** (the tab on the home screen, or in the web player) has 45 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes. It also runs the practice plans made from your songs.
+**My Practice** (the tab on the home screen, or in the web player) has 56 exercises, no song needed: warm-ups, chord changes, strumming, fingerpicking, scales, ear training and making up tunes. It also runs the practice plans made from your songs.
 
 ### How My Practice is laid out
 
@@ -377,13 +379,31 @@ The exercise itself is four parts, top to bottom, that stay where they are while
 
 High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar each keep their own settings. For a routine item, settings such as tempo follow the exercise and the instrument you are playing. With Dropbox, your phone and computer share these settings through your practice file (practice.json). Resetting an exercise keeps your history, songs, set lists, routine and My setup.
 
+### Ear training
+
+**Exercises → Ear training** helps you hear what a song does, so you can find its chords yourself. Hear something, tap what it was, then see it and hear it again. **↻ Hear it again** is always there and isn't counted. Ten questions make a round, about two minutes, and your score is kept in History. After two rounds of 8 or more, the next level or exercise is offered. Nothing is locked.
+
+| Exercise | What you listen for |
+|---|---|
+| **Higher or lower?**, **Which string?**, **How far apart?** | single notes |
+| **Major or minor?**, **Which chord?**, **Did it change, and to what?** | one chord, or one change, from the chords you know |
+| **Find home** | the chord a song comes to rest on: does it sound finished, and which bar was home |
+| **1, 4 or 5?** | the key first, then one chord: its number. The numbers work in every key |
+| **Name the progression** | four bars with one gap, two gaps, or all four to fill. Tap a box you filled to change it |
+| **Hear the changes in a song** | a song's own chords: when they change, to what, then a whole line |
+| **Which strum was that?** | two bars of a strum: choose it from the ones written down |
+| **Sing it back** | a short tune in do re mi, numbers or letters. Sing it, hear it again, and say how it went |
+| **Call and response** | a short phrase to play back; with the microphone it waits for the right note |
+
+**Level**, **Note names** and **Chords, in order** are in Settings, in the exercises that have them. **Practise this song** includes a **Hear the changes** step with the song's chords; a plan you wrote yourself can have one too (**+ Add step**). Do, and number 1, are always the home note, whatever the key.
+
 ### The microphone
 
 With **🎤 Use the microphone** ticked, the app hears you in the strumming exercises, chord switching, barre chords, the chord shapes drill, Changes on the beat, One-minute changes, the 12-bar blues, the picking exercises, the scales and tunes, the finger exercises and ear training. Noodling and the metronome don't listen; there **✓ That was clean** marks a clean round yourself. (With the microphone on in strumming, That was clean is hidden: the score marks each round.)
 
 - **Setup mic**, at the top, shows what it hears: press **Start listening** and strum. **Check timing** measures how late this device hears (Bluetooth most of all): the app plays 8 clicks and times them, so there's nothing to play; a dot for each click lights as it plays and turns green when heard. With headphones the microphone can't hear the clicks, so **With headphones: play along** asks you to chuck on each silent beat 1 instead. With **Count in** ticked (in More), the count-in measures it for that run.
-- **Ear training: call and response** plays a short phrase, then waits: each right note fills its place, and any other says try higher or try lower. For the old way, to the click, choose **In time** under **Your turn** in Settings.
-- **What do you hear?** needs no microphone and nothing to play: listen, tap what it was, then see and hear the answer. Six kinds, from Higher or lower? to How far apart?, ten questions a round; choose one under **Kind** in Settings.
+- **Call and response** (in Ear training) plays a short phrase, then waits: each right note fills its place, and any other says try higher or try lower. For the old way, to the click, choose **In time** under **Your turn** in Settings.
+- The other **Ear training** exercises need no microphone and nothing to play: see below.
 - **Copy a detailed report**, after you stop, copies the run bar by bar: to keep, or to paste into an AI chat and ask what went wrong.
 - It can't tell a down-strum from an up-strum, or which finger picked a note: thumb, index and middle sound the same.
 - How well it hears depends on your instrument, the room and where the microphone is.

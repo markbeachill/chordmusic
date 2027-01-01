@@ -209,11 +209,17 @@
             <button id="prShowMe" type="button" class="pr-showme" title="Watch and hear one slow round first">▶ Show me</button>
           </section>
           <div data-kind="ear" class="pr-ear-controls"><label class="pr-field" title="Waits for you: play the phrase back in your own time; it moves on when it hears the right note. In time: play it back to the click, in one go">Your turn<select id="prEarPace"><option value="wait" selected>Waits for you</option><option value="time">In time</option></select></label><label class="pr-field">Phrase length<select id="prEarLength"><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><label class="pr-check" title="With the microphone: three phrases in a row right first time, and the next is a note longer (up to six)"><input id="prEarGrow" type="checkbox" checked /> A note longer after three good ones</label><div class="pr-ear-timed"><button type="button" id="prEarRepeat">Repeat this phrase</button> <button type="button" id="prEarNew">New phrase</button><p>Listen, play it back, then compare with the answer.</p></div></div>
-          <!-- 5.71.0: What do you hear? -->
-          <section class="pr-section" data-for="quiz" hidden>
-            <h3>What do you hear?</h3>
-            <label class="pr-field" title="Easiest first. After two rounds of 8 or more the next one is offered; you can play any of them, any time">Kind
-              <select id="prQuizKind"></select>
+          <!-- 5.71.0: Ear training's listening exercises; 5.72.0: a level, the note names, a song's chords (prQuizRows) -->
+          <section id="prQuizSettings" class="pr-section" data-for="quiz" hidden>
+            <h3>Listening</h3>
+            <label id="prQuizLevelRow" class="pr-field" title="Easiest first. After two rounds of 8 or more the next one is offered; you can play any of them, any time">Level
+              <select id="prQuizLevel"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>
+            </label>
+            <label id="prQuizNamesRow" class="pr-field" title="Do and 1 are always the home note, whatever the key">Note names
+              <select id="prQuizNames"><option value="solfa" selected>do re mi</option><option value="numbers">1 2 3</option><option value="letters">Letters</option></select>
+            </label>
+            <label id="prQuizChordsRow" class="pr-field" title="The song's chords as they come, with a space between. Practise this song, on a song, fills them in">Chords, in order
+              <input id="prQuizChords" type="text" value="C Am F G" autocomplete="off" spellcheck="false" />
             </label>
           </section>
           <section class="pr-section" data-for="noodle" hidden>
@@ -429,7 +435,7 @@
               <div id="prScores" class="pr-scores"></div>
             </div>
             </div>
-            <!-- 5.71.0: What do you hear?: the question, the picture, the answers, the score: each keeps its room -->
+            <!-- 5.71.0: a listening exercise: the question, the picture, the answers, the score: each keeps its room -->
             <div id="prQuiz" class="pr-quiz" hidden>
               <div id="prQuizAsk" class="pr-quiz-ask" aria-live="polite"></div>
               <div id="prQuizPic" class="pr-quiz-pic"></div>
