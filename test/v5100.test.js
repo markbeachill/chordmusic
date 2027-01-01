@@ -90,5 +90,5 @@ test('the version is 5.10.0', () => {
   assert.strictEqual(lock.packages[''].version, version);
   assert.match(read('CHANGELOG.md'), /^## v5\.10\.0 · /m);
   assert.match(read('HANDOVER.md'), /^\| 5\.10\.0 \|/m);
-  assert.match(read('AGENTS.md'), /five areas \(aim, microphone, picture, panel, tips/);
+  assert.match(read('AGENTS.md'), /keeps its room from opening the exercise to Stop/);   // the layout itself: test/agents.test.js (four sections since 5.34)
 });
