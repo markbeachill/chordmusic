@@ -21,7 +21,7 @@ const UKE = [67, 60, 64, 69];   // G C E A (re-entrant)
 
 // ── Catalogue ──
 test('catalogue: 7 categories, every exercise in one, ids unique', () => {
-  assert.strictEqual(c.CATEGORIES.length, 7);
+  assert.strictEqual(c.CATEGORIES.length, 8);   // 5.72.0: Ear training
   const cats = new Set(c.CATEGORIES.map((x) => x.id));
   const ids = new Set();
   for (const e of c.EXERCISES) {

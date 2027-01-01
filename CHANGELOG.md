@@ -2,6 +2,22 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.72.0 · Ear training: a group of its own, from higher or lower to a song's chords
+*1 Jan 2027*
+
+Ear training is now a group in My Practice's Exercises, with thirteen exercises. It works towards one thing: hearing a simple song and finding its chords.
+
+The six kinds of What do you hear? have a card each, and your scores move with them. Call and response is here too. Six exercises are new, and none needs the microphone:
+
+- **Find home:** does it sound finished? Then, which of four bars was home?
+- **1, 4 or 5?** The app plays the key, then one chord. Tap its number. It starts with 1 and 5, then adds 4 and the minor 6.
+- **Name the progression:** four bars with one gap, then two, then all four.
+- **Hear the changes in a song:** when does it change, to what, then a whole line.
+- **Which strum was that?** Choose from strums written down.
+- **Sing it back:** short tunes in do re mi, numbers or letters. You are the judge.
+
+Practise this song has a new step, Hear the changes, which uses the song's own chords. Getting started has a listening step after the first chord change. Once you've done it, Today's practice adds two minutes of listening, and if you already have a routine the app offers to add it. In a routine, a listening round is always finished before the next step.
+
 ## v5.71.0 · What do you hear? A listening exercise with nothing to play
 *31 Dec 2026*
 

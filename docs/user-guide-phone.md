@@ -147,7 +147,7 @@ Tap **✎ Edit**. Changes save on this device as you type: there's no Save butto
 
 ## My Practice
 
-Tap **My Practice** at the top. It has 45 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales and making up tunes.
+Tap **My Practice** at the top. It has 56 exercises with no song needed: warm-ups, chord changes, strumming, fingerpicking, scales, ear training and making up tunes.
 
 ![My Practice on a phone: the instrument at the top, the tabs Today, Exercises, Songs and History, and a routine](../site/img/phone-practice-today.webp)
 
@@ -161,7 +161,7 @@ Tap **My Practice** at the top. It has 45 exercises with no song needed: warm-up
 
 - **⚙** opens the settings, which take the screen: the exercise's chords or strum, **Sound** (Hear it once, then you; Play along; Click only), **Speed** (tempo, bars and **Speed up**: after each round, when it's clean, or off), **More for this exercise**, **Reset this exercise** (it asks first, and **Undo** is there for a few seconds), and **My setup**, the same for every exercise (left-handed, volume, I use headphones, the click, how strict the microphone is).
 - Each exercise opens as you last left it, from Today, a song or Exercises. A routine item keeps its own chords; a song's step keeps the song's chords and tempo.
-- **🎤 Use the microphone** hears you in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and ear training. Noodling and the metronome don't listen: press **✓ That was clean** yourself. **What do you hear?** needs no microphone: listen, then tap what it was.
+- **🎤 Use the microphone** hears you in strumming, chord changes, the blues, picking, scales, tunes, the finger exercises and Call and response. Noodling and the metronome don't listen: press **✓ That was clean** yourself. **Ear training** needs no microphone, apart from Call and response: listen, then tap what it was.
 - **Learn a strum** takes any strum (the library's, or one of My strums) in steps: listen, copy it on muted strings, on one chord, then with the changes.
 - **How it works** shows, in pictures, what an exercise does and which finger is which.
 

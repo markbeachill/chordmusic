@@ -49,12 +49,12 @@ test('pictures of the hands: fretting fingers 1 to 4, picking fingers p i m a', 
   assert.match(pictures.forExercise(catalog.exercise('chord-change')), /The chord C, an arrow, the chord F/);
 });
 
-test('getting started: a suggested order of ten real exercises, ticked by clean rounds, scores or time', () => {
-  assert.strictEqual(plan.PATH.length, 10);
-  assert.strictEqual(new Set(plan.PATH.map((s) => s.id)).size, 10);
+test('getting started: a suggested order of eleven real exercises, ticked by clean rounds, scores or time', () => {
+  assert.strictEqual(plan.PATH.length, 11);   // 5.72.0: a listening step
+  assert.strictEqual(new Set(plan.PATH.map((s) => s.id)).size, 11);
   for (const s of plan.PATH) { assert.ok(catalog.exercise(s.id), s.id); assert.ok(s.name && s.why); assert.notStrictEqual(catalog.exercise(s.id).level, 'Intermediate', s.id); }
   const data = progress.emptyProgress();
-  assert.deepStrictEqual(plan.pathState(data).map((s) => s.state), ['next', ...Array(9).fill('later')]);
+  assert.deepStrictEqual(plan.pathState(data).map((s) => s.state), ['next', ...Array(10).fill('later')]);
   progress.logSession(data, 'downs', { date: '2026-11-10', seconds: 200, tempo: 70 });
   assert.strictEqual(plan.pathState(data)[0].state, 'next', 'time alone doesn\'t tick a strumming step');
   progress.logClean(data, 'downs', { date: '2026-11-10', tempo: 70 });
@@ -79,8 +79,8 @@ test('today\'s practice: the next steps for a beginner, then the exercises left 
   assert.strictEqual(second.steps[0].today, true);
   for (const s of plan.PATH) { progress.logClean(data, s.id, { date: '2026-11-01', tempo: 70 }); progress.logScore(data, s.id, { date: '2026-11-01', count: 1 }); progress.logSession(data, s.id, { date: '2026-11-01', seconds: 90 }); }
   const later = plan.suggest(data, '2026-11-12');
-  assert.strictEqual(later.steps.length, 3);
-  assert.deepStrictEqual(later.steps.map((s) => (s.cat === 'warmup' ? 'w' : ['chords', 'rhythm'].includes(s.cat) ? 'c' : 't')), ['w', 'c', 't']);
+  assert.strictEqual(later.steps.length, 4);
+  assert.deepStrictEqual(later.steps.map((s) => (s.cat === 'warmup' ? 'w' : ['chords', 'rhythm'].includes(s.cat) ? 'c' : s.cat === 'ear' ? 'l' : 't')), ['w', 'c', 't', 'l']);
   for (const s of later.steps) assert.ok(!data.exercises[s.id], `${s.id}: never tried comes first`);
   assert.deepStrictEqual(plan.suggest(data, '2026-11-12'), later, 'the same all day');
   assert.ok(!later.steps.some((s) => s.id === 'metronome'));

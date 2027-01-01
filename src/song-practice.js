@@ -68,6 +68,7 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 //   2 min  Shapes                       ; the song's own chords (or: Shapes C F G7)
 //   1 min  Trouble spots                ; your trouble spots' changes, if you have any
 //   1 min  Hard changes 2               ; the song's two hardest changes
+//   2 min  Hear the changes             ; 5.72.0: the song's chords by ear (Ear training)
 //   1 min  Change G7 to C               ; 5.2.1: a change is One-minute changes (listening)
 //   2 min  Change G7 to C to a beat     ;   ...or Chord switching, in time ("at 60" too)
 //   3 min  Strum at 70%                 ; the song's strum (or: Strum D-DU-UDU)
@@ -88,13 +89,14 @@ const AUTO_TEXT = `# Made from the song. Change any line to make it yours:
 2 min  Shapes
 1 min  Trouble spots
 1 min  Hard changes 2
+2 min  Hear the changes
 3 min  Strum at 70%
 3 min  Chords in order at 85%
 Then: the song itself, from memory, at its own speed
 `;
 
 const CHANGE_KINDS = ['trouble', 'hard', 'change'];
-const DEFAULT_MINUTES = { shapes: 2, trouble: 2, hard: 2, change: 2, strum: 3, order: 3, section: 3, exercise: 3 };
+const DEFAULT_MINUTES = { shapes: 2, trouble: 2, hard: 2, change: 2, hear: 2, strum: 3, order: 3, section: 3, exercise: 3 };
 const DEFAULT_TEMPO = { shapes: { abs: 60 }, trouble: { abs: 60 }, hard: { abs: 60 }, change: { abs: 60 }, strum: { pct: 70 }, order: { pct: 85 }, section: { pct: 85 } };
 const CHORD_TOKEN = /^[A-G][#b]?[A-Za-z0-9#+°ø()/-]*$/;
 
@@ -103,6 +105,9 @@ function findExercise(name) {
   const catalog = require('./practice-catalog');
   const want = String(name || '').trim().toLowerCase();
   const plain = (t) => String(t).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  // 5.72.0: names these exercises had before, in plans written then
+  const was = { 'ear training: call and response': 'ear', 'what do you hear?': 'ear-updown', 'what-you-hear': 'ear-updown' }[want];
+  if (was) return catalog.exercise(was);
   return catalog.EXERCISES.find((e) => e.id === want || e.title.toLowerCase() === want || plain(e.title) === plain(want)) || null;
 }
 
@@ -116,6 +121,7 @@ function readStep(body) {
   }
   if (/^trouble\s+spots?$/i.test(body)) return { kind: 'trouble' };
   if ((m = body.match(/^hard(?:est)?\s+changes?(?:\s+(\d))?$/i))) return { kind: 'hard', count: Math.max(1, Math.min(6, Number(m[1]) || 2)) };
+  if (/^hear\s+(?:the\s+)?changes?$/i.test(body)) return { kind: 'hear' };
   if ((m = body.match(/^change\b:?\s*(\S+)\s+to\s+(\S+)$/i))) {
     const bad = [m[1], m[2]].find((c) => !CHORD_TOKEN.test(c));
     return bad ? { problem: `"${bad}" isn't a chord` } : { kind: 'change', from: m[1], to: m[2] };
@@ -276,6 +282,9 @@ function resolvePlan(parsed, { title = 'this song', ir = [], changes = [], strum
       const gone = warn(st, [from, to]);
       change(st, from, to, `Change: ${from} → ${to}`, 'Change');
       if (gone) steps[steps.length - 1].warning = gone;
+    } else if (st.kind === 'hear') {
+      if (shapes.length < 2) continue;   // one chord never changes
+      steps.push({ line: st.line, id: 'ear-song', minutes: st.minutes, label: 'Hear the changes', note: st.note, settings: { prQuizChords: sequence.join(' ') } });
     } else if (st.kind === 'strum') {
       if (!shapes.length) continue;
       const p = st.pattern || pattern;
@@ -366,6 +375,7 @@ function stepChoices({ ir = [], changes = [], strum = '', planText = '' } = {}) 
     add(G, `Change ${c.from} to ${c.to} (one minute)`, `1 min  Change ${c.from} to ${c.to}`);
     add(G, `Change ${c.from} to ${c.to} to a beat`, `2 min  Change ${c.from} to ${c.to} to a beat at 60`);
   }
+  add(G, 'Hear the changes (the song\'s chords by ear)', '2 min  Hear the changes');
   add(G, 'The strum (the song\'s)', '3 min  Strum at 70%');
   const own = songStrum(ir) || strum;
   if (own) add(G, `Strum ${own}`, `3 min  Strum ${own} at 70%`);

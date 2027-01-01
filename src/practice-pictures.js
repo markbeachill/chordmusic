@@ -124,7 +124,29 @@ const PICTURES = {
   sequence: () => svg([0, 1, 2, 1, 2, 3, 2, 3, 4].map((n, i) => `<circle cx="${16 + i * 16}" cy="${76 - n * 13}" r="5.5" ${i % 3 === 0 ? solid : soft}/>`).join('') + text(80, 96, '1-2-3 · 2-3-4 · 3-4-5', { size: 9.5, weight: 600, opacity: 0.7 }), 'A scale played in groups of three'),
   melody: () => svg([0, 1, 2, 3, 4].map((l) => `<line x1="12" y1="${30 + l * 10}" x2="148" y2="${30 + l * 10}" stroke-width="1" opacity="0.45"/>`).join('') + [[30, 60], [52, 60], [74, 40], [96, 40], [118, 35], [138, 35]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.5" ${solid} transform="rotate(-18 ${x} ${y})"/><line x1="${x + 5.5}" y1="${y - 1}" x2="${x + 5.5}" y2="${y - 24}" stroke-width="1.6"/>${i === 5 ? '' : ''}`).join(''), 'Notes of a tune on a stave'),
   ear: () => svg(`<path d="M20 42v16h12l16 14V28L32 42Z" ${soft}/><path d="M58 38q8 12 0 24M68 30q14 20 0 40" opacity="0.7"/>${arrow(86, 104, 50)}${text(128, 62, '?', { size: 40, weight: 800 })}`, 'Hear a phrase, then find it'),
-  quiz: () => svg(`<path d="M16 26v14h10l13 11V15L26 26Z" ${soft}/><path d="M48 22q7 11 0 22M57 15q12 18 0 36" opacity="0.7"/>${text(118, 45, '?', { size: 38, weight: 800 })}` + ['C', 'Am', 'F', 'G'].map((n, i) => `<rect x="${12 + i * 35}" y="64" width="31" height="24" rx="6" ${i === 1 ? solid : soft}/>${text(27.5 + i * 35, 81, n, { size: 12, ...(i === 1 ? { fill: '#fff' } : {}) })}`).join(''), 'Hear something, then choose what it was'),
+// 5.72.0: a listening exercise: the sound, and what you choose between
+  quiz: (kind = 'chord') => {
+    const sound = `<path d="M16 26v14h10l13 11V15L26 26Z" ${soft}/><path d="M48 22q7 11 0 22M57 15q12 18 0 36" opacity="0.7"/>`;
+    const row = (names, on) => { const w = (140 - (names.length - 1) * 4) / names.length; return names.map((n, i) => { const x = 10 + i * (w + 4); return `<rect x="${x}" y="64" width="${w}" height="24" rx="6" ${i === on ? solid : soft}/>${text(x + w / 2, 81, n, { size: names.length > 3 ? 12 : 11, ...(i === on ? { fill: '#fff' } : {}) })}`; }).join(''); };
+    const dots = (list) => list.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" ${i ? solid : soft}/>`).join('');
+    const ask = text(118, 45, '?', { size: 38, weight: 800 });
+    const look = {
+      updown: () => [dots([[92, 44], [126, 20]]) + arrow(100, 118, 50), row(['Higher', 'Lower'], 0)],
+      string: () => [[0, 1, 2, 3].map((i) => `<line x1="${92 + i * 14}" y1="12" x2="${92 + i * 14}" y2="52" stroke-width="${i === 2 ? 4 : 1.5}" opacity="${i === 2 ? 1 : 0.5}"/>`).join(''), row(['G', 'C', 'E', 'A'], 2)],
+      quality: () => [ask, row(['Major', 'Minor'], 1)],
+      chord: () => [ask, row(['C', 'Am', 'F', 'G'], 1)],
+      change: () => [text(92, 42, 'C', { size: 22, weight: 800 }) + arrow(104, 124, 35) + text(138, 42, '?', { size: 26, weight: 800 }), row(['C', 'Am', 'F', 'G'], 2)],
+      home: () => [`<path d="M94 34L116 14L138 34V54H94Z" ${soft}/>` + text(116, 48, '1', { size: 18, weight: 800 }), row(['4', '5', '1'], 2)],
+      number: () => [ask, row(['1', '4', '5'], 2)],
+      progression: () => [ask, row(['1', '5', '?', '4'], 2)],
+      song: () => [`<ellipse cx="100" cy="46" rx="7" ry="5" ${solid}/><path d="M107 46V16L128 11V40"/><ellipse cx="121" cy="41" rx="7" ry="5" ${solid}/>`, row(['C', 'C', 'F', '?'], 2)],
+      strum: () => [ask, row(['↓ ↓', '↓↑↓↑', '↓ ↓↑'], 1)],
+      interval: () => [dots([[88, 46], [140, 16]]) + `<path d="M95 42L133 20" stroke-dasharray="4 4"/>`, row(['2nd', '3rd', '5th', '8ve'], 2)],
+      sing: () => [`<path d="M92 44q12 -34 24 -8t24 -20" stroke-width="2.4"/>`, row(['so', 'la', 'so', 'mi'], 1)]
+    };
+    const [top, answers] = (look[kind] || look.chord)();
+    return svg(sound + top + answers, 'Hear something, then choose what it was');
+  },
   noodle: () => svg(board([{ string: 0, fret: 2, kind: 'faint' }, { string: 1, fret: 1 }, { string: 1, fret: 3, kind: 'faint' }, { string: 2, fret: 2 }, { string: 2, fret: 4, kind: 'faint' }, { string: 3, fret: 3 }, { string: 0, fret: 5, kind: 'faint' }], { y: 14, h: 48 }) + `<path d="M18 86q12 -14 24 0t24 0t24 0t24 0t24 0" stroke-width="2.4"/>`, 'Notes that fit, scattered on the fretboard, and a wavy line'),
   // 5.60.0 (Mark: the 1 2 3 read as finger numbers): the three notes themselves, C and E open, D at fret 2
   three: () => svg(board([{ string: 2, fret: 2, label: 'D' }], { x: 30, w: 116, open: [1, 2] }) + text(12, 22 + 56 / 3 + 4, 'E', { size: 11, weight: 700 }) + text(12, 22 + 112 / 3 + 4, 'C', { size: 11, weight: 700 }) + text(88, 96, 'only C, D and E', { size: 10, weight: 600, opacity: 0.7 }), 'C, D and E on the fretboard'),
@@ -182,7 +204,7 @@ function forExercise(e, family = 'uke') {
     case 'oneminute': return PICTURES.oneminute();
     case 'blues': return PICTURES.blues();
     case 'metronome': return PICTURES.metronome();
-    case 'quiz': return PICTURES.quiz();
+    case 'quiz': return PICTURES.quiz(e.quiz);
     case 'notes':
       if (set.prNotesKind === 'scale') return Number(set.prSeq) > 0 ? PICTURES.sequence() : PICTURES.scale();
       if (set.prNotesKind === 'melody') return PICTURES.melody();

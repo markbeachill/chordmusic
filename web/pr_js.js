@@ -15,7 +15,7 @@
         const CE = window.ukemusic.chordEar;
         const PE = window.ukemusic.pickEar;            // 5.22: hearing your picking: each note, and which string
         const PSIM = window.ukemusic.practicePicture;   // 5.48.0: picture mode, for the website's pictures only
-        const EQ = window.ukemusic.earQuiz;             // 5.71.0: What do you hear?
+        const EQ = window.ukemusic.earQuiz;             // 5.71.0: the listening exercises (Ear training)
         const SE = window.ukemusic.strumEar;           // 5.5: every stroke of a strum pattern           // 5.1: which chord the microphone hears
         const PIC = window.ukemusic.practicePictures;  // 4.87: the drawings on cards and slides
         const pr = { view: 'home', cat: null, mode: 'strum', exId: null, schedule: null, from: 0, raf: null, stopping: false, shown: {}, changesBase: 0, barBase: 0, tick: null, progress: null, session: null, routine: null };
@@ -331,7 +331,7 @@
         const CHANGE_IDS = ['prFromRoot', 'prFromType', 'prToRoot', 'prToType'];
         // 5.44.0 (rule 4): what a routine item keeps of its own: its chords (or key); the rest of it
         // follows the exercise's last-used settings
-        const ITEM_IDS = [...CHANGE_IDS, 'prChords', 'prProgression', 'prProgKey', 'prDrillSet', 'prDrillOrder', 'prPickChords', 'prBluesKey', 'prNoodleKey', 'prScaleRoot'];
+        const ITEM_IDS = [...CHANGE_IDS, 'prChords', 'prProgression', 'prProgKey', 'prDrillSet', 'prDrillOrder', 'prPickChords', 'prBluesKey', 'prNoodleKey', 'prScaleRoot', 'prQuizChords'];
         // 5.44.0: a song's step, by what it practises (not its wording, which has the chords' names in it)
         const prSongStepKey = (st) => PLN.practisesKey(st);   // 5.47.0: the same words as a step's switch (src/practice-plan.js)
         function prSaveSettings() {
@@ -668,7 +668,8 @@
             if (l.clean) bits.push(`✓ clean ${l.clean > 1 ? `${l.clean} times ` : ''}at ${l.tempo}`);
             else if (l.tempo) bits.push(`${l.tempo} bpm`);
             if (l.seconds) bits.push(PP.formatMinutes(l.seconds));
-            const name = `${prExTitle(l.id)}${l.label ? ` ${l.label.replace('>', ' → ')}` : ''}`;
+            const title = prExTitle(l.id);
+            const name = `${title}${l.label && l.label !== title ? `${PL.EXERCISES.find((x) => x.id === l.id)?.mode === 'quiz' ? ':' : ''} ${l.label.replace('>', ' → ')}` : ''}`;   // 5.72.0: a listening exercise's level
             return `<li><span>${l.song ? `<span class="muted">${escapeHtmlText(l.song)}:</span> ` : ''}${escapeHtmlText(name)}</span><span class="muted">${escapeHtmlText(bits.join(' · '))}</span></li>`;
           }).join('')}</ul></div>`).join('');
         }
@@ -776,7 +777,7 @@
               const best = PP.bestScore(pr.progress, e.id, pair || null);
               if (best !== null) meta.push(`best ${best} changes${pair ? ' (' + pair.replace('>', ' → ') + ')' : ''}`);
             }
-            if (e.mode === 'quiz' && p?.scores?.length) { const last = p.scores[p.scores.length - 1]; meta.push(`${last.label} ${last.count} of ${EQ.QUESTIONS}`); }
+            if (e.mode === 'quiz' && p?.scores?.length) { const last = p.scores[p.scores.length - 1]; meta.push(`${last.label && last.label !== e.title ? `${last.label}: ` : ''}${last.count} of ${EQ.QUESTIONS}`); }
             if (p && p.seconds) meta.push(PP.formatMinutes(p.seconds));
             const state = PLN.cardState(pr.progress, e.id);
             card.classList.add(`pr-card-${state}`);   // 5.8.1: was pr-clean, the That was clean button's class: a clean card became a green circle
@@ -1112,7 +1113,7 @@
           if (e.mode === 'notes') parts.push(values.prNotesKind === 'picking' ? values.prPickChords : values.prScaleRoot && 'key ' + values.prScaleRoot);
           if (e.id === 'change-beat') parts.push({ bar: 'every bar', half: 'every 2 beats', beat: 'every beat' }[values.prEvery] || 'every bar');
           if (e.id === 'chord-change' && values.prEvery && values.prEvery !== 'two') parts.push({ bar: 'every bar', half: 'every 2 beats', beat: 'every beat' }[values.prEvery]);   // 5.56.0
-          if (e.mode === 'quiz') parts.push(EQ.kindOf(values.prQuizKind).name);
+          if (e.mode === 'quiz') parts.push(EQ.kindOf(e.quiz).levels ? EQ.labelOf(e.quiz, values.prQuizLevel) : '', e.quiz === 'song' ? values.prQuizChords : '');
           if (!['oneminute', 'quiz'].includes(e.mode) && values.prTempo) parts.push(values.prTempo + ' bpm');
           return parts.filter(Boolean).join(' · ') || e.aim;
         }
@@ -1488,6 +1489,8 @@
             return;
           }
           if (r.started && left <= 0 && pr.mode !== 'oneminute') {
+            // 5.72.0: a listening round is finished (its score counts), up to two minutes over
+            if (pr.mode === 'quiz' && pr.quiz?.list && over > -120) { r.finishRound = true; return; }
             if (player?.playing && pr.schedule && over > -30 && !r.finishRound) r.finishRound = true;
             else if (!player?.playing || over <= -30) prRoutineNext();
           }
@@ -1648,8 +1651,8 @@
           $p('prMobileStepNext').addEventListener('click', () => prStepAdvance());   // 5.60.0: the phone's bar
           // 5.55.0: Step by step: Next note (then Now try it in time), Space or → on the keyboard, or a tap on the fretboard
           $p('prStepNext').addEventListener('click', () => prStepAdvance());
-          $p('prQuizKind').replaceChildren(...EQ.KINDS.map((k, i) => new Option(`${i + 1}. ${k.name}`, k.id)));   // 5.71.0
-          $p('prQuizKind').addEventListener('change', () => { prQuizStop(); pr.quiz = null; prQuizPreview(); });
+          // 5.72.0: another level, note names or chords: the round stops, and the new ones are ready to hear
+          for (const id of ['prQuizLevel', 'prQuizNames', 'prQuizChords']) $p(id).addEventListener('change', () => { prQuizStop(); pr.quiz = null; prQuizPreview(); });
           $p('prQuizAgain').addEventListener('click', () => prQuizPlay(pr.quiz?.list ? pr.quiz.list[pr.quiz.k] : pr.quiz?.example));
           $p('prQuizNext').addEventListener('click', () => prQuizNext());
           for (const id of ['prEchoAgain', 'prMobileEchoAgain']) $p(id).addEventListener('click', () => prEchoAgain());   // 5.70.0
@@ -3189,25 +3192,71 @@
         // No microphone. The same four parts all through: the question, the picture (its room kept, the
         // answer drawn in it once you've tapped), the answer buttons, the score. Before Start the buttons
         // play an example of each. The score out of ten is kept as a one-minute score is.
-        const prQuizKind = () => EQ.kindOf($p('prQuizKind').value);
+        // 5.72.0: each exercise of Ear training is one kind (its card's `quiz`), some with levels. A
+        // question with gaps takes a tap for each, left to right.
+        const prQuizKind = () => EQ.kindOf(pr.exDef?.quiz);
+        const prQuizLevel = () => EQ.levelOf(prQuizKind().id, $p('prQuizLevel').value);
         function prQuizSet() {
           const tuning = prTuning();
-          const chords = EQ.chordsFor(prFamily());
+          const family = prFamily();
           const shapes = {};
-          for (const name of [...chords, 'C', 'D', 'E', 'G', 'A', 'Cm', 'Dm', 'Em', 'Gm', 'Am']) {
+          const sequence = chordList($p('prQuizChords').value);
+          for (const name of new Set([...EQ.chordsNeeded(family), ...sequence])) {
             const def = window.ukemusic.chordDefinition(prLibrary(), name);
             if (!def) continue;
             const base = Math.max(1, Number(def.base_fret) || 1);
             shapes[name] = def.frets.map((f, s) => (typeof f === 'number' && f >= 0 ? tuning[s] + (f > 0 ? f + base - 1 : 0) : null));
           }
-          return { tuning, chords, shapes };
+          return { tuning, family, chords: EQ.chordsFor(family), shapes, sequence, level: prQuizLevel(), names: $p('prQuizNames').value };
         }
-        /** The picture: two dots on a short board, or the chord's shape; with nothing in it until you've answered */
+        /** Settings: the rows this exercise has, and its levels' names */
+        function prQuizRows() {
+          const kind = prQuizKind();
+          const levels = kind.levels || [];
+          [...$p('prQuizLevel').options].forEach((o, i) => { o.hidden = o.disabled = i >= levels.length; o.textContent = levels[i] ? `${i + 1}. ${levels[i]}` : ''; });
+          if (levels.length) $p('prQuizLevel').value = String(prQuizLevel());
+          $p('prQuizLevelRow').hidden = !levels.length;
+          $p('prQuizNamesRow').hidden = kind.id !== 'sing';
+          $p('prQuizChordsRow').hidden = kind.id !== 'song';
+          $p('prQuizSettings').hidden = pr.mode !== 'quiz' || !levels.length;
+        }
+        /** The strip: a box a bar (or a note). Before the answer, a gap is a ?, or what you've put in it */
+        function prQuizStrip(q) {
+          const quiz = pr.quiz;
+          const asking = Boolean(quiz?.list) && quiz.tapped === null;
+          const strip = q?.strip || [1, 2, 3, 4].map(() => null);
+          const box = document.createElement('div');
+          box.className = 'pr-quiz-strip';
+          box.dataset.n = String(strip.length);
+          const top = Math.max(0, ...strip.map((c) => c?.up || 0)) || 1;
+          strip.forEach((c, i) => {
+            const gap = q?.blanks ? q.blanks.indexOf(i) : -1;
+            const filled = gap >= 0 ? quiz?.fill?.[gap] : undefined;
+            const open = !c || (asking && !q.self && (gap >= 0 || !q.blanks));
+            const cell = document.createElement(asking && filled !== undefined ? 'button' : 'div');
+            cell.className = 'pr-quiz-cell';
+            cell.dataset.bar = String(i);
+            if (cell.type === 'button' || cell.tagName === 'BUTTON') { cell.type = 'button'; cell.title = 'Take this one back'; cell.addEventListener('click', () => prQuizTakeBack(gap)); }
+            if (asking && gap >= 0 && gap === (quiz.fill || []).length) cell.dataset.state = 'next';
+            if (!asking && quiz?.list && gap >= 0) cell.dataset.state = filled === q.answers[gap] ? 'right' : 'wrong';
+            if (c?.home && !open) cell.dataset.home = 'yes';
+            if (c?.up !== undefined) cell.style.setProperty('--up', String(c.up / top));
+            const was = !asking && quiz?.list && gap >= 0 && filled !== q.answers[gap] ? `you said ${filled}` : '';
+            cell.append(Object.assign(document.createElement('strong'), { textContent: open ? (filled ?? '?') : c.text }), Object.assign(document.createElement('small'), { textContent: open ? (q?.self ? '' : `bar ${i + 1}`) : was || c.sub || '' }));
+            box.append(cell);
+          });
+          $p('prQuizPic').replaceChildren(box);
+        }
+        /** The picture: two dots on a short board, the chord's shape, or the strip; with nothing in it until you've answered */
         function prQuizPicture(q) {
           const kind = prQuizKind().id;
           const box = $p('prQuizPic');
-          if (['quality', 'chord', 'change'].includes(kind)) {
-            const names = q ? q.chords : kind === 'change' ? ['', ''] : [''];
+          box.hidden = kind === 'strum';   // its answers are the picture: the strums, written out
+          if (kind === 'strum') return;
+          const strip = q ? Boolean(q.strip) : ['home', 'progression', 'sing'].includes(kind) || (kind === 'song' && prQuizLevel() !== 2);
+          if (strip) { prQuizStrip(q); return; }
+          if (['quality', 'chord', 'change', 'number', 'song'].includes(kind)) {
+            const names = q ? q.chords : ['change', 'song'].includes(kind) ? ['', ''] : [''];
             box.innerHTML = names.map((name) => `<figure><figcaption>${name ? escapeHtmlText(name) : '?'}</figcaption><div class="pr-diagram">${name ? prDiagram(name) : prBlankDiagram()}</div></figure>`).join('');
             return;
           }
@@ -3229,8 +3278,10 @@
           const kind = prQuizKind();
           const q = quiz?.list?.[quiz.k] || null;
           const list = q?.options || EQ.options(kind.id, prQuizSet());
+          const filling = Boolean(q?.blanks);   // a tap a gap: the strip says which were right
           const row = $p('prQuizAnswers');
           const key = `${kind.id}|${list.map((o) => o.id).join(',')}`;
+          row.dataset.quiz = kind.id;   // not data-kind: that shows and hides the settings' parts
           if (row.dataset.key !== key) {
             row.dataset.key = key;
             row.dataset.n = String(list.length);
@@ -3246,20 +3297,25 @@
           const answered = quiz?.tapped ?? null;
           [...row.children].forEach((b, i) => {
             const o = list[i];
-            const right = answered !== null && o.id === q.answer, wrong = answered === o.id && !right;
-            b.querySelector('strong').textContent = `${right ? '✓ ' : wrong ? '✗ ' : ''}${o.label}`;
-            b.querySelector('small').textContent = o.note || '';
+            const right = answered !== null && !filling && o.id === (q.self ? answered : q.answer), wrong = answered === o.id && !right && !filling;
+            const mark = right && !(q.self && o.id === 'no') ? '✓ ' : wrong ? '✗ ' : '';
+            if (kind.id === 'strum') {   // the strokes over the count, in their own columns
+              const cells = window.UkeStrumSymbols.steps(o.label, 4);
+              b.querySelector('strong').innerHTML = cells.map((c) => `<span><b>${escapeHtmlText(c.symbol)}</b><i>${c.num}</i></span>`).join('');
+              b.setAttribute('aria-label', `${o.note}: ${o.label}`);
+            } else b.querySelector('strong').textContent = `${mark}${o.label}`;
+            b.querySelector('small').textContent = `${kind.id === 'strum' ? mark : ''}${o.note || ''}`;
             b.dataset.state = right ? 'right' : wrong ? 'wrong' : '';
             b.disabled = answered !== null;
             b.title = q ? '' : `Hear an example: ${o.label}`;
           });
           const ask = $p('prQuizAsk');
-          const text = said || (q ? q.ask : `${kind.name} Tap each to hear it, then Start`);
+          const text = said || (q ? q.ask : `${EQ.labelOf(kind.id, prQuizLevel())}${/[?]$/.test(EQ.labelOf(kind.id, prQuizLevel())) ? '' : ':'} ${kind.id === 'sing' ? 'Tap one to hear a tune' : 'Tap each to hear it'}, then Start`);
           if (ask.textContent !== text) ask.textContent = text;
           ask.dataset.tone = tone;
           const marks = quiz?.marks || [];
           $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}">${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</i>`).join('');
-          const best = PP.bestScore(pr.progress, pr.exId, kind.name);
+          const best = PP.bestScore(pr.progress, pr.exId, EQ.labelOf(kind.id, prQuizLevel()));
           $p('prQuizScore').textContent = quiz && !quiz.done ? `Question ${quiz.k + 1} of ${EQ.QUESTIONS} · ${marks.filter(Boolean).length} right`
             : quiz?.done ? quiz.line : best === null ? 'Ten questions a round' : `Ten questions a round · your best: ${best} of ${EQ.QUESTIONS}`;
           $p('prQuizAgain').disabled = !q && !quiz?.example;
@@ -3270,13 +3326,18 @@
         function prQuizPlay(q) {
           if (!q || !player) return;
           prSound();
-          const events = q.sounds.map((s) => ({ time: s.at, kind: 'strum', direction: 'down', notes: s.notes.map((m) => (m === null ? undefined : m)), velocity: s.soft ? 0.7 : 0.9, barIndex: 0, tabNote: true }));
-          player.play({ events, bars: [], duration: q.length, countInDuration: 0, tempo: 60, beatsPerBar: 4 }, {}).catch((error) => { $p('prQuizScore').textContent = String(error.message || error); });
+          const events = q.sounds.map((s) => (s.click ? { time: s.at, kind: 'click', accent: s.first, level: 0.35, barIndex: 0 }
+            : { time: s.at, kind: 'strum', direction: s.up ? 'up' : 'down', notes: s.notes.map((m) => (m === null ? undefined : m)), velocity: s.soft ? 0.7 : 0.9, barIndex: 0, tabNote: true }));
+          // 5.72.0: the strip's box lights as its bar plays
+          const bars = q.sounds.filter((s, i, all) => s.bar !== undefined && s.bar !== all[i - 1]?.bar).map((s) => ({ time: s.at, strip: s.bar }));
+          const light = (bar) => { for (const c of $p('prQuizPic').querySelectorAll('.pr-quiz-cell')) c.classList.toggle('lit', c.dataset.bar === String(bar)); };
+          player.play({ events, bars, duration: q.length, countInDuration: 0, tempo: 60, beatsPerBar: 4 }, { onBar: (bar) => light(bar ? bar.strip : ''), onEnd: () => light('') }).catch((error) => { $p('prQuizScore').textContent = String(error.message || error); });
         }
         /** Before Start: nothing asked, the buttons play examples */
         function prQuizPreview() {
           if (pr.quiz && !pr.quiz.done && pr.quiz.list) return;
           pr.quiz = null;
+          prQuizRows();
           prQuizPicture(null);
           prQuizShow();
           prTips({ kind: 'quiz' });
@@ -3285,7 +3346,7 @@
           if (!player) return;
           const kind = prQuizKind();
           prSaveSettings();
-          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], tapped: null, done: false };
+          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], tapped: null, fill: [], done: false };
           prSessionPause(); prSessionStart();
           pr.progress = PP.markStarted(pr.progress, pr.exId); prSaveProgress();
           $p('prStart').disabled = true;
@@ -3295,30 +3356,43 @@
           prQuizAsk();
         }
         function prQuizAsk() {
+          const q = pr.quiz.list[pr.quiz.k];
           pr.quiz.tapped = null;
-          prQuizPicture(null);
+          pr.quiz.fill = [];
+          prQuizPicture(q.strip ? q : null);   // its boxes, with the gaps and nothing given away
           prQuizShow();
-          prQuizPlay(pr.quiz.list[pr.quiz.k]);
+          prQuizPlay(q);
+        }
+        /** 5.72.0: a box you filled, tapped: it and the ones after it are empty again */
+        function prQuizTakeBack(gap) {
+          const quiz = pr.quiz;
+          if (!quiz?.list || quiz.tapped !== null) return;
+          quiz.fill = quiz.fill.slice(0, gap);
+          prQuizPicture(quiz.list[quiz.k]);
         }
         function prQuizTap(id) {
           const quiz = pr.quiz;
           if (!quiz || quiz.done || !quiz.list) {   // an example, with its picture
-            const example = EQ.question(prQuizKind().id, id, { ...prQuizSet(), k: 0 });
+            const example = EQ.example(prQuizKind().id, id, prQuizSet());
             pr.quiz = { example };
             prQuizPicture(example);
-            prQuizShow({ said: `This is: ${EQ.options(prQuizKind().id, prQuizSet()).find((o) => o.id === id)?.label || id}${example.start ? ` (from ${example.start})` : ''}` });
+            prQuizShow({ said: `This is: ${example.said || `${EQ.options(prQuizKind().id, prQuizSet()).find((o) => o.id === id)?.label || id}${example.start ? ` (from ${example.start})` : ''}`}` });
             prQuizPlay(example);
             return;
           }
           if (quiz.tapped !== null) return;
           const q = quiz.list[quiz.k];
+          if (q.blanks) {   // 5.72.0: a gap at a time; the last one answers it
+            quiz.fill.push(id);
+            if (quiz.fill.length < q.blanks.length) { prQuizPicture(q); return; }
+          }
           quiz.tapped = id;
-          const right = id === q.answer;
+          const right = q.blanks ? q.answers.every((a, i) => a === quiz.fill[i]) : id === q.answer;
           quiz.marks[quiz.k] = right;
           const list = q.options || EQ.options(q.kind, prQuizSet());
-          const name = list.find((o) => o.id === q.answer);
+          const name = list.find((o) => o.id === q.answer) || { label: '' };
           prQuizPicture(q);
-          prQuizShow({ said: `${right ? 'Yes' : 'It was'}: ${name.note === 'high' || name.note === 'low' ? `${name.note} ` : ''}${name.label}${q.kind === 'quality' ? ` (${q.chords[0]})` : name.note === 'no change' ? ', no change' : ''}`, tone: right ? 'right' : 'wrong' });
+          prQuizShow({ said: q.self ? `${right ? 'Well sung' : 'Hear it once more'}: ${q.said}` : q.said ? `${right ? 'Yes' : 'It was'}: ${q.said}` : `${right ? 'Yes' : 'It was'}: ${name.note === 'high' || name.note === 'low' ? `${name.note} ` : ''}${name.label}${q.kind === 'quality' ? ` (${q.chords[0]})` : name.note === 'no change' ? ', no change' : ''}`, tone: right ? 'right' : q.self ? '' : 'wrong' });
           prQuizPlay(q);   // see it and hear it again, knowing what it is
           $p('prQuizNext').focus({ preventScroll: true });
         }
@@ -3326,7 +3400,8 @@
           const quiz = pr.quiz;
           if (!quiz) return;
           if (quiz.done) {
-            if (quiz.next) { $p('prQuizKind').value = quiz.next.id; pr.quiz = null; prSaveSettings(); prQuizPreview(); return; }   // its examples first
+            if (quiz.next?.level) { $p('prQuizLevel').value = String(quiz.next.level); pr.quiz = null; prSaveSettings(); prQuizPreview(); return; }   // its examples first
+            if (quiz.next) { prOpen(quiz.next.kind.ex); return; }   // 5.72.0: the next exercise
             prQuizStart();
             return;
           }
@@ -3338,14 +3413,17 @@
           const quiz = pr.quiz;
           const kind = prQuizKind();
           const count = quiz.marks.filter(Boolean).length;
-          const best = PP.bestScore(pr.progress, pr.exId, kind.name);
+          const level = prQuizLevel();
+          const label = EQ.labelOf(kind.id, level);
+          const best = PP.bestScore(pr.progress, pr.exId, label);
           player?.stop();
-          pr.progress = PP.logScore(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), count, label: kind.name, instrument: prInstrument() });
+          pr.progress = PP.logScore(pr.progress, pr.exId, { date: todayKey(), time: prNowTime(), count, label, instrument: prInstrument() });
           prSaveProgress();
           quiz.done = true;
           quiz.list = null;
           quiz.tapped = null;
-          quiz.next = EQ.nextKind(pr.progress.exercises[pr.exId].scores, kind.id);
+          quiz.next = EQ.nextUp(pr.progress.exercises[pr.exId].scores, kind.id, level);
+          if (quiz.next?.kind && (pr.routine || pr.ctx)) quiz.next = null;   // in a routine or a song, its own next step comes
           quiz.line = best === null ? 'Your first score for this one' : count > best ? `Your best yet (it was ${best})` : `Your best: ${best} of ${EQ.QUESTIONS}`;
           prQuizPicture(null);
           prQuizShow({ said: `${count} of ${EQ.QUESTIONS}${quiz.next ? ': ready for the next one' : count >= EQ.GOOD ? ': well heard' : ''}`, tone: count >= EQ.GOOD ? 'right' : '' });
@@ -3386,7 +3464,7 @@
             if (pr.echo.key !== key) { prEchoHush(); clearTimeout(pr.tick); pr.tick = setTimeout(() => { if (pr.echo) { pr.earRepeat = false; prStart(); } }, 150); }
             return;
           }
-          if (pr.mode === 'quiz') { if (!pr.quiz?.list) prPreview(); return; }   // 5.71.0 (another kind: below)
+          if (pr.mode === 'quiz') { if (!pr.quiz?.list) prPreview(); return; }   // 5.71.0
           if (pr.mode === 'oneminute') {
             if (!(pr.oneMinute && pr.oneMinute.running)) prPreview();
             return;
