@@ -356,6 +356,8 @@ The exercise itself is four parts, top to bottom, that stay where they are while
 
 ![The island strum mid-round: the band, the chord strip, the shapes beside the strum boxes, what was heard under them, and the score](../site/img/strum-heard.webp)
 
+**Noodling** on a computer has a box for each bar of the backing, the fretboard beside the chord's **strong notes** and the backing strum, and under them what's coming next and something to try. Nothing is marked: play what you like. **The metronome** has a box for each beat, a big count, the tempo with **Tap tempo** beside it, and how long you've kept going at that speed. On a phone both are one column.
+
 **⚙ Settings**, top to bottom:
 
 - The exercise's own choices: the chords, the strum or pattern, the key.

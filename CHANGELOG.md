@@ -2,6 +2,27 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.75.0 · Noodling and the metronome use the width of a PC
+*1 Jan 2027*
+
+The six noodling exercises and the metronome now have the same four sections as the rest of practice, across a PC's screen instead of in a narrow column.
+
+**Noodling:**
+
+1. **Whose turn and where you are,** with a box for each bar of the backing: the chord playing fills up, the next one is dashed. The 12-bar blues is one row of twelve.
+2. **The fretboard,** with the notes that fit.
+3. **The strong notes** of the chord playing now, over the backing strum.
+4. **What's coming** and which notes to land on, beside something to try. Rhythmic noodling shows the rhythm in the band, and tells you the next one two bars ahead.
+
+**The metronome:**
+
+1. A big box for each beat, with the louder one marked.
+2. **The count,** large enough to read from across the room.
+3. **The tempo,** with −5, −1, +1 and +5, and a big Tap tempo button that says how many more taps it needs.
+4. **How long you've kept it up** at this speed. Change the speed and the minute starts again.
+
+Nothing moves from opening an exercise to Stop, and it all fits on a 1280 × 720 screen. In the dark theme the fretboard's string names and fret numbers are easier to read. Phones and tablets are laid out as they were.
+
 ## v5.74.0 · Ear training uses the width of a PC
 *1 Jan 2027*
 

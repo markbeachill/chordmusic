@@ -1754,12 +1754,18 @@
           $p('prRoutineBack').addEventListener('click', prRoutineBack);   // 4.99.9
           $p('prRoutineEnd').addEventListener('click', () => prRoutineEnd());
           $p('prNoodleSave').addEventListener('click', prNoodleSave);
+          $p('prSoloTap').addEventListener('click', () => $p('prTap').click());   // 5.75.0
+          for (const b of practiceEl.querySelectorAll('.pr-solo-tempo [data-step]')) b.addEventListener('click', () => { $p('prTempo').value = String(Math.max(40, Math.min(220, prTempo() + Number(b.dataset.step)))); pr.baseTempo = prTempo(); prChanged(); });
           const taps = [];
           $p('prTap').addEventListener('click', () => {
             const now = performance.now();
             if (taps.length && now - taps[taps.length - 1] > 2500) taps.length = 0;
             taps.push(now);
             const bpm = PL.tapTempo(taps);
+            const more = 3 - taps.length;   // 5.75.0: the big button says what it needs
+            $p('prSoloTap').textContent = more > 0 ? `Tap tempo: ${more} more` : `${Math.max(40, Math.min(220, bpm))} bpm: keep tapping, or play`;
+            clearTimeout(pr.tapWords);
+            pr.tapWords = setTimeout(() => { $p('prSoloTap').textContent = 'Tap tempo: tap along to a song'; }, 2500);
             if (bpm) {
               $p('prTempo').value = String(bpm);
               pr.baseTempo = prTempo();
@@ -2193,6 +2199,8 @@
             prDrawBeats(ex.beats, -1);
             $p('prBigMain').textContent = `${prTempo()}`;
             $p('prBigSub').textContent = 'beats per minute · press Start';
+            pr.metroRun = null;
+            prSoloMetro(ex, -1);
             $p('prScores').replaceChildren();
             $p('prWhere').textContent = '';
             prTips(ex);
@@ -2216,6 +2224,7 @@
           if (ex.noodle) {
             prDrawNoodle(ex, first.chords[0], null);
             $p('prFingerNow').dataset.turn = ''; $p('prFingerNow').textContent = `Backing: ${ex.chords.join(' ')} · play any of the dots`;
+            prSoloNoodle(ex, -1);
           } else {
             prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? (ex.barList[2]?.target || '') : prNextChange(ex, 0));
           }
@@ -2873,6 +2882,7 @@
           pr.barBase = 0;
           pr.changesBase = 0;
           pr.schedule = null;
+          prSoloRest();   // 5.75.0
           prUpdateMobile();
           prRefreshToday();
         }
@@ -3525,6 +3535,7 @@
           if (player && player.playing) player.stop();
           else prEnded();
           $p('prWhere').textContent = 'Stopped. Press Start to go again.';
+          prSoloRest();
         }
         // A setting changed: carry on from where it is if playing, otherwise show it
         const prEchoKey = () => ['prEarPace', 'prScaleRoot', 'prEarLength', 'prPerBeat', 'prListen'].map((id) => ($p(id).type === 'checkbox' ? $p(id).checked : $p(id).value)).join('|');
@@ -3586,6 +3597,7 @@
             $p('prBigMain').textContent = String(inBar + 1);
             $p('prBigMain').classList.toggle('one', inBar === 0);
             $p('prBigSub').textContent = `${schedule.tempo} bpm · bar ${Math.floor(n / ex.beats) + 1}`;
+            prSoloMetro(ex, inBar, { bar: Math.floor(n / ex.beats) });
             pr.raf = requestAnimationFrame(prTick);
             return;
           }
@@ -3633,7 +3645,7 @@
             $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) % per + 1}`;
             if (STRUM4.includes(pr.mode)) prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) % per + 1, countFirst: countBar < countBars - 1, beat: Math.floor(t / beat) % per });
             const b = ex.barList[pr.from];
-            if (ex.noodle) prDrawNoodle(ex, b.chords[0], null);
+            if (ex.noodle) { prDrawNoodle(ex, b.chords[0], null); prSoloNoodle(ex, pr.from, { countIn: Math.floor(t / beat) % per + 1 }); }
             else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? (ex.barList[pr.from + 2]?.target || '') : prNextChange(ex, pr.from), ex.drill ? { caption: 'Get ready' } : {});
           } else {
             const music = t - schedule.countInDuration;
@@ -3655,6 +3667,7 @@
                 { const who = planBar.label === 'question' ? 'app' : planBar.label === 'answer' ? 'you' : ''; if ($p('prFingerNow').dataset.turn !== who) $p('prFingerNow').dataset.turn = who; }   // 5.39.0: whose turn, coloured as the bands are
                 if (planBar.idea) parts.push(`Rhythm: ${planBar.idea}`);
                 $p('prFingerNow').textContent = parts.join(' · ');
+                prSoloNoodle(ex, Math.min(pr.from + barNo, ex.barList.length - 1), { into: (music % barLen) / barLen });
               } else if (ex.drill) {
                 const forming = planBar.label === 'form';
                 prShowChords(ex, planBar.target, ex.barList[pr.from + barNo + (forming ? 2 : 1)]?.target || '', { caption: forming ? 'Form it now' : 'Strum it' });   // 5.36.0: the next chord shows in the form bar too
@@ -4324,6 +4337,127 @@
           }
           if (turn.textContent !== text) turn.textContent = text;
           if (turn.dataset.turn !== who) turn.dataset.turn = who;
+        }
+        // ── 5.75.0 (Mark: the four sections, and use the width of a PC): noodling and the metronome ──
+        // Drawn always, shown on a wide window only (pr-solo-… in the CSS); phones keep the line of words.
+        const prSoloText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+        function prSoloSay(left, leftTip, right, rightTip) {
+          const box = $p('prSoloSay');
+          [left, right].forEach((text, i) => prSoloText(box.children[i].children[0], text));
+          [leftTip, rightTip].forEach((text, i) => prSoloText(box.children[i].children[1], text));
+        }
+        function prSoloBand(who, text, side = '') {
+          const band = $p('prSoloTurn');
+          if (band.dataset.turn !== who) band.dataset.turn = who;
+          prSoloText(band.children[0], text);
+          prSoloText(band.children[1], side);
+        }
+        /** the boxes across: cells = [{ big, small, state: 'now' | 'next' | '' }] */
+        function prSoloBoxes(cells, into = 0) {
+          const row = $p('prSoloBoxes');
+          if (row.children.length !== cells.length) {
+            row.replaceChildren(...cells.map(() => { const c = document.createElement('div'); c.append(...['strong', 'small', 'i'].map((t) => document.createElement(t))); return c; }));
+            row.dataset.n = String(cells.length);
+          }
+          cells.forEach((c, i) => {
+            const el = row.children[i];
+            prSoloText(el.children[0], c.big);
+            prSoloText(el.children[1], c.small);
+            if (el.dataset.state !== c.state) el.dataset.state = c.state;
+            el.children[2].style.width = c.state === 'now' ? `${Math.round(Math.min(1, into) * 100)}%` : '0';
+          });
+        }
+        /** the chord's own notes that are among the dots, in the chord's order: the big orange ones */
+        const prStrong = (ex, chord) => {
+          const shown = new Set(PL.safeNotes({ key: ex.key, set: ex.set, tuning: [60], frets: 11, chord }).map((d) => d.pc));
+          return PL.chordTones(chord).filter((pc) => shown.has(pc)).map((pc) => NOTE_NAMES[pc]);
+        };
+        const prNoodlePage = (n) => (n >= 4 ? n : n * Math.ceil(4 / Math.max(1, n)));   // the whole progression across; one chord: four bars of it
+        /** Noodling. bar: which of ex.barList is playing (-1 before Start); into: how far through it; countIn: the beat counted */
+        function prSoloNoodle(ex, bar, { into = 0, countIn = 0, note = '' } = {}) {
+          const list = ex.barList, playing = bar >= 0 && !countIn;
+          const at = Math.max(0, bar);
+          const page = prNoodlePage(ex.chords.length);
+          const first = Math.floor(at / page) * page;
+          const gone = playing ? (pr.barBase || 0) - (pr.from || 0) : 0;   // bars already played in earlier rounds (Keep going)
+          const barAt = (i) => (i < list.length ? list[i] : ex.endless ? list[i % list.length] : null);
+          const role = { question: 'question', answer: 'your answer' };
+          const cells = Array.from({ length: page }, (_, k) => {
+            let i = first + k;
+            let state = '';
+            if (playing && i === at) state = 'now';
+            else if (i === (playing ? at + 1 : at)) state = 'next';
+            else if (playing && k === 0 && at === first + page - 1 && barAt(at + 1)) { i = at + 1; state = 'next'; }   // the last box: what comes next is back at the first
+            const b = barAt(i);
+            return b ? { big: b.chords[0], small: [`bar ${i + gone + 1}`, page > 6 && b.label ? b.label : role[b.label]].filter(Boolean).join(page > 6 ? ' ' : ' · '), state } : { big: '', small: '', state: 'none' };
+          });
+          prSoloBoxes(cells, into);
+          const now = list[at], next = barAt(at + 1);
+          const chord = now.chords[0];
+          const strong = prStrong(ex, chord);
+          const box = $p('prSoloStrong');
+          prSoloText(box.children[0], `Strong notes on ${chord}`);
+          const key = strong.join(' ');
+          if (box.dataset.key !== key) {
+            box.dataset.key = key;
+            box.children[1].replaceChildren(...(strong.length ? strong : ['any dot']).map((name) => { const b = document.createElement('b'); b.textContent = name; if (!strong.length) b.className = 'any'; return b; }));
+          }
+          const where = `Bar ${at + gone + 1}${ex.endless ? '' : ` of ${list.length}`}`;
+          const idea = now.idea && now.idea.split(': ');
+          if (countIn) prSoloBand('count', `Count-in ${countIn}: ${now.label === 'question' ? 'my turn first, then yours' : idea ? idea[0] : 'get ready'}`);
+          else if (!playing) prSoloBand('', note || (now.label ? 'Press Start: I ask, you answer' : 'Press Start, then play any of the dots'));
+          else if (now.label === 'question') prSoloBand('app', '🔊 My turn: listen to the question', where);
+          else if (now.label === 'answer') prSoloBand('you', '🎸 Your turn: answer it', where);
+          else if (idea) prSoloBand('you', `Your rhythm: ${idea[0]}`, where);
+          else prSoloBand('you', 'Your turn: play any of the dots', where);
+          // section 4: what's coming, and something to try
+          const names = (c) => prStrong(ex, c);
+          const land = (c) => (names(c).length ? `Land on ${names(c).join(', ').replace(/, ([^,]*)$/, ' or $1')} as it changes: the big orange dots then.` : 'Any dot fits; the ringed one feels like home.');
+          let left, leftTip;
+          if (now.label) {
+            const answers = list.slice(at).find((b) => b.label === 'answer') || (ex.endless ? list[2] : null);
+            left = now.label === 'answer' && playing ? `Your answer, on ${chord}` : `Your turn next, on ${(answers || now).chords[0]}`;
+            leftTip = 'Answer with something like the question, but different. Any dot fits; the big orange ones sound strongest when the chord changes.';
+          } else if (!playing) {
+            left = `The backing: ${ex.chords.length > 8 ? `a 12-bar blues in ${ex.key}` : ex.chords.join(' ')}`;
+            leftTip = 'Any dot fits. The big orange ones sound strongest when the chord changes.';
+          } else if (!next) { left = 'Last bar'; leftTip = 'End on the ringed note: it sounds finished.'; }
+          else if (next.chords[0] === chord) { left = `Next: ${chord} again`; leftTip = 'The chord stays, so move about: any dot fits.'; }
+          else { left = `Next: ${next.chords[0]}`; leftTip = land(next.chords[0]); }
+          let right = 'Something to try', rightTip;
+          if (idea) {
+            right = `${idea[1][0].toUpperCase()}${idea[1].slice(1)}`;
+            const turn = Math.floor(at / 2) * 2 + 2, after = barAt(turn);
+            rightTip = `${after?.idea ? `From bar ${turn + gone + 1}: ${after.idea.split(': ')[0]}. ` : ''}ta is a beat, ti-ti two halves, ta-a two beats.`;
+          } else if (now.label) { right = 'Ideas for your answer'; rightTip = 'Its rhythm with other notes, or its notes backwards. End on a ringed note.'; }
+          else if (pr.exDef?.create) { right = 'Found something you like?'; rightTip = 'Play it three times so it sticks, then press Create song template and write it down.'; }
+          else if (ex.set === 'three') rightTip = 'Three notes are plenty: change their order, hold one, leave one out, play one twice.';
+          else rightTip = 'Play a short phrase, leave a gap, then play it again with one note changed.';
+          prSoloSay(left, leftTip, right, rightTip);
+        }
+        /** The metronome. beat: the one sounding (-1: not playing); bar: which bar */
+        function prSoloMetro(ex, beat, { bar = 0, note = '' } = {}) {
+          const bpm = prTempo(), playing = beat >= 0;
+          const sub = { 2: ' · &', 3: ' · and · a' }[$p('prMetroSub').value] || '';
+          const loud = $p('prMetroAccent').checked;
+          prSoloBoxes(Array.from({ length: ex.beats }, (_, i) => ({ big: String(i + 1), small: `${i === 0 && loud ? 'louder' : 'click'}${sub}`, state: i === beat ? 'now' : '' })), 1);
+          prSoloText($p('prSoloBpm'), String(bpm));
+          $p('prBig').dataset.idle = playing ? '' : 'yes';
+          if (playing) { if (!pr.metroRun || pr.metroRun.bpm !== bpm) pr.metroRun = { bpm, since: performance.now() }; }   // another speed: the minute starts again
+          const run = pr.metroRun;
+          const seconds = run ? Math.floor(((run.until || performance.now()) - run.since) / 1000) : 0;
+          prSoloBand(playing ? 'play' : '', playing ? 'Play along: land right on the click' : note || 'Press Start, then play along', playing ? `bar ${bar + 1} · ${bpm} bpm` : `${bpm} bpm`);
+          const up = Math.min(220, bpm + 5);
+          prSoloSay('Keep it up for a minute', 'Play anything: a strum, a scale, a song. When you land exactly on the click it seems to disappear.',
+            run ? `${fmtClock(seconds)} ${playing ? 'so far ' : ''}at ${run.bpm} bpm` : 'The clock starts with the click',
+            run && seconds >= 60 ? (up > bpm ? `A whole minute. Was it steady? Try ${up}.` : 'A whole minute, at the fastest there is.') : 'Steady for a minute? Try 5 bpm more.');
+        }
+        /** Stopped, or the last bar done: the band says so; the boxes go back to the start */
+        function prSoloRest() {
+          if (pr.metroRun && !pr.metroRun.until) pr.metroRun.until = performance.now();
+          if (pr.mode !== 'noodle' && pr.mode !== 'metronome') return;
+          const ex = prExercise(), note = pr.userStopped === false && /^Done/.test($p('prWhere').textContent) ? 'Done. Press Start to go again' : 'Stopped. Press Start to go again';
+          if (ex.noodle) { prSoloNoodle(ex, -1, { note }); if ($p('prSoloBoxes').offsetParent) prDrawNoodle(ex, ex.barList[0].chords[0], null); } else prSoloMetro(ex, -1, { note });
         }
         /** 5.29.0: whose turn, for an exercise with Listen bars (Learn a strum): the app's bars aren't marked */
         function prStrumTurn(state, { done = false } = {}) {

@@ -95,7 +95,7 @@ Every My Practice exercise uses these, top to bottom. Start a new kind of exerci
 - **The run:** the app plays one **Listen** bar, not counted, then every round is the player's. Don't play the app's part again in the middle.
 - **Settings, in this order** in every exercise: its own choices, Sound, Speed, More for this exercise, Reset, My setup.
 - **Listening** (5.74.0) is a grid of its own inside `.pr-area-pic` (`.pr-quiz`), with the four sections on screens 1180px and wider; narrower ones and phones keep one column, without the shapes of a whole line, the word and the named boxes.
-- **Not on it yet at 5.74.0:** noodling and the metronome, which still use a narrow column. Take this line out as they change.
+- **Noodling and the metronome** (5.75.0) have it from 1180px wide: `.pr-solo-top` is section 1 and `#prSoloSay` section 4, filled by `prSoloNoodle` and `prSoloMetro`. Narrower screens and phones keep one column.
 
 ### Controls and dialogs
 
