@@ -71,6 +71,8 @@ const SCENES = [
   ['one-minute', false, 'One-minute changes, during the minute: the chords heard and the count'],
   ['blues', false, '12-bar blues, mid-round: Bar 5 of 12, the chords as a strip'],
   ['learn-strum', false, 'Learn a strum, its second step (muted), the app playing'],
+  ['ear-changes', false, 'Ear training: Hear the changes in a song, a whole line filled in and right'],
+  ['ear-numbers', false, 'Ear training: Name the progression, two gaps, the first one filled in'],
   ['phone-practice-today', true, 'Phone: Today, the tabs and the instrument'],
   ['phone-practice-exercise', true, 'Phone: the island strum mid-round, Start and the tempo at the foot'],
   ['phone-practice-settings', true, "Phone: an exercise's settings, taking the screen"]
@@ -141,6 +143,14 @@ async function take(base) {
         await exercise('blues'); await start(); await wait(19000);
       } else if (name === 'learn-strum') {
         await exercise('learn-strum', { mic: false }); await start(); await wait(13000);
+      } else if (name === 'ear-changes' || name === 'ear-numbers') {   // 5.72.0
+        const level = name === 'ear-changes' ? '3' : '2';
+        await exercise(name === 'ear-changes' ? 'ear-song' : 'ear-progression');
+        await p.selectOption('#prQuizLevel', level); await wait(300); await start(); await wait(600);
+        // the right answers: all of them, or the first
+        const answers = await p.evaluate(() => { const { list, k } = window.ukemusicPracticeState.quiz; return list[k].answers; });
+        for (const a of name === 'ear-changes' ? answers : answers.slice(0, 1)) await p.click(`#prQuizAnswers button[data-id="${a}"]`);
+        await wait(7000);   // played to the end: nothing lit
       }
       await p.evaluate(() => document.activeElement?.blur());
       await wait(300);

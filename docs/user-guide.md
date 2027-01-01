@@ -383,6 +383,8 @@ High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar e
 
 **Exercises → Ear training** helps you hear what a song does, so you can find its chords yourself. Hear something, tap what it was, then see it and hear it again. **↻ Hear it again** is always there and isn't counted. Ten questions make a round, about two minutes, and your score is kept in History. After two rounds of 8 or more, the next level or exercise is offered. Nothing is locked.
 
+![Hear the changes in a song: a line of four chords filled in by ear, and marked right](../site/img/ear-changes.webp)
+
 | Exercise | What you listen for |
 |---|---|
 | **Higher or lower?**, **Which string?**, **How far apart?** | single notes |
