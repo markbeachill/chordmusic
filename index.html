@@ -2989,6 +2989,8 @@
 .pr-quiz-strip[data-n="12"] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 120px)); grid-auto-rows: 36px; gap: 8px 10px; align-content: center; }
 .practice.practice .pr-quiz-strip[data-n="12"] .pr-quiz-cell { height: 36px; margin: 0; padding: 0 4px; border-radius: 8px; grid-auto-flow: column; gap: 6px; align-items: baseline; justify-content: center; }
 .pr-quiz-strip[data-n="12"] strong { font-size: 18px; line-height: 24px; }
+.pr-quiz-shapes, .pr-quiz-say, .pr-quiz-dots span { display: none; }   /* a PC only: below */
+.pr-quiz-dots b { font: inherit; }
 .pr-quiz-answers[data-quiz="strum"] { grid-template-columns: minmax(0, 1fr); }
 .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 66px; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; justify-items: stretch; gap: 10px; padding: 4px 12px; }
 .pr-quiz-answers[data-quiz="strum"] strong { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 320px; }
@@ -3007,6 +3009,133 @@
   .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 58px; grid-template-columns: minmax(0, 1fr) 92px; padding: 4px 8px; }
   .pr-quiz-answers[data-quiz="strum"] small { font-size: 12px; line-height: 14px; }
   .pr-quiz-answers[data-n="6"] strong, .pr-quiz-answers[data-n="5"] strong { font-size: 14px; }
+}
+
+/* 5.75.0 (Mark: "Build both"): noodling and the metronome in the four sections on a PC:
+   1 whose turn and where you are, and a box for each bar (or beat); 2 the fretboard (or the big count) |
+   3 the chord's strong notes over the backing strum (or the tempo); 4 what's next | something to try
+   (or the minute kept). Smaller screens keep their one column. */
+.pr-solo-top.pr-solo-top, .pr-solo-strong, .pr-solo-tempo, .pr-solo-say { display: none; }
+@media (min-width: 1180px) {
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) .practice-stage { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: 28px; grid-template-areas: "aim aim" "top top" "pic panel" "tips tips"; grid-auto-rows: max-content; }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) .pr-area-heard { display: none; }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) .practice-stage { padding-inline: max(24px, calc((100% - 1136px) / 2)); }
+  .practice[data-mode="metronome"] .practice-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) :is(.pr-finger-now, .pr-beats, .pr-big-sub, .pr-where, .pr-tips) { display: none; }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) .pr-solo-top { display: flex; grid-area: top; gap: 10px; }
+  .pr-solo-turn { position: relative; width: 100%; height: 46px; padding: 0 150px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: 19px; }
+  .pr-solo-turn b { font-weight: 800; white-space: pre; }
+  .pr-solo-turn small { position: absolute; right: 16px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pr-solo-turn[data-turn="you"] { background: #15803d; color: #fff; }
+  .pr-solo-turn[data-turn="count"] { background: #fef3c7; color: #92400e; }
+  .pr-solo-boxes { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+  .pr-solo-boxes div { position: relative; overflow: hidden; height: 88px; box-sizing: border-box; display: grid; align-content: center; justify-items: center; text-align: center; border: 2px solid var(--border); border-radius: 12px; background: var(--panel-bg); }
+  .pr-solo-boxes strong { font-size: 28px; line-height: 34px; }
+  .pr-solo-boxes small { font-size: 15px; line-height: 19px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pr-solo-boxes i { position: absolute; left: 0; bottom: 0; height: 7px; background: var(--accent); }
+  .pr-solo-boxes [data-state="now"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .pr-solo-boxes [data-state="next"] { border: 2px dashed var(--accent); }
+  .pr-solo-boxes [data-state="none"] { visibility: hidden; }
+  .pr-solo-boxes[data-n="12"] { gap: 6px; }
+  .pr-solo-boxes[data-n="12"] strong { font-size: 20px; line-height: 26px; }
+  .pr-solo-boxes[data-n="12"] small { font-size: 13px; line-height: 16px; }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) :is(.pr-area-pic, .pr-area-panel) { align-self: stretch; box-sizing: border-box; min-height: 250px; justify-content: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-bg); }
+  .practice[data-mode="noodle"] .pr-solo-strong { display: grid; justify-items: center; gap: 8px; }
+  .pr-solo-strong h3, .pr-solo-tempo p { margin: 0; font-size: 16px; font-weight: 700; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .pr-solo-strong div { display: flex; gap: 10px; height: 52px; margin-bottom: 4px; }
+  .pr-solo-strong b { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: #f59e0b; color: #111; font-size: 20px; }
+  .pr-solo-strong b.any { width: auto; padding: 0 20px; border-radius: 26px; background: #cbd5e1; font-size: 17px; }
+  .practice[data-mode="metronome"] .pr-area-beat { display: none; }
+  .practice.practice[data-mode="metronome"] .pr-area-pic :is(.pr-duo, .pr-big) { margin: 0; }
+  .practice[data-mode="metronome"] .pr-big-main { font-size: 170px; color: var(--pr-cat); }
+  .practice[data-mode="metronome"] .pr-big[data-idle="yes"] .pr-big-main { font-size: 0; }
+  .practice[data-mode="metronome"] .pr-big[data-idle="yes"] .pr-big-main::after { content: "1"; font-size: 170px; opacity: 0.25; }
+  .practice[data-mode="metronome"] .pr-solo-boxes div { height: 112px; }
+  .practice[data-mode="metronome"] .pr-solo-boxes strong { font-size: 44px; line-height: 50px; }
+  .practice[data-mode="metronome"] .pr-solo-boxes [data-state="now"] { background: var(--pr-cat); border-color: var(--pr-cat); box-shadow: none; }
+  .practice[data-mode="metronome"] .pr-solo-boxes [data-state="now"] :is(strong, small) { color: #fff; }
+  .practice[data-mode="metronome"] .pr-solo-boxes i { display: none; }
+  .practice[data-mode="metronome"] .pr-solo-tempo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: 100%; }
+  .pr-solo-tempo div { width: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(6px, 0.8vw, 12px); }
+  .pr-solo-tempo div button { flex: 0 1 60px; min-width: 44px; padding: 0; height: 56px; font-size: 18px; font-weight: 700; border-radius: 12px; }
+  .pr-solo-tempo strong { flex: 0 0 104px; text-align: center; font-size: 52px; line-height: 56px; font-variant-numeric: tabular-nums; }
+  #prSoloTap { width: 100%; min-height: 62px; font-size: 18px; font-weight: 700; border-radius: 12px; }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) .pr-solo-say { display: grid; grid-template-columns: inherit; column-gap: 28px; width: 100%; min-height: 72px; text-align: left; }
+  .practice[data-mode="noodle"] .pr-solo-say { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .practice[data-mode="metronome"] .pr-solo-say { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pr-solo-say strong { font-size: 18px; line-height: 26px; font-variant-numeric: tabular-nums; }
+  .pr-solo-say p { margin: 0; font-size: 15px; line-height: 21px; min-height: 42px; color: var(--muted); }
+}
+@media (min-width: 1180px) and (max-height: 760px) {   /* a laptop: everything above the fold */
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) .practice-stage { row-gap: 10px; padding-bottom: 10px; }
+  .pr-solo-boxes div { height: 72px; }
+  .practice[data-mode="metronome"] .pr-solo-boxes div { height: 92px; }
+  .practice:is([data-mode="noodle"], [data-mode="metronome"]) :is(.pr-area-pic, .pr-area-panel) { min-height: 240px; padding-block: 6px; }
+  .pr-solo-strong div { height: 44px; margin-bottom: 0; }
+  .pr-solo-strong b { width: 44px; height: 44px; font-size: 18px; }
+}
+[data-theme="dark"] .pr-fret :is(.strname, .fretnum) { fill: #cbd5e1; }
+[data-theme="dark"] .pr-fret .safe:not(.tone) circle { opacity: 0.9; }
+[data-theme="dark"] .practice[data-mode="metronome"] .pr-big-main { color: color-mix(in srgb, var(--pr-cat) 60%, #fff); }
+
+/* 5.74.0 (Mark: the four sections, and use the width of a PC): Ear training as strumming and picking are:
+   1 whose turn, the question, the score so far, and the bars across; 2 the shapes | 3 the answers;
+   4 how it went: a word and a tip | a box for each of the ten questions. Smaller screens keep one column. */
+@media (min-width: 1180px) {
+  .practice[data-mode="quiz"] .pr-area-pic { width: 100%; }
+  .practice[data-mode="quiz"] .pr-area-tips { display: none; }   /* the tip is in section 4 */
+  .pr-quiz { width: min(100%, 1136px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: start;
+    grid-template-areas: "ask ask" "pic ans" "pic go" "say dots"; grid-template-rows: auto auto auto minmax(110px, auto); }
+  .pr-quiz[data-pic="strip"] { grid-template-areas: "ask ask" "pic pic" "shp ans" "shp go" "say dots"; grid-template-rows: auto auto auto auto minmax(110px, auto); }
+  .pr-quiz[data-pic="none"] { grid-template-areas: "ask ask" "shp ans" "shp go" "say dots"; }
+  .pr-quiz-ask { grid-area: ask; height: 46px; padding: 2px 190px; font-size: 18px; line-height: 20px; }
+  .pr-quiz::before { grid-area: ask; z-index: 1; align-self: center; justify-self: start; padding-left: 16px; font-weight: 700; font-size: 15px; content: ""; }
+  .pr-quiz[data-turn="you"]::before { content: "👂 Your turn"; color: #fff; }
+  .pr-quiz[data-turn="app"]::before { content: "🔊 Listen"; }
+  .pr-quiz[data-turn="you"] .pr-quiz-ask { background: #1d4ed8; color: #fff; }
+  .pr-quiz-score { grid-area: ask; z-index: 1; align-self: center; justify-self: end; max-width: 184px; min-height: 0; padding-right: 16px; text-align: right; font-size: 14px; line-height: 17px; }
+  .pr-quiz[data-turn="you"] .pr-quiz-score, .pr-quiz-ask:is([data-tone="right"], [data-tone="wrong"]) ~ .pr-quiz-score { color: #fff; }
+  .pr-quiz-pic { grid-area: pic; }
+  .pr-quiz[data-pic="strip"] .pr-quiz-pic { height: auto; }
+  .pr-quiz-pic, .pr-quiz-shapes { align-self: stretch; }
+  .pr-quiz:not([data-pic="strip"]) .pr-quiz-pic, .pr-quiz-shapes { box-sizing: border-box; width: 100%; height: 100%; min-height: 200px; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-bg); }
+  .pr-quiz-pic[data-blank="yes"] figure { display: none; }
+  .pr-quiz-pic[data-blank="yes"]::after { content: "The shape shows here once you’ve answered"; max-width: 280px; text-align: center; font-weight: 600; color: var(--muted); }
+  .pr-quiz-shapes { grid-area: shp; display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .pr-quiz-shapes figure { margin: 0; display: grid; justify-items: center; }
+  .pr-quiz-shapes figcaption { font-size: 20px; font-weight: 800; line-height: 26px; }
+  .pr-quiz-shapes p { margin: 0; max-width: 280px; text-align: center; font-weight: 600; color: var(--muted); }
+  .practice.practice .pr-quiz-shapes .chord-diagram { --diagram-size: 104px; }
+  .practice.practice .pr-quiz-shapes:has(figure:nth-child(4)) { gap: 12px; }
+  .practice.practice .pr-quiz-shapes:has(figure:nth-child(4)) .chord-diagram { --diagram-size: 84px; }
+  .pr-quiz-strip, .pr-quiz-strip[data-n="12"] { height: auto; grid-auto-flow: column; grid-template-columns: none; grid-auto-rows: auto; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+  .pr-quiz-strip[data-n="1"] { grid-auto-columns: 25%; }
+  .practice.practice .pr-quiz-cell { height: 88px; margin: 0; }
+  .pr-quiz-cell strong { font-size: 28px; line-height: 34px; }
+  .pr-quiz-cell small { font-size: 14px; line-height: 18px; min-height: 18px; }
+  .pr-quiz-strip[data-n="12"] { gap: 6px; }
+  .practice.practice .pr-quiz-strip[data-n="12"] .pr-quiz-cell { height: 88px; padding: 4px 2px; border-radius: 12px; grid-auto-flow: row; gap: 0; align-content: center; justify-items: center; }
+  .practice[data-mode="quiz"] .pr-quiz:has(.pr-quiz-answers[data-quiz="sing"]) .pr-quiz-strip { height: 104px; }
+  .practice.practice .pr-quiz:has(.pr-quiz-answers[data-quiz="sing"]) .pr-quiz-cell { height: 72px; margin-bottom: calc(var(--up, 0) * 32px); }
+  .pr-quiz-answers { grid-area: ans; }
+  .pr-quiz-answers button { height: 140px; }
+  .pr-quiz[data-pic="shape"] .pr-quiz-shapes { display: none; }
+  .pr-quiz-answers strong { font-size: 24px; line-height: 28px; white-space: normal; text-align: center; }
+  .pr-quiz-answers small { font-size: 14px; line-height: 17px; }
+  .pr-quiz-answers:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pr-quiz-answers:is([data-n="5"], [data-n="6"]) button, .pr-quiz-answers[data-wide="yes"][data-n="4"] button { height: 65px; }
+  .pr-quiz-answers[data-wide="yes"] strong { font-size: 18px; line-height: 20px; }
+  .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 62px; }
+  .pr-quiz-go { grid-area: go; }
+  .pr-quiz-say { grid-area: say; display: grid; gap: 4px; width: 100%; }
+  .pr-quiz-say strong { font-size: 18px; line-height: 24px; }
+  .pr-quiz-say p { margin: 0; color: var(--muted); font-size: 15px; line-height: 20px; }
+  .pr-quiz-dots { grid-area: dots; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .pr-quiz-dots i { width: auto; height: 44px; border-radius: 10px; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; line-height: 15px; font-family: inherit; font-weight: 700; color: var(--muted); }
+  .pr-quiz-dots span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .pr-quiz-dots .now { border-style: dashed; color: inherit; }
+  .pr-quiz-dots .right { background: #dcfce7; color: #14532d; }
+  .pr-quiz-dots .wrong { background: #ffedd5; color: #7c2d12; }
 }
       /* ── Karaoke view ─────────────────────────────────── */
       .karaoke {
@@ -5840,6 +5969,11 @@
             </div>
             <div class="pr-pc-chords" aria-hidden="true"><span id="prPcNow" class="pr-pc-now"></span><span id="prPcFinger" class="pr-pc-finger"></span><span id="prPcNext" class="pr-pc-next"></span></div>
           </div>
+          <!-- 5.75.0: noodling and the metronome on a PC: section 1, a band and a box for each bar (or beat) -->
+          <div class="pr-area pr-area-top pr-solo-top">
+            <div id="prSoloTurn" class="pr-solo-turn"><b></b><small></small></div>
+            <div id="prSoloBoxes" class="pr-solo-boxes" aria-hidden="true"></div>
+          </div>
           <div class="pr-area pr-area-pic">
             <div class="pr-duo"><!-- 5.1: One-minute changes puts the chords and the count side by side -->
             <div class="pr-shapes">
@@ -5861,10 +5995,12 @@
             <div id="prQuiz" class="pr-quiz" hidden>
               <div id="prQuizAsk" class="pr-quiz-ask" aria-live="polite"></div>
               <div id="prQuizPic" class="pr-quiz-pic"></div>
+              <div id="prQuizShapes" class="pr-quiz-shapes"></div><!-- 5.74.0: on a PC only: the shapes of the chords you heard -->
               <div id="prQuizAnswers" class="pr-quiz-answers" role="group" aria-label="Your answer"></div>
               <div class="pr-quiz-go"><button id="prQuizAgain" type="button">↻ Hear it again</button><button id="prQuizNext" type="button" class="primary">Next →</button></div>
               <div id="prQuizDots" class="pr-quiz-dots" aria-hidden="true"></div>
               <div id="prQuizScore" class="pr-quiz-score"></div>
+              <div id="prQuizSay" class="pr-quiz-say"><strong></strong><p></p></div><!-- 5.74.0: on a PC only: a word on the last answer, and a tip -->
             </div>
             <div id="prGrid" class="pr-grid" hidden></div>
             <div class="pr-fret-row">
@@ -5884,6 +6020,13 @@
             <div id="prFingerNow" class="pr-finger-now" hidden></div>
           </div>
           <div class="pr-area pr-area-panel">
+            <!-- 5.75.0: on a PC only, section 3: noodling's strong notes, over the backing strum; the metronome's tempo -->
+            <div id="prSoloStrong" class="pr-solo-strong" aria-hidden="true"><h3></h3><div></div><h3>The backing strum</h3></div>
+            <div class="pr-solo-tempo">
+              <div><button type="button" data-step="-5" aria-label="5 bpm slower">−5</button><button type="button" data-step="-1" aria-label="1 bpm slower">−1</button><strong id="prSoloBpm">80</strong><button type="button" data-step="1" aria-label="1 bpm faster">+1</button><button type="button" data-step="5" aria-label="5 bpm faster">+5</button></div>
+              <p>beats a minute</p>
+              <button id="prSoloTap" type="button">Tap tempo: tap along to a song</button>
+            </div>
             <div class="pr-area-beat">
               <div id="prSteps" class="k-steps pr-steps" aria-hidden="true"></div>
               <div id="prStrumHeard" class="k-steps pr-steps pr-strum-heard" aria-hidden="true"></div><!-- 5.35.0: strumming: what was heard, one box under each stroke of the bar -->
@@ -5920,6 +6063,7 @@
           </div>
           <div class="pr-area pr-area-tips">
             <div id="prTips" class="pr-tips"></div>
+            <div id="prSoloSay" class="pr-solo-say"><div><strong></strong><p></p></div><div><strong></strong><p></p></div></div><!-- 5.75.0: on a PC only -->
           </div>
         </main>
       </div>
@@ -5931,6 +6075,15 @@
         <div class="pr-slide-nav"><button type="button" id="prSlideBack">← Back</button><span id="prSlideDots" class="pr-slide-dots" aria-hidden="true"></span><button type="button" id="prSlideNext" class="primary" autofocus>Next →</button></div>
       </form>
     </dialog>
+
+
+
+
+
+
+
+
+
 
 
 
@@ -12709,12 +12862,18 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           $p('prRoutineBack').addEventListener('click', prRoutineBack);   // 4.99.9
           $p('prRoutineEnd').addEventListener('click', () => prRoutineEnd());
           $p('prNoodleSave').addEventListener('click', prNoodleSave);
+          $p('prSoloTap').addEventListener('click', () => $p('prTap').click());   // 5.75.0
+          for (const b of practiceEl.querySelectorAll('.pr-solo-tempo [data-step]')) b.addEventListener('click', () => { $p('prTempo').value = String(Math.max(40, Math.min(220, prTempo() + Number(b.dataset.step)))); pr.baseTempo = prTempo(); prChanged(); });
           const taps = [];
           $p('prTap').addEventListener('click', () => {
             const now = performance.now();
             if (taps.length && now - taps[taps.length - 1] > 2500) taps.length = 0;
             taps.push(now);
             const bpm = PL.tapTempo(taps);
+            const more = 3 - taps.length;   // 5.75.0: the big button says what it needs
+            $p('prSoloTap').textContent = more > 0 ? `Tap tempo: ${more} more` : `${Math.max(40, Math.min(220, bpm))} bpm: keep tapping, or play`;
+            clearTimeout(pr.tapWords);
+            pr.tapWords = setTimeout(() => { $p('prSoloTap').textContent = 'Tap tempo: tap along to a song'; }, 2500);
             if (bpm) {
               $p('prTempo').value = String(bpm);
               pr.baseTempo = prTempo();
@@ -13148,6 +13307,8 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             prDrawBeats(ex.beats, -1);
             $p('prBigMain').textContent = `${prTempo()}`;
             $p('prBigSub').textContent = 'beats per minute · press Start';
+            pr.metroRun = null;
+            prSoloMetro(ex, -1);
             $p('prScores').replaceChildren();
             $p('prWhere').textContent = '';
             prTips(ex);
@@ -13171,6 +13332,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (ex.noodle) {
             prDrawNoodle(ex, first.chords[0], null);
             $p('prFingerNow').dataset.turn = ''; $p('prFingerNow').textContent = `Backing: ${ex.chords.join(' ')} · play any of the dots`;
+            prSoloNoodle(ex, -1);
           } else {
             prShowChords(ex, ex.drill ? first.target : first.chords[0], ex.drill ? (ex.barList[2]?.target || '') : prNextChange(ex, 0));
           }
@@ -13828,6 +13990,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           pr.barBase = 0;
           pr.changesBase = 0;
           pr.schedule = null;
+          prSoloRest();   // 5.75.0
           prUpdateMobile();
           prRefreshToday();
         }
@@ -14249,11 +14412,19 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
         function prQuizPicture(q) {
           const kind = prQuizKind().id;
           const box = $p('prQuizPic');
-          box.hidden = kind === 'strum';   // its answers are the picture: the strums, written out
-          if (kind === 'strum') return;
+          const shapes = (names, hint) => {   // 5.74.0: a PC's second section, when the strip or the strums have the first
+            $p('prQuizShapes').innerHTML = names.length ? names.map((n) => `<figure><figcaption>${escapeHtmlText(n)}</figcaption><div class="pr-diagram">${prDiagram(n)}</div></figure>`).join('') : `<p>${hint}</p>`;
+          };
+          const shown = q && !(pr.quiz?.list && pr.quiz.tapped === null);
           const strip = q ? Boolean(q.strip) : ['home', 'progression', 'sing', 'pattern', 'variation'].includes(kind) || (kind === 'song' && prQuizLevel() !== 2);
+          box.hidden = kind === 'strum';   // its answers are the picture: the strums, written out
+          box.dataset.blank = '';
+          $p('prQuiz').dataset.pic = kind === 'strum' ? 'none' : strip ? 'strip' : 'shape';
+          if (kind === 'strum' || strip) shapes(kind === 'strum' ? [EQ.chordsFor(prFamily())[0]] : shown ? EQ.shapesOf(q) : [], `The ${kind === 'sing' ? 'home chord’s shape shows' : 'shapes show'} here once you’ve answered`);
+          if (kind === 'strum') return;
           if (strip) { prQuizStrip(q); return; }
           if (['quality', 'chord', 'change', 'number', 'song'].includes(kind)) {
+            $p('prQuizPic').dataset.blank = q ? '' : 'yes';
             const names = q ? q.chords : ['change', 'song'].includes(kind) ? ['', ''] : [''];
             box.innerHTML = names.map((name) => `<figure><figcaption>${name ? escapeHtmlText(name) : '?'}</figcaption><div class="pr-diagram">${name ? prDiagram(name) : prBlankDiagram()}</div></figure>`).join('');
             return;
@@ -14313,10 +14484,18 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (ask.textContent !== text) ask.textContent = text;
           ask.dataset.tone = tone;
           const marks = quiz?.marks || [];
-          $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}">${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</i>`).join('');
+          $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}"><b>${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</b><span>${marks[i] === undefined ? i + 1 : escapeHtmlText(quiz.briefs?.[i] || '')}</span></i>`).join('');   // the words: on a PC
           const best = PP.bestScore(pr.progress, pr.exId, EQ.labelOf(kind.id, prQuizLevel()));
           $p('prQuizScore').textContent = quiz?.list && !quiz.done ? `Question ${quiz.k + 1} of ${EQ.QUESTIONS} · ${marks.filter(Boolean).length} right`
             : quiz?.done ? quiz.line : best === null ? 'Ten questions a round' : `Ten questions a round · your best: ${best} of ${EQ.QUESTIONS}`;
+          // 5.74.0, a PC: whose turn, and how it went
+          $p('prQuiz').dataset.turn = q && answered === null ? 'you' : quiz?.example ? 'app' : '';
+          const level = kind.levels ? `${prQuizLevel()}. ${EQ.labelOf(kind.id, prQuizLevel())}` : kind.name;
+          const say = quiz?.done ? { word: quiz.line, tip: kind.help }
+            : answered !== null ? quiz.remark
+            : { word: q && quiz.k && quiz.remark ? `Last one: ${quiz.marks[quiz.k - 1] ? 'right' : 'not quite'}${quiz.briefs[quiz.k - 1] ? `, ${quiz.briefs[quiz.k - 1]}` : ''}` : level, tip: kind.help };
+          $p('prQuizSay').firstElementChild.textContent = say.word;
+          $p('prQuizSay').lastElementChild.textContent = say.tip;
           $p('prQuizAgain').disabled = !q && !quiz?.example;
           const next = $p('prQuizNext');
           next.textContent = quiz?.done ? (quiz.next ? `Try ${quiz.next.name}` : 'Another ten →') : quiz && quiz.k === EQ.QUESTIONS - 1 ? 'See your score →' : 'Next →';
@@ -14354,7 +14533,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (!player) return;
           const kind = prQuizKind();
           prSaveSettings();
-          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], tapped: null, fill: [], done: false };
+          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], briefs: [], tapped: null, fill: [], done: false };
           prSessionPause(); prSessionStart();
           pr.progress = PP.markStarted(pr.progress, pr.exId); prSaveProgress();
           $p('prStart').disabled = true;
@@ -14398,6 +14577,9 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           const right = q.blanks ? q.answers.every((a, i) => a === quiz.fill[i]) : id === q.answer;
           quiz.marks[quiz.k] = right;
           const list = q.options || EQ.options(q.kind, prQuizSet());
+          const streak = quiz.marks.length - 1 - quiz.marks.lastIndexOf(false);
+          quiz.briefs[quiz.k] = EQ.briefOf(q, list);
+          quiz.remark = EQ.remark(q, q.blanks ? quiz.fill : id, list, streak);
           const name = list.find((o) => o.id === q.answer) || { label: '' };
           prQuizPicture(q);
           prQuizShow({ said: q.self ? `${right ? 'Well sung' : 'Hear it once more'}: ${q.said}` : q.said ? `${right ? 'Yes' : 'It was'}: ${q.said}` : `${right ? 'Yes' : 'It was'}: ${name.note === 'high' || name.note === 'low' ? `${name.note} ` : ''}${name.label}${q.kind === 'quality' ? ` (${q.chords[0]})` : name.note === 'no change' ? ', no change' : ''}`, tone: right ? 'right' : q.self ? '' : 'wrong' });
@@ -14461,6 +14643,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           if (player && player.playing) player.stop();
           else prEnded();
           $p('prWhere').textContent = 'Stopped. Press Start to go again.';
+          prSoloRest();
         }
         // A setting changed: carry on from where it is if playing, otherwise show it
         const prEchoKey = () => ['prEarPace', 'prScaleRoot', 'prEarLength', 'prPerBeat', 'prListen'].map((id) => ($p(id).type === 'checkbox' ? $p(id).checked : $p(id).value)).join('|');
@@ -14522,6 +14705,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             $p('prBigMain').textContent = String(inBar + 1);
             $p('prBigMain').classList.toggle('one', inBar === 0);
             $p('prBigSub').textContent = `${schedule.tempo} bpm · bar ${Math.floor(n / ex.beats) + 1}`;
+            prSoloMetro(ex, inBar, { bar: Math.floor(n / ex.beats) });
             pr.raf = requestAnimationFrame(prTick);
             return;
           }
@@ -14569,7 +14753,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
             $p('prWhere').textContent = `Count-in… ${Math.floor(t / beat) % per + 1}`;
             if (STRUM4.includes(pr.mode)) prStrumTop(ex, pr.from || 0, { countIn: Math.floor(t / beat) % per + 1, countFirst: countBar < countBars - 1, beat: Math.floor(t / beat) % per });
             const b = ex.barList[pr.from];
-            if (ex.noodle) prDrawNoodle(ex, b.chords[0], null);
+            if (ex.noodle) { prDrawNoodle(ex, b.chords[0], null); prSoloNoodle(ex, pr.from, { countIn: Math.floor(t / beat) % per + 1 }); }
             else prShowChords(ex, ex.drill ? b.target : b.chords[0], ex.drill ? (ex.barList[pr.from + 2]?.target || '') : prNextChange(ex, pr.from), ex.drill ? { caption: 'Get ready' } : {});
           } else {
             const music = t - schedule.countInDuration;
@@ -14591,6 +14775,7 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
                 { const who = planBar.label === 'question' ? 'app' : planBar.label === 'answer' ? 'you' : ''; if ($p('prFingerNow').dataset.turn !== who) $p('prFingerNow').dataset.turn = who; }   // 5.39.0: whose turn, coloured as the bands are
                 if (planBar.idea) parts.push(`Rhythm: ${planBar.idea}`);
                 $p('prFingerNow').textContent = parts.join(' · ');
+                prSoloNoodle(ex, Math.min(pr.from + barNo, ex.barList.length - 1), { into: (music % barLen) / barLen });
               } else if (ex.drill) {
                 const forming = planBar.label === 'form';
                 prShowChords(ex, planBar.target, ex.barList[pr.from + barNo + (forming ? 2 : 1)]?.target || '', { caption: forming ? 'Form it now' : 'Strum it' });   // 5.36.0: the next chord shows in the form bar too
@@ -15260,6 +15445,127 @@ The [F]curly brackets at the top set the [C]tempo, time and strum: D down, U up.
           }
           if (turn.textContent !== text) turn.textContent = text;
           if (turn.dataset.turn !== who) turn.dataset.turn = who;
+        }
+        // ── 5.75.0 (Mark: the four sections, and use the width of a PC): noodling and the metronome ──
+        // Drawn always, shown on a wide window only (pr-solo-… in the CSS); phones keep the line of words.
+        const prSoloText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+        function prSoloSay(left, leftTip, right, rightTip) {
+          const box = $p('prSoloSay');
+          [left, right].forEach((text, i) => prSoloText(box.children[i].children[0], text));
+          [leftTip, rightTip].forEach((text, i) => prSoloText(box.children[i].children[1], text));
+        }
+        function prSoloBand(who, text, side = '') {
+          const band = $p('prSoloTurn');
+          if (band.dataset.turn !== who) band.dataset.turn = who;
+          prSoloText(band.children[0], text);
+          prSoloText(band.children[1], side);
+        }
+        /** the boxes across: cells = [{ big, small, state: 'now' | 'next' | '' }] */
+        function prSoloBoxes(cells, into = 0) {
+          const row = $p('prSoloBoxes');
+          if (row.children.length !== cells.length) {
+            row.replaceChildren(...cells.map(() => { const c = document.createElement('div'); c.append(...['strong', 'small', 'i'].map((t) => document.createElement(t))); return c; }));
+            row.dataset.n = String(cells.length);
+          }
+          cells.forEach((c, i) => {
+            const el = row.children[i];
+            prSoloText(el.children[0], c.big);
+            prSoloText(el.children[1], c.small);
+            if (el.dataset.state !== c.state) el.dataset.state = c.state;
+            el.children[2].style.width = c.state === 'now' ? `${Math.round(Math.min(1, into) * 100)}%` : '0';
+          });
+        }
+        /** the chord's own notes that are among the dots, in the chord's order: the big orange ones */
+        const prStrong = (ex, chord) => {
+          const shown = new Set(PL.safeNotes({ key: ex.key, set: ex.set, tuning: [60], frets: 11, chord }).map((d) => d.pc));
+          return PL.chordTones(chord).filter((pc) => shown.has(pc)).map((pc) => NOTE_NAMES[pc]);
+        };
+        const prNoodlePage = (n) => (n >= 4 ? n : n * Math.ceil(4 / Math.max(1, n)));   // the whole progression across; one chord: four bars of it
+        /** Noodling. bar: which of ex.barList is playing (-1 before Start); into: how far through it; countIn: the beat counted */
+        function prSoloNoodle(ex, bar, { into = 0, countIn = 0, note = '' } = {}) {
+          const list = ex.barList, playing = bar >= 0 && !countIn;
+          const at = Math.max(0, bar);
+          const page = prNoodlePage(ex.chords.length);
+          const first = Math.floor(at / page) * page;
+          const gone = playing ? (pr.barBase || 0) - (pr.from || 0) : 0;   // bars already played in earlier rounds (Keep going)
+          const barAt = (i) => (i < list.length ? list[i] : ex.endless ? list[i % list.length] : null);
+          const role = { question: 'question', answer: 'your answer' };
+          const cells = Array.from({ length: page }, (_, k) => {
+            let i = first + k;
+            let state = '';
+            if (playing && i === at) state = 'now';
+            else if (i === (playing ? at + 1 : at)) state = 'next';
+            else if (playing && k === 0 && at === first + page - 1 && barAt(at + 1)) { i = at + 1; state = 'next'; }   // the last box: what comes next is back at the first
+            const b = barAt(i);
+            return b ? { big: b.chords[0], small: [`bar ${i + gone + 1}`, page > 6 && b.label ? b.label : role[b.label]].filter(Boolean).join(page > 6 ? ' ' : ' · '), state } : { big: '', small: '', state: 'none' };
+          });
+          prSoloBoxes(cells, into);
+          const now = list[at], next = barAt(at + 1);
+          const chord = now.chords[0];
+          const strong = prStrong(ex, chord);
+          const box = $p('prSoloStrong');
+          prSoloText(box.children[0], `Strong notes on ${chord}`);
+          const key = strong.join(' ');
+          if (box.dataset.key !== key) {
+            box.dataset.key = key;
+            box.children[1].replaceChildren(...(strong.length ? strong : ['any dot']).map((name) => { const b = document.createElement('b'); b.textContent = name; if (!strong.length) b.className = 'any'; return b; }));
+          }
+          const where = `Bar ${at + gone + 1}${ex.endless ? '' : ` of ${list.length}`}`;
+          const idea = now.idea && now.idea.split(': ');
+          if (countIn) prSoloBand('count', `Count-in ${countIn}: ${now.label === 'question' ? 'my turn first, then yours' : idea ? idea[0] : 'get ready'}`);
+          else if (!playing) prSoloBand('', note || (now.label ? 'Press Start: I ask, you answer' : 'Press Start, then play any of the dots'));
+          else if (now.label === 'question') prSoloBand('app', '🔊 My turn: listen to the question', where);
+          else if (now.label === 'answer') prSoloBand('you', '🎸 Your turn: answer it', where);
+          else if (idea) prSoloBand('you', `Your rhythm: ${idea[0]}`, where);
+          else prSoloBand('you', 'Your turn: play any of the dots', where);
+          // section 4: what's coming, and something to try
+          const names = (c) => prStrong(ex, c);
+          const land = (c) => (names(c).length ? `Land on ${names(c).join(', ').replace(/, ([^,]*)$/, ' or $1')} as it changes: the big orange dots then.` : 'Any dot fits; the ringed one feels like home.');
+          let left, leftTip;
+          if (now.label) {
+            const answers = list.slice(at).find((b) => b.label === 'answer') || (ex.endless ? list[2] : null);
+            left = now.label === 'answer' && playing ? `Your answer, on ${chord}` : `Your turn next, on ${(answers || now).chords[0]}`;
+            leftTip = 'Answer with something like the question, but different. Any dot fits; the big orange ones sound strongest when the chord changes.';
+          } else if (!playing) {
+            left = `The backing: ${ex.chords.length > 8 ? `a 12-bar blues in ${ex.key}` : ex.chords.join(' ')}`;
+            leftTip = 'Any dot fits. The big orange ones sound strongest when the chord changes.';
+          } else if (!next) { left = 'Last bar'; leftTip = 'End on the ringed note: it sounds finished.'; }
+          else if (next.chords[0] === chord) { left = `Next: ${chord} again`; leftTip = 'The chord stays, so move about: any dot fits.'; }
+          else { left = `Next: ${next.chords[0]}`; leftTip = land(next.chords[0]); }
+          let right = 'Something to try', rightTip;
+          if (idea) {
+            right = `${idea[1][0].toUpperCase()}${idea[1].slice(1)}`;
+            const turn = Math.floor(at / 2) * 2 + 2, after = barAt(turn);
+            rightTip = `${after?.idea ? `From bar ${turn + gone + 1}: ${after.idea.split(': ')[0]}. ` : ''}ta is a beat, ti-ti two halves, ta-a two beats.`;
+          } else if (now.label) { right = 'Ideas for your answer'; rightTip = 'Its rhythm with other notes, or its notes backwards. End on a ringed note.'; }
+          else if (pr.exDef?.create) { right = 'Found something you like?'; rightTip = 'Play it three times so it sticks, then press Create song template and write it down.'; }
+          else if (ex.set === 'three') rightTip = 'Three notes are plenty: change their order, hold one, leave one out, play one twice.';
+          else rightTip = 'Play a short phrase, leave a gap, then play it again with one note changed.';
+          prSoloSay(left, leftTip, right, rightTip);
+        }
+        /** The metronome. beat: the one sounding (-1: not playing); bar: which bar */
+        function prSoloMetro(ex, beat, { bar = 0, note = '' } = {}) {
+          const bpm = prTempo(), playing = beat >= 0;
+          const sub = { 2: ' · &', 3: ' · and · a' }[$p('prMetroSub').value] || '';
+          const loud = $p('prMetroAccent').checked;
+          prSoloBoxes(Array.from({ length: ex.beats }, (_, i) => ({ big: String(i + 1), small: `${i === 0 && loud ? 'louder' : 'click'}${sub}`, state: i === beat ? 'now' : '' })), 1);
+          prSoloText($p('prSoloBpm'), String(bpm));
+          $p('prBig').dataset.idle = playing ? '' : 'yes';
+          if (playing) { if (!pr.metroRun || pr.metroRun.bpm !== bpm) pr.metroRun = { bpm, since: performance.now() }; }   // another speed: the minute starts again
+          const run = pr.metroRun;
+          const seconds = run ? Math.floor(((run.until || performance.now()) - run.since) / 1000) : 0;
+          prSoloBand(playing ? 'play' : '', playing ? 'Play along: land right on the click' : note || 'Press Start, then play along', playing ? `bar ${bar + 1} · ${bpm} bpm` : `${bpm} bpm`);
+          const up = Math.min(220, bpm + 5);
+          prSoloSay('Keep it up for a minute', 'Play anything: a strum, a scale, a song. When you land exactly on the click it seems to disappear.',
+            run ? `${fmtClock(seconds)} ${playing ? 'so far ' : ''}at ${run.bpm} bpm` : 'The clock starts with the click',
+            run && seconds >= 60 ? (up > bpm ? `A whole minute. Was it steady? Try ${up}.` : 'A whole minute, at the fastest there is.') : 'Steady for a minute? Try 5 bpm more.');
+        }
+        /** Stopped, or the last bar done: the band says so; the boxes go back to the start */
+        function prSoloRest() {
+          if (pr.metroRun && !pr.metroRun.until) pr.metroRun.until = performance.now();
+          if (pr.mode !== 'noodle' && pr.mode !== 'metronome') return;
+          const ex = prExercise(), note = pr.userStopped === false && /^Done/.test($p('prWhere').textContent) ? 'Done. Press Start to go again' : 'Stopped. Press Start to go again';
+          if (ex.noodle) { prSoloNoodle(ex, -1, { note }); if ($p('prSoloBoxes').offsetParent) prDrawNoodle(ex, ex.barList[0].chords[0], null); } else prSoloMetro(ex, -1, { note });
         }
         /** 5.29.0: whose turn, for an exercise with Listen bars (Learn a strum): the app's bars aren't marked */
         function prStrumTurn(state, { done = false } = {}) {

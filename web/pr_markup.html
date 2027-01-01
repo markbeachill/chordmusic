@@ -420,6 +420,11 @@
             </div>
             <div class="pr-pc-chords" aria-hidden="true"><span id="prPcNow" class="pr-pc-now"></span><span id="prPcFinger" class="pr-pc-finger"></span><span id="prPcNext" class="pr-pc-next"></span></div>
           </div>
+          <!-- 5.75.0: noodling and the metronome on a PC: section 1, a band and a box for each bar (or beat) -->
+          <div class="pr-area pr-area-top pr-solo-top">
+            <div id="prSoloTurn" class="pr-solo-turn"><b></b><small></small></div>
+            <div id="prSoloBoxes" class="pr-solo-boxes" aria-hidden="true"></div>
+          </div>
           <div class="pr-area pr-area-pic">
             <div class="pr-duo"><!-- 5.1: One-minute changes puts the chords and the count side by side -->
             <div class="pr-shapes">
@@ -441,10 +446,12 @@
             <div id="prQuiz" class="pr-quiz" hidden>
               <div id="prQuizAsk" class="pr-quiz-ask" aria-live="polite"></div>
               <div id="prQuizPic" class="pr-quiz-pic"></div>
+              <div id="prQuizShapes" class="pr-quiz-shapes"></div><!-- 5.74.0: on a PC only: the shapes of the chords you heard -->
               <div id="prQuizAnswers" class="pr-quiz-answers" role="group" aria-label="Your answer"></div>
               <div class="pr-quiz-go"><button id="prQuizAgain" type="button">↻ Hear it again</button><button id="prQuizNext" type="button" class="primary">Next →</button></div>
               <div id="prQuizDots" class="pr-quiz-dots" aria-hidden="true"></div>
               <div id="prQuizScore" class="pr-quiz-score"></div>
+              <div id="prQuizSay" class="pr-quiz-say"><strong></strong><p></p></div><!-- 5.74.0: on a PC only: a word on the last answer, and a tip -->
             </div>
             <div id="prGrid" class="pr-grid" hidden></div>
             <div class="pr-fret-row">
@@ -464,6 +471,13 @@
             <div id="prFingerNow" class="pr-finger-now" hidden></div>
           </div>
           <div class="pr-area pr-area-panel">
+            <!-- 5.75.0: on a PC only, section 3: noodling's strong notes, over the backing strum; the metronome's tempo -->
+            <div id="prSoloStrong" class="pr-solo-strong" aria-hidden="true"><h3></h3><div></div><h3>The backing strum</h3></div>
+            <div class="pr-solo-tempo">
+              <div><button type="button" data-step="-5" aria-label="5 bpm slower">−5</button><button type="button" data-step="-1" aria-label="1 bpm slower">−1</button><strong id="prSoloBpm">80</strong><button type="button" data-step="1" aria-label="1 bpm faster">+1</button><button type="button" data-step="5" aria-label="5 bpm faster">+5</button></div>
+              <p>beats a minute</p>
+              <button id="prSoloTap" type="button">Tap tempo: tap along to a song</button>
+            </div>
             <div class="pr-area-beat">
               <div id="prSteps" class="k-steps pr-steps" aria-hidden="true"></div>
               <div id="prStrumHeard" class="k-steps pr-steps pr-strum-heard" aria-hidden="true"></div><!-- 5.35.0: strumming: what was heard, one box under each stroke of the bar -->
@@ -500,6 +514,7 @@
           </div>
           <div class="pr-area pr-area-tips">
             <div id="prTips" class="pr-tips"></div>
+            <div id="prSoloSay" class="pr-solo-say"><div><strong></strong><p></p></div><div><strong></strong><p></p></div></div><!-- 5.75.0: on a PC only -->
           </div>
         </main>
       </div>

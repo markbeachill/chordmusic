@@ -326,7 +326,7 @@ function question(kind, answer, { k = 0, tuning = [67, 60, 64, 69], chords = cho
     const slot = 0.3;
     const strokes = [...`${answer}${answer}`].flatMap((c, i) => (c === '-' ? [] : [{ at: i * slot, notes, up: c === 'U', soft: i % 8 !== 0 }]));
     const clicks = Array.from({ length: 8 }, (_, i) => ({ at: i * 2 * slot, click: true, first: i % 4 === 0 }));
-    return { ...base, sounds: [...strokes, ...clicks].sort((a, b) => a.at - b.at), length: 16 * slot + 0.4, said: STRUMS[at - 1].find(([id]) => id === answer)[1] };
+    return { ...base, chords: [chordsFor(family)[0]], sounds: [...strokes, ...clicks].sort((a, b) => a.at - b.at), length: 16 * slot + 0.4, said: STRUMS[at - 1].find(([id]) => id === answer)[1] };
   }
   if (kind === 'sing') {
     const tune = pick(TUNES[at - 1].filter((t) => t !== avoid)).split(' ');
@@ -390,4 +390,53 @@ function nextUp(scores, kind, level = 1) {
   return next ? { kind: next, name: next.name } : null;
 }
 
-module.exports = { KINDS, QUESTIONS, GOOD, LINES, MORE_LINES, SETS, STRUMS, TUNES, EAR_PATTERNS, patternById, kindOf, levelOf, labelOf, chordsFor, keysFor, chordAt, chordsNeeded, songChords, options, question, otherKeys, example, makeRound, nextUp };
+// ── 5.74.0: what a PC has room for: the shapes you heard, a word on each answer, the round so far ──
+const CHORD_NAME = /^[A-G][#b]?(?![a-z]*[A-Z])/;
+/** The chords in a question, each once, to draw as shapes (a tune: its home chord; a strum: the chord it's on) */
+function shapesOf(q) {
+  if (!q) return [];
+  if (q.kind === 'sing') return q.key ? [q.key] : [];
+  if (q.chords) return [...new Set(q.chords)];
+  return [...new Set((q.strip || []).map((c) => [c.sub, c.text].find((t) => CHORD_NAME.test(t || ''))).filter(Boolean))].slice(0, 4);
+}
+/** An answer in a few letters, for its box in the round: '1 4 5 1', 'Am', 'D·DU ·UDU' */
+function briefOf(q, list = []) {
+  if (q.self) return '';
+  if (q.blanks) return q.strip.map((c) => c.text).join(' ');
+  if (q.kind === 'strum') return `${q.answer.slice(0, 4)} ${q.answer.slice(4)}`.replace(/-/g, '·');   // two lines, if there isn't room
+  return (list.find((x) => x.id === q.answer) || { label: '' }).label;
+}
+const NUMBER_TIPS = { 1: '1 is home: it could stop there.', 4: '4 feels like stepping away from home.', 5: '5 pulls back: it wants to go home.', '6m': '6m is the sad one, close to home.', '2m': '2m leads on to 5.', '♭7': '♭7 is a step down from home.' };
+const TIPS = {
+  updown: 'Hum the first note, then the second. Did your voice go up or down?',
+  string: 'Hum the note first, then look for the string.',
+  quality: 'Major sounds bright, minor sounds darker.',
+  chord: 'Look at the shape and hear it again, humming along.',
+  change: 'Listen to the lowest notes: if they move, the chord moved.',
+  home: 'Home is where the song could stop.',
+  pattern: 'Sing the first words of the song over the chords. If they fit, that’s the one.',
+  variation: 'Count the bars the first time, so you know where to listen the second.',
+  song: 'Hum a low note along with each bar. When it stops fitting, the chord has changed.',
+  strum: 'Count 1 & 2 & 3 & 4 & and notice where the hand misses the strings.',
+  interval: 'Sing the two notes. A wider step is a bigger jump for your voice.',
+  sing: 'Sing it slowly along with the boxes, then on your own.'
+};
+/** A word on the answer just given, and a tip for it: { word, tip }. given: the option, or one for each gap */
+function remark(q, given, list = [], streak = 0) {
+  const gaps = q.blanks ? q.answers.map((a, i) => (a === given[i] ? -1 : i)).filter((i) => i >= 0) : [];
+  const right = q.blanks ? !gaps.length : given === q.answer;
+  const numberTip = NUMBER_TIPS[q.blanks ? q.answers[gaps.length ? gaps[0] : 0] : q.answer];
+  const tip = ['number', 'progression'].includes(q.kind) || (q.kind === 'song' && q.blanks) ? numberTip || TIPS.song : TIPS[q.kind];
+  if (q.self) return { word: right ? 'You had it' : 'Not yet: hear it again', tip };
+  if (right) return { word: streak > 1 ? `Right: ${streak} in a row` : 'Right', tip };
+  const label = (id) => (list.find((o) => o.id === id) || { label: id }).label;
+  if (q.blanks) {
+    const [a, b] = gaps;
+    if (gaps.length === 2 && given[a] === q.answers[b] && given[b] === q.answers[a]) return { word: `Nearly: you swapped ${q.answers[a]} and ${q.answers[b]}`, tip };
+    if (q.blanks.length === 1) return { word: `You said ${given[0]}`, tip };
+    return { word: `${q.blanks.length - gaps.length} of ${q.blanks.length} gaps right`, tip };
+  }
+  return { word: `You said: ${q.kind === 'strum' ? (list.find((o) => o.id === given) || {}).note : label(given)}`, tip };
+}
+
+module.exports = { shapesOf, briefOf, remark, KINDS, QUESTIONS, GOOD, LINES, MORE_LINES, SETS, STRUMS, TUNES, EAR_PATTERNS, patternById, kindOf, levelOf, labelOf, chordsFor, keysFor, chordAt, chordsNeeded, songChords, options, question, otherKeys, example, makeRound, nextUp };

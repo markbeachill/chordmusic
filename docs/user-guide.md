@@ -356,6 +356,8 @@ The exercise itself is four parts, top to bottom, that stay where they are while
 
 ![The island strum mid-round: the band, the chord strip, the shapes beside the strum boxes, what was heard under them, and the score](../site/img/strum-heard.webp)
 
+**Noodling** on a computer has a box for each bar of the backing, the fretboard beside the chord's **strong notes** and the backing strum, and under them what's coming next and something to try. Nothing is marked: play what you like. **The metronome** has a box for each beat, a big count, the tempo with **Tap tempo** beside it, and how long you've kept going at that speed. On a phone both are one column.
+
 **⚙ Settings**, top to bottom:
 
 - The exercise's own choices: the chords, the strum or pattern, the key.
@@ -382,6 +384,8 @@ High-G and low-G ukuleles share exercise settings. Baritone ukulele and guitar e
 ### Ear training
 
 **Exercises → Ear training** helps you hear what a song does, so you can find its chords yourself. Hear something, tap what it was, then see it and hear it again. **↻ Hear it again** is always there and isn't counted. Ten questions make a round, about two minutes, and your score is kept in History. After two rounds of 8 or more, the next level or exercise is offered. Nothing is locked.
+
+On a computer the screen has the same four sections as the other exercises: the question and the bars across the top, the **shapes** of what you heard (once you've answered) beside the answers, and under them **how it went**: a word and a tip, and a box for each of the ten questions. On a phone it's one column.
 
 ![Hear the changes in a song: a line of four chords filled in by ear, and marked right](../site/img/ear-changes.webp)
 

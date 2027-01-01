@@ -89,4 +89,4 @@ If the app changes so a step no longer works (a button renamed, say), the run do
 
 ## For AI assistants
 
-When you change a screen, run the review for it, and add new screens as above (see `AGENTS.md` in the project folder). Keep ids stable: a screen keeps its id when it changes, so reviews from different versions can be compared.
+When you change a screen, run the review for it, and add new screens as above (see `AGENTS.md`, "Designing a screen"). Keep ids stable: a screen keeps its id when it changes, so reviews from different versions can be compared.

@@ -206,7 +206,7 @@ The guides and the changelog are pages of [the website](https://markbeachill.git
 - **Website:** https://markbeachill.github.io/chordmusic/ (what ChordMusic does, with downloads). Its page is `site/index.html`; it finds the repository and the latest release by itself.
 - **Web player:** https://markbeachill.github.io/chordmusic/app/ (for phones, tablets and any browser: play, write and edit songs, and use My Practice; see [web/README.md](web/README.md)). It opens with public-domain songs; add your own from files, a desktop export or a shared Dropbox songs folder. Practice history stays on each device and has its own backup.
 - **The website's pictures:** `npm run site-pictures` takes them all again from the app as it is (and the gallery's files), with the public-domain songs; `npm run site-pictures -- img editor` retakes just one. It needs, once: `npm install --no-save playwright pdfjs-dist@4.10.38` and `npx playwright install chromium`.
-- **The website's check:** `npm run site-check` (after `node web/make.js`) checks every page as search engines do: titles and descriptions the right length, canonical addresses, one main heading, alt text, links, the sitemap. GitHub runs it before publishing the site, and a problem stops the update.
+- **The website's check:** `npm run site-check` builds the site and checks every page as search engines do: titles and descriptions the right length, canonical addresses, one main heading, alt text, links, the sitemap. GitHub runs it before publishing the site, and a problem stops the update.
 - **Installers:** made by GitHub Actions for each release (`.github/workflows/release.yml`): a Windows installer, Mac disk images (Apple silicon and Intel) and a Linux AppImage. They aren't code-signed, so Windows and macOS ask once before opening them; the website says how.
 
 Both the website and the web player are rebuilt on every push to `main` (`.github/workflows/web.yml`).
@@ -215,9 +215,7 @@ Both the website and the web player are rebuilt on every push to `main` (`.githu
 
 ### Making a release
 
-1. Change `"version"` in `package.json` (and add a section to CHANGELOG.md), commit and push.
-2. On GitHub: **Releases → Draft a new release**, tag `v` + the version (e.g. `v4.33.1`), **Publish release** (that version's CHANGELOG section is added to the notes by itself).
-3. The installers appear on the release after about 15 minutes, and the website's download buttons point at them. Songs come from the desktop app's **Songs for the web…** file, loaded with **Update songs**. 
+The steps are in [maintenance tasks](docs/how-to/maintenance-tasks.md#making-a-release). The installers appear on the release after about 15 minutes, and the website's download buttons point at them. Songs come from the desktop app's **Songs for the web…** file, loaded with **Update songs**. 
 
 ## Songs and copyright
 
@@ -239,7 +237,7 @@ npm run build:web # the web player, into web/out (see web/README.md)
 npm run ui-review # pictures of every screen, for reviewing the interface (see tools/ui-review/README.md)
 ```
 
-Working on ChordMusic with an AI assistant? [AGENTS.md](AGENTS.md) says where each kind of change goes and the rules the project keeps.
+Working on ChordMusic with an AI assistant? [AGENTS.md](AGENTS.md) is the one set of instructions: the rules, building and checking, how screens are designed, where each kind of change goes, and handing work over.
 
 ## Building
 
