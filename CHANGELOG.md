@@ -2,6 +2,18 @@
 
 Dates come from Git tags where available, or from when the entry first appears in Git. “By” marks older entries already present when the project was imported.
 
+## v5.74.0 · Ear training uses the width of a PC
+*1 Jan 2027*
+
+On a PC, the listening exercises now have the same four sections as strumming and picking, across the screen instead of in a narrow column:
+
+1. **Whose turn and where you are:** the question or the answer, your score so far, and the bars across the full width. The 12-bar blues is one row of twelve.
+2. **The shapes** of the chords you heard, once you've answered.
+3. **The answers**, bigger, with Hear it again and Next under them.
+4. **How it went:** what you said ("Nearly: you swapped 4 and 5") and a tip, beside a box for each of the ten questions with its answer in it.
+
+Everything fits without scrolling on a 1280 × 720 screen, and nothing moves from opening the exercise to your score. Phones and tablets are as they were.
+
 ## v5.73.0 · Chord patterns by ear: a little song for each, and what songs do to them
 *1 Jan 2027*
 

@@ -94,7 +94,8 @@ Every My Practice exercise uses these, top to bottom. Start a new kind of exerci
 - **In the code** the aim and the microphone come first, then section 1 is `.pr-area-top`, 2 is `.pr-area-pic`, 3 and 4 are in `.pr-area-panel` (picking's tab is beside the board, in `.pr-fret-row`), and the tips are last. Put a new part in one of these areas. Strumming, chord changes, the drill and the blues share `STRUM4`; picking is `.pr-picking`.
 - **The run:** the app plays one **Listen** bar, not counted, then every round is the player's. Don't play the app's part again in the middle.
 - **Settings, in this order** in every exercise: its own choices, Sound, Speed, More for this exercise, Reset, My setup.
-- **Not on it yet at 5.73.0:** the listening exercises, noodling and the metronome, which still use a narrow column. Take this line out as they change.
+- **Listening** (5.74.0) is a grid of its own inside `.pr-area-pic` (`.pr-quiz`), with the four sections on screens 1180px and wider; narrower ones and phones keep one column, without the shapes of a whole line, the word and the named boxes.
+- **Not on it yet at 5.74.0:** noodling and the metronome, which still use a narrow column. Take this line out as they change.
 
 ### Controls and dialogs
 
