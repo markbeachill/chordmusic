@@ -1287,6 +1287,8 @@
 .pr-quiz-strip[data-n="12"] { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 120px)); grid-auto-rows: 36px; gap: 8px 10px; align-content: center; }
 .practice.practice .pr-quiz-strip[data-n="12"] .pr-quiz-cell { height: 36px; margin: 0; padding: 0 4px; border-radius: 8px; grid-auto-flow: column; gap: 6px; align-items: baseline; justify-content: center; }
 .pr-quiz-strip[data-n="12"] strong { font-size: 18px; line-height: 24px; }
+.pr-quiz-shapes, .pr-quiz-say, .pr-quiz-dots span { display: none; }   /* a PC only: below */
+.pr-quiz-dots b { font: inherit; }
 .pr-quiz-answers[data-quiz="strum"] { grid-template-columns: minmax(0, 1fr); }
 .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 66px; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; justify-items: stretch; gap: 10px; padding: 4px 12px; }
 .pr-quiz-answers[data-quiz="strum"] strong { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 320px; }
@@ -1305,4 +1307,64 @@
   .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 58px; grid-template-columns: minmax(0, 1fr) 92px; padding: 4px 8px; }
   .pr-quiz-answers[data-quiz="strum"] small { font-size: 12px; line-height: 14px; }
   .pr-quiz-answers[data-n="6"] strong, .pr-quiz-answers[data-n="5"] strong { font-size: 14px; }
+}
+
+/* 5.74.0 (Mark: the four sections, and use the width of a PC): Ear training as strumming and picking are:
+   1 whose turn, the question, the score so far, and the bars across; 2 the shapes | 3 the answers;
+   4 how it went: a word and a tip | a box for each of the ten questions. Smaller screens keep one column. */
+@media (min-width: 1180px) {
+  .practice[data-mode="quiz"] .pr-area-pic { width: 100%; }
+  .practice[data-mode="quiz"] .pr-area-tips { display: none; }   /* the tip is in section 4 */
+  .pr-quiz { width: min(100%, 1136px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: start;
+    grid-template-areas: "ask ask" "pic ans" "pic go" "say dots"; grid-template-rows: auto auto auto minmax(110px, auto); }
+  .pr-quiz[data-pic="strip"] { grid-template-areas: "ask ask" "pic pic" "shp ans" "shp go" "say dots"; grid-template-rows: auto auto auto auto minmax(110px, auto); }
+  .pr-quiz[data-pic="none"] { grid-template-areas: "ask ask" "shp ans" "shp go" "say dots"; }
+  .pr-quiz-ask { grid-area: ask; height: 46px; padding: 2px 190px; font-size: 18px; line-height: 20px; }
+  .pr-quiz::before { grid-area: ask; z-index: 1; align-self: center; justify-self: start; padding-left: 16px; font-weight: 700; font-size: 15px; content: ""; }
+  .pr-quiz[data-turn="you"]::before { content: "👂 Your turn"; color: #fff; }
+  .pr-quiz[data-turn="app"]::before { content: "🔊 Listen"; }
+  .pr-quiz[data-turn="you"] .pr-quiz-ask { background: #1d4ed8; color: #fff; }
+  .pr-quiz-score { grid-area: ask; z-index: 1; align-self: center; justify-self: end; max-width: 184px; min-height: 0; padding-right: 16px; text-align: right; font-size: 14px; line-height: 17px; }
+  .pr-quiz[data-turn="you"] .pr-quiz-score, .pr-quiz-ask:is([data-tone="right"], [data-tone="wrong"]) ~ .pr-quiz-score { color: #fff; }
+  .pr-quiz-pic { grid-area: pic; }
+  .pr-quiz[data-pic="strip"] .pr-quiz-pic { height: auto; }
+  .pr-quiz-pic, .pr-quiz-shapes { align-self: stretch; }
+  .pr-quiz:not([data-pic="strip"]) .pr-quiz-pic, .pr-quiz-shapes { box-sizing: border-box; width: 100%; height: 100%; min-height: 200px; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-bg); }
+  .pr-quiz-pic[data-blank="yes"] figure { display: none; }
+  .pr-quiz-pic[data-blank="yes"]::after { content: "The shape shows here once you’ve answered"; max-width: 280px; text-align: center; font-weight: 600; color: var(--muted); }
+  .pr-quiz-shapes { grid-area: shp; display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .pr-quiz-shapes figure { margin: 0; display: grid; justify-items: center; }
+  .pr-quiz-shapes figcaption { font-size: 20px; font-weight: 800; line-height: 26px; }
+  .pr-quiz-shapes p { margin: 0; max-width: 280px; text-align: center; font-weight: 600; color: var(--muted); }
+  .practice.practice .pr-quiz-shapes .chord-diagram { --diagram-size: 104px; }
+  .practice.practice .pr-quiz-shapes:has(figure:nth-child(4)) { gap: 12px; }
+  .practice.practice .pr-quiz-shapes:has(figure:nth-child(4)) .chord-diagram { --diagram-size: 84px; }
+  .pr-quiz-strip, .pr-quiz-strip[data-n="12"] { height: auto; grid-auto-flow: column; grid-template-columns: none; grid-auto-rows: auto; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+  .pr-quiz-strip[data-n="1"] { grid-auto-columns: 25%; }
+  .practice.practice .pr-quiz-cell { height: 88px; margin: 0; }
+  .pr-quiz-cell strong { font-size: 28px; line-height: 34px; }
+  .pr-quiz-cell small { font-size: 14px; line-height: 18px; min-height: 18px; }
+  .pr-quiz-strip[data-n="12"] { gap: 6px; }
+  .practice.practice .pr-quiz-strip[data-n="12"] .pr-quiz-cell { height: 88px; padding: 4px 2px; border-radius: 12px; grid-auto-flow: row; gap: 0; align-content: center; justify-items: center; }
+  .practice[data-mode="quiz"] .pr-quiz:has(.pr-quiz-answers[data-quiz="sing"]) .pr-quiz-strip { height: 104px; }
+  .practice.practice .pr-quiz:has(.pr-quiz-answers[data-quiz="sing"]) .pr-quiz-cell { height: 72px; margin-bottom: calc(var(--up, 0) * 32px); }
+  .pr-quiz-answers { grid-area: ans; }
+  .pr-quiz-answers button { height: 140px; }
+  .pr-quiz[data-pic="shape"] .pr-quiz-shapes { display: none; }
+  .pr-quiz-answers strong { font-size: 24px; line-height: 28px; white-space: normal; text-align: center; }
+  .pr-quiz-answers small { font-size: 14px; line-height: 17px; }
+  .pr-quiz-answers:is([data-n="5"], [data-n="6"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pr-quiz-answers:is([data-n="5"], [data-n="6"]) button, .pr-quiz-answers[data-wide="yes"][data-n="4"] button { height: 65px; }
+  .pr-quiz-answers[data-wide="yes"] strong { font-size: 18px; line-height: 20px; }
+  .practice.practice .pr-quiz-answers[data-quiz="strum"] button { height: 62px; }
+  .pr-quiz-go { grid-area: go; }
+  .pr-quiz-say { grid-area: say; display: grid; gap: 4px; width: 100%; }
+  .pr-quiz-say strong { font-size: 18px; line-height: 24px; }
+  .pr-quiz-say p { margin: 0; color: var(--muted); font-size: 15px; line-height: 20px; }
+  .pr-quiz-dots { grid-area: dots; width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .pr-quiz-dots i { width: auto; height: 44px; border-radius: 10px; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; line-height: 15px; font-family: inherit; font-weight: 700; color: var(--muted); }
+  .pr-quiz-dots span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .pr-quiz-dots .now { border-style: dashed; color: inherit; }
+  .pr-quiz-dots .right { background: #dcfce7; color: #14532d; }
+  .pr-quiz-dots .wrong { background: #ffedd5; color: #7c2d12; }
 }

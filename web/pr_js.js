@@ -3294,11 +3294,19 @@
         function prQuizPicture(q) {
           const kind = prQuizKind().id;
           const box = $p('prQuizPic');
-          box.hidden = kind === 'strum';   // its answers are the picture: the strums, written out
-          if (kind === 'strum') return;
+          const shapes = (names, hint) => {   // 5.74.0: a PC's second section, when the strip or the strums have the first
+            $p('prQuizShapes').innerHTML = names.length ? names.map((n) => `<figure><figcaption>${escapeHtmlText(n)}</figcaption><div class="pr-diagram">${prDiagram(n)}</div></figure>`).join('') : `<p>${hint}</p>`;
+          };
+          const shown = q && !(pr.quiz?.list && pr.quiz.tapped === null);
           const strip = q ? Boolean(q.strip) : ['home', 'progression', 'sing', 'pattern', 'variation'].includes(kind) || (kind === 'song' && prQuizLevel() !== 2);
+          box.hidden = kind === 'strum';   // its answers are the picture: the strums, written out
+          box.dataset.blank = '';
+          $p('prQuiz').dataset.pic = kind === 'strum' ? 'none' : strip ? 'strip' : 'shape';
+          if (kind === 'strum' || strip) shapes(kind === 'strum' ? [EQ.chordsFor(prFamily())[0]] : shown ? EQ.shapesOf(q) : [], `The ${kind === 'sing' ? 'home chord’s shape shows' : 'shapes show'} here once you’ve answered`);
+          if (kind === 'strum') return;
           if (strip) { prQuizStrip(q); return; }
           if (['quality', 'chord', 'change', 'number', 'song'].includes(kind)) {
+            $p('prQuizPic').dataset.blank = q ? '' : 'yes';
             const names = q ? q.chords : ['change', 'song'].includes(kind) ? ['', ''] : [''];
             box.innerHTML = names.map((name) => `<figure><figcaption>${name ? escapeHtmlText(name) : '?'}</figcaption><div class="pr-diagram">${name ? prDiagram(name) : prBlankDiagram()}</div></figure>`).join('');
             return;
@@ -3358,10 +3366,18 @@
           if (ask.textContent !== text) ask.textContent = text;
           ask.dataset.tone = tone;
           const marks = quiz?.marks || [];
-          $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}">${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</i>`).join('');
+          $p('prQuizDots').innerHTML = Array.from({ length: EQ.QUESTIONS }, (_, i) => `<i class="${marks[i] === true ? 'right' : marks[i] === false ? 'wrong' : quiz && !quiz.done && i === quiz.k ? 'now' : ''}"><b>${marks[i] === true ? '✓' : marks[i] === false ? '✗' : ''}</b><span>${marks[i] === undefined ? i + 1 : escapeHtmlText(quiz.briefs?.[i] || '')}</span></i>`).join('');   // the words: on a PC
           const best = PP.bestScore(pr.progress, pr.exId, EQ.labelOf(kind.id, prQuizLevel()));
           $p('prQuizScore').textContent = quiz?.list && !quiz.done ? `Question ${quiz.k + 1} of ${EQ.QUESTIONS} · ${marks.filter(Boolean).length} right`
             : quiz?.done ? quiz.line : best === null ? 'Ten questions a round' : `Ten questions a round · your best: ${best} of ${EQ.QUESTIONS}`;
+          // 5.74.0, a PC: whose turn, and how it went
+          $p('prQuiz').dataset.turn = q && answered === null ? 'you' : quiz?.example ? 'app' : '';
+          const level = kind.levels ? `${prQuizLevel()}. ${EQ.labelOf(kind.id, prQuizLevel())}` : kind.name;
+          const say = quiz?.done ? { word: quiz.line, tip: kind.help }
+            : answered !== null ? quiz.remark
+            : { word: q && quiz.k && quiz.remark ? `Last one: ${quiz.marks[quiz.k - 1] ? 'right' : 'not quite'}${quiz.briefs[quiz.k - 1] ? `, ${quiz.briefs[quiz.k - 1]}` : ''}` : level, tip: kind.help };
+          $p('prQuizSay').firstElementChild.textContent = say.word;
+          $p('prQuizSay').lastElementChild.textContent = say.tip;
           $p('prQuizAgain').disabled = !q && !quiz?.example;
           const next = $p('prQuizNext');
           next.textContent = quiz?.done ? (quiz.next ? `Try ${quiz.next.name}` : 'Another ten →') : quiz && quiz.k === EQ.QUESTIONS - 1 ? 'See your score →' : 'Next →';
@@ -3399,7 +3415,7 @@
           if (!player) return;
           const kind = prQuizKind();
           prSaveSettings();
-          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], tapped: null, fill: [], done: false };
+          pr.quiz = { list: EQ.makeRound(kind.id, prQuizSet()), k: 0, marks: [], briefs: [], tapped: null, fill: [], done: false };
           prSessionPause(); prSessionStart();
           pr.progress = PP.markStarted(pr.progress, pr.exId); prSaveProgress();
           $p('prStart').disabled = true;
@@ -3443,6 +3459,9 @@
           const right = q.blanks ? q.answers.every((a, i) => a === quiz.fill[i]) : id === q.answer;
           quiz.marks[quiz.k] = right;
           const list = q.options || EQ.options(q.kind, prQuizSet());
+          const streak = quiz.marks.length - 1 - quiz.marks.lastIndexOf(false);
+          quiz.briefs[quiz.k] = EQ.briefOf(q, list);
+          quiz.remark = EQ.remark(q, q.blanks ? quiz.fill : id, list, streak);
           const name = list.find((o) => o.id === q.answer) || { label: '' };
           prQuizPicture(q);
           prQuizShow({ said: q.self ? `${right ? 'Well sung' : 'Hear it once more'}: ${q.said}` : q.said ? `${right ? 'Yes' : 'It was'}: ${q.said}` : `${right ? 'Yes' : 'It was'}: ${name.note === 'high' || name.note === 'low' ? `${name.note} ` : ''}${name.label}${q.kind === 'quality' ? ` (${q.chords[0]})` : name.note === 'no change' ? ', no change' : ''}`, tone: right ? 'right' : q.self ? '' : 'wrong' });
