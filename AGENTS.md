@@ -151,6 +151,7 @@ When a screen the website or the user guide shows has changed, retake its pictur
 | The website's pictures and gallery files | `npm run site-pictures` (`tools/site-pictures.js`): retakes every picture in `site/img` (not `session.webp`) and the gallery (`site/gallery`) from the app as it is; each scene is described in the script | Run it after a change that shows on the website's pictures (a new look, a renamed button), then look at `git diff`; needs `npm install --no-save playwright pdfjs-dist@4.10.38` and `npx playwright install chromium` once |
 | Search engines and AI assistants (what the site says about itself) | My Practice page `practice/` and `sitemap.xml`: `web/pages.js` (`PRACTICE_PAGE`, made from `src/practice-catalog.js`; `PRACTICE_GUIDE_PAGE`, `practice-guide.html`, and the guide's other pages: `web/practice-guide.js`); home page title, description and JSON-LD: `site/index.html`; the web player's title, description and `<noscript>`: `web/build.js` | Only claims checked against the code (`docs/discoverability-audit.md`); keep the JSON-LD matching what the page says; `test/discoverability.test.js`; owner steps in `docs/discoverability-checklist.md` |
 | Installers and releases | `package.json` (`build`), `.github/workflows/release.yml` | |
+| Updates to Electron and other packages | They merge and release themselves: `.github/automatic-updates.md` | Read it before changing a version, a workflow or `test:desktop` |
 
 ## The website's style
 
@@ -199,6 +200,7 @@ One name for each thing, in both apps, the menu, the guide and the website (4.82
 - **In the owner's own folder**, look at `git status` first: he edits there without committing. Never overwrite, stash or clear his changes without asking. Commit files by name, never `git add -A` (his own songs are in there), and leave no git bundles or scratch files behind.
 - **Say** in plain words what changed, what you tested, which checklist points applied, what you didn't test (a real instrument, the desktop app by hand), and anything he has to do.
 - **Releases:** the steps are in `docs/how-to/maintenance-tasks.md`, "Making a release".
+- **Package updates** merge and release by themselves once the tests pass (`.github/automatic-updates.md`). That covers package updates only; everything else still waits for the owner. Leave them to Dependabot unless asked, never test for a package's exact version (test for the lowest that works), and never skip or loosen a test to let one through.
 
 ## Keeping these instructions right
 

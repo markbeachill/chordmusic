@@ -162,6 +162,7 @@ The chords go in square brackets where they're played; `{D-DU-UDU}` is the strum
 
 - **In your browser:** [the web player](https://markbeachill.github.io/chordmusic/app/), nothing to install. Add it to your Home Screen to use it offline.
 - **On your computer:** [the latest release](https://github.com/markbeachill/chordmusic/releases/latest): a Windows installer, Mac disk images (Apple silicon and Intel) and a Linux AppImage. They aren't code-signed, so Windows and macOS ask once before opening them; [the website](https://markbeachill.github.io/chordmusic/#get) says how.
+- **New versions** come out regularly. The browser version updates itself. The desktop app doesn't: choose **Help → Check for New Versions…** now and then, and install the new one over the old.
 - **From the source:** `npm install`, then `npm start` (see [Development](#development)).
 
 ## The guides
@@ -238,6 +239,8 @@ npm run ui-review # pictures of every screen, for reviewing the interface (see t
 ```
 
 Working on ChordMusic with an AI assistant? [AGENTS.md](AGENTS.md) is the one set of instructions: the rules, building and checking, how screens are designed, where each kind of change goes, and handing work over.
+
+Electron and the other packages are kept up to date automatically: [how that works, and what to do when an update fails](.github/automatic-updates.md).
 
 ## Building
 
