@@ -25,3 +25,42 @@ jobs:
       - name: Launch ChordMusic and open a song
         if: runner.os == 'Windows'
         run: npm run test:desktop
+
+  dependabot-merge:
+    name: Merge the Dependabot update
+    # Merges an update to Electron or another npm package by itself, once the jobs above have
+    # opened the real app and every other check on the pull request has passed. Anything that
+    # fails stays open. The merge itself releases nothing: app-updates.yml does that once a month.
+    needs: [test]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.head_ref }}
+    steps:
+      - name: Wait for every other check, then merge
+        run: |
+          while true; do
+            checks=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '.check_runs[] | select(.name != "Merge the Dependabot update") | "\(.conclusion // "waiting") \(.name)"')
+            if grep -vE '^(success|skipped|neutral|waiting) ' <<< "$checks"; then
+              echo "::error::Not merged, because the checks above did not pass."
+              exit 1
+            fi
+            grep -q '^waiting ' <<< "$checks" || break
+            sleep 30
+          done
+          grep '^success ' <<< "$checks"
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" --jq .message
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" || true
