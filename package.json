@@ -37,7 +37,7 @@
     "@markusstrasser/pitchplease": "3.2.0",
     "@spotify/basic-pitch": "1.0.1",
     "@tombatossals/chords-db": "^0.5.1",
-    "electron": "^45.5.0",
+    "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
   "build": {
