@@ -24,7 +24,7 @@ test('the paste dialogs guide players to AI Helper and desktop copies the whole 
   assert.match(web, /After adding the song, try <b>AI Helper<\/b>/);
   assert.match(web, /song: \{ \.\.\.song, instrument: myInstrument\(\) \}/);
   assert.match(desktop, /const text = window\.ukemusic\.aiBundle\.text\(song\);\s*const done = await copyAiText\(text\)/);
-  assert.match(main, /clipboard\.writeText\(text\);[\s\S]*?return normalise\(clipboard\.readText\(\)\) === normalise\(text\)/);
+  assert.match(main, /await clipboard\.writeText\(text\);[\s\S]*?return normalise\(await clipboard\.readText\(\)\) === normalise\(text\)/);
 });
 
 test('Copy the prompt with the song replaces the pasted sheet on the clipboard before a song is saved', async () => {

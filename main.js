@@ -678,11 +678,11 @@ function attachWindowLogging(window) {
 }
 
 function registerIpc() {
-  handle('clipboard:copyText', (_event, text) => {
+  handle('clipboard:copyText', async (_event, text) => {
     if (typeof text !== 'string' || !text) return false;
-    clipboard.writeText(text);
+    await clipboard.writeText(text);
     const normalise = (value) => value.replace(/\r\n/g, '\n');
-    return normalise(clipboard.readText()) === normalise(text);
+    return normalise(await clipboard.readText()) === normalise(text);
   });
   ipcMain.on('log:write', (_event, entry = {}) => {
     const level = ['info', 'warn', 'error'].includes(entry.level) ? entry.level : 'error';

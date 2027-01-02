@@ -37,6 +37,10 @@ async function verifyWindow(contents) {
     !document.getElementById('library').checkVisibility() &&
     !!document.getElementById('preview').contentDocument?.querySelector('.chord-diagram svg')
   )()`);
+  // Only on GitHub, so running this here never replaces what you have copied
+  if (process.env.CI) {
+    assert.equal(await contents.executeJavaScript("window.ukemusic.copyText('Copied\\nby the test')"), true, 'copying works');
+  }
 }
 
 function runInElectron() {

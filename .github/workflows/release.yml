@@ -7,6 +7,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      update:
+        description: 'Leave empty. app-updates.yml fills in the version when it releases updated packages.'
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -29,12 +34,23 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: false   # not code-signed (see the download notes on the website)
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Write the new version into this copy
+        if: inputs.update
+        shell: bash
+        run: node .github/app-update.mjs apply "$UPDATE"
+        env:
+          UPDATE: ${{ inputs.update }}
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Launch ChordMusic and open a song
+        if: runner.os == 'Windows'
+        run: npm run test:desktop
       - run: npx electron-builder --config electron-builder.config.js ${{ matrix.target }} --publish never
       - uses: actions/upload-artifact@v6
         with:
@@ -56,3 +72,34 @@ jobs:
         with:
           body_path: release-notes.md
           append_body: true
+
+  update-release:
+    name: Release the updated app
+    # Every build and test passed: put the new version on main and publish the release.
+    needs: [build]
+    if: inputs.update
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPDATE: ${{ inputs.update }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - run: |
+          node .github/app-update.mjs apply "$UPDATE"
+          node .github/app-update.mjs notes "$UPDATE" > "$RUNNER_TEMP/notes.md"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "Release $UPDATE with updated packages"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          gh release create "v$UPDATE" installers/* --target "$(git rev-parse HEAD)" --title "v$UPDATE" --notes-file "$RUNNER_TEMP/notes.md"
+          # A push made by a workflow does not update the website, so ask for it.
+          gh workflow run web.yml --ref "$GITHUB_REF_NAME"
