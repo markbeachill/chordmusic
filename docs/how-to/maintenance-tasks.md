@@ -275,6 +275,8 @@ Don't use `git add -A` or `git add .`: the folder holds things that must stay ou
 
 ## Making a release
 
+Updates to Electron and other packages are released by themselves, at most once a month: see [Automatic updates](../../.github/automatic-updates.md). These steps are for your own changes.
+
 1.  **The version and its notes** (as in AGENTS.md):
     -   raise `"version"` in `package.json`, and in both places at the top of `package-lock.json`;
     -   add a section to the top of `CHANGELOG.md`. Its heading is the version and a headline, one line saying what's new in plain words: `## v4.63.0 · Bar lines and songbook marks in ChordPro`. If the version only fixes or tidies things, the headline is `Minor updates: fixes and small changes` (the website's What's new page shows it in grey). Below the heading, put the date on its own italic line, for example `*6 Dec 2026*`, followed by what changed in plain words;
@@ -293,6 +295,8 @@ If the release is wrong (for example made from a commit that still had the old v
 | every push             | the tests (`npm test`)                                                                                                                                                             | Actions → Tests      |
 | every push to `main`   | builds the website and the web player, runs the tests and the website check, and publishes the site at https://markbeachill.github.io/chordmusic/ (a failing test or check stops it) | Actions → Website    |
 | a release is published | builds the installers on Windows, Mac and Linux and adds them and the CHANGELOG notes to the release                                                                               | Actions → Installers |
+| every week             | opens pull requests for new versions of Electron and other packages, and merges them if the tests pass ([Automatic updates](../../.github/automatic-updates.md))                   | Pull requests        |
+| the 1st of each month  | releases a new version if Electron or a package inside the app was updated, and you have no unreleased changes of your own                                                         | Actions → App updates |
 
 A red cross on a run means it stopped: open the run, then the step with the cross, to see why. The live website stays as it was until a run succeeds.
 

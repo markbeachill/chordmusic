@@ -55,10 +55,12 @@ test('4.68.1: the tests also run on Windows (\\r\\n line endings), on Node 24 ac
   assert.match(wf('test.yml'), /os: \[ubuntu-latest, windows-latest\]/);
   for (const f of ['test.yml', 'release.yml', 'web.yml']) assert.ok(!/actions\/(checkout|setup-node|upload-artifact)@v4\b/.test(wf(f)), f);
   const pkg = require('../package.json');
-  assert.strictEqual(pkg.devDependencies.electron, '^45.5.0');   // 5.0: 45.5.0, its security fixes
+  // The lowest versions, not exact ones: Dependabot raises them (.github/automatic-updates.md)
+  const [major, minor] = pkg.devDependencies.electron.match(/\d+/g).map(Number);
+  assert.ok(major > 45 || (major === 45 && minor >= 5), pkg.devDependencies.electron);   // 5.0: 45.5.0, its security fixes
   // npm audit: the build tool's minimatch (GHSA-g3hv-75wg-m249), fixed in 11.0.1, without going back to electron-builder 24
   assert.strictEqual(pkg.overrides['minimatch@>=7.0.0 <11.0.1'], '^11.0.5');
-  assert.match(pkg.devDependencies['electron-builder'], /^\^26\./);
+  assert.ok(Number(pkg.devDependencies['electron-builder'].match(/\d+/)[0]) >= 26, pkg.devDependencies['electron-builder']);
 });
 
 test('4.68.2: the beginner songs play in the shape of their tunes (whole bars), Drunken Sailor at a lively pace', () => {
